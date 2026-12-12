@@ -140,6 +140,14 @@ Planned FEATURES are not here (tools/plans/vX.YY/NOTES.md, tools/plans/backlog.m
   re-measured with docs/economy.md after v1.05 ships (his E2a).
 
 ## Tests + tooling
+- 2026-12-12 · PROVING RUNS for the shard-hang fix (commit de975770). Regression 49026154609 (smart, 98 tests): every shard finished in
+  ≈ 9 min WITH a reg.txt, no HUNG line; pass 94 · flaky 3 (tv101z tv115z tv87w) · FAIL tv96m check 8 "one fighter on a card clears it at
+  once" (failed twice in CI incl. its alone re-run; 3/3 pass locally on the same page; no src change since v1.17's full run where it
+  passed) → the one confirming re-run of shard 2 requested 21:40 UTC; if it fails again it is real (a timing check in tv96m 8).
+  The new runner code caused no failure. WebKit 49026154607 (10 tests, one at a time, no hang): PASS tv100p tv106d tv106f tv108x tv110a
+  tv117idb; FAIL tv91r (see job log), tv100an (WebKit page CRASH in step 2 at 54.6 s, 141 MB RSS — the open crash item), tv101z 1e (draw
+  cost check, perf on the runner), tv116b (the stalled-server cases never reach ready on WebKit — test harness). Same open WebKit items
+  as 2026-11-19; none new from the fix.
 - 2026-12-12 · v1.17 [full] run 48971445570: attempt 1 = server + 7 shards green, shard 7 HUNG (cancelled at 40 min; log readable this
   time: the 30-min `timeout -s TERM` fired, smartreg did not exit, two tests + headless_shell alive → no reg.txt). The one confirming
   re-run of shard 7: green in 19 min. Final report: pass 445 · fail 0 · flaky 3 (tv115z tv90w tv91a, passed alone) = all 448 tests; the
