@@ -6,6 +6,16 @@ Always `git pull --no-rebase` before starting and push when stopping. One side a
 
 Last updated: 2026-11-19 evening (cloud session). START WITH "SATURDAY 2026-11-22" BELOW.
 
+## 2026-12-12 (cloud session, his "Go") — v1.17 release commit pushed, FULL RUN PENDING, then his BETA
+- The tv109w blocker is FIXED: 413's money ledger matches stack-frame LINE numbers against LED109_LN text snippets; tools/minbuild.js keeps
+  the 10 modules holding a snippet raw (TEXT_LISTS), tv117min compares the ledger table on both builds (docs/known-issues.md top,
+  docs/architecture.md). Page 8.84 MB raw.
+- v1.17 = minify per module + 434-v117idb (Safari private-window figure cache). Badge, MILESTONES "Lighter still", part-161 (7 languages),
+  `sh tools/release.sh 1.17` clean. NEXT: read the [full] run → green: he runs `bash flavius.sh beta` and plays (every byte of the script
+  changed: one Play Now match, one Manager week incl. the money ledger, Studio, a phone) → on his ok push release/v1.17 + main, he runs
+  `bash flavius.sh release`, then CLAUDE.md §7 + history. Red: fix first.
+- After v1.17: B below (v1.17a saves, on wip/v117a-saves — lead review points listed there), C (WebKit corpse probe, needs his go).
+
 ## SATURDAY 2026-11-22 — where everything stands (written 2026-11-19, cloud session; his "no new work, notes for Saturday")
 LIVE: v1.16a (unchanged). Nothing deployed today. Monday's scheduled webkit.yml on `main` will stay red until v1.17 moves main (main has the
 old WebKit tests).
