@@ -140,6 +140,10 @@ Planned FEATURES are not here (tools/plans/vX.YY/NOTES.md, tools/plans/backlog.m
   re-measured with docs/economy.md after v1.05 ships (his E2a).
 
 ## Tests + tooling
+- 2026-12-12 · CI HANG FIX PROVEN as far as GitHub allows: regression 49026154609 attempt 2 (the one re-run of shard 2) GREEN — pass 94 ·
+  flaky 4 (tv95p tv101z tv115z tv87w) · tv96m passed; the run's conclusion is SUCCESS, so report.js counted only the newest attempt of
+  shard 2 (the stale-attempt quirk is gone). Not exercised on GitHub: a real hang (no test hung) — the force-kill / partial reg.txt path
+  is proven locally only. tv96m check 8 failed twice on attempt 1 and passes elsewhere → WATCH (timing on a slow runner; real if it repeats).
 - 2026-12-12 · PROVING RUNS for the shard-hang fix (commit de975770). Regression 49026154609 (smart, 98 tests): every shard finished in
   ≈ 9 min WITH a reg.txt, no HUNG line; pass 94 · flaky 3 (tv101z tv115z tv87w) · FAIL tv96m check 8 "one fighter on a card clears it at
   once" (failed twice in CI incl. its alone re-run; 3/3 pass locally on the same page; no src change since v1.17's full run where it
