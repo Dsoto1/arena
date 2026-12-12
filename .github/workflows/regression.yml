@@ -93,12 +93,21 @@ jobs:
         run: |
           rc=0; n=${REPEAT:-1}; : > /tmp/regall.txt
           for i in $(seq 1 "$n"); do
-            # bounded below the job limit so a hang still prints its partial results instead of a log-less cancel
-            timeout -s TERM 1800 node tools/smartreg.js -j 2 ${{ matrix.tests }} || rc=$?
-            if [ "$rc" = 124 ]; then echo "HUNG: smartreg passed 30 min; partial results:"; grep -E '^(== |exit=)' tools/reg.txt | tail -20; ps -eo etime,args | grep -E 'tests/|smartreg|flock' | grep -v grep | cut -c1-200; fi
-            cat tools/reg.txt >> /tmp/regall.txt
+            rm -f tools/reg.txt   # never upload a stale file from the checkout as this shard's result
+            # TERM at 30 min (smartreg kills its test groups, writes a PARTIAL reg.txt, exits 124), KILL 60 s later if it still lingers (exit 137).
+            # Bounded below the 40-min job limit so a hang still prints its partial results instead of a log-less cancel.
+            timeout -k 60 -s TERM 1800 node tools/smartreg.js -j 2 ${{ matrix.tests }} && e=0 || e=$?   # (the step runs under bash -e)
+            if [ "$e" != 0 ]; then rc=$e; fi
+            if [ "$e" = 124 ] || [ "$e" = 137 ]; then
+              echo "HUNG: smartreg stopped at the 30-min bound (exit $e); partial results:"
+              grep -E '^(== |exit=|HUNG|ABORTED|SUMMARY)' tools/reg.txt 2>/dev/null | tail -30
+              ps -eo etime,args | grep -E 'tests/|smartreg|flock|headless_shell' | grep -v grep | cut -c1-200
+              pkill -KILL -f 'tools/tests/' || true; pkill -KILL -f headless_shell || true   # nothing may outlive the step
+            fi
+            [ -f tools/reg.txt ] && cat tools/reg.txt >> /tmp/regall.txt
           done
           if [ "$n" -gt 1 ]; then cp /tmp/regall.txt tools/reg.txt; fi
+          [ -f tools/reg.txt ] || { echo 'no tools/reg.txt was written'; exit 1; }
           awk '/^== /{b=$0"\n";next}{b=b $0"\n"}/^exit=/{if($0!="exit=0"||b~/ERRS \[[^\]]/)printf "%s",b}' tools/reg.txt | tail -c 20000
           grep -E '^(FLAKY|SUMMARY)' tools/reg.txt || true
           exit $rc

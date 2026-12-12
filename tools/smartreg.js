@@ -158,6 +158,8 @@ function plan(full) {
 /* per-test kill limit: 400 s, or 1.6x the test's recorded time + 60 s when it is slower. The whole t12 (asked by name only;
    the suite runs its shards t12a/b/c, ~1/3 each) at least 1500 s — it needs ~900 s alone, more under load; treplay101 (every golden replay, ~5 min) too */
 /* (times are recorded at the run's own -j; above -j 3 each test runs slower, so the 1.6x margin grows with J/3) */
+/* REGTESTMS (testing only): every test's bound in ms, replacing limitFor */
+const TESTMS = +process.env.REGTESTMS || 0, limitMs = t => TESTMS || limitFor(t) * 1000;
 function limitFor(t) { const k = (st.tests[t] || {}).time || 0; return Math.max((t === 't12' || t === 'treplay101') ? 1500 : 400, Math.round(k * 1.6 * Math.max(1, J / 3) + 60)); }
 
 /* SHARED BROWSERS: one Chromium per worker slot (chromium.launchServer), handed to each test via REGWS — regcov.js turns the
@@ -170,11 +172,18 @@ async function slotWS(i) {
   if (!SHARE) return null;
   const s = slots[i] || (slots[i] = { srv: null, n: 0 });
   const dead = s.srv && s.srv.process().exitCode !== null;
-  if (s.srv && (dead || s.n >= SLOT_MAX)) { const old = s.srv; s.srv = null; try { await old.close(); } catch (e) {} }
-  if (!s.srv) { try { s.srv = await require('playwright').chromium.launchServer(); s.n = 0; } catch (e) { return null; } }
+  if (s.srv && (dead || s.n >= SLOT_MAX)) { const old = s.srv; s.srv = null; await within(old.close(), 15000); try { old.process().kill('SIGKILL'); } catch (e) {} }
+  /* handleSIG*: false — playwright's own SIGTERM/SIGINT handler waits for a graceful browser close and then keeps the node process
+     alive when the browser is stuck (v1.17 shard 7: smartreg ignored the 30-min TERM); smartreg handles the signals itself (abort()) */
+  if (!s.srv) { try { s.srv = await within(require('playwright').chromium.launchServer({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false }), 60000, true); s.n = 0; } catch (e) { return null; } }
   s.n++; return s.srv.wsEndpoint();
 }
-async function slotsClose() { for (const s of slots) if (s && s.srv) { try { await s.srv.close(); } catch (e) {} s.srv = null; } }
+/* a promise that cannot hold the run: gives up after ms (rejects when `rej`, else resolves undefined) */
+const within = (p, ms, rej) => new Promise((ok, no) => { const tm = setTimeout(() => rej ? no(new Error('timed out')) : ok(), ms); Promise.resolve(p).then(v => { clearTimeout(tm); ok(v); }, e => { clearTimeout(tm); rej ? no(e) : ok(); }); });
+async function slotsClose() { for (const s of slots) if (s && s.srv) { const v = s.srv; s.srv = null; await within(v.close(), 15000); try { v.process().kill('SIGKILL'); } catch (e) {} } }
+/* every test runs in its OWN PROCESS GROUP (spawn detached = setsid); RUNNING holds the live ones, DONE every finished result (for the partial report of an abort) */
+const RUNNING = new Set(), DONE = {};
+const killGroup = (pr, sig) => { try { process.kill(-pr.pid, sig); } catch (e) { try { pr.kill(sig); } catch (e2) {} } };
 
 /* TEST SLOTS (see the header). A slot = a tiny holder process `flock -n /tmp/flavius-reg-slot-N sh -c 'read x'` that keeps the lock
    while its stdin (a pipe from this runner) is open: the test ends → we close it; this runner dies however it dies → the pipe closes
@@ -196,10 +205,12 @@ function trySlot(i) {
 }
 function slotWho(i) { try { const w = JSON.parse(fs.readFileSync(slotFile(i) + '.who', 'utf8')); return `slot ${i}: pid ${w.pid} ${w.test} since ${w.since.slice(11, 19)}`; } catch (e) { return `slot ${i}: ?`; } }
 async function slotTake(t, cmd, lim, o) {
-  const run = hd => { const c = TIMEOUT ? ['timeout', '-s', 'KILL', String(lim + 30), ...cmd] : cmd; const pr = spawn(c[0], c.slice(1), o);
+  const run = hd => { const c = TIMEOUT ? ['timeout', '-s', 'KILL', String(lim + 30), ...cmd] : cmd; const pr = spawn(c[0], c.slice(1), { ...o, detached: true });
     const free = () => { if (hd) try { hd.stdin.end(); } catch (e) {} };
-    /* timeout(1) relays a TERM to the test; KILL it 5 s later if it is still there (a KILL to timeout itself would orphan the test) */
-    return { pr, out: '', kill: () => { try { pr.kill(TIMEOUT ? 'SIGTERM' : 'SIGKILL'); } catch (e) {} if (TIMEOUT) setTimeout(() => { try { if (pr.exitCode == null && pr.signalCode == null) pr.kill('SIGKILL'); } catch (e) {} }, 5000).unref(); }, free }; };
+    /* the whole GROUP gets TERM, and KILL 5 s later (unconditionally: members can outlive the leader). Before: only `timeout` was
+       signalled, and the KILL to it orphaned the test node + its browser, which then kept running under the next tests. */
+    return { pr, out: '', hung: false, killNow: () => killGroup(pr, 'SIGKILL'),
+      kill: () => { killGroup(pr, 'SIGTERM'); setTimeout(() => killGroup(pr, 'SIGKILL'), 5000).unref(); }, free }; };
   if (!SLOTS || !FLOCK) return run(null);
   const t0 = Date.now(); let said = 0;
   for (;;) {
@@ -221,6 +232,7 @@ function runAll(list, cov = true, share = true) {
   return new Promise(done => {
     let live = 0;
     const next = async () => {
+      if (ABORT.on) return;
       if (!q.length && !live) return done(res);
       while (live < J && q.length) {
         const t = q.shift(), slot = free.shift(); live++;
@@ -233,15 +245,17 @@ function runAll(list, cov = true, share = true) {
         if (!sl) { console.log(`GAVE UP: no test slot free within ${SLOTWAIT} s (REGSLOTS=${SLOTS}) — another run holds them`); await slotsClose(); process.exit(75); }
         const pr = sl.pr; let out = sl.out;
         pr.stdout.on('data', d => out += d); pr.stderr.on('data', d => out += d);
-        const kill = setTimeout(() => sl.kill(), limitFor(t) * 1000);
+        const kill = setTimeout(() => { sl.hung = true; console.log(`HUNG ${t} after ${Math.round((Date.now() - t0) / 1000)} s — killing its process group`); sl.kill(); }, limitMs(t));
+        const live1 = { t, sl, t0 }; RUNNING.add(live1);
         /* 'close' waits for the pipes; a grandchild that kept them open would hang the run → 'exit' + 3 s also ends it */
         let ended = false, ex = null;
         pr.on('exit', code => { ex = setTimeout(() => end(code), 3000); });
         const end = code => {
           if (ended) return; ended = true; clearTimeout(ex);
-          clearTimeout(kill); sl.free(); live--; free.push(slot);
-          const errs = /ERRS \[\s*\S/.test(out) && !/ERRS \[\]/.test(out);
-          res[t] = { out, code: code == null ? 124 : code, pass: code === 0 && !errs, time: Math.round((Date.now() - t0) / 1000), cov: readJ(cf, null) };
+          clearTimeout(kill); sl.killNow(); sl.free(); RUNNING.delete(live1); live--; free.push(slot);
+          const errs = /ERRS \[\s*\S/.test(out) && !/ERRS \[\]/.test(out), secs = Math.round((Date.now() - t0) / 1000);
+          if (sl.hung || sl.aborted) out += `${out && !out.endsWith('\n') ? '\n' : ''}${sl.hung ? 'HUNG' : 'ABORTED'} ${t} after ${secs} s\n`;
+          res[t] = DONE[t] = { out, code: sl.hung || sl.aborted ? 124 : code == null ? 124 : code, pass: !sl.hung && !sl.aborted && code === 0 && !errs, hung: sl.hung, time: secs, cov: readJ(cf, null) };
           next();
         };
         pr.on('close', end);
@@ -253,7 +267,7 @@ function runAll(list, cov = true, share = true) {
 
 function record(t, r, run) {
   const s = st.tests[t] || (st.tests[t] = { streak: 0, runs: 0, fails: 0, flaky: [] });
-  s.runs++; s.lastRun = run; s.lastAt = Date.now(); s.time = r.time;
+  s.runs++; s.lastRun = run; s.lastAt = Date.now(); if (!r.hung) s.time = r.time; /* a hang's time is its bound, not the test's speed */
   if (r.pass && r.cov && r.cov.offs && r.cov.offs.length) {
     const files = [...new Set(r.cov.offs.map(fileAt).filter(Boolean))].sort();
     const fi = [...new Set(r.cov.offs.map(o => BUILD.fn.get(o)).filter(Boolean))].map(x => { let i = FHI.get(x); if (i == null) { i = FH.length; FH.push(x); FHI.set(x, i); } return i; });
@@ -264,6 +278,30 @@ function record(t, r, run) {
   if (r.pass) { s.streak++; s.lastPass = run; s.deps = Object.fromEntries(depsOf(t).map(f => [f, h(f)])); }
   else { s.streak = 0; s.fails++; s.deps = {}; }
 }
+
+const blocks = (head, all) => { let txt = head + '\n'; for (const t of ALL.concat(ONLY.filter(t => !ALL.includes(t)))) if (all[t]) txt += `== ${t} ==\n${all[t].out}exit=${all[t].code}\n`; return txt; };
+/* SIGTERM / SIGINT / SIGHUP to smartreg (the CI step's `timeout`): kill every test group, write a PARTIAL tools/reg.txt (finished results,
+   a HUNG/ABORTED line naming what was running or never started, a SUMMARY marked partial; no ALLDONE, so tools/ci/report.js reads the
+   shard as unfinished) and exit 124. regstate / regmap are NOT written: a half run's history would mix with the committed one. */
+const ABORT = { head: 'smartreg run (aborted before the plan)', planned: [], on: false };
+function abort(sig) {
+  if (ABORT.on) return; ABORT.on = true;
+  const names = [...RUNNING].map(x => x.t), left = (ABORT.planned || []).filter(t => !DONE[t] && !names.includes(t));
+  console.log(`${sig}: aborting — running: ${names.join(' ') || '-'} · not started: ${left.join(' ') || '-'}`);
+  for (const x of RUNNING) { x.sl.aborted = true; killGroup(x.sl.pr, 'SIGTERM'); }
+  setTimeout(() => {
+    for (const x of RUNNING) { killGroup(x.sl.pr, 'SIGKILL'); x.sl.free(); }
+    for (const s of slots) if (s && s.srv) { try { s.srv.process().kill('SIGKILL'); } catch (e) {} }
+    try {
+      const fin = Object.values(DONE).filter(r => r.pass).length, bad = Object.values(DONE).filter(r => !r.pass).length;
+      let txt = blocks(ABORT.head + ' · PARTIAL (' + sig + ')', DONE);
+      txt += `HUNG/ABORTED: running: ${names.join(' ') || '-'} · not started: ${left.join(' ') || '-'}\nSUMMARY (partial, aborted by ${sig}) pass ${fin} · fail ${bad} · unfinished ${names.filter(t => !DONE[t]).length + left.length}\n`;
+      fs.writeFileSync(path.join(__dirname, 'reg.txt'), txt); console.log(txt.split('\n').slice(-3).join('\n'));
+    } catch (e) { console.log('abort: could not write reg.txt: ' + e.message); }
+    process.exit(124);
+  }, 3000);
+}
+if (!DRY0) for (const g of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(g, () => abort(g));
 
 (async () => {
   const run = ++st.run;
@@ -282,6 +320,7 @@ function record(t, r, run) {
     const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 8); if (top.length) console.log('  changed by: ' + top.map(([k, n]) => `${k} ${n}`).join(', ')); }
   if (staleN > (why.stale || []).length) console.log(`  (${staleN} idle tests are 7+ days old; the oldest ${(why.stale || []).length} run now)`);
   if (DRY) { console.log('DRY: nothing run, no state written'); process.exit(0); }
+  ABORT.head = head; ABORT.planned = P.map(x => x.t);
   const res = await runAll(P.map(x => x.t));
   /* fallback: re-run each failure alone; real failures pull their idle domain in */
   const failed = Object.keys(res).filter(t => !res[t].pass), report = [];
@@ -309,14 +348,17 @@ function record(t, r, run) {
   if (full && !real.length) { st.lastFull = Date.now(); st.order = ORDER.join(' '); }
   /* tools/reg.txt in runreg.sh's format, in list order */
   const all = { ...res, ...extra };
-  let txt = head + '\n';
-  for (const t of ALL.concat(ONLY.filter(t => !ALL.includes(t)))) if (all[t]) txt += `== ${t} ==\n${all[t].out}exit=${all[t].code}\n`;
   if (flakyNow.length) report.push(`FLAKY (failed, then passed alone): ${flakyNow.join(' ')}`);
+  const hungAll = Object.keys(all).filter(t => all[t].hung);
+  if (hungAll.length) report.push(`HUNG (killed at its bound): ${hungAll.join(' ')}`);
+  let txt = blocks(head, all);
   txt += report.join('\n') + (report.length ? '\n' : '') + `SUMMARY pass ${Object.values(all).filter(r => r.pass).length} · fail ${real.length + Object.values(extra).filter(r => !r.pass).length} · flaky ${flakyNow.length} · skipped ${Math.max(0, ALL.length - Object.keys(all).length)}\nALLDONE\n`;
   fs.writeFileSync(path.join(__dirname, 'reg.txt'), txt);
   { const used = new Set(Object.values(st.tests).map(x => x.sh)); for (const k of Object.keys(st.shapeSets || {})) if (!used.has(k)) delete st.shapeSets[k]; }
   fs.writeFileSync(STATE, JSON.stringify(st, null, 1)); writeMap(MAPJ);
   console.log(report.join('\n')); console.log(txt.split('\n').slice(-3).join('\n'));
   await slotsClose();
+  /* explicit exit: a lingering handle (a browser server that would not close, an orphan's pipe, a flock holder) must never keep a finished run alive */
+  for (const x of RUNNING) killGroup(x.sl.pr, 'SIGKILL');
   process.exit(real.length || Object.values(extra).some(r => !r.pass) ? 1 : 0);
 })();

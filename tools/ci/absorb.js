@@ -18,7 +18,7 @@ const readMap=(gz,js)=>{try{if(fs.existsSync(gz))return JSON.parse(zlib.gunzipSy
 const st=readJ(STATE,{run:0,lastFull:0,tests:{}}),M=readMap(MAPGZ,MAP);M.fh=M.fh||[];M.t=M.t||{};
 const FHI=new Map(M.fh.map((x,i)=>[x,i]));const idx=x=>{let i=FHI.get(x);if(i==null){i=M.fh.length;M.fh.push(x);FHI.set(x,i)}return i};
 let n=0,shards=0,unfinished=0;const fail=new Set(),pass=new Set(),flaky=new Set();
-for(const d of fs.existsSync(dir)?fs.readdirSync(dir).sort():[]){const D=path.join(dir,d),txt=path.join(D,'reg.txt');if(!fs.existsSync(txt))continue;shards++;
+for(const d of require('./newest')(dir)){/* newest attempt of each shard only (reg-<shard>-<attempt>) */const D=path.join(dir,d),txt=path.join(D,'reg.txt');if(!fs.existsSync(txt))continue;shards++;
   const t=fs.readFileSync(txt,'utf8');if(!/ALLDONE/.test(t))unfinished++;
   const ran=[];for(const b of t.split(/^== /m).slice(1)){const name=b.split(' ==')[0].trim();ran.push(name);(/^exit=0$/m.test(b)&&!/ERRS \[[^\]]/.test(b)?pass:fail).add(name)}
   const fl=t.match(/^FLAKY[^:]*:\s*(.+)$/m);if(fl)fl[1].trim().split(/\s+/).forEach(x=>flaky.add(x));

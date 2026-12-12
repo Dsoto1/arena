@@ -149,6 +149,24 @@ the WIDTH differed, and a new renderer's canvas is already 300 wide).
 `node tools/shot_arena.js <page> <width> <out.png>`, or a short Playwright script that screenshots, then look at it. The
 visual-polish rule (CLAUDE.md §1) lists the tests every visual change must keep passing.
 
+## When a shard hangs (v1.17 follow-up, tooling only)
+
+Three shard hangs (v1.08c shard 6, v1.16 shard 1, v1.17 shard 7) left no reg.txt, so nobody knew which test stuck. The bounds now:
+- **Per test** (smartreg `limitMs`): 400 s, or 1.6 x its recorded time x max(1, J/3) + 60 s when slower; t12 / treplay101 1500 s. `REGTESTMS=<ms>`
+  replaces it (testing only). Every test runs in its OWN PROCESS GROUP (spawned detached); at the bound the group gets TERM, KILL 5 s later.
+  The test is recorded FAIL with `HUNG <name> after <s> s` in its reg.txt block (exit=124) and re-run alone once like any failure (own browser,
+  same bound; passes → FLAKY). A hung run's time is not stored as the test's speed.
+- **smartreg itself**: on SIGTERM / SIGINT / SIGHUP it kills all test groups, writes a PARTIAL reg.txt (finished blocks, `ABORTED <name>`
+  blocks, a `HUNG/ABORTED: running: … · not started: …` line, `SUMMARY (partial, …)`, no ALLDONE) and exits 124. regstate/regmap are NOT
+  written on an abort. Cause of the old non-exit: Playwright's `launchServer` installed its own SIGTERM handler (graceful browser close) that
+  swallowed the signal; smartreg now passes `handleSIG*: false`, bounds browser close/launch (15 s / 60 s) and ends with an explicit `process.exit`.
+- **CI step**: `timeout -k 60 -s TERM 1800` (exit 124 = TERM took effect, 137 = KILL was needed) prints the partial results and the `HUNG` lines;
+  upload-artifact runs `if: always()`. webkit.yml: `setsid -w timeout -k 20 -s TERM 400` per test plus a pkill of leftovers.
+- **Report/absorb**: artifacts are `reg-<shard>-<run_attempt>`; tools/ci/newest.js makes report.js and absorb.js read only the highest attempt of
+  each shard (a newest attempt with no reg.txt is still "no reg.txt" = failed; an older attempt is ignored).
+Reading a log: `HUNG <t> after N s` = that test passed its bound; `HUNG/ABORTED: running: a b` = those were running when the step's 30 min ran out
+(the likely culprits); `not started` = never reached.
+
 ## Running on WebKit (v1.16, his 2a)
 
 The open board bugs (docs/known-issues.md) are Safari-only, so the board tests in `tools/ci/webkit.txt` (tv91r, tv100p, tv100an, tv101z, tv106d,

@@ -146,6 +146,9 @@ Planned FEATURES are not here (tools/plans/vX.YY/NOTES.md, tools/plans/backlog.m
   run still ends "failure" ONLY because tools/ci/report.js counts attempt 1's artifact "reg-7-1 no reg.txt" — a report quirk after a
   re-run, not a test. Third hang of this shape → the force-kill fix is queued right after v1.17 (HANDOFF); make report.js ignore an
   attempt's artifact when a later attempt of the same shard has one.
+  FOLLOW-UPS DONE 2026-12-12 (tooling only, test-checked locally, real proof = the next CI run): smartreg kills each test's process group at its
+  bound (HUNG line), handles TERM itself (partial reg.txt, exit 124), the step uses `timeout -k 60`, report.js/absorb.js take only the newest
+  attempt per shard. See docs/testing.md "When a shard hangs".
 - 2026-11-06 · v1.16 [full] run 42228473552: shard 1 hung (tests step never ended, smartreg's 1800 s bound did not fire, job cancelled at
   40 min, log unreachable) while the other 7 shards were green (388 pass, flaky tv104a tv100an). Same shape as the v1.08c shard-6 hang
   below. One confirming re-run started 14:37 UTC. If a shard hangs again: the bound inside the step is `timeout -s TERM 1800` — a child

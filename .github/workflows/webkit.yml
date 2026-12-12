@@ -78,7 +78,11 @@ jobs:
           rc=0; pass=0; fail=0
           for t in $T; do
             l=/tmp/wk_$(basename "$t").log   # a name may be a path (tests="../ci/wkprobe")
-            s=$(date +%s); timeout -s TERM 400 node tools/tests/$t.js flavius-arena.html >"$l" 2>&1; e=$?; d=$(( $(date +%s) - s ))
+            # setsid -w: the test (and the WebKit processes it starts) form their own process group/session and the exit code still comes back;
+            # `timeout -k 20` sends KILL 20 s after TERM; the pkill lines then make sure no stuck WebKit helper outlives the test (this job runs tests one at a time)
+            s=$(date +%s); setsid -w timeout -k 20 -s TERM 400 node tools/tests/$t.js flavius-arena.html >"$l" 2>&1; e=$?
+            if [ "$e" = 124 ] || [ "$e" = 137 ]; then echo "HUNG $t: killed at its 400 s bound (exit $e)"; fi
+            pkill -KILL -f "tools/tests/$t.js" 2>/dev/null; pkill -KILL -f 'WebKitWebProcess|WPEWebProcess|MiniBrowser' 2>/dev/null; d=$(( $(date +%s) - s ))
             if [ "$e" = 0 ] && ! grep -q 'ERRS \[[^]]' "$l"; then pass=$((pass+1)); echo "== $t == PASS ${d}s"; tail -3 "$l"
             else fail=$((fail+1)); rc=1; echo "== $t == FAIL exit=$e ${d}s"; tail -40 "$l"; fi
           done
