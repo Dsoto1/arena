@@ -5,7 +5,14 @@ Keep it current every release: a fixed item moves to docs/history.md with the re
 Planned FEATURES are not here (tools/plans/vX.YY/NOTES.md, tools/plans/backlog.md); his decisions are in docs/decisions.md.
 
 ## Game — open
-- 2026-11-19 · **v1.17 RELEASE BLOCKER — tv109w fails on the MINIFIED build only** (smart run 44548722472; reproduced here; also on 0dbbe8c5,
+- 2026-12-12 · FIXED (was the v1.17 release blocker below): 413-v109wq's money ledger finds the page lines of LED109_LN's text snippets and
+  matches STACK-FRAME LINE NUMBERS against them; a minified module is one line, so every snippet in it shared a line and wages were booked
+  as "senate". tools/minbuild.js now keeps the 10 modules that hold a snippet raw (TEXT_LISTS → "text matched by LED109_LN": 17-manager
+  59-bye 87-v67 100-sica73 108-v76 149-v87fix 150-v87mgr 294-v100ludus 348-v104season 350-v104roster; page 8.74 → 8.84 MB), and tv117min
+  compares the ledger's line table between the readable and the minified page. tv109w green on the minified build. Source searched for
+  other code that reads stack traces / script text / function text: only 405/406's perf recorder (display), 00b-perf's sweeps (handled
+  11-13) and 329's build hash (same text) — no other line-number dependency.
+- 2026-11-19 · **(fixed 2026-12-12, see above) v1.17 release blocker — tv109w fails on the MINIFIED build only** (smart run 44548722472; reproduced here; also on 0dbbe8c5,
   before today's work): "wages out and purses in are booked" {senate [1183,0], patron [1100,0], wages [197,0] …} — the Manager winter-quarters
   ledger books 0. The SAME test on `sh build.sh --readable` (flavius-arena.src.html) passes (MISS []). So tools/minbuild.js breaks something
   in the ledger path (47's Ledger / 413-v109wq / the categories) — likely code matching function source text or names (like the 00b-perf

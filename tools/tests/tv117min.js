@@ -90,7 +90,9 @@ const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCo
       const mm=document.getElementById('mainMenu');const mark=ERR92.n;
       setTimeout(()=>{throw new Error('tv117min deliberate')},0);await new Promise(r=>setTimeout(r,300));
       const e=errNew92(mark).find(x=>/tv117min deliberate/.test(x.msg));
-      return {bm:window.BUILD_MIN,big,menu:!!mm&&!mm.hidden,entry:e||null,text:err92Text().split('\n')[0],
+      /* 413's money ledger: the lines of LED109_LN's snippets it found in THIS page (categories by stack line; tv109w blocker) */
+      let led=null;try{const T=led109Tab();led=[...T.lines.values()].sort().join(',')}catch(x){led='ERR '+x.message}
+      return {led,bm:window.BUILD_MIN,big,menu:!!mm&&!mm.hidden,entry:e||null,text:err92Text().split('\n')[0],
         globals:Object.getOwnPropertyNames(window).filter(k=>!/^(BUILD_MIN|__|on|webkit)/.test(k)&&!/^\d+$/.test(k)).sort()}});
     out[key]=r;
     chk(r.bm===want,key+': BUILD_MIN = '+r.bm);chk(r.menu,key+': the main menu is not up');
@@ -100,6 +102,7 @@ const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCo
     await ctx.close()}
   if(out.min&&out.src){const A=new Set(out.src.globals),B=new Set(out.min.globals);
     const gone=out.src.globals.filter(x=>!B.has(x)),neu=out.min.globals.filter(x=>!A.has(x));
+    chk(out.src.led&&out.src.led===out.min.led&&out.src.led.split(',').length>=10,'413 money ledger: the snippet lines found differ — readable ['+out.src.led+'] minified ['+out.min.led+'] (a module holding an LED109_LN snippet was minified: tools/minbuild.js TEXT_LISTS)');
     chk(!gone.length&&!neu.length,`window globals differ — only readable: ${gone.slice(0,8).join(' ')} | only minified: ${neu.slice(0,8).join(' ')}`);
     chk(out.src.globals.length>3000,'only '+out.src.globals.length+' globals seen')}
   console.log(`minified ${nMin} · raw ${nRaw} · globals ${out.min?out.min.globals.length:0}`);

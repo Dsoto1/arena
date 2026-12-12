@@ -64,6 +64,19 @@ function findEsbuild(install) {
 const LOWERED = /\bvar ([\w$]+)=\1\d+\b/;
 const HELPER = /\b__(?:template|freeze|defProp|defProps|getOwnProp\w*|hasOwnProp|propIsEnum|spreadValues|spreadProps|objRest|publicField|privateGet|privateSet|privateAdd|privateMethod|name|async|await|esm|commonJS|export|copyProps|reExport|toESM|toCommonJS|decorate\w*|using|callDispose)\b/;
 const RISKY = '([`+-/';
+/* [module index, list name] for every module that holds a snippet of a run-time text list (today: LED109_LN in 413-v109wq) */
+const TEXT_LISTS = [{ file: '413-v109wq.js', name: 'LED109_LN', begin: 'const LED109_LN=', end: '/* i18n:skip-end */' }];
+function textTargets(files, src) {
+  const out = [];
+  for (const T of TEXT_LISTS) {
+    const at = files.findIndex(f => f.endsWith('/' + T.file)); if (at < 0) { console.log('minbuild: ' + T.file + ' (text list ' + T.name + ') is not in the build'); process.exit(1); }
+    const a = src[at].indexOf(T.begin), b = src[at].indexOf(T.end, a); if (a < 0 || b < 0) { console.log('minbuild: cannot find ' + T.name + ' in ' + T.file); process.exit(1); }
+    let list; try { list = (0, eval)('(' + src[at].slice(a + T.begin.length, b).trim().replace(/;\s*$/, '') + ')'); } catch (e) { console.log('minbuild: cannot read ' + T.name + ': ' + e.message); process.exit(1); }
+    const seen = new Set();
+    for (const [snip] of list) { let hit = 0; src.forEach((s, k) => { if (k < at && s.includes(snip)) { hit++; if (!seen.has(k)) { seen.add(k); out.push([k, T.name]); } } }); if (!hit) console.log('minbuild: NOTE ' + T.name + ' snippet matches no module: ' + snip.slice(0, 50)); }
+  }
+  return out;
+}
 async function minify(es, files, src) {
   const res = await Promise.all(src.map(s => es.transform(s, OPT).then(r => ({ code: r.code.endsWith('\n') ? r.code : r.code + '\n' }), e => ({ err: String(e.message || e).split('\n').slice(0, 2).join(' ').slice(0, 160) }))));
   const why = new Array(src.length).fill('');
@@ -73,6 +86,10 @@ async function minify(es, files, src) {
     else { const h = r.code.match(HELPER); if (h && !src[i].includes(h[0])) why[i] = 'esbuild helper';
       else if (/<\/script|<!--/i.test(r.code)) why[i] = '</script or <!--'; }
   });
+  /* modules whose TEXT another module looks up at run time: 413-v109wq's money ledger finds the lines of LED109_LN's snippets in the page
+     and matches stack-frame LINE numbers against them, so each snippet must keep a line of its own = its module stays raw
+     (v1.17 blocker tv109w: on one-line modules every snippet shared a line and the ledger booked wages as "senate"). */
+  for (const [k, n] of textTargets(files, src)) why[k] = why[k] || 'text matched by ' + n;
   /* module borders: B starts with a token that can continue an expression → is A's last statement closed? Ask esbuild: A+B must print
      the same as A + ";" + B but for that one ";". If not (or unknown), A and B stay exactly as the readable page has them. */
   for (let i = 1; i < src.length; i++) {

@@ -180,3 +180,8 @@ A bug in one of these is usually in the LAST wrapper installed, so start there (
 | `mkPlayer` | 12 | 292-v100srvA | 65-stats55, 80-aitiers x2, 112-online … 183-v90ward, 225-v94armory, 292-v100srvA |
 | `onlPlayHTML` | 12 | 287-v100who | 116-onl79, 118-onl80, 127-v82onl … 252-v98onl, 264-v99fix2, 287-v100who |
 | `setupBody` | 12 | 321-v101board | 51-v49, 52-v50, 106-v75 … 300-v100pn, 310-v100daily, 321-v101board |
+
+**Modules another module reads as TEXT stay raw (2026-12-12).** 413-v109wq's money ledger locates `LED109_LN`'s snippets in the page and
+matches stack-frame line numbers, so each snippet needs a line of its own. `tools/minbuild.js` `TEXT_LISTS` reads that list from 413's
+source and keeps every module holding a snippet unminified ("text matched by LED109_LN" in the build output). A new run-time lookup of
+another module's text or lines must be added to `TEXT_LISTS`; `tv117min` compares the ledger's line table on both builds.
