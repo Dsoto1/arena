@@ -1,7 +1,7 @@
 # Flavius Rule Arena — handoff notes for Claude Code
 
 A single-file HTML/JS/Canvas adaptation of **Virgilante's board game "Flavius Rule"** (gladiators in a 13×13 isometric
-arena, Roman-themed). Current version: **v1.16a** (v1.16a shipped 2026-11-13). Owner: Virgilante. Repo dsoto1/arena.
+arena, Roman-themed). Current version: **v1.17** (v1.17 shipped 2026-12-12). Owner: Virgilante. Repo dsoto1/arena.
 
 Modes: **Play Now** (single events, festival, missio, tournament, daily/weekly challenges), **Manager mode** (run a ludus through
 12-week seasons), **Creator Studio** (designers), **Hot seat**, **Online** (AWS server in server/), lessons, Annals/Hall, Imperium.
@@ -191,7 +191,7 @@ One global script; files are concatenated in order. Later modules patch earlier 
 ## 6. Release workflow (from v1.03)
 **Branches:** work happens on the session branch (claude/…). A RELEASE is the branch `release/vX.YY` (GitHub here refuses tag pushes, so
 release branches stand in for tags) plus `main` moved to it. `flavius.sh release` deploys the NEWEST `release/v*`; `bash flavius.sh release 1.01`
-deploys that one = ROLLBACK (the server too, if its code differs). Existing: release/v1.0, release/v1.01, release/v1.02, release/v1.03, release/v1.04, release/v1.05, release/v1.06, release/v1.07, release/v1.08, release/v1.08a, release/v1.08b, release/v1.08c, release/v1.09, release/v1.09a, release/v1.09b, release/v1.09c, release/v1.10, release/v1.10a, release/v1.11, release/v1.11a, release/v1.11b, release/v1.11c, release/v1.11d, release/v1.12, release/v1.13, release/v1.14, release/v1.14a, release/v1.14b, release/v1.15, release/v1.15a, release/v1.15b, release/v1.15c, release/v1.16, release/v1.16a.
+deploys that one = ROLLBACK (the server too, if its code differs). Existing: release/v1.0, release/v1.01, release/v1.02, release/v1.03, release/v1.04, release/v1.05, release/v1.06, release/v1.07, release/v1.08, release/v1.08a, release/v1.08b, release/v1.08c, release/v1.09, release/v1.09a, release/v1.09b, release/v1.09c, release/v1.10, release/v1.10a, release/v1.11, release/v1.11a, release/v1.11b, release/v1.11c, release/v1.11d, release/v1.12, release/v1.13, release/v1.14, release/v1.14a, release/v1.14b, release/v1.15, release/v1.15a, release/v1.15b, release/v1.15c, release/v1.16, release/v1.16a, release/v1.17.
 
 1. Build the release on the work branch: version badge in `src/core/01-head.html` (`arena · vX.YY` = `GAME_VER`), a `MILESTONES` entry at the
    top of `src/meta/34-notes.js` (short), `SAVE_MIGRATIONS` if world data changed shape, translations (`sh tools/i18n/prep.sh` → one Sonnet agent
@@ -211,11 +211,6 @@ deploys that one = ROLLBACK (the server too, if its code differs). Existing: rel
   CloudFront id into any file (docs included) — write where to find it ("the stack's UserPoolId output"); flavius.sh looks them up. release.sh's idscan fails otherwise.
 
 ## 7. Version history (newest three; all: docs/history.md)
-- **v1.15c** Zoom with the wheel (tools/plans/v115c/NOTES.md, his 1a–6a; shipped 2026-11-03): 433-v115czoom — the mouse wheel (and Mac trackpad
-  pinch = ctrl+wheel) over the arena zooms like the phone pinch (CAM.z 1–2.4, ~10% a notch, centred on the active fighter); the page never
-  scrolls over the sand; always on, no setting. The #evIntro title card is not the canvas (wheel there scrolls as before). Kill switch
-  flavius_v115czoomoff; test tv115z. Full run 41623129499 green first time.
-
 - **v1.16** Behind the scenes (tools/plans/v116/NOTES.md, his answers to the 2026-11-06 improvement assessment; no game behaviour change,
   no beta; shipped 2026-11-06): CI runners pinned to ubuntu-24.04 (Playwright 1.56.1 installs no browser on ubuntu-26.04 — every run since
   2026-10-23 lived off the actions cache); `.github/workflows/webkit.yml` runs the Safari-sensitive board tests (tools/ci/webkit.txt, 8) on
@@ -232,3 +227,10 @@ deploys that one = ROLLBACK (the server too, if its code differs). Existing: rel
   (REPLACES the 12 s auto-hide); kill switch flavius_v116abootoff; test tv116b. 396: on Safari / iPad the first touch tap struck instead
   of selecting (WebKit's click after a touch says pointerType 'mouse') → the pointerdown before the click decides; found by webkit.yml
   (probe tools/ci/wkprobe.js). Full run 43426908172 green first time.
+
+- **v1.17** Lighter still (tools/plans/v117/NOTES.md, his pick B; shipped 2026-12-12): the built page is minified PER MODULE
+  (tools/minbuild.js, esbuild pinned, whitespace only; §2) — 10.63 → 8.84 MB raw, ≈2.3 MB Brotli; raw stay 29 modules with functions
+  declared in a block and the 10 whose TEXT 413's money ledger matches by stack line (`TEXT_LISTS`; the tv109w blocker: on one-line modules
+  wages were booked as "senate"); BUILD_MIN + "build: min" in bug reports; test tv117min. No inline image moved (all pixel-read). Also
+  434-v117idb: the figure cache stores ArrayBuffers (Safari private windows refused Blobs; kill switch flavius_v117idboff, test tv117idb).
+  Full run 48971445570: 448 pass after the one re-run of a hung shard (the red mark = report.js counting the stale attempt).

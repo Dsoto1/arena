@@ -452,3 +452,18 @@ One entry per release, oldest first. The newest three are also in CLAUDE.md §7.
   first tap; now `AIM106.lastPT||e.pointerType`; tv106d green on WebKit (43425609837). MILESTONES + part-160. Full run 43426908172 green
   first time. release/v1.16a = main = 4111c70.
 
+- **v1.17** Lighter still (2026-12-12; tools/plans/v117/NOTES.md; his pick B 2026-11-13 = minify + images out, then the safe split as v1.18;
+  his "Go" 2026-12-12 and "Release"): build.sh → flavius-arena.src.html (readable, gitignored) → tools/minbuild.js → flavius-arena.html
+  minified per module with esbuild 0.27.7, WHITESPACE ONLY (the syntax pass inlines top-level consts and drops functions), names and order
+  kept; flavius-arena.mods.json = module offsets for smartreg; release.sh / merge.sh / CI refuse an unminified page; `--readable` to debug;
+  `--where LINE:COL` maps a minified position to its source. Raw modules: 29 "function in a block", 10 "text matched by LED109_LN"
+  (17-manager 59-bye 87-v67 100-sica73 108-v76 149-v87fix 150-v87mgr 294-v100ludus 348-v104season 350-v104roster). THE BLOCKER (full run of
+  2026-11-13, 446/1): tv109w — 413-v109wq's ledger maps LED109_LN text snippets to page LINES and matches stack-frame line numbers; in a
+  one-line module every snippet shared a line → wages booked as "senate"; fixed 2026-12-12 by TEXT_LISTS + tv117min comparing the ledger
+  table on both builds. 00b-perf's sweep matcher folds quotes; 00c-errlog / 216 show "build: min". No inline image moved (29 WebP, all
+  pixel-read; safe set < 0.15 MB). Sizes: 10.63 → 8.84 MB raw, Brotli ≈ 2.84 → 2.3 MB; phone menu ≈ 28 → 24.4 s (measured on the 11-13
+  build). 434-v117idb (2026-11-19): 311's figure cache stores {ab,type} ArrayBuffers (WebKit refuses Blobs in IndexedDB in private
+  browsing), reads old Blob records. MILESTONES "Lighter still" + part-161. Full run 48971445570: attempt 1 server + 7 shards green,
+  shard 7 hung (TERM ignored by smartreg, cancelled at 40 min); the one re-run green; 445 pass + 3 flaky passed alone (tv115z tv90w
+  tv91a). release/v1.17 = main = 2b828dd.
+

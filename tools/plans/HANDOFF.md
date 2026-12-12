@@ -6,7 +6,13 @@ Always `git pull --no-rebase` before starting and push when stopping. One side a
 
 Last updated: 2026-11-19 evening (cloud session). START WITH "SATURDAY 2026-11-22" BELOW.
 
-## 2026-12-12 (cloud session, his "Go") — v1.17 release commit pushed, FULL RUN PENDING, then his BETA
+## v1.17 SHIPPED to release/v1.17 + main (2026-12-12, his "Release") — HE RUNS `bash flavius.sh release` in the N. VIRGINIA CloudShell
+(flavius.sh lives in the us-east-1 CloudShell home; Ohio has none). Then `bash flavius.sh status`: game v1.17, page on the wire ≈ 2.3 MB (br).
+Step 5 done (CLAUDE.md §7, history). NEXT, in order: (1) the CI shard-hang fix + report.js stale-attempt quirk (his go; tooling, Sonnet);
+(2) B below = v1.17a saves on wip/v117a-saves (lead review points first); (3) C = WebKit corpse probe (needs his go); v1.18 safe split;
+the lobby invite link.
+
+## (history) 2026-12-12 before the ship
 - The tv109w blocker is FIXED: 413's money ledger matches stack-frame LINE numbers against LED109_LN text snippets; tools/minbuild.js keeps
   the 10 modules holding a snippet raw (TEXT_LISTS), tv117min compares the ledger table on both builds (docs/known-issues.md top,
   docs/architecture.md). Page 8.84 MB raw.
