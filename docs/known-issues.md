@@ -140,6 +140,12 @@ Planned FEATURES are not here (tools/plans/vX.YY/NOTES.md, tools/plans/backlog.m
   re-measured with docs/economy.md after v1.05 ships (his E2a).
 
 ## Tests + tooling
+- 2026-12-12 · v1.17 [full] run 48971445570: attempt 1 = server + 7 shards green, shard 7 HUNG (cancelled at 40 min; log readable this
+  time: the 30-min `timeout -s TERM` fired, smartreg did not exit, two tests + headless_shell alive → no reg.txt). The one confirming
+  re-run of shard 7: green in 19 min. Final report: pass 445 · fail 0 · flaky 3 (tv115z tv90w tv91a, passed alone) = all 448 tests; the
+  run still ends "failure" ONLY because tools/ci/report.js counts attempt 1's artifact "reg-7-1 no reg.txt" — a report quirk after a
+  re-run, not a test. Third hang of this shape → the force-kill fix is queued right after v1.17 (HANDOFF); make report.js ignore an
+  attempt's artifact when a later attempt of the same shard has one.
 - 2026-11-06 · v1.16 [full] run 42228473552: shard 1 hung (tests step never ended, smartreg's 1800 s bound did not fire, job cancelled at
   40 min, log unreachable) while the other 7 shards were green (388 pass, flaky tv104a tv100an). Same shape as the v1.08c shard-6 hang
   below. One confirming re-run started 14:37 UTC. If a shard hangs again: the bound inside the step is `timeout -s TERM 1800` — a child

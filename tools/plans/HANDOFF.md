@@ -11,7 +11,7 @@ Last updated: 2026-11-19 evening (cloud session). START WITH "SATURDAY 2026-11-2
   the 10 modules holding a snippet raw (TEXT_LISTS), tv117min compares the ledger table on both builds (docs/known-issues.md top,
   docs/architecture.md). Page 8.84 MB raw.
 - v1.17 = minify per module + 434-v117idb (Safari private-window figure cache). Badge, MILESTONES "Lighter still", part-161 (7 languages),
-  `sh tools/release.sh 1.17` clean. NEXT: read the [full] run → green: he runs `bash flavius.sh beta` and plays (every byte of the script
+  `sh tools/release.sh 1.17` clean. FULL RUN 48971445570: all 448 tests pass (445 + 3 flaky passed alone) after the one re-run of hung shard 7; the run's red mark is only report.js counting the stale attempt-1 artifact (docs/known-issues.md). NEXT: he runs `bash flavius.sh beta` and plays (every byte of the script
   changed: one Play Now match, one Manager week incl. the money ledger, Studio, a phone) → on his ok push release/v1.17 + main, he runs
   `bash flavius.sh release`, then CLAUDE.md §7 + history. Red: fix first.
 - RIGHT AFTER v1.17 SHIPS (his go 2026-12-12): the CI shard-hang fix. Cause read from shard 7's log (run 48971445570 attempt 1): the step's
