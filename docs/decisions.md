@@ -949,4 +949,6 @@ Release-specific notes live in tools/plans/vX.YY/NOTES.md; parked ideas in tools
   (1a) + boot cover until ready, "Opening the arena…", no fake bar (2a 3a) + the Safari first-tap fix; shipped after his beta. BUILD SPLIT:
   his pick B — v1.17 = minify + inline images out, v1.18 = the SAFE split only (≈25% that moves without changing wrapper order) —
   REPLACES 2026-11-06 3b's "v1.17 build split core + lazy Manager/Studio/Online chunks" (112 wrapper-order swaps make the full split risky).
+- 2026-12-12 his "Go" (resume) and "add the force-kill fix after v1.17 ships": v1.17 = per-module minify (ledger text modules raw) +
+  434 figure cache, beta first; then the CI shard-hang fix (force-kill after the 30-min guard, partial results on SIGTERM) — tooling only.
 

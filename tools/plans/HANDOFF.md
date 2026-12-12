@@ -14,6 +14,11 @@ Last updated: 2026-11-19 evening (cloud session). START WITH "SATURDAY 2026-11-2
   `sh tools/release.sh 1.17` clean. NEXT: read the [full] run → green: he runs `bash flavius.sh beta` and plays (every byte of the script
   changed: one Play Now match, one Manager week incl. the money ledger, Studio, a phone) → on his ok push release/v1.17 + main, he runs
   `bash flavius.sh release`, then CLAUDE.md §7 + history. Red: fix first.
+- RIGHT AFTER v1.17 SHIPS (his go 2026-12-12): the CI shard-hang fix. Cause read from shard 7's log (run 48971445570 attempt 1): the step's
+  `timeout -s TERM 1800` fired but smartreg (node) did not exit — two tests + their headless_shell stayed alive until GitHub cancelled the
+  job at 40 min, so no reg.txt ("no log"). Third hang of this shape (v1.08c shard 6, v1.16 shard 1). Fix: regression.yml (and webkit.yml)
+  `timeout -k 60 -s TERM 1800` + treat exit 124 OR 137 as HUNG; tools/smartreg.js on SIGTERM kills its children (process group) and writes
+  the partial reg.txt + the names still running. Tooling only, Sonnet builder, no release.
 - After v1.17: B below (v1.17a saves, on wip/v117a-saves — lead review points listed there), C (WebKit corpse probe, needs his go).
 
 ## SATURDAY 2026-11-22 — where everything stands (written 2026-11-19, cloud session; his "no new work, notes for Saturday")
