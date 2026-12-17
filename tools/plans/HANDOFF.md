@@ -1,13 +1,12 @@
 # Arena handoff
 
-## Start here · 2026-12-17
+## 17 December 2026 · start here
 
-Run the fetch and queue check in [AGENTS.md](../../AGENTS.md) before resuming. Read [PROCESS](../../docs/PROCESS.md), [decisions](../../docs/decisions.md) and [v1.17a notes](v117a/NOTES.md). Integration is `claude/flavius-game-improvements-yg8qx0`. Read the shared queue directly with `git show origin/wip/astra-oversight:docs/QUEUE.md`.
+Read [AGENTS.md](../../AGENTS.md) and the [shared queue](../../docs/QUEUE.md) for current approvals and evidence. v1.17 remains live. The original three-commit plan has already been carried out on an isolated branch. Do not repeat it.
 
-- v1.17 shipped. The CI shard hang change is on integration. The November blocker and release checklist below are historical.
-- Astra completed A0 coordination and A1 saves on isolated branches. Claude lead can review [the tested commits and checks](../../docs/QUEUE.md). Pick `e886996`, `28ab1f4` and `9090dcb` in order after review. The startup reminder takes effect when A0 is adopted. The A1 branch incorporates Claude's `4f99752`. **Do not merge the older save branch separately.**
-- The WebKit corpse probe still needs the owner's go. The safe v1.18 split and lobby link remain later work. No deployment authorized by this handoff.
-- Until v21 is installed use an explicit integration branch for any authorized beta. See PROCESS for rollout.
+- [v1.17a](https://github.com/Dsoto1/arena/blob/wip/astra-v117a-integration/tools/plans/HANDOFF.md) is prepared for the owner's offline beta. Use the named branch in the queue. The full suite passed. Separate WebKit findings on zoom and parallel startup remain open. No live release approved.
+- [Infrastructure](https://github.com/Dsoto1/arena/blob/wip/astra-infrastructure/tools/plans/HANDOFF.md) stays separate. CI safeguards, helper v22, Ranked verification and recovery checks passed their scoped tests. No AWS mutations or helper installation.
+- [Creator Studio](../../docs/audits/astra/STUDIO.md) is a design recommendation. A3 and later phases require owner direction.
 
 ## Archive through 2026-12-12
 
