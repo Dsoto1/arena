@@ -20,6 +20,40 @@ STACK="${STACK:-flavius-arena}"; REGION="${REGION:-us-east-1}"
 # the sign-in domain and its DNS record (CloudFront cannot see a certificate issued seconds before).
 AUTH_DOMAIN="${AUTH_DOMAIN:-none}"; AUTH_STAGE="${AUTH_STAGE:-cert}"; ZONE=none
 case "$AUTH_STAGE" in cert|live) ;; *) echo "AUTH_STAGE is cert or live."; exit 1;; esac
+# Build the Ranked verifier before any AWS calls, even in log/off mode. Re-enabling the
+# check must never leave a Lambda that silently skips every replay ('nobundle').
+if ! command -v node >/dev/null 2>&1 || [ ! -f ../flavius-arena.html ] || [ ! -f ../tools/node/mkbundle.js ]; then
+  echo "Ranked rules need Node and one release containing flavius-arena.html, tools/node/ and server/. Use the GitHub release or upload them together." >&2
+  exit 1
+fi
+cp src/store.js src/onlcore.js verify/
+if ! node - <<'NODE'
+const fs = require('fs');
+const {bundle,buildHash} = require('../tools/node/mkbundle.js');
+const page = '../flavius-arena.html';
+const html = fs.readFileSync(page,'utf8');
+const {code} = require('../tools/node/page.js').splitPage(html);
+// build101() on the host skips short scripts. Reject a truncated page here too.
+if(code.length < 100000 || html.lastIndexOf('</script>') <= html.indexOf('\n<script>\n'))
+  throw Error('Incomplete game page');
+// The generated module embeds the game as a string. Loading it alone won't parse that script.
+const {Script} = require('vm');
+new Script(code,{filename:page});
+const build = buildHash(code);
+bundle(page,'verify');
+const rules = require('./verify/index.js').rules();
+const meta = require('./verify/rules.json');
+if(!rules || typeof rules.open !== 'function' || rules.page.code !== code || rules.build !== build ||
+   meta.build !== build || meta.bytes !== fs.statSync('verify/rules.js').size || !meta.v || meta.v === '?' || rules.v !== meta.v)
+  throw Error('Ranked package does not match the built page');
+if(fs.existsSync('../version.json') && require('../version.json').v !== meta.v)
+  throw Error('Game page and version.json disagree');
+console.log('Ranked rules v'+meta.v+' for build '+build+' ready');
+NODE
+then
+  echo "Ranked rules failed to build or load. Check that the page, tools/node/ and server/ all come from the same release." >&2
+  exit 1
+fi
 if [ "$AUTH_DOMAIN" != none ]; then PARENT="${AUTH_DOMAIN#*.}"; ZONE=$(aws route53 list-hosted-zones-by-name --dns-name "$PARENT" --query "HostedZones[?Name=='$PARENT.'].Id | [0]" --output text 2>/dev/null | sed 's#/hostedzone/##'); case "$ZONE" in Z*) echo "Sign-in address: https://$AUTH_DOMAIN (Route 53 zone $ZONE)";; *) echo "No Route 53 zone for $PARENT — keeping the amazoncognito.com sign-in address."; AUTH_DOMAIN=none; ZONE=none;; esac; fi
 # online testers: TESTERS='a@gmail.com,b@gmail.com' sets the list, TESTERS=none clears it; left out, the stack keeps the list it has
 TP=""; if [ -n "${TESTERS+x}" ]; then TP="Testers=$(printf '%s' "$TESTERS" | tr -d '\r\n\t ')"; fi
@@ -36,28 +70,28 @@ else UNRES=$(aws lambda get-account-settings --region "$REGION" --query AccountL
   else VR="VerifyReserve=0"; echo "Note: this account's Lambda limit leaves $UNRES unreserved (AWS keeps 100) — the verifier runs without its own 3 for now (it still works; flavius.sh has asked AWS for a higher limit)."; fi; fi
 ACCT=$(aws sts get-caller-identity --query Account --output text)
 BUCKET="flavius-arena-code-$ACCT-$REGION"
-# a first deploy that failed leaves the stack in ROLLBACK_COMPLETE, which cannot be updated: clear it first
-ST=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query "Stacks[0].StackStatus" --output text 2>/dev/null || true)
-# v1.14 fix: a deploy still running → wait; an update whose ROLLBACK failed (UPDATE_ROLLBACK_FAILED, e.g. a resource that reads something deleted
-# by hand) cannot be updated → finish the rollback, skipping the resources that failed, then deploy
-stwait(){ while :; do ST=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query "Stacks[0].StackStatus" --output text 2>/dev/null || true)
-  case "$ST" in *_IN_PROGRESS) echo "The stack is busy ($ST) — waiting…"; sleep 20;; *) return 0;; esac; done; }
-stwait
-if [ "$ST" = "UPDATE_ROLLBACK_FAILED" ]; then
-  SKIP=$(aws cloudformation describe-stack-resources --region "$REGION" --stack-name "$STACK" --query "StackResources[?ResourceStatus=='UPDATE_FAILED'].LogicalResourceId" --output text)
-  echo "The last update could not be undone (UPDATE_ROLLBACK_FAILED). Finishing the rollback, skipping: ${SKIP:-nothing}"
-  if [ -n "$SKIP" ] && [ "$SKIP" != None ]; then aws cloudformation continue-update-rollback --region "$REGION" --stack-name "$STACK" --resources-to-skip $SKIP
-  else aws cloudformation continue-update-rollback --region "$REGION" --stack-name "$STACK"; fi
-  stwait; echo "Stack now: $ST"; [ "$ST" = "UPDATE_ROLLBACK_COMPLETE" ] || { echo "The rollback did not finish ($ST). Send Claude this line."; exit 1; }
-fi
-if [ "$ST" = "ROLLBACK_COMPLETE" ]; then echo "Clearing the failed first attempt…"; aws cloudformation delete-stack --region "$REGION" --stack-name "$STACK"; aws cloudformation wait stack-delete-complete --region "$REGION" --stack-name "$STACK"; ST=""; fi
+# Never infer a first deploy from an unreadable stack. A failed rollback
+# may involve retained or shared resources. Inspect it before retrying.
+waits=0
+while :; do
+  if ! ST=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query "Stacks[0].StackStatus" --output text 2>&1); then
+    case "$ST" in
+      *"(ValidationError)"*"Stack with id $STACK does not exist"*) ST=""; break ;;
+      *) echo "Cannot verify stack status. Check access and region before retrying." >&2; exit 1 ;;
+    esac
+  fi
+  case "$ST" in
+    CREATE_COMPLETE|UPDATE_COMPLETE|UPDATE_ROLLBACK_COMPLETE|IMPORT_COMPLETE|IMPORT_ROLLBACK_COMPLETE) break ;;
+    DELETE_IN_PROGRESS) echo "Stack deletion in progress. Stopping deployment." >&2; exit 1 ;;
+    *_IN_PROGRESS)
+      [ "$waits" -lt 90 ] || { echo "Stack still busy after 30 minutes. Check status before retrying." >&2; exit 1; }
+      echo "The stack is busy ($ST). Waiting..."
+      sleep 20
+      waits=$((waits+1)) ;;
+    *) echo "Unsafe stack state ($ST). Inspect the failed resources before retrying. See docs/recovery.md." >&2; exit 1 ;;
+  esac
+done
 aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null || aws s3 mb "s3://$BUCKET" --region "$REGION"
-# v1.01 wave 2: the Ranked verifier's package (Code ./verify): the rules of THIS build (tools/node/mkbundle.js → verify/rules.js, ~9 MB, needs node)
-# + the store / shared rules it reads. From a GitHub release (flavius.sh) the page and tools/node sit beside server/; a server-only zip has
-# neither → the verifier deploys without rules and skips every match ('nobundle') until a release brings them.
-if [ -f ../flavius-arena.html ] && [ -f ../tools/node/mkbundle.js ] && command -v node >/dev/null 2>&1; then node ../tools/node/mkbundle.js ../flavius-arena.html --out verify || { echo "Building the verifier's rules failed."; exit 1; }
-else echo "No page / tools/node here (or no node): the Ranked verifier deploys without rules (it skips every match until a release brings them)."; rm -f verify/rules.js verify/rules.json; fi
-cp src/store.js src/onlcore.js verify/
 aws cloudformation package --region "$REGION" --template-file template.yaml --s3-bucket "$BUCKET" --output-template-file packaged.yaml
 # the Google secret: only sent when given; otherwise an existing stack keeps the one it already holds (CloudFormation keeps a
 # parameter that is not overridden), so updates need no secret. A first deploy (no stack yet) still needs it.

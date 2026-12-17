@@ -12,7 +12,8 @@ const {splitPage}=require('./page.js');
 const ROOT=path.resolve(__dirname,'..','..');
 const buildHash=code=>crypto.createHash('sha256').update(code).digest('hex').slice(0,12);
 function bundle(pageFile,outDir){const html=fs.readFileSync(pageFile,'utf8');const {markup,code}=splitPage(html);
-  const v=(markup.match(/arena · v([0-9.]+)/)||code.match(/arena · v([0-9.]+)/)||[])[1]||'?';const build=buildHash(code);
+  const badge=/arena · v(\d+(?:\.\d+)*[a-z]?)\b/;
+  const v=(markup.match(badge)||code.match(badge)||[])[1]||'?';const build=buildHash(code);
   /* the markup the rules need: every element (ids, data-*); styles, fonts and the language loader are dropped */
   const mk=markup.replace(/<style\b[\s\S]*?<\/style>/gi,'').replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,'');
   const src=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
