@@ -1,13 +1,30 @@
 # Arena handoff
 
-## Start here · 2026-12-17
+## 17 December 2026 · v1.17a candidate
 
-Run the fetch and queue check in [AGENTS.md](../../AGENTS.md) before resuming. Read [PROCESS](../../docs/PROCESS.md), [decisions](../../docs/decisions.md) and [v1.17a notes](v117a/NOTES.md). Integration is `claude/flavius-game-improvements-yg8qx0`. Read the shared queue directly with `git show origin/wip/astra-oversight:docs/QUEUE.md`.
+Start with [AGENTS.md](../../AGENTS.md) and the [authoritative queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). The owner approved A1.5 and A2. Astra is handling integration while Claude is idle. v1.17 remains the last release. No beta, live site, server or AWS resources were changed by this work.
 
-- v1.17 shipped. The CI shard hang change is on integration. The November blocker and release checklist below are historical.
-- Astra has approval for A0 coordination and A1 saves on isolated branches. Review the queue for exact commits, evidence and outstanding gates. The A1 branch incorporates Claude's `4f99752`. **Do not merge the older save branch separately.**
-- The WebKit corpse probe still needs the owner's go. The safe v1.18 split and lobby link remain later work. No deployment authorized by this handoff.
-- Until v21 is installed use an explicit integration branch for any authorized beta. See PROCESS for rollout.
+The candidate is [e6ae54f](https://github.com/Dsoto1/arena/commit/e6ae54f) on `wip/astra-v117a-integration`. Starting from Claude's `1ac9574`, A0 became `5ac597c 3606f06`, A1 became `3e9620b` and the release prep is `e6ae54f`. `f4c11a1` only corrects fractional phase IDs in the Claude startup hint. Do not merge the old work branches, duplicate Claude's original save draft or carry a topic baton into integration.
+
+### Verification
+
+- [Full regression](https://github.com/Dsoto1/arena/actions/runs/50099199203) · All 449 Chromium-suite tests passed on the first attempt, plus the server job. Rechecked all eight exact artifact sets against the planned test matrix with the A2 reporter. In a disposable copy the A2 history writer accepted all 449 records. No state changes were pushed to Claude integration.
+- Minified release build and static checks passed. SHA-256 of the page is `cc9bf43443527b649120698fa28713a001f015c2a5db214d16141c0ee02a5242`. Badge, version file, What's New, site box, screenshot and 35 part-163 translations are ready. Existing translation debt remains under the project ceilings. Standalone scripts passed syntax checks and the embedded menu, logo and card opened over localhost with no missing assets.
+- On Chromium and Playwright WebKit, all 64 save checks passed. An actual v1.17 career, Studio character and two-seat match survived an in-place upgrade and a fresh-profile backup restore on both engines. The original treasury balance and resumed event matched. The older local Chromium tests that hit this machine's block on file URLs passed with a localhost transport. No physical iPhone test.
+- [Hosted WebKit over HTTP](https://github.com/Dsoto1/arena/actions/runs/50099206843) passed 8/11, including save safety and the Private-window IndexedDB test. `tv106d` measured 33 ms vs 31 ms. Its [isolated repeat](https://github.com/Dsoto1/arena/actions/runs/50107722247) passed at 12 ms vs 12 ms. Locally both versions hit the 30 s navigation limit. With extra navigation time in a disposable diagnostic both passed the original hover criteria.
+- `tv101z` lost a WebKit page on the runner. Locally it reported extra repaints and slow zoom with pre-baking. `tv116b` timed out during simultaneous startup. The same parallel failure reproduced locally on the released v1.17 page. All five languages passed in a separate serial diagnostic on v1.17a. Both tests were already red on [main](https://github.com/Dsoto1/arena/actions/runs/49424646466). Keep the official gates intact. Isolate the WebKit page exit, cache state and multi-context startup load in A3 after approval.
+
+### Owner beta
+
+Use the explicit branch in CloudShell once checks and owner approval permit. A bare beta still points elsewhere.
+
+```sh
+bash flavius.sh beta wip/astra-v117a-integration
+```
+
+Verify the fetched branch and v1.17a badge. The beta has separate browser storage and no Online sign-in. In a disposable profile use [the save checklist](v117a/NOTES.md), including physical iPhone export, refresh, recovery and damaged-file refusal. Keep the owner's original backup. Await owner play and explicit release approval before touching main or release branches.
+
+The [A2 handoff](https://github.com/Dsoto1/arena/blob/wip/astra-infrastructure/tools/plans/HANDOFF.md) covers the separate infrastructure branch. The beta candidate carries helper v21. v22 has been tested separately. Confirm the installed helper when rolling it out. The [Studio study](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/astra/STUDIO.md) is a proposal only.
 
 ## Archive through 2026-12-12
 
