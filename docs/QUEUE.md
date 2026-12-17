@@ -2,14 +2,16 @@
 
 The copy on `origin/wip/astra-oversight` is authoritative. Read [PROCESS](PROCESS.md) before claiming work. Timestamps use UTC. See [roadmap](../tools/plans/ROADMAP.md) for direction and [handoff](../tools/plans/HANDOFF.md) for the last session.
 
-## 17 December 2026 · ready for Claude review
+## 17 December 2026 · Astra leads the 1.17a candidate
 
 | ID | Status | Owner | Branch | Scope and next check |
 | --- | --- | --- | --- | --- |
 | A0 | Tested | Astra | wip/astra-oversight | Review e886996 and 28ab1f4. Verify installed helper at next approved beta. |
 | A1 | Tested | Astra | wip/astra-v117a-saves | Review 9090dcb for v1.17a F1, F2, F3 and F5. Keep wip/v117a-saves as the original draft. |
+| A1.5 | Claimed | Astra | wip/astra-v117a-integration | Base 1ac9574 + A0/A1. Badge, notes, languages, generated game and site assets. Full regression, saved games, WebKit and owner beta preparation. |
+| A2 | Claimed | Astra | wip/astra-infrastructure | Base 1ac9574 + A0. tools/ci, workflows, deployment scripts and recovery checks. Offline tests first. |
 
-Both branches start at Claude integration `1ac9574`. No open Astra claims. Claude lead has the next review. Integration, beta and release are pending.
+Owner approved both phases. One Astra lead coordinates builders. Please leave the work branches and Claude integration untouched until handoff. No deployment approved.
 
 ## Claude lead · start here
 
@@ -35,16 +37,4 @@ git show origin/wip/astra-oversight:docs/PROCESS.md
 
 ## Handoff
 
-After fetching, check the current queue and integration baton. On the lead's clean, up-to-date integration branch, review these commits before applying them in order. Leave the queue and work branch baton commits on their own branches.
-
-```sh
-git cherry-pick -x e886996 28ab1f4 9090dcb
-BUILD_REQUIRE_MIN=1 sh build.sh
-node tools/smartreg.js --dry
-```
-
-At this base the smart plan selects all 449 tests because Store is widely used. Confirm the combined GitHub run actually starts. Preserve the full regression gate for release and the owner's beta sign-off. Include Safari and a real standalone build. Only the owner authorizes a release. The installed CloudShell helper may still be v20. Avoid bare beta and update until v21 is installed. At the next authorized beta after integration use `bash flavius.sh beta claude/flavius-game-improvements-yg8qx0`.
-
-## Later
-
-A2 CI and deploy verification, A3 WebKit investigation, A4 safe split, A5 first match and access, A6 Manager guidance, A7 Studio drafts and A8 multiplayer reliability remain outside this assignment. See [findings](audits/astra/FINDINGS.md). Existing release decisions stand.
+The prior three-pick plan is superseded. Astra is assembling one release candidate with the save fixes. Infrastructure will stay separate. Await exact hashes and checks here. A3 through A8 are still proposals.
