@@ -450,8 +450,9 @@ Code: `server/verify/` (`index.js` = the Lambda, `verify.js` = the replay + comp
 - **Deploy.** `server/deploy.sh` builds the bundle before `cloudformation package`: `node ../tools/node/mkbundle.js ../flavius-arena.html --out verify`
   (+ copies `src/store.js` and `src/onlcore.js` into `verify/`; all four are git-ignored) — the verify function's code asset is `./verify` only, the
   arena Lambda's stays `./src`. `flavius.sh` (cmd_gitrelease) now also fetches `tools/node`, and its server hash includes the page and `tools/node`:
-  **every release that changes the game redeploys the stack**, so the verifier always holds the build the players run. A server-only zip (no page
-  beside it) deploys the verifier without rules: every match `nobundle` until a release brings them.
+  **every release that changes the game redeploys the stack**, so the verifier always holds the build the players run. Use the [complete fallback package](../server/README.md) when GitHub is unavailable.
+  Deploying a server without its matching page and Node bundler now stops before packaging. The helper stages each ZIP
+  in a fresh directory so an old page cannot mask a missing file. See [recovery](recovery.md) for an interrupted release.
 - **Kill switch / rollback.** `VERIFY_MODE=off sh deploy.sh …` (stack parameter `VerifyMode`, kept across deploys; `log` turns it back on; v1.12:
   the parameter is `RankedCheck`, default enforce) — the
   arena then never calls the verifier. The budget switch closes and reopens the verifier with the arena. Removing it entirely = an older
@@ -540,7 +541,10 @@ table), `index.js` (`H.internal`, `WS_ENDPOINT`), `server/verify/verify.js` (`op
   ~/.flavius.conf still had LOGIN_DOMAIN/LOGIN_STAGE=live from the retired `login`, so the stack kept CustomAuthPoolDomain + AuthAlias for
   login.flaviusrule.com, whose Cognito domain was deleted by hand on 2026-10-27. Fix (FSH_VER 13): server_dir always deploys AUTH_DOMAIN=none
   (the stack drops AuthCert + AuthAlias; the Retained CustomAuthPoolDomain is only forgotten) and drops the LOGIN_* keys from the conf;
-  deploy.sh waits out a busy stack and finishes an UPDATE_ROLLBACK_FAILED rollback (skipping the UPDATE_FAILED resources) before deploying.
+  the v1.14 deploy script also skipped failed resources during rollback.
+- **A2 deployment guard** supersedes automatic skipping and deletion. The current script waits up to 30 minutes for a busy update,
+  stops on an unreadable or failed stack, and recognizes a first deployment only from CloudFormation's missing-stack response.
+  Inspect the affected resources and [recovery procedure](recovery.md) before any manual repair.
 
 ## v1.14a ids, audit, switch logs (2026-10-28)
 - flavius.sh holds no AWS ids: `dist_id` (the distribution with the flaviusrule.com alias), `pool_id` (stack output UserPoolId), `google_id`

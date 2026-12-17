@@ -22,7 +22,7 @@ The game page talks to it; the shared rules (`src/onlcore.js`) are the same file
 3. Keep the **Client ID** and **Client secret** for the deploy (never paste them into a chat).
 
 ## Deploy (AWS CloudShell, in the region you want — us-east-1 is cheapest and simplest)
-1. Upload `server/` as a zip (CloudShell → Actions → Upload file), then `unzip flavius-server.zip && cd server`.
+1. Prefer the [release helper](../tools/deploy/flavius.sh) for updates. For an offline package, zip `server/`, `tools/node/`, `flavius-arena.html` and `version.json` **from the same build** at the root of the archive. Omit credentials, dependencies and generated rules. The current deploy script builds and checks Ranked replay rules with Node before contacting AWS. Unpack into a fresh directory, then enter its `server/` directory.
 2. First deploy:
    ```
    GOOGLE_ID='your-client-id' GOOGLE_SECRET='your-client-secret' sh deploy.sh you@example.com
