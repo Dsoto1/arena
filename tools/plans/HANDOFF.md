@@ -1,13 +1,17 @@
 # Arena handoff
 
-## Start here · 2026-12-17
+## 17 December 2026 · A2 deployment and CI safeguards
 
-Run the fetch and queue check in [AGENTS.md](../../AGENTS.md) before resuming. Read [PROCESS](../../docs/PROCESS.md), [decisions](../../docs/decisions.md) and [v1.17a notes](v117a/NOTES.md). Integration is `claude/flavius-game-improvements-yg8qx0`. Read the shared queue directly with `git show origin/wip/astra-oversight:docs/QUEUE.md`.
+Read [AGENTS.md](../../AGENTS.md) and the [current queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). This branch starts from Claude's `1ac9574` plus coordination `5ac597c` and `3606f06`. Keep v1.17a save work on `wip/astra-v117a-integration`. No AWS, CloudShell, production or release-branch changes.
 
-- v1.17 shipped. The CI shard hang change is on integration. The November blocker and release checklist below are historical.
-- Astra has approval for A0 coordination and A1 saves on isolated branches. Review the queue for exact commits, evidence and outstanding gates. The A1 branch incorporates Claude's `4f99752`. **Do not merge the older save branch separately.**
-- The WebKit corpse probe still needs the owner's go. The safe v1.18 split and lobby link remain later work. No deployment authorized by this handoff.
-- Until v21 is installed use an explicit integration branch for any authorized beta. See PROCESS for rollout.
+- `4f5b6cb` checks the expected matrix, repetitions, completed logs and job results. It prevents incomplete or stale commits from advancing full history. Eight local tests passed. Replaying the actual [prior smart run](https://github.com/Dsoto1/arena/actions/runs/49026154609) gave 94 passes and four passes on retry. Removing shard 4 made the report fail. Absorb accepted the original 98 records in a disposable fixture limited to that test list.
+- `86bb4b3` checks the Ranked rules package before AWS calls, keeps suffixes such as 1.17a and stops automatic stack deletion or resource skipping on failed rollbacks. See [recovery](../../docs/recovery.md) for ZIP contents and when to stop. Live backups, restoration time and AWS permissions remain unverified.
+- `21c683b` adds helper v22, failure propagation, clean ZIP staging, explicit Git rollback selection, beta page and manifest verification and the offline workflow. [GitHub deploy-scripts](https://github.com/Dsoto1/arena/actions/runs/50101130938) passed. The [two-pass named CI run](https://github.com/Dsoto1/arena/actions/runs/50101185938) passed, including the actual reporter (`tv117min` 2/2). The history push job only runs after a full pass on a Claude branch.
+- `5afc4c1` adds fractional IDs to the Claude queue reminder. Also on the candidate as `f4c11a1`. Pick once.
+
+Local verification included ShellCheck at error level, the branch and status mocks, the isolated data rehearsal, identifier scan, minified build and server package. A detached rehearsal on the v1.17a candidate produced an identical page (SHA-256 prefix `cc9bf4344352`), passed the server suite and replayed 67 turns on build `c8a83df6b318` to `h1392496967`.
+
+Only after owner approval to promote, apply `4f5b6cb 86bb4b3 21c683b` in order on top of the candidate changes, preserving the lead's BATON and handoff. Retest the resulting revision and verify the installed helper separately. A bare beta still targets Claude integration. No public deployment is authorized.
 
 ## Archive through 2026-12-12
 
