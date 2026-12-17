@@ -1,11 +1,21 @@
 # Flavius Rule Arena — Approved Improvement Roadmap
 
-**Status:** OWNER APPROVED DIRECTION  
-**Approval date:** 2026-10-21  
-**Project baseline:** Flavius Rule Arena v1.08b  
-**Source:** `Flavius Rule Arena — Improvement Assessment Brief` + `FLAVIUS_IMPROVEMENT_REVIEW.md`
+The owner approved Q1–Q9 on 2026-10-21 against v1.08b. The original assessment and `FLAVIUS_IMPROVEMENT_REVIEW.md` informed that direction. The [decision log](../../docs/decisions.md) records subsequent changes.
 
-> This document is the active improvement roadmap produced after owner review of the assessment. It supersedes the earlier draft `FLAVIUS_ROADMAP.md` as a planning authority. Existing repository decisions remain authoritative unless a change below is explicitly verified against the repo, approved, and the prior decision is marked `REPLACED` according to project process.
+**Current work** lives in the [Arena queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) on `origin/wip/astra-oversight`. Read the [Astra review](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/astra/MASTER.md) for evidence and acceptance checks. The proposed version numbers in §3 are historical.
+
+## Release history through v1.17
+
+| Original proposal | What shipped or changed |
+|---|---|
+| v1.08c stability and tooling | Shipped with state-based waits, seeded tests, tooling changes and a [render cache inventory](../../docs/render-caches.md). |
+| v1.09 Winter Quarters | Shipped over v1.09–v1.09c, including the Winter Classic and Saturnalia finale. |
+| v1.10 arena foundation | Auto quality and manual options shipped. v1.10a covered chariots and stands. The owner dropped the WebGL replacement after the Safari trial. The cache redesign remained undone. |
+| v1.11 tactical UX and v1.12 first hour | v1.11–v1.11d covered Safari, the Amphitheatre, settings and rendering. v1.12 changed trades and income. Revisit clarity against the [existing first match and Manager guide](../../src/lessons/308-v100first.js). |
+| v1.13 Living Ludus and v1.14 sharing | v1.13 introduced server verification of Ranked results. v1.14–v1.14b covered figures and deployment. Preserve Q6–Q9 as design guidance. Sharing still depends on versioned, validated definitions. |
+| Subsequent releases | v1.15–v1.15c revised Settings, small-house balance and zoom. v1.16–v1.16a improved testing, page delivery and Safari input. v1.17 shipped per-module minification and a WebKit figure cache fix. |
+
+See [release history](../../docs/history.md), [the v1.17 build decision](v117/NOTES.md) and [the separate v1.17a save scope](v117a/NOTES.md). The safe split was deferred to v1.18 planning. Keep the single-file download and preserve wrapper order.
 
 ---
 
@@ -49,7 +59,7 @@ These rules remain mandatory throughout the roadmap:
 
 ---
 
-# 3. Release Roadmap
+# 3. Original release proposals (October 2026)
 
 ## v1.08c — Stability & Tooling
 
@@ -424,32 +434,9 @@ For each release, before code changes:
 
 ---
 
-# 7. Immediate Assignment for the Coding Agent
+# 7. Planning handoff
 
-The next active planning target is **v1.08c — Stability & Tooling**.
-
-### Do now
-
-Inspect the repo and prepare the v1.08c `NOTES.md` plan covering:
-
-1. named CI timing/flaky-test causes and proposed semantic-wait replacements
-2. i18n prep false wrapping
-3. `smartreg --dry`
-4. `testslot.sh` hangs
-5. future letter-version update parsing
-6. art/bake reproducibility investigation
-7. current render/cache dependency map and recommended invalidation owner/model
-8. baseline performance/memory measurements and how they will be collected
-
-For each item, identify evidence, module ownership, overlap/replacement, effort, risk, tests and whether it is a FIX or architecture/tooling work.
-
-### Do not do yet
-
-- Do not implement v1.08c until the owner approves the release notes/plan.
-- Do not begin v1.09–v1.14 implementation.
-- Do not refactor wrapper chains unrelated to the v1.08c investigation.
-- Do not change gameplay rules or balance.
-- Do not re-bake figures as part of this release.
+The October assignment to plan v1.08c closed with that release. Start from the [current queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md), [handoff](HANDOFF.md) and [process](../../docs/PROCESS.md). Use §3 to recover design intent when reviewing a specific change.
 
 ---
 

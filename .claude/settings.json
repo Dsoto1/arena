@@ -1,6 +1,7 @@
 {
   "hooks": {
     "SessionStart": [
+      { "matcher": "startup|resume|clear|compact", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/ci/agent-context.js\"", "timeout": 5 }] },
       { "matcher": "startup|resume", "hooks": [{ "type": "command", "command": "NODE_USE_ENV_PROXY=1 node \"$CLAUDE_PROJECT_DIR/.control-center/hooks/cc-hook.mjs\" start", "timeout": 10 }] }
     ],
     "Stop": [
