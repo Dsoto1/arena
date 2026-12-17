@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A7-model · 2026-12-17 · owner review
+
+The owner approved a single fighter comparison and asked for a different name. Aulus carries Vesper and Sol. [Reproduce the study](poser/aulus/README.md) on `wip/astra-aulus` at d3e2b88. This is tooling only on 3606f06 (Claude integration 1ac9574 plus A0). Leave this study separate from v1.17a and A2. No merge or release requested. Read the authoritative queue on `origin/wip/astra-oversight` for all other work.
+
+- The test page loads the actual rig and gear. The comparison swaps the active idle frame in a paused match. Both mounts, ankles, wrist angles and all eight 176 × 286 cells passed. Half width 87 of 99.8 px, bottom extent 40.2 of 49.9 px, scale 1. All four pairs at 1440 and 390 px, 1× and 2.4×, had identical anchors and zero changed pixels outside the test area. The review worked at both widths in Chromium.
+- Minified build and syntax passed with an unchanged game. Smart dry run, selector search and offline deploy-branches test completed. tv91r and tv106d passed. Chromium denied file URLs for tv93k, tv100g and tv92p. All three passed over local HTTP. No full release run, physical-device performance claim or hosted CI on this tools branch.
+- This hero costs 191,887 triangles in the test scene. A 2× sheet took 4.85 s here. Precompute and cache artwork. Do not ship the high-detail generator on every player's device without profiling. Only one stance is fitted, with visible stiffness at the joints. No production custom-weapon resolution fix. Owner review comes before testing the lunge and block, lowering cost, extending the art to other fighters or changing the game.
+
 ## Start here · 2026-12-17
 
 Run the fetch and queue check in [AGENTS.md](../../AGENTS.md) before resuming. Read [PROCESS](../../docs/PROCESS.md), [decisions](../../docs/decisions.md) and [v1.17a notes](v117a/NOTES.md). Integration is `claude/flavius-game-improvements-yg8qx0`. Read the shared queue directly with `git show origin/wip/astra-oversight:docs/QUEUE.md`.
