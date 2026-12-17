@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulus · Flavius Rule</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f0c477;--cream:#ffeac7;--dim:#c0b49d;--line:#aa885266;--paper:#102725}
+body{margin:0;font:16px/1.4 Georgia,serif;color:var(--cream);background:#091b1b}
+main{max-width:1180px;margin:auto;padding:22px 30px 34px}
+header,nav,.buttons,.row,.turn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+header,.row{justify-content:space-between;gap:14px}
+.small,button,a{font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:13px;color:var(--gold);letter-spacing:.22em;font-size:19px}
+.brand svg{width:36px;fill:currentColor}
+a{color:var(--gold);text-underline-offset:4px}
+nav{margin:18px 0 10px;gap:24px;border-block:1px solid var(--line)}
+button{color:var(--dim);background:none;border:none;padding:12px;cursor:pointer;min-height:44px}
+button:hover,button:focus-visible{color:white;background:#ffffff10}
+button[aria-pressed=true]{color:var(--gold);box-shadow:0 2px currentColor}
+[hidden]{display:none!important}
+.stage{display:flex;justify-content:center;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+figure{margin:0;width:50%;text-align:center}
+.stage figure{position:relative;isolation:isolate}
+.stage figure:before{content:"";position:absolute;z-index:-2;inset:6% 6% 9%;border:1px solid #e9c37a3d;border-bottom:0;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 48% 52%,#576258 0%,#263c35 52%,transparent 73%);mask-image:linear-gradient(black 60%,transparent)}
+.stage figure:after{content:"";position:absolute;z-index:-1;top:82%;left:15%;width:73%;height:11%;background:radial-gradient(ellipse,#010b09de 18%,transparent 70%)}
+.stage img{display:block;width:100%;margin:0 auto;object-fit:contain;height:clamp(250px,56vh,615px);pointer-events:none}
+.stage.solo figure{width:100%;max-width:730px}
+.stage.solo img{height:clamp(350px,66vh,781px)}
+.stage.solo figure:first-child{display:none}
+figcaption{font-size:clamp(20px,2.3vw,31px);color:var(--cream);line-height:1.15}
+figcaption span{display:block;color:var(--gold);margin-top:6px}
+.turn{margin:18px auto;gap:4px}
+.turn button{color:var(--gold);padding:0 9px;font-size:24px;min-width:40px}
+.turn button[data-i]{min-width:0;width:29px;padding:0}
+.turn button[data-i]:before{content:"";display:inline-block;width:8px;height:8px;background:transparent;transform:rotate(45deg);border:1px solid var(--gold);vertical-align:middle}
+.turn button[data-i][aria-pressed=true]{box-shadow:none}
+.turn button[data-i][aria-pressed=true]:before{background:currentColor}
+#degree{min-width:55px;text-align:center;color:var(--gold)}
+p{font-size:17px;margin:0;line-height:1.55}
+.notes{display:grid;grid-template-columns:auto 1fr;gap:25px;align-items:baseline;padding:18px 0 0;border-top:1px solid var(--line);color:var(--dim)}
+.notes .small{color:var(--gold)}
+.row{margin:14px 0}
+#board{text-align:center}
+#board img{display:block;margin:0 auto 15px;max-width:100%;border:1px solid var(--line);height:auto;cursor:pointer}
+#board .small{margin-bottom:15px;color:var(--gold)}
+#sheet{width:100%;display:block;margin:12px auto 20px}
+.buttons{gap:4px}
+.buttons button[aria-pressed=true]{background:#debe7626;box-shadow:none;outline:1px solid var(--line)}
+#sheetWrap{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+#sheetWrap p,.sub{font:14px/1.6 system-ui,sans-serif;color:var(--dim)}
+@media(max-width:700px){
+main{padding:15px 12px 24px}
+.brand{letter-spacing:.14em;font-size:15px;gap:8px}
+.brand svg{width:24px}
+.small,button,a{font-size:10px;letter-spacing:.07em}
+nav{gap:11px;margin:14px 0 6px}
+button{padding:8px}
+.stage img{height:auto}
+.stage figure:before{inset:5% 1% 18%}
+.stage figure:after{top:70%;width:86%;left:7%}
+.stage.solo img{height:auto}
+.stage.solo figure:after{top:77%}
+.turn{gap:0;margin:11px 0}
+.turn button[data-i]{width:24px}
+#degree{min-width:39px}
+.notes{grid-template-columns:1fr;gap:6px;padding-top:13px}
+p{font-size:16px}
+.row{justify-content:center;gap:8px}
+#sheetWrap{margin-top:15px;padding-top:10px}
+#sheet{margin:9px auto 12px}
+}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="-20 -20 40 40" aria-hidden="true"><defs><path id="ray" d="M-2 -10L0 -19L2 -10Z M-1 -10L0 -14L1 -10Z"/></defs><g id="sun"></g><circle r="9"/><circle r="6.5" stroke="#09211c" fill="none"/></svg>FLAVIUS RULE</div><a href="index.html" download="Aulus.html">Save offline ↓</a></header>
+<nav aria-label="View">
+<button data-view="pair" aria-pressed="true">Compare</button>
+<button data-view="solo" aria-pressed="false">Inspect Aulus</button>
+<button data-view="arena" aria-pressed="false">On the board</button>
+</nav>
+<section id="studio">
+<div class="stage" id="stage">
+<figure><img id="soldier" alt="Current Soldier in Studio"><figcaption>Soldier<span class="small">Current model</span></figcaption></figure>
+<figure><img id="aulus" alt="Aulus in a red mantle with Vesper and the sun shield"><figcaption>Aulus<span class="small">Vesper &amp; Sol</span></figcaption></figure>
+</div>
+<div class="turn" aria-label="Fighter rotation">
+<button id="back" aria-label="Rotate left">‹</button><div id="dots"></div><button id="next" aria-label="Rotate right">›</button>
+<span class="small" id="degree" aria-live="polite"></span>
+</div>
+<div class="notes"><span class="small">The Studio rig</span><p>Both figures use Arena’s skeleton at the same scale. Aulus has a new stance, face, cloak, equipment and lighting. Drag to rotate or use the arrow keys.</p></div>
+</section>
+<section id="arena" hidden>
+<div class="row">
+<div class="buttons"><button data-w="1440">Desktop</button><button data-w="390">Phone</button></div>
+<div class="buttons"><button data-z="1">1×</button><button data-z="2.4">2.4×</button></div>
+<div class="buttons"><button data-id="soldier">Soldier</button><button data-id="aulus">Aulus</button></div>
+</div>
+<div id="board"><img id="match" alt="Arena comparison" tabindex="0" role="button" aria-label="Switch between Aulus and Soldier"><div class="small" id="caption"></div></div>
+<div class="notes"><span class="small">Same square</span><p>Tap the board to switch fighters. These are captures of a paused match in Chromium. The new figure uses a test sheet in the existing idle pose slot. Neither fighter’s rules or stats change.</p></div>
+</section>
+<section id="sheetWrap"><div class="small">All eight board angles</div><img id="sheet" alt="Aulus from the eight camera directions at the board's 30 degree elevation"><p>One posed figure, rendered in advance. This study covers the idle stance. Combat animations, gear swaps and a full roster would need separate work.</p></section>
+</main>
+<script>
+const {images,angles,board}=/*ASSETS*/{};
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const press=(s,key,val)=>all(s).forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===String(val)));
+let position=0,width=innerWidth<700?390:1440,zoom=2.4,id='aulus';
+for(let i=0;i<16;i++) $('#sun').insertAdjacentHTML('beforeend','<use href="#ray" transform="rotate('+i*22.5+')"/>');
+for(let i=0;i<8;i++) $('#dots').insertAdjacentHTML('beforeend','<button data-i="'+i+'" aria-label="Turn to '+i*45+' degrees"></button>');
+function turn(i) {
+  position=(i+8)%8;
+  $('#soldier').src=images['stock'+angles[position]];
+  $('#aulus').src=images['view'+angles[position]];
+  $('#degree').textContent=position*45+'°';
+  press('[data-i]','i',position);
+}
+const rotate=step=>turn(position+step);
+$('#back').onclick=()=>rotate(-1);
+$('#next').onclick=()=>rotate(1);
+all('[data-i]').forEach(b=>b.onclick=()=>turn(+b.dataset.i));
+const stage=$('#stage');
+let drag;
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=e.clientX};
+stage.onpointermove=e=>{
+ if(!stage.hasPointerCapture(e.pointerId)) return;
+ const d=e.clientX-drag;
+ if(Math.abs(d)>Math.min(64,innerWidth/10)){rotate(Math.sign(d));drag=e.clientX}
+};
+function arena(){
+ const frame=board.find(s=>s.width===width&&s.zoom===zoom);
+ $('#match').src=images[frame[id]];
+ $('#caption').textContent=(id==='aulus'?'Aulus':'Soldier')+' · '+width+' px viewport · '+frame.tw+' px tile';
+ press('[data-w]','w',width);press('[data-id]','id',id);press('[data-z]','z',zoom);
+}
+all('[data-view]').forEach(b=>b.onclick=()=>{
+ const v=b.dataset.view;
+ press('[data-view]','view',v);
+ $('#studio').hidden=v==='arena';$('#arena').hidden=v!=='arena';
+ stage.classList.toggle('solo',v==='solo');
+ if(v==='arena')arena();
+});
+all('[data-w]').forEach(b=>b.onclick=()=>{width=+b.dataset.w;arena()});
+all('[data-z]').forEach(b=>b.onclick=()=>{zoom=+b.dataset.z;arena()});
+all('[data-id]').forEach(b=>b.onclick=()=>{id=b.dataset.id;arena()});
+$('#match').onclick=()=>{id=id==='soldier'?'aulus':'soldier';arena()};
+$('#match').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('#match').click()}};
+document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+ if($('#studio').hidden)$('#match').click();else rotate(e.key==='ArrowLeft'?-1:1);
+}};
+if(location.protocol==='file:')$('a[download]').hidden=true;
+$('#sheet').src=images.sheet;turn(1);
+</script>
+</html>
