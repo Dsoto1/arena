@@ -27,14 +27,13 @@ function crActs(kind,item){const K=CR_KINDS[kind];const on=K.on(item);const L=it
   return `<div class="acts cracts">${customTag()}<button class="btn tksm ${on?'':'primary'}" type="button" data-cr="rolls" data-k="${kind}" data-id="${item.id}" title="${on?_T('Remove from'):_T('Add to')} ${K.rolls}">${on?_T('Remove from the rolls'):_T('📜 Add to the rolls')}</button>${lockBtn(item).replace('data-st="lock"',`data-cr="lock" data-k="${kind}"`).replace('class="btn"',_T('class="btn tksm"'))}<button class="btn tksm" type="button" data-cr="edit" data-k="${kind}" data-id="${item.id}" ${L?_T('disabled title="Locked: unlock first"'):''}>${_T`Edit`}</button><button class="btn tksm" type="button" data-cr="copy" data-k="${kind}" data-id="${item.id}">${_T`Copy`}</button><button class="btn tksm" type="button" data-cr="del" data-k="${kind}" data-id="${item.id}" ${L?_T('disabled title="Locked: unlock first"'):''}>${_T`Delete`}</button></div>`}
 /* crClick — handles a [data-cr] button (rolls/lock/edit/copy/del) for its kind and id, saves to the Store, then redraws. Returns false when the kind is unknown (not ours), true otherwise. Delete of a sponsor also clears its city assignments. */
 async function crClick(btn,redraw){const k=btn.dataset.k,K=CR_KINDS[k];if(!K)return false;const a=btn.dataset.cr,id=btn.dataset.id;const x=K.list().find(y=>y.id===id);if(!x)return true;const now=new Date().toISOString().slice(0,10);
-  /* save — writes one creation to its Store collection (errors ignored). */
-  const save=async y=>{await Store.put(K.store,y.id,y).catch(()=>{})};
-  if(a==='rolls'){K.toggle(x);await save(x);if(K.after)K.after();if(typeof mToast==='function')mToast(`${K.on(x)?_T('📜 Added to'):_T('Removed from')} ${K.rolls}: <b>${esc(x.name||'')}</b>`)}
-  else if(a==='lock'){x.locked=!x.locked;(x.lockLog=x.lockLog||[]).push({a:x.locked?'locked':'unlocked',at:now});await save(x)}
+  if(a==='rolls'){const next={...x};K.toggle(next);if(!await Store.save(K.store,id,next))return true;Object.assign(x,next);if(K.after)K.after();if(typeof mToast==='function')mToast(`${K.on(x)?_T('📜 Added to'):_T('Removed from')} ${K.rolls}: <b>${esc(x.name||'')}</b>`)}
+  else if(a==='lock'){const locked=!x.locked,lockLog=[...(x.lockLog||[]),{a:locked?'locked':'unlocked',at:now}];
+    if(!await Store.save(K.store,id,{...x,locked,lockLog}))return true;Object.assign(x,{locked,lockLog})}
   else if(a==='edit'){if(x.locked)return true;K.edit(x)}
   else if(a==='copy'){const y=JSON.parse(JSON.stringify(x));y.id=(k==='sp'?'sp':k)+Date.now().toString(36);y.locked=false;y.lockLog=[];y.created=now;
-    y.name=typeof nameSuggest==='function'?nameSuggest(K.nm,x.name||_T('Copy')):(x.name||_T('Copy'))+' II';K.set([...K.list(),y]);await save(y);if(K.after)K.after();K.edit(y);if(typeof mToast==='function')mToast(_T`Copied as <b>${esc(y.name)}</b> — now on the bench.`)}
-  else if(a==='del'){if(x.locked)return true;K.set(K.list().filter(y=>y.id!==id));await Store.del(K.store,id).catch(()=>{});if(K.after)K.after();
+    y.name=typeof nameSuggest==='function'?nameSuggest(K.nm,x.name||_T('Copy')):(x.name||_T('Copy'))+' II';if(!await Store.save(K.store,y.id,y))return true;K.set([...K.list(),y]);if(K.after)K.after();K.edit(y);if(typeof mToast==='function')mToast(_T`Copied as <b>${esc(y.name)}</b> — now on the bench.`)}
+  else if(a==='del'){if(x.locked||!await Store.remove(K.store,id))return true;K.set(K.list().filter(y=>y.id!==id));if(K.after)K.after();
     if(k==='sp'&&typeof SPON!=='undefined'){for(const kk of Object.keys(SPON.map))if(SPON.map[kk]===id)delete SPON.map[kk];if(typeof sponSave==='function')sponSave()}}
   redraw();return true}
 

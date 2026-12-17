@@ -21,17 +21,65 @@ const withTimeout=(promise,ms)=>Promise.race([promise,new Promise(r=>setTimeout(
 /* Store — the persistence layer: list/put/getDoc/del on named collections — the shared artifact DB when the page has one (window.claude.use('db')), else localStorage flavius_<collection>. Failed DB writes are kept locally (_local) and merged back by list(). TWEAK: the 4000 ms DB timeout, the 450 ms retry. */
 const Store={db:undefined,
   async get(){if(this.db===undefined){try{this.db=window.claude&&window.claude.use?await withTimeout(window.claude.use('db'),4000):null}catch(e){this.db=null}}return this.db},
-  local(col){try{return JSON.parse(localStorage.getItem('flavius_'+col)||'[]')}catch(e){return []}},
-  // v0.27: a db write that failed falls back to this browser; list() now merges those local-only docs back in,
-  // so a record can never vanish from a board just because the shared store hiccupped.
-  async list(col){const db=await this.get();if(db){try{const s=await db.collection(col).get();const out=s.docs.map(d=>({id:d.id,...d.data()}));const have=new Set(out.map(x=>x.id));
-      for(const x of this.local(col))if(x._local&&!have.has(x.id))out.push(x);return out}catch(e){}}return this.local(col)},
-  async put(col,id,data){const db=await this.get();if(db){for(let k=0;k<2;k++){try{await db.collection(col).doc(id).set(data);
-        try{const arr=this.local(col);if(arr.some(x=>x.id===id&&x._local))localStorage.setItem('flavius_'+col,JSON.stringify(arr.filter(x=>x.id!==id)))}catch(e){}return true}catch(e){if(!k)await new Promise(r=>setTimeout(r,450))}}}
-    try{const arr=this.local(col).filter(x=>x.id!==id);arr.push(db?{id,...data,_local:1}:{id,...data});localStorage.setItem('flavius_'+col,JSON.stringify(arr))}catch(e){}return false},
+  // Ordinary reads remain tolerant. Backups and read-modify-write paths must distinguish
+  // an absent key from a denied read, corrupt JSON or an invalid collection.
+  local(col,strict=false){
+    try{
+      const raw=localStorage.getItem('flavius_'+col);
+      const rows=raw===null?[]:JSON.parse(raw);
+      if(!Array.isArray(rows)||rows.some(d=>!d||typeof d!=='object'||Array.isArray(d)))throw new Error('Bad collection');
+      return rows;
+    }catch(e){if(strict)throw e;return []}
+  },
+  async list(col,strict=false){
+    const db=await this.get();
+    if(db)try{
+      const s=await db.collection(col).get(),out=s.docs.map(d=>({id:d.id,...d.data()}));
+      // A retry saved in the browser can be newer than the same ID on the host.
+      const rows=new Map(out.map(x=>[x.id,x]));
+      for(const x of this.local(col,strict))if(x._local)rows.set(x.id,x);
+      return [...rows.values()];
+    }catch(e){if(strict)throw e}
+    return this.local(col,strict);
+  },
+  // Legacy put returns true only for the host DB. A per-call receipt survives the
+  // existing mode guards without counting deliberate skips as local successes.
+  async save(col,id,data){const receipt={};await this.put(col,id,data,receipt);return !!receipt.ok},
+  async remove(col,id){const receipt={};await this.del(col,id,receipt);return !!receipt.ok},
+  async put(col,id,data,receipt){
+    const db=await this.get();
+    if(db)for(let k=0;k<2;k++){
+      try{
+        await db.collection(col).doc(id).set(data);
+        if(col==='mgrCareers')SAVE117A.forget(id);
+        if(receipt)receipt.ok=true;
+        try{
+          const arr=this.local(col,true);
+          if(arr.some(x=>x.id===id&&x._local))localStorage.setItem('flavius_'+col,JSON.stringify(arr.filter(x=>x.id!==id)));
+        }catch(e){}
+        return true;
+      }catch(e){if(!k)await new Promise(r=>setTimeout(r,450))}
+    }
+    try{
+      const arr=this.local(col,true).filter(x=>x.id!==id);
+      arr.push(db?{...data,id,_local:1}:{...data,id});
+      localStorage.setItem('flavius_'+col,JSON.stringify(arr));
+      if(col==='mgrCareers')SAVE117A.forget(id);
+      if(receipt)receipt.ok=true;
+    }catch(e){if(receipt)receipt.failed=true;SAVE117A.fail(col,id,'put',e)}
+    return false;
+  },
   async getDoc(col,id){const all=await this.list(col);return all.find(x=>x.id===id)||null},
-  async del(col,id){const db=await this.get();if(db){try{await db.collection(col).doc(id).delete()}catch(e){}}
-    try{localStorage.setItem('flavius_'+col,JSON.stringify(this.local(col).filter(x=>x.id!==id)))}catch(e){}},
+  async del(col,id,receipt){
+    const db=await this.get();
+    try{
+      const rows=this.local(col,true);
+      if(db)await db.collection(col).doc(id).delete();
+      if(rows.some(x=>x.id===id))localStorage.setItem('flavius_'+col,JSON.stringify(rows.filter(x=>x.id!==id)));
+      if(col==='mgrCareers')SAVE117A.forget(id);
+      if(receipt)receipt.ok=true;
+    }catch(e){SAVE117A.fail(col,id,'del',e)}
+  },
 };
 
 /* ================= v0.22 THE BETTING EXCHANGE: a real ledger of every wager laid across the empire =================
@@ -222,17 +270,17 @@ async function gameOver(winners,reason){
     const sev=['rarm','larm','rleg','lleg'].filter(l=>p.hp[l]<=0);
     const lowHp=LOCS.reduce((s2,l)=>s2+Math.max(0,p.hp[l]),0)<=10;
     if(!sev.length&&!lowHp)continue;
-    x.savedDone=true;const rec=await saveGladiator(x).catch(()=>null);
-    if(rec){rec.status='infirmary';rec.infirm={wait:0,need:sev.length?_T('the Blessings of Hygeia'):_T('a Medicus regimen'),cost:(sev.length?HYGEIA*sev.length:0)+MEDICUS};
-      await Store.put('gladiators',rec.id||p.saved,rec).catch(()=>{});await loadLudus();
+    x.infirm={wait:0,need:sev.length?_T('the Blessings of Hygeia'):_T('a Medicus regimen'),cost:(sev.length?HYGEIA*sev.length:0)+MEDICUS};
+    const rec=await saveGladiator(x).catch(()=>null);
+    if(rec){
       log(_T`${nm(p)} is carried through the Gate of Life to the <b>Ludus infirmary</b> — saved, but they need ${rec.infirm.need} (${coinAmt87(rec.infirm.cost)}) before they can fight again. Left untended too long, wounds write their own endings.`,'big')}}
   let mres=null;if(S.missio&&!interim)mres=await advanceMissio(rows);
   // roguelike Ludus: summoned gladiators update automatically at the end of every event they fight in.
   // Survive and the record grows; fall short and the record is struck for good. The sand keeps what it takes.
   if(!interim)for(const x of rows){const p=x.p;if(!p.saved)continue;
     if(x.thumbHide||x.savedDone)continue; /* v0.80: the Gate of Life already wrote this record */ // deferred until they roll the die in the results window
-    if(aliveInUniverse(x)){x.savedDone=true;const rec=await saveGladiator(x).catch(()=>null);if(rec)log(_T`${nm(p)}'s Ludus record updates automatically: ${cfAmt87(rec.cf)}, returns with ${rec.carry}.`)}
-    else if(!(S.missio&&(!p.cpu||(typeof missioHero==='function'&&p===missioHero())))){await markFallen(p,x).catch(()=>{});log(_T`${nm(p)} did not survive; their Ludus record is struck from the rolls for good.`,'bad')}}
+    if(aliveInUniverse(x)){const rec=await saveGladiator(x).catch(()=>null);if(rec)log(_T`${nm(p)}'s Ludus record updates automatically: ${cfAmt87(rec.cf)}, returns with ${rec.carry}.`)}
+    else if(!(S.missio&&(!p.cpu||(typeof missioHero==='function'&&p===missioHero())))){if(await markFallen(p,x).catch(()=>false))log(_T`${nm(p)} did not survive; their Ludus record is struck from the rolls for good.`,'bad')}}
   if(G!==S)return;
   await loadLudus().catch(()=>{});
   const ranked=placements(rows,wset);
@@ -269,18 +317,18 @@ async function gameOver(winners,reason){
           thumbRitual(fz,{name:x.p.name,f:x.f,d6:d6v,d12:x.fate.d12||1,d12Fate:x.fate.sub}).then(()=>{const b3=document.createElement('button');b3.className='btn';b3.type='button';b3.textContent=_T('Continue');b3.onclick=()=>done('thumb:'+x.p.id);fz.querySelector('.tr-body').appendChild(b3);setTimeout(()=>{if(b3.isConnected)done('thumb:'+x.p.id)},4500)})}
         else done('thumb:'+th.dataset.thumb)}})}});
     if(v==='export'){await exportLog();continue}
-    if(v==='saveall'){for(const x of rows){if(!aliveInUniverse(x)||x.savedDone||x.thumbHide||x.p.mgrGid)continue;x.savedDone=true;const rec=await saveGladiator(x).catch(()=>null);if(rec)log(_T`${nm(x.p)} is saved in the Ludus Flavius with ${cfAmt87(rec.cf)} (returns with ${rec.carry}).`,'big')}
-      saveAllBtn.disabled=true;saveAllBtn.label=_T('✓ All survivors saved');saveAllBtn.sub=_T('see them in the Ludus Flavius');continue}
-    if(typeof v==='string'&&v.startsWith('save:')){const x=rows.find(r=>r.p.id===+v.slice(5));if(x&&!x.savedDone){x.savedDone=true;const rec=await saveGladiator(x);log(_T`${nm(x.p)} is saved in the Ludus Flavius with ${cfAmt87(rec.cf)} (returns with ${rec.carry}).`,'big')}continue}
+    if(v==='saveall'){for(const x of rows){if(!aliveInUniverse(x)||x.savedDone||x.thumbHide||x.p.mgrGid)continue;const rec=await saveGladiator(x).catch(()=>null);if(rec)log(_T`${nm(x.p)} is saved in the Ludus Flavius with ${cfAmt87(rec.cf)} (returns with ${rec.carry}).`,'big')}
+      if(!saveAllOK()){saveAllBtn.disabled=true;saveAllBtn.label=_T('✓ All survivors saved');saveAllBtn.sub=_T('see them in the Ludus Flavius')}continue}
+    if(typeof v==='string'&&v.startsWith('save:')){const x=rows.find(r=>r.p.id===+v.slice(5));if(x&&!x.savedDone){const rec=await saveGladiator(x);if(rec)log(_T`${nm(x.p)} is saved in the Ludus Flavius with ${cfAmt87(rec.cf)} (returns with ${rec.carry}).`,'big')}continue}
     if(typeof v==='string'&&v.startsWith('thumb:')){const x=rows.find(r=>r.p.id===+v.slice(6));
       if(x&&x.thumbHide&&!x.thumbShown){x.thumbShown=true;
         log(_T`The die leaves ${edName()}’s hand… <b>${esc(x.fate[1])}</b>`,'big');
         flaviusMood&&flaviusMood(fateSpared(x.fate[0])?'cheer':'laugh',4200,.9);
         // now the deferred roguelike consequence lands
-        if(x.p.saved){if(aliveInUniverse(x)){x.savedDone=true;const rec=await saveGladiator(x).catch(()=>null);if(rec)log(_T`${nm(x.p)}'s Ludus record updates automatically: ${cfAmt87(rec.cf)}, returns with ${rec.carry}.`)}
-          else if(!(S.missio&&(!x.p.cpu||(typeof missioHero==='function'&&x.p===missioHero())))){await markFallen(x.p,x).catch(()=>{});log(_T`${nm(x.p)} did not survive the thumb; their Ludus record is struck from the rolls for good.`,'bad')}}}
+        if(x.p.saved){if(aliveInUniverse(x)){const rec=await saveGladiator(x).catch(()=>null);if(rec)log(_T`${nm(x.p)}'s Ludus record updates automatically: ${cfAmt87(rec.cf)}, returns with ${rec.carry}.`)}
+          else if(!(S.missio&&(!x.p.cpu||(typeof missioHero==='function'&&x.p===missioHero())))){if(await markFallen(x.p,x).catch(()=>false))log(_T`${nm(x.p)} did not survive the thumb; their Ludus record is struck from the rolls for good.`,'bad')}}}
       continue}
-    if(typeof v==='string'&&v.startsWith('free:')){const x=rows.find(r=>r.p.id===+v.slice(5));if(x&&!x.freedDone){x.freedDone=true;x.savedDone=true;await claimFreedom(x).catch(e=>console.error(e));log(_T`${nm(x.p)} takes the <b>rudis</b> and walks free, to a standing crowd. Their name joins the Liberti.`,'big')}continue}
+    if(typeof v==='string'&&v.startsWith('free:')){const x=rows.find(r=>r.p.id===+v.slice(5));if(x&&!x.freedDone&&await claimFreedom(x).catch(e=>console.error(e))){x.freedDone=true;x.savedDone=true;log(_T`${nm(x.p)} takes the <b>rudis</b> and walks free, to a standing crowd. Their name joins the Liberti.`,'big')}continue}
     if(v==='mgr'){openManager('night');break}
     if(v==='mgrnight'){if(typeof cleanFinishNow==='function')cleanFinishNow();mgrFadeBack();break}
     if(v==='close'&&S.mgrCtx){S.mgrReturnPending=true;if(S.cleanDone)mgrFadeBack();break} // back once the crew is done
@@ -314,8 +362,9 @@ async function claimFreedom(row){
     entry.career.history.push({ev:entry.event,loc:entry.loc,won:true,cf:row.f});
     entry.kP=entry.career.kP;entry.kN=entry.career.kN;entry.wins=entry.career.wins;entry.events=entry.career.events}
   if(typeof flaviusMood==='function')flaviusMood('weep',5200,.95);
-  await libertiAdd({...entry,mine:!p.cpu});
-  if(rec){rec.status='freed';rec.roster=false;rec.carry=0;rec.fate=_T('Freedom · the rudis');await Store.put('gladiators',rec.id,rec);await loadLudus().catch(()=>{})}
+  if(!await libertiAdd({...entry,mine:!p.cpu}))return null;
+  if(rec){if(!await Store.save('gladiators',rec.id,{...rec,status:'freed',roster:false,carry:0,fate:_T('Freedom · the rudis')}))return null;
+    await loadLudus().catch(()=>{})}
   return entry;
 }
 /* monthKey — "YYYY-MM" of a date — the Infamis month. */
@@ -462,8 +511,10 @@ function libertiCareerHTML(entry){const c=entry.career||{events:entry.events||1,
     ${c.history&&c.history.length>1?`<div class="lc-road" title="${_T`Their last events, oldest first`}">${c.history.map(h=>`<span class="${h.won?'w':''}" title="${_T`${esc(h.ev)} · ${esc(h.loc)} · ${h.cf} CF`}">${h.won?'🏆':'·'}${h.cf}</span>`).join('')}</div>`:''}
     <div class="rc-sub" style="margin-top:4px">${_T`Took the rudis with <b>${cfAmt87(entry.cf)}</b> after ${esc(entry.event)}${entry.loc?' at '+esc(entry.loc):''}${entry.missio?_T(' · missio fulfilled'):''}.`}</div></div>`}
 /* libertiAdd — adds a freed gladiator to the Liberti (newest first, 80 kept) and grants the freedom achievement for your own. */
-async function libertiAdd(entry){const h=(await Store.getDoc('hall','liberti').catch(()=>null))||{list:[]};if(h.list.some(x=>x.name===entry.name&&x.date===entry.date))return;h.list.unshift(entry);h.list=h.list.slice(0,80);await Store.put('hall','liberti',h);
-  try{const A=await achLoad();if(entry.mine)await achGrant(A,'freed');await Store.put('hall','ach',A)}catch(e){}}
+async function libertiAdd(entry){const h=(await Store.getDoc('hall','liberti').catch(()=>null))||{list:[]};if(h.list.some(x=>x.name===entry.name&&x.date===entry.date))return true;
+  h.list.unshift(entry);h.list=h.list.slice(0,80);if(!await Store.save('hall','liberti',h))return false;
+  try{const A=await achLoad();if(entry.mine)await achGrant(A,'freed');await Store.put('hall','ach',A)}catch(e){}
+  return true}
 
 /* ================= FESTIVALS ================= */
 /* startFestival — starts a festival with its first leg, the chariot race at Ludus Magnus (location 7) with no PvP. */
@@ -556,7 +607,7 @@ async function advanceMissio(rows){
     if(dead){await Store.del('missios',rec.id);if(rec.gladId)await Store.del('gladiators',rec.gladId);return {rec,next:false,msg:_T`${rec.name} did not survive. The missio and the character are struck from the rolls.`}}
     rec.status='ended';msg=_T`${rec.name}'s missio ends here (this step had to be won). ${rec.name} survives with ${cfAmt87(x.f)} and can still be saved in the Ludus. The Royal Reserve is forfeit.`}
   await Store.put('missios',rec.id,rec);
-  if(rec.gladId&&pass){const g=LUDUS_CACHE.find(x=>x.id===rec.gladId);if(g){p.saved=g.id;await saveGladiator(x);x.savedDone=true}}
+  if(rec.gladId&&pass){const g=LUDUS_CACHE.find(x=>x.id===rec.gladId);if(g)await saveGladiator(x,g.id)}
   return {rec,next:rec.status==='active',msg};
 }
 

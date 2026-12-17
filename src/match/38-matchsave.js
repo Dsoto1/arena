@@ -22,14 +22,26 @@ function matchSnapshot(name){
   return {game:'flavius-match',v:'0.45',at:new Date().toISOString(),name:name||`${ev.short||ev.n} · ${loc} · rotation ${S.rotation}`,
     summary:_T`${ev.short||ev.n} at ${loc} · round ${S.ri+1}/${ev.rounds.length} · rotation ${S.rotation} · ${S.players.filter(p=>p.alive&&!p.exited).length}/${S.players.length} standing`,
     S:txt,rng:RNG?RNG.s:0,uid,log:lis,speed:SPEED}}
+/* Validate the same durable slots in uploads and whole-game backups. */
+function validMatchSave(snap){
+  if(!snap||snap.game!=='flavius-match'||typeof snap.S!=='string')return false;
+  try{
+    const state=JSON.parse(snap.S);
+    return !!state?.evKey&&Array.isArray(state.players)&&state.players.length>0&&
+      state.players.every(p=>p&&typeof p==='object'&&!Array.isArray(p));
+  }catch(e){return false}
+}
 /* matchSlotGet — the save in a slot, or null. */
 function matchSlotGet(slot){try{const t=localStorage.getItem(MSAVE_KEY(slot));return t?JSON.parse(t):null}catch(e){return null}}
 /* matchSlotPut — writes a save into a slot; false when the browser refuses (storage full). */
-function matchSlotPut(slot,snap){try{localStorage.setItem(MSAVE_KEY(slot),JSON.stringify(snap));return true}catch(e){return false}}
+function matchSlotPut(slot,snap){try{localStorage.setItem(MSAVE_KEY(slot),JSON.stringify(snap));return true}catch(e){
+  // Only durable slots. Online and replay use temporary slots to rebuild the board.
+  if(MSAVE_SLOTS.includes(String(slot))||slot==='table')SAVE117A.fail('matchSave',slot,'put',e);
+  return false}}
 /* matchSlotDel — empties a slot. */
 function matchSlotDel(slot){try{localStorage.removeItem(MSAVE_KEY(slot))}catch(e){}}
 /* matchAutosave — writes the autosave slot once per rotation, whenever saving is allowed. */
-function matchAutosave(){if(!matchSaveOK()||S._autoRot===S.rotation)return;S._autoRot=S.rotation;matchSlotPut('auto',matchSnapshot(null))}
+function matchAutosave(){if(!matchSaveOK()||S._autoRot===S.rotation)return;if(matchSlotPut('auto',matchSnapshot(null)))S._autoRot=S.rotation}
 /* the slot picker: fromMenu → leave for the menu once saved */
 async function matchSaveDialog(fromMenu){
   if(!matchSaveOK()){mToastSafe(_T('💾 A match can be saved on your own move — when nothing is resolving and no window is open.'));return false}
@@ -73,7 +85,7 @@ function matchSavesHTML(mode){const L=MSAVE_SLOTS.map(k=>({k,sv:matchSlotGet(k)}
 document.addEventListener('click',async e=>{
   const ld=e.target.closest('[data-mload]');if(ld){const c=CUR_MODAL;if(c)c.done('x');setTimeout(()=>matchLoad(ld.dataset.mload),150);return}
   const dl=e.target.closest('[data-mdel]');if(dl){if(!dl.dataset.armed){dl.dataset.armed=1;dl.textContent=_T('Confirm delete');return}matchSlotDel(dl.dataset.mdel);const box=dl.closest('.list');if(box)box.parentElement.querySelector('[data-mdel]');dl.closest('.item').querySelector('em').textContent='empty';dl.remove();return}
-  const rn=e.target.closest('[data-mren]');if(rn){const k=rn.dataset.mren;const sv0=matchSlotGet(k);if(!sv0)return;const it=rn.closest('.item');const em=it.querySelector('em');em.innerHTML=`<input type="text" class="tin" value="${esc(sv0.name)}" style="width:70%"> <button class="btn tksm" type="button">${_T`Save name`}</button>`;const inp=em.querySelector('input');inp.focus();em.querySelector('button').onclick=()=>{sv0.name=inp.value.trim()||sv0.name;matchSlotPut(k,sv0);em.textContent=`${sv0.name} · ${new Date(sv0.at).toLocaleString()} · ${sv0.summary||''}`};return}
+  const rn=e.target.closest('[data-mren]');if(rn){const k=rn.dataset.mren;const sv0=matchSlotGet(k);if(!sv0)return;const it=rn.closest('.item');const em=it.querySelector('em');em.innerHTML=`<input type="text" class="tin" value="${esc(sv0.name)}" style="width:70%"> <button class="btn tksm" type="button">${_T`Save name`}</button>`;const inp=em.querySelector('input');inp.focus();em.querySelector('button').onclick=()=>{sv0.name=inp.value.trim()||sv0.name;if(!matchSlotPut(k,sv0))return;em.textContent=`${sv0.name} · ${new Date(sv0.at).toLocaleString()} · ${sv0.summary||''}`};return}
   const md=e.target.closest('[data-mdl]');if(md){const sv0=matchSlotGet(md.dataset.mdl);if(sv0&&typeof downloadSnapshot==='function'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(sv0)],{type:'application/json'}));a.download=`flavius-match-${String(sv0.name).replace(/[^\w-]+/g,'-').slice(0,40)}.json`;document.body.appendChild(a);a.click();a.remove()}return}
   const sv=e.target.closest('[data-msave]');if(sv){if(!matchSaveOK())return;const ok=matchSlotPut(sv.dataset.msave,matchSnapshot(null));mToastSafe(ok?_T`💾 Saved to slot ${sv.dataset.msave}`:_T('This browser would not keep the save.'));const em=sv.closest('.item').querySelector('em');if(em&&ok)em.textContent=_T('saved just now');return}
   if(e.target.closest('#btnMSave')){matchSaveDialog(false)}});

@@ -1,0 +1,10 @@
+{
+ "Backup stopped. Some saved data could not be read.": "Copie interrompue. Impossible de lire certaines données sauvegardées.",
+ "Progress could not be saved. Check your browser’s storage.": "Impossible de sauvegarder ta progression. Vérifie le stockage de ton navigateur.",
+ "Download a backup": "Télécharger une copie",
+ "A shared database cannot be restored safely here.": "Impossible de restaurer ici une base de données partagée en toute sécurité.",
+ "Before restore": "Avant la restauration",
+ "Restore stopped. A recovery copy could not be saved.": "Restauration interrompue. Impossible d’enregistrer une copie de secours.",
+ "Restore failed. Open Settings → Saves and load “Before restore”.": "Échec de la restauration. Ouvre Réglages → Sauvegardes et charge « Avant la restauration ».",
+ "Restore stopped. Your original saves are unchanged.": "Restauration interrompue. Tes sauvegardes d’origine sont intactes."
+}

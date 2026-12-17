@@ -118,12 +118,31 @@ function qsPreview(w,pm){const Q=w&&w.qsDue;if(!Q||Q.paid)return 0;const v=[Q.ri
 const upSaveBtn=kind=>`<label class="btn upsave" style="cursor:pointer">${_T`⬆ Upload a save<small>${kind==='career'?_T('a career .json you downloaded'):_T('a match .json you downloaded')}</small>`}<input type="file" data-upsave="${kind}" accept=".json,application/json" hidden></label>`;
 async function saveUpload(file){let d=null;try{d=JSON.parse(await file.text())}catch(e){mToastSafe(_T('That file is not a Flavius Rule save.'));return false}
   if(d&&d.game==='flavius-rule'&&d.cols){mToastSafe(_T('That is a whole-game backup — it replaces every save, so it is restored only from Settings → Saves (⬆ Open a save file), which asks before replacing anything.'));return false}
-  if(d&&d.game==='flavius-match'&&d.S){const k=['1','2','3'].find(k=>!matchSlotGet(k));if(!k){mToastSafe(_T('All three match slots are full — delete one, then upload again.'));return false}
-    matchSlotPut(k,{...d,name:d.name||'Uploaded match'});mToastSafe(_T`⬆ “${d.name||_T('Uploaded match')}” is in slot ${k}.`);const box=document.getElementById('msWin');if(box)box.innerHTML=matchSavesHTML(box.dataset.mode||'manage');return true}
-  if(d&&typeof d.world==='string'&&d.ludus){let w;try{w=JSON.parse(d.world)}catch(e){mToastSafe(_T('That career file is damaged.'));return false}
-    const have=await Store.list('mgrCareers').catch(()=>[]);if(have.some(c=>c.id===w.id||(c.world&&JSON.parse(c.world).id===w.id))){w.id='w'+Date.now().toString(36);d.ludus=d.ludus+' (copy)'}
-    const doc={...d,id:w.id,world:JSON.stringify(w),updated:new Date().toISOString().slice(0,16).replace('T',' ')};await Store.put('mgrCareers',w.id,doc);
-    mToastSafe(_T`⬆ ${d.ludus} is in your careers.`);if(typeof MGR!=='undefined'){MGR.careers=(await Store.list('mgrCareers')).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));if(typeof MGR_REDRAW==='function')try{MGR_REDRAW()}catch(e){}}return true}
+  if(d&&d.game==='flavius-match'&&d.S){
+    let k;
+    try{
+      if(!validMatchSave(d))throw new Error('Invalid match');
+      // An unreadable or corrupt slot is occupied, never an invitation to overwrite it.
+      k=['1','2','3'].find(slot=>localStorage.getItem(MSAVE_KEY(slot))===null);
+    }catch(e){mToastSafe(_T('That file is not a Flavius Rule save.'));return false}
+    if(!k){mToastSafe(_T('All three match slots are full — delete one, then upload again.'));return false}
+    if(!matchSlotPut(k,{...d,name:d.name||'Uploaded match'}))return false;
+    mToastSafe(_T`⬆ “${esc(d.name||_T('Uploaded match'))}” is in slot ${k}.`);const box=document.getElementById('msWin');if(box)box.innerHTML=matchSavesHTML(box.dataset.mode||'manage');return true}
+  if(d&&typeof d.world==='string'&&d.ludus){
+    let w,have;
+    try{
+      w=JSON.parse(d.world);
+      have=await Store.list('mgrCareers',true);
+      if(!SAVE117A.validRows('mgrCareers',[{id:w.id,world:d.world}])||!SAVE117A.validRows('mgrCareers',have))throw new Error('Invalid career');
+    }catch(e){mToastSafe(_T('That career file is damaged.'));return false}
+    if(have.some(c=>c.id===w.id)){
+      w.id='w'+Date.now().toString(36);
+      while(have.some(c=>c.id===w.id))w.id+='c';
+      d.ludus=d.ludus+' (copy)';
+    }
+    const doc={...d,id:w.id,world:JSON.stringify(w),updated:new Date().toISOString().slice(0,16).replace('T',' ')};
+    if(!await Store.save('mgrCareers',w.id,doc))return false;
+    mToastSafe(_T`⬆ ${esc(d.ludus)} is in your careers.`);if(typeof MGR!=='undefined'){MGR.careers=(await Store.list('mgrCareers')).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));if(typeof MGR_REDRAW==='function')try{MGR_REDRAW()}catch(e){}}return true}
   mToastSafe(_T('That file is not a Flavius Rule save.'));return false}
 document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-upsave]');if(!t||!t.files||!t.files[0])return;const f=t.files[0];t.value='';saveUpload(f)});
 {const _ms=matchSavesHTML;matchSavesHTML=function(mode){return _ms(mode)+`<div class="acts" style="margin:-6px 0 12px">${upSaveBtn('match')}</div>`}}

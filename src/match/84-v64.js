@@ -41,13 +41,13 @@ advanceMissio=async function(rows){
     else msg=head(_T`Step ${rec.step} of 5 complete`,'ok')+_T`${esc(rec.name)} moves on to step ${rec.step+1}, carrying ${cfAmt87(rec.cfCarry)}. Royal Reserve: ${coinAmt87(rec.rr)}.${rec.severed.length?_T` Severed limbs persist: ${rec.severed.map(l=>LOCN[l]).join(', ')}.`:''}`;
   } else if(dead){
     rec.status='fallen';rec.rr=0;
-    if(rec.gladId&&p.saved){try{await markFallen(p,x)}catch(e){console.error(e)}}
-    msg=head(_T('Missio failed'),'bad')+_T`${esc(rec.name)} ${fell?_T('was eliminated'):_T('did not survive the Fates')} at step ${rec.step+1} of 5. Their story ends here${rec.gladId?_T(' — they are marked fallen in the Ludus'):''}, and the Royal Reserve is lost.`;
+    const marked=rec.gladId&&p.saved&&await markFallen(p,x).catch(()=>false);
+    msg=head(_T('Missio failed'),'bad')+_T`${esc(rec.name)} ${fell?_T('was eliminated'):_T('did not survive the Fates')} at step ${rec.step+1} of 5. Their story ends here${marked?_T(' — they are marked fallen in the Ludus'):''}, and the Royal Reserve is lost.`;
   } else {
     rec.status='failed';const why=st.win?_T('this step had to be won'):noCF?_T('they did not make it to the end'):_T`${cfAmt87(x.f)} — 20 were needed, or a win`;
     msg=head(_T('Missio failed'),'bad')+_T`${esc(rec.name)} survives, but the missio ends at step ${rec.step+1} of 5 (${why}). The Royal Reserve is forfeit; ${esc(rec.name)} returns to the rolls.`}
   await Store.put('missios',rec.id,rec);
-  if(rec.gladId&&pass){const g=LUDUS_CACHE.find(y=>y.id===rec.gladId);if(g){p.saved=g.id;await saveGladiator(x);x.savedDone=true}}
+  if(rec.gladId&&pass){const g=LUDUS_CACHE.find(y=>y.id===rec.gladId);if(g)await saveGladiator(x,g.id)}
   return {rec,next:rec.status==='active',msg}};
 {const st=document.createElement('style');st.textContent=`.missiohd{font:400 22px var(--display);margin:4px 0 6px}.missiohd.bad b{color:var(--blood2)}.missiohd.ok b{color:var(--gold2)}`;document.head.appendChild(st)}
 /* the result card of a missio character with no Fate (a no-CF event) */

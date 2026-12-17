@@ -103,9 +103,21 @@ async function loadCrowd(){CROWD_CACHE=await Store.list('crowd').catch(()=>[]);i
    act: how much the stands interact at all (stones, offerings, moves, chants, emotes).
    t: weights for each temper when NEW faces join the crowd — your regulars keep the tempers you know them by. */
 let CROWD={act:100,t:{hothead:100,generous:100,fickle:100,loyal:100,bloodthirsty:100,miser:100}};
-try{const c0=JSON.parse(localStorage.getItem('flavius_crowd')||'null');if(c0)CROWD={act:clamp(+c0.act||100,10,200),t:{...CROWD.t,...(c0.t||{})}}}catch(e){}
-/* saveCrowdCfg — saves the crowd personality sliders (localStorage flavius_crowd). */
-const saveCrowdCfg=()=>{try{localStorage.setItem('flavius_crowd',JSON.stringify(CROWD))}catch(e){}};
+/* v1.17a: slider preferences used the same key as the regulars. Move only the
+   known settings shape. Never discard an unreadable collection or a stored list. */
+const crowdPrefsKey='flavius_crowdCfg';
+function crowdPrefsShape(o){return !!o&&Number.isFinite(o.act)&&!!o.t&&typeof o.t==='object'&&!Array.isArray(o.t)}
+try{
+  const prior=localStorage.getItem(crowdPrefsKey);
+  const cfg=JSON.parse(prior??localStorage.getItem('flavius_crowd'));
+  if(crowdPrefsShape(cfg))CROWD={act:clamp(+cfg.act||100,10,200),t:{...CROWD.t,...cfg.t}};
+  const legacy=JSON.parse(localStorage.getItem('flavius_crowd'));
+  if(crowdPrefsShape(legacy)){
+    if(prior===null)localStorage.setItem(crowdPrefsKey,JSON.stringify(legacy));
+    if(crowdPrefsShape(JSON.parse(localStorage.getItem(crowdPrefsKey))))localStorage.removeItem('flavius_crowd');
+  }
+}catch(e){}
+const saveCrowdCfg=()=>{try{localStorage.setItem(crowdPrefsKey,JSON.stringify(CROWD))}catch(e){SAVE117A.fail('crowdCfg','sliders','put',e)}};
 /* crowdA — how active the stands are: your Interactivity slider × the arena's local crowd, 0.1–2.5. */
 const crowdA=()=>{const lc=typeof locCrowd==='function'?locCrowd():null;return clamp((CROWD.act||100)/100*((lc&&lc.act||100)/100),0.1,2.5)};
 /* pickTemper — a temper for a new face, weighted by your temper sliders and the local crowd (seeded dice). */

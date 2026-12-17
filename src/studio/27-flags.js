@@ -85,9 +85,9 @@ function flagStudioHTML(){const d=ST.fd||(ST.fd=blankFlag());const L=CUSTOM.flag
 async function flagStudioClick(btn,redraw){const a=btn.dataset.fda,id=btn.dataset.id;
   if(a==='new'){ST.fd=blankFlag();redraw();return}
   if(a==='edit'){const f=(CUSTOM.flags||[]).find(x=>x.id===id);if(f)ST.fd=JSON.parse(JSON.stringify(f));redraw();return}
-  if(a==='del'){CUSTOM.flags=(CUSTOM.flags||[]).filter(x=>x.id!==id);await Store.del('customFlags',id).catch(()=>{});redraw();return}
+  if(a==='del'){if(!await Store.remove('customFlags',id))return;CUSTOM.flags=(CUSTOM.flags||[]).filter(x=>x.id!==id);redraw();return}
   if(a==='save'){const d=ST.fd;if(!String(d.name).trim())d.name=_T('Banner ')+d.txt;if(!nameGuard('flags',d,'[data-fdf="name"]'))return;d.v=(d.v||0)+1;
-    CUSTOM.flags=[...(CUSTOM.flags||[]).filter(x=>x.id!==d.id),JSON.parse(JSON.stringify(d))];await Store.put('customFlags',d.id,d).catch(()=>{});
+    if(!await stSaveCreation('flags','customFlags',d))return;
     if(typeof mToast==='function')mToast(_T`🚩 <b>${esc(d.name)}</b> comes off the press.`);redraw();return}}
 /* flagStudioInput — handles the press form fields and refreshes the preview. */
 function flagStudioInput(input){const d=ST.fd;if(!d)return false;if(input.dataset.fdf==null)return false;

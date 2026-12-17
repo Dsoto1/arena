@@ -1,0 +1,10 @@
+{
+ "Backup stopped. Some saved data could not be read.": "Backup interrotto. Impossibile leggere alcuni dati salvati.",
+ "Progress could not be saved. Check your browser’s storage.": "Impossibile salvare i progressi. Controlla lo spazio nel browser.",
+ "Download a backup": "Scarica un backup",
+ "A shared database cannot be restored safely here.": "Qui non è possibile ripristinare in sicurezza un database condiviso.",
+ "Before restore": "Prima del ripristino",
+ "Restore stopped. A recovery copy could not be saved.": "Ripristino interrotto. Impossibile salvare una copia di recupero.",
+ "Restore failed. Open Settings → Saves and load “Before restore”.": "Ripristino non riuscito. Apri Impostazioni → Salvataggi e carica «Prima del ripristino».",
+ "Restore stopped. Your original saves are unchanged.": "Ripristino interrotto. I salvataggi originali sono intatti."
+}
