@@ -16,7 +16,7 @@ sh tools/runreg.sh                         # the plain full runner (the lead, at
 
 - `smartreg` tests a snapshot (`.regpage.html`), so you can keep building; it re-runs a failure alone (FLAKY when it then
   passes), and keeps its state in `tools/regstate.json` / `tools/regmap.json.gz` (v1.08c: gzipped; a plain regmap.json is read
-  only when there is no .gz). A CI FULL run commits both back to the branch ("regression state from run N [skip ci]", the absorb
+  only when there is no .gz). A successful CI FULL run on an unchanged Claude branch commits both back ("regression state from run N [skip ci]", the absorb
   job + tools/ci/absorb.js), so pull before your next push; locally, `git checkout tools/regstate.json tools/regmap.json.gz` before
   a commit.
 - **The tested page is the minified one (v1.17).** `sh build.sh` writes `flavius-arena.html` (minified per module, tools/minbuild.js)
@@ -164,6 +164,9 @@ Three shard hangs (v1.08c shard 6, v1.16 shard 1, v1.17 shard 7) left no reg.txt
   upload-artifact runs `if: always()`. webkit.yml: `setsid -w timeout -k 20 -s TERM 400` per test plus a pkill of leftovers.
 - **Report/absorb**: artifacts are `reg-<shard>-<run_attempt>`; tools/ci/newest.js makes report.js and absorb.js read only the highest attempt of
   each shard (a newest attempt with no reg.txt is still "no reg.txt" = failed; an older attempt is ignored).
+- **Completeness.** Each artifact must match the planned shard names and repetitions. The report checks exit lines, totals, the completion marker, browser status and (for full runs) the server job. A missing upload, partial run or inconsistent count fails the gate. Only a successful full run on the exact tested Claude commit can update coverage and history. Rerun failed jobs on the same commit to keep the successful shard artifacts.
+- Run `node --test tools/ci/regression.test.js` to test report and history handling offline. For deployment and data recovery checks follow [recovery](recovery.md).
+
 Reading a log: `HUNG <t> after N s` = that test passed its bound; `HUNG/ABORTED: running: a b` = those were running when the step's 30 min ran out
 (the likely culprits); `not started` = never reached.
 

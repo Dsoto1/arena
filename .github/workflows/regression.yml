@@ -1,7 +1,7 @@
 # Regression on GitHub Actions (tools/ci/plan.js decides full / smart / skip within the minute budget in tools/ci/budget.json).
 # Each shard: build the page, run its tests with smartreg (-j 2, shared browsers, failures re-run alone → FLAKY), upload reg.txt.
 # The report job merges the shards into one summary + a CIRESULT line. A FULL run then commits the shards' smartreg state back to the
-# branch (absorb job, tools/ci/absorb.js, his 3a 2026-10-21): tools/regstate.json + tools/regmap.json.gz, "[skip ci]", rebased/retried.
+# branch (absorb job, tools/ci/absorb.js, his 3a 2026-10-21): tools/regstate.json + tools/regmap.json.gz, "[skip ci]", retried only on the tested commit.
 # workflow_dispatch: mode (auto | smart | full) or tests (names) + repeat (each shard runs its share N times — the flaky-test proof).
 name: regression
 on:
@@ -87,16 +87,18 @@ jobs:
         env:
           NODE_PATH: /tmp/ci/node_modules
           CI_SHARD: ${{ matrix.shard }}
+          SHARD_TESTS: ${{ matrix.tests }}
           REGNOEXPAND: '1'
           REGSLOTS: '0'   # one runner per shard: its own -j is the limit (smartreg header)
           REPEAT: ${{ needs.plan.outputs.repeat }}
         run: |
-          rc=0; n=${REPEAT:-1}; : > /tmp/regall.txt
+          rc=0; n=${REPEAT:?missing repeat count}; : > /tmp/regall.txt
+          read -ra tests <<< "${SHARD_TESTS:?missing planned tests}"
           for i in $(seq 1 "$n"); do
             rm -f tools/reg.txt   # never upload a stale file from the checkout as this shard's result
             # TERM at 30 min (smartreg kills its test groups, writes a PARTIAL reg.txt, exits 124), KILL 60 s later if it still lingers (exit 137).
             # Bounded below the 40-min job limit so a hang still prints its partial results instead of a log-less cancel.
-            timeout -k 60 -s TERM 1800 node tools/smartreg.js -j 2 ${{ matrix.tests }} && e=0 || e=$?   # (the step runs under bash -e)
+            timeout -k 60 -s TERM 1800 node tools/smartreg.js -j 2 "${tests[@]}" && e=0 || e=$?   # (the step runs under bash -e)
             if [ "$e" != 0 ]; then rc=$e; fi
             if [ "$e" = 124 ] || [ "$e" = 137 ]; then
               echo "HUNG: smartreg stopped at the 30-min bound (exit $e); partial results:"
@@ -131,8 +133,13 @@ jobs:
         with: { node-version: '22' }
       - run: cd server && npm i --no-audit --no-fund >/dev/null 2>&1 && npm test
   report:
-    needs: [plan, test]
-    if: always() && needs.plan.outputs.mode != 'skip'
+    needs: [plan, test, server]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.mode != 'skip'
+    env:
+      REG_MATRIX: ${{ needs.plan.outputs.matrix }}
+      REG_REPEAT: ${{ needs.plan.outputs.repeat }}
+      REG_TEST_RESULT: ${{ needs.test.result }}
+      REG_SERVER_RESULT: ${{ needs.server.result }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -142,9 +149,9 @@ jobs:
       - run: node tools/ci/report.js /tmp/reg "${{ needs.plan.outputs.mode }}"
   absorb:
     # his 3a: a FULL run commits the shards' smartreg state back ([skip ci]: no new run; paths-ignore covers the files too).
-    # Re-applied on the branch's newest commit and retried, so it never overwrites a concurrent push.
-    needs: [plan, test]
-    if: always() && needs.plan.outputs.mode == 'full' && needs.test.result != 'cancelled' && github.ref_type == 'branch' && startsWith(github.ref_name, 'claude/')
+    # Never stamp a newer push with the tested revision's lastFull or coverage.
+    needs: [plan, test, server, report]
+    if: success() && needs.plan.outputs.mode == 'full' && github.ref_type == 'branch' && startsWith(github.ref_name, 'claude/')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -159,14 +166,20 @@ jobs:
       - name: commit regression state
         env:
           BR: ${{ github.ref_name }}
+          REG_MATRIX: ${{ needs.plan.outputs.matrix }}
+          REG_REPEAT: ${{ needs.plan.outputs.repeat }}
         run: |
           node tools/ci/absorb.js --order > /tmp/order.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for i in 1 2 3 4 5; do
             if ! git fetch --depth=1 origin "$BR"; then sleep $((i*5)); continue; fi
+            if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+              echo "::notice::branch advanced, skipping history from this older commit"
+              exit 0
+            fi
             git reset -q --hard FETCH_HEAD
-            node tools/ci/absorb.js /tmp/reg full /tmp/order.txt || exit 0
+            node tools/ci/absorb.js /tmp/reg full /tmp/order.txt
             git add -A tools/regstate.json tools/regmap.json.gz
             git rm -q --cached --ignore-unmatch tools/regmap.json
             if git diff --cached --quiet; then echo 'absorb: nothing new'; exit 0; fi
@@ -174,4 +187,4 @@ jobs:
             if git push origin "HEAD:refs/heads/$BR"; then echo "absorb: pushed (try $i)"; exit 0; fi
             sleep $((i*5))
           done
-          echo 'absorb: could not push after 5 tries (the branch kept moving)'; exit 1
+          echo 'absorb: could not push after 5 tries'; exit 1
