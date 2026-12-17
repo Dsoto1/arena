@@ -323,20 +323,18 @@ async function gearStudioClick(btn,redraw){const a=btn.dataset.gs,id=btn.dataset
     if(t==='shield'){d.stats.shield=1;d.stats.absorb=1+rnd(2);d.stats.uses=3+rnd(8)}else{d.stats.p=1+rnd(3);d.stats.r=1+rnd(2);if(Math.random()<.3)d.stats.thrN=pickOne([1,3]);if(Math.random()<.2)d.stats.ammo=3+rnd(3)}
     d.name=pickOne([_T('Fang'),_T('Oath'),_T('Kiss'),_T('Wrath'),_T('Sting'),_T('Mercy'),_T('Thorn'),_T('Talon')])+' of '+pickOne(LOCATIONS.filter(Boolean)).n;ST.cw=d;redraw();return}
   if(a==='wedit'){const c=(CUSTOM.weapons||[]).find(x=>x.id===id);if(c)ST.cw=JSON.parse(JSON.stringify(c));redraw();return}
-  if(a==='wdel'){CUSTOM.weapons=(CUSTOM.weapons||[]).filter(x=>x.id!==id);await Store.del('customWeapons',id).catch(()=>{});gearRebuild();redraw();return}
+  if(a==='wdel'){if(!await Store.remove('customWeapons',id))return;CUSTOM.weapons=(CUSTOM.weapons||[]).filter(x=>x.id!==id);gearRebuild();redraw();return}
   if(a==='wsave'){const d=ST.cw;if(!String(d.name).trim())d.name=pickOne([_T('Nameless Steel'),_T('The Bargain'),_T('Vulso’s Pride')]);if(!nameGuard('weapons',d,'[data-cwf="name"]'))return;d.v=(d.v||0)+1;
-    CUSTOM.weapons=[...(CUSTOM.weapons||[]).filter(x=>x.id!==d.id),JSON.parse(JSON.stringify(d))].sort((x,y)=>String(x.name).localeCompare(y.name));
-    await Store.put('customWeapons',d.id,d).catch(()=>{});gearRebuild();
+    if(!await stSaveCreation('weapons','customWeapons',d,byName))return;gearRebuild();
     if(typeof mToast==='function')mToast(_T`⚔ <b>${esc(d.name)}</b> is forged${d.rolls.market||d.rolls.loadout?_T(' — and on the rolls'):_T(' — add it to the rolls when ready')}.`);redraw();return}
   if(a==='anew'){ST.ca=blankCA();redraw();return}
   if(a==='caview'){ST.caAvatar=id==='avatar';redraw();return}
   if(a==='cafitreset'){ST.ca.fit=null;redraw();return}
   if(a==='casys'){const d=ST.ca||(ST.ca=blankCA());caFromSystem(d,id);d.name=ARM[id].n+' (remade)';redraw();return}
   if(a==='aedit'){const c=(CUSTOM.armor||[]).find(x=>x.id===id);if(c)ST.ca=JSON.parse(JSON.stringify(c));redraw();return}
-  if(a==='adel'){CUSTOM.armor=(CUSTOM.armor||[]).filter(x=>x.id!==id);await Store.del('customArmor',id).catch(()=>{});gearRebuild();redraw();return}
+  if(a==='adel'){if(!await Store.remove('customArmor',id))return;CUSTOM.armor=(CUSTOM.armor||[]).filter(x=>x.id!==id);gearRebuild();redraw();return}
   if(a==='asave'){const d=ST.ca;if(!String(d.name).trim())d.name='Unnamed Bronze';if(!nameGuard('armor',d,'[data-caf="name"]'))return;d.v=(d.v||0)+1;
-    CUSTOM.armor=[...(CUSTOM.armor||[]).filter(x=>x.id!==d.id),JSON.parse(JSON.stringify(d))].sort((x,y)=>String(x.name).localeCompare(y.name));
-    await Store.put('customArmor',d.id,d).catch(()=>{});gearRebuild();
+    if(!await stSaveCreation('armor','customArmor',d,byName))return;gearRebuild();
     if(typeof mToast==='function')mToast(_T`🛡 <b>${esc(d.name)}</b> is hammered out.`);redraw();return}}
 /* gearStudioInput — handles the Gear studio form fields for weapons (icon toggles, stats, art) and armor; returns 'redraw' when the form changes shape. */
 function gearStudioInput(input){

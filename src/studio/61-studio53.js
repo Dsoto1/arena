@@ -126,8 +126,8 @@ async function lanistaStudioClick(b,redraw){const a=b.dataset.lna,d=ST.lnd||(ST.
   if(a==='pre'){const P=MGR_PRESETS[b.dataset.v];if(P)d.p={...P[1]};return redraw()}
   if(a==='copysys'){const t=MGR_PRE.find(x=>x.key===b.dataset.v);if(!t)return;ST.lnd={...blankLanista(),name:t.name+' II',ludus:t.ludus,city:LANISTA_CITIES().includes(t.city)?t.city:LANISTA_CITIES()[0],color:t.color,bio:t.bio||'',p:{...t.p}};return redraw()}
   if(a==='save'){if(!String(d.name||'').trim())d.name=genName();const now=new Date().toISOString().slice(0,10);if(!d.id){d.id='ln'+Date.now().toString(36);d.created=now}d.updated=now;
-    const copy=JSON.parse(JSON.stringify(d));CUSTOM.lanistas=[...(CUSTOM.lanistas||[]).filter(x=>x.id!==d.id),copy].sort((x,y)=>String(x.name).localeCompare(String(y.name)));await Store.put('customLanistas',d.id,copy).catch(()=>{});
-    mToast(_T`✓ Saved the lanista <b>${esc(d.name)}</b>`);return redraw()}}
+    if(!await stSaveCreation('lanistas','customLanistas',d,byName))return false;
+    mToast(_T`✓ Saved the lanista <b>${esc(d.name)}</b>`);redraw();return true}}
 /* wiring: tab list + renderer live in 15-custom/32-rail; clicks and inputs here */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lna]');if(!b||typeof ST==='undefined'||ST.tab!=='lanistas')return;e.stopPropagation();lanistaStudioClick(b,()=>{const st=$('#studio'),box=$('#mBody');if(!st)return;const sc=box.scrollTop;st.innerHTML=studioHTML();box.scrollTop=sc})},true);
 document.addEventListener('input',e=>{const t=e.target;if(typeof ST==='undefined'||ST.tab!=='lanistas'||!ST.lnd||!t.dataset)return;
@@ -146,7 +146,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-nmxa="savelan"]');if(!b||typeof NEWMGR==='undefined'||!NEWMGR)return;
   const same=(CUSTOM.lanistas||[]).find(l=>l.id===NEWMGR.lanId||(l.name===NEWMGR.name&&l.ludus===NEWMGR.ludus));
   const x={...(same||{}),id:same?same.id:'ln'+Date.now().toString(36),name:NEWMGR.name,ludus:NEWMGR.ludus,city:NEWMGR.city,color:NEWMGR.color,portrait:JSON.parse(JSON.stringify(NEWMGR.portrait||{})),nick:NEWMGR.nick||'',bio:NEWMGR.bio||'',p:{...NEWMGR.p},created:(same&&same.created)||new Date().toISOString().slice(0,10),updated:new Date().toISOString().slice(0,10)};
-  NEWMGR.lanId=x.id;CUSTOM.lanistas=[...(CUSTOM.lanistas||[]).filter(l=>l.id!==x.id),x];await Store.put('customLanistas',x.id,x).catch(()=>{});mToast(_T`🎩 <b>${esc(x.name)}</b> is saved in the Creator Studio`)},true);
+  if(!await stSaveCreation('lanistas','customLanistas',x))return;
+  NEWMGR.lanId=x.id;mToast(_T`🎩 <b>${esc(x.name)}</b> is saved in the Creator Studio`)},true);
 
 /* ---------- roster sets know the new designers ---------- */
 for(const k of [['classes',_T('🎭 Classes')],['lanistas',_T('🎩 Lanistas')],['tourneys',_T('🏆 Tournaments')]])if(!RS_KINDS.some(r=>r[0]===k[0]))RS_KINDS.push(k);

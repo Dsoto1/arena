@@ -17,7 +17,7 @@ function last76Get(){try{return JSON.parse(localStorage.getItem(LAST76_KEY)||'nu
 function last76Note(o){if(typeof HEADLESS!=='undefined'&&HEADLESS)return;try{localStorage.setItem(LAST76_KEY,JSON.stringify({...o,at:Date.now()}))}catch(e){}}
 const tAgo76=at=>{try{return new Date(at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
 {const base=matchSlotPut;matchSlotPut=function(k,snap){const r=base.apply(this,arguments);try{if(r&&snap&&!(S&&S.sim))last76Note({kind:'match',k,label:snap.summary||snap.name||_T('a match')})}catch(e){}return r}}
-{const base=saveWorld;saveWorld=function(){const r=base.apply(this,arguments);try{const w=W_();if(w&&!w.tutorial&&!w.dead){const m=me();last76Note({kind:'career',id:w.id,label:_T`${m.ludus} · season ${w.season}, week ${wkOf(w.week)}`})}}catch(e){}return r}}
+/* Career Continue is recorded by saveWorld after the write succeeds. */
 {const base=openTourn;openTourn=function(){try{if(TOURN)last76Note({kind:'tourn',label:TOURN.name||_T('the tournament')})}catch(e){}return base.apply(this,arguments)}}
 {const base=startEvent;startEvent=function(){const r=base.apply(this,arguments);try{if(S&&S.missio&&!S.sim)last76Note({kind:'missio',id:S.missio.id,label:_T`Missio · ${S.missio.name} · step ${S.missio.step+1}/5`})}catch(e){}return r}}
 /* what Continue would open now — the noted activity if it still exists, else the newest match save */

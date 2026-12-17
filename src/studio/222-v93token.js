@@ -91,9 +91,12 @@ async function t93Make(c,pose,mode,pk){const api=await t93Load();const P=t93Part
   const t0=performance.now();const s=await api.sheetAsync();const sheet=t93Encode(s.canvas);T93.ms.push(Math.round(performance.now()-t0));T93.made++;
   return {v:T93_VER,mode:mode||'3d',pose:String(pose),pk:pk||'',parts:P,h:t93Hash(c,pose),sheet,meta:s.meta,at:new Date().toISOString().slice(0,10)}}
 /* store a token on the saved character (only its tok93 changes) and on the open draft */
-async function t93Persist(id,tok){if(!id)return;const x=(CUSTOM.chars||[]).find(z=>z.id===id);
+async function t93Persist(id,tok){const x=id&&(CUSTOM.chars||[]).find(z=>z.id===id);
+  if(!x)return null; /* a new character's pose is only a draft until Save character */
+  if(!await Store.save('customChars',id,{...x,tok93:tok}))return false;
+  x.tok93=tok;
   if(typeof ST!=='undefined'&&ST.draft&&ST.draft.id===id&&ST.tab==='chars')ST.draft.tok93=JSON.parse(JSON.stringify(tok));
-  if(!x)return;x.tok93=tok;await Store.put('customChars',x.id,JSON.parse(JSON.stringify(x))).catch(()=>{})}
+  return true}
 /* a character that needs (another) sheet: never made, or 3D and its look / gear / pose changed since */
 const t93Needs=c=>{if(!c||!c.id||T93.skip.has(c.id))return false;const t=c.tok93;if(!t)return true;if(t.mode==='classic')return false;return !t.sheet||t.h!==t93Hash(c,t.pose)};
 const t93StudioUp=()=>!!document.getElementById('studio');
@@ -104,7 +107,7 @@ async function t93Convert(){if(T93.conv||!t93Live()||T93.fail||!t93AutoOK())retu
     for(let n=0;n<200;n++){if(!t93StudioUp()||T93.busy)break;const c=(CUSTOM.chars||[]).find(t93Needs);if(!c)break;
       await t93Idle();if(!t93StudioUp()||T93.busy)break;
       try{const api=await t93Load();const old=c.tok93||{};const pose=old.pose||t93Stand(api);
-        const tok=await t93Make(c,pose,old.mode||'3d',old.pose?old.pk||'':'stand');if(T93.busy)break;await t93Persist(c.id,tok);t93Patch(c.id)}
+        const tok=await t93Make(c,pose,old.mode||'3d',old.pose?old.pk||'':'stand');if(T93.busy)break;if(!await t93Persist(c.id,tok))break;t93Patch(c.id)}
       catch(e){T93.skip.add(c.id);if(T93.fail)break}}}
   finally{T93.conv=false}}
 /* refresh what shows a character's token without redrawing the Studio (focus and typing stay put) */
@@ -270,8 +273,10 @@ function t93Open(c0,opt){opt=opt||{};const c=c0||(typeof ST!=='undefined'?ST.dra
     if(a==='ml'||a==='mr'){const L=t93Limb(sel);api.mirror(L==='spine'?'all':L,a==='ml'?'L':'R');pk='';refresh();commit();strip();return}
     if(a==='reset'){const p0=(c.tok93&&c.tok93.pose)||t93Stand(api);api.setPose(p0);pk=(c.tok93&&c.tok93.pk)||(c.tok93&&c.tok93.pose?'':'stand');refresh();commit();strip();return}
     if(a==='save'){b.disabled=true;cv.style.pointerEvents='none';msg.textContent=_T('Rendering the eight facings…');msg.hidden=false;await new Promise(r=>setTimeout(r,30));
-      try{const pose=api.pose();if(opt.save){await opt.save(api,pose,pk,m=>{msg.textContent=m});close();return}const tok=await t93Make(c,pose,'3d',pk);c.tok93=tok;await t93Persist(c.id,tok);close();
-        if(typeof studioRedraw==='function')studioRedraw();if(typeof mToast==='function')mToast(_T('🧍 3D token saved'))}
+      try{const pose=api.pose();if(opt.save){await opt.save(api,pose,pk,m=>{msg.textContent=m});close();return}const tok=await t93Make(c,pose,'3d',pk);const saved=await t93Persist(c.id,tok);
+        if(saved===false){msg.textContent=_T('That did not work. Try again.');b.disabled=false;cv.style.pointerEvents='';return}
+        c.tok93=tok;close();
+        if(typeof studioRedraw==='function')studioRedraw();if(saved&&typeof mToast==='function')mToast(_T('🧍 3D token saved'))}
       catch(err){if(!opt.errText)console.error(err);msg.textContent=opt.errText?opt.errText(err):_T('That did not work. Try again.');b.disabled=false;cv.style.pointerEvents=''}}});
   ov.addEventListener('input',e=>{const r=e.target.closest('[data-t93ax],[data-t93off]');if(!r||!api)return;
     if(r.dataset.t93ax!=null){axis=+r.dataset.t93ax;if(ed)ed.axis(axis);setSel(axis,+r.value)}else setOff(+r.dataset.t93off,+r.value)});
@@ -298,7 +303,7 @@ function t93Open(c0,opt){opt=opt||{};const c=c0||(typeof ST!=='undefined'?ST.dra
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest||!t.closest('#studio'))return;
   const o=t.closest('[data-t93="open"]');if(o){e.preventDefault();t93Open();return}
   const m=t.closest('[data-t93mode]');if(m&&ST.draft){e.preventDefault();const c=ST.draft;const mode=m.dataset.t93mode;
-    c.tok93=c.tok93?{...c.tok93,mode}:{v:T93_VER,mode};if(c.id){const x=(CUSTOM.chars||[]).find(z=>z.id===c.id);if(x){x.tok93=JSON.parse(JSON.stringify(c.tok93));await Store.put('customChars',x.id,JSON.parse(JSON.stringify(x))).catch(()=>{})}}
+    const tok=c.tok93?{...c.tok93,mode}:{v:T93_VER,mode};if(await t93Persist(c.id,tok)===false)return;c.tok93=tok;
     t93Patch(c.id);const card=document.querySelector('#studio [data-t93card]');if(card)card.outerHTML=t93CardHTML(c);for(const k in TOKEN_IMG)delete TOKEN_IMG[k];if(mode==='3d')setTimeout(()=>{t93Convert()},0)}});
 {const st=document.createElement('style');st.textContent=`
 .t93card{margin-top:8px}.t93row{display:flex;gap:10px;align-items:center}.t93pv{min-width:76px;min-height:104px;display:flex;align-items:flex-end;justify-content:center}

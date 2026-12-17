@@ -382,23 +382,30 @@ function gladiatorRecord(row,prev){
   return r;
 }
 /* saveGladiator — saves (or updates) a result row's gladiator in the Ludus Flavius; a new one clears the weakest dead record when the rolls are full. */
-async function saveGladiator(row){
-  const prev=row.p.saved?LUDUS_CACHE.find(glad=>glad.id===row.p.saved)||await Store.getDoc('gladiators',row.p.saved):null;
+async function saveGladiator(row,saved=row.p.saved){
+  const prev=saved?LUDUS_CACHE.find(glad=>glad.id===saved)||await Store.getDoc('gladiators',saved):null;
   const id=prev?prev.id:`g${Date.now()}${row.p.id}`;
   const rec=gladiatorRecord(row,prev);
   rec.portrait=(prev&&prev.portrait)||gladPortrait(id,rec.cls);
   rec.roster=prev?!!prev.roster:false; /* v0.54: the active roster is yours to fill — a new save waits on the rolls until you add it */
-  // the Ludus holds 60: when a NEW valid gladiator needs a tile, the oldest dead weight is cleared first
+  // Save the whole record in one write, even for the Gate of Life. A failed attempt is retryable.
+  if(row.infirm){rec.status='infirmary';rec.infirm=row.infirm}
+  rec.id=id;
+  if(!await Store.save('gladiators',id,rec))return null;
+  row.p.saved=id;row.savedDone=true;
+  // Only clear an old record after its replacement is safe.
   if(!prev&&LUDUS_CACHE.length>=(typeof LUDUS_CAP!=='undefined'?LUDUS_CAP:92)){
     const cut=[...LUDUS_CACHE].filter(glad=>!gladActive(glad)).sort((a,b)=>(a.cf||0)-(b.cf||0))[0];
-    if(cut){await Store.del('gladiators',cut.id).catch(()=>{});LUDUS_CACHE=LUDUS_CACHE.filter(glad=>glad.id!==cut.id);
-      log(_T`The Ludus rolls are full: ${esc(cut.name)}'s old record (${cut.status}) is cleared to make room.`)}}
-  rec.id=id;await Store.put('gladiators',id,rec);row.p.saved=id;await loadLudus();return rec;
+    if(cut&&await Store.remove('gladiators',cut.id))
+      log(_T`The Ludus rolls are full: ${esc(cut.name)}'s old record (${cut.status}) is cleared to make room.`)}
+  await loadLudus();return rec;
 }
 /* markFallen — strikes a summoned gladiator who fell short: their record is kept as fallen. */
 async function markFallen(player,row){ // a saved gladiator who returns and falls short of the Ludus dies
   const prev=LUDUS_CACHE.find(glad=>glad.id===player.saved)||await Store.getDoc('gladiators',player.saved);if(!prev)return;
-  const rec=gladiatorRecord(row,prev);rec.status='fallen';rec.carry=0;rec.roster=false;await Store.put('gladiators',prev.id,rec);await loadLudus();
+  const rec=gladiatorRecord(row,prev);rec.status='fallen';rec.carry=0;rec.roster=false;
+  if(!await Store.save('gladiators',prev.id,rec))return false;
+  await loadLudus();return true;
 }
 /* gk — a record's all-time trophy count of a kind (P gladiators, N beasts), old name lists included. */
 const gk=(glad,kind)=>(glad['k'+kind]||0)+(Array.isArray(glad['trophies'+kind])?glad['trophies'+kind].length:0);

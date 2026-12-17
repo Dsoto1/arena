@@ -1,0 +1,10 @@
+{
+ "Backup stopped. Some saved data could not be read.": "备份已停止。无法读取部分存档数据。",
+ "Progress could not be saved. Check your browser’s storage.": "无法保存进度。请检查浏览器的存储空间。",
+ "Download a backup": "下载备份",
+ "A shared database cannot be restored safely here.": "无法在此安全地恢复共享数据库。",
+ "Before restore": "恢复前",
+ "Restore stopped. A recovery copy could not be saved.": "已停止恢复。无法保存用于恢复的副本。",
+ "Restore failed. Open Settings → Saves and load “Before restore”.": "恢复失败。请打开设置 → 存档，读取“恢复前”。",
+ "Restore stopped. Your original saves are unchanged.": "已停止恢复。原存档未更改。"
+}

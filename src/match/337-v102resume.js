@@ -48,9 +48,16 @@ function r102Forget(){try{localStorage.removeItem(R102.KEY)}catch(e){}try{sessio
   const row=document.getElementById('mmRes102');if(row)row.remove()}
 /* r102Write — snapshots the match into its autosave slot with the r102 marker and points the pointer at it. */
 function r102Write(kind){if(R102_OFF||!r102Elig())return false;const t0=performance.now();let ok=false;
-  try{const slot=r102Slot();const snap=matchSnapshot(null);const meta={k:kind,t:Date.now(),turn:S.turnNo,rot:S.rotation,cur:S.cur,ver:typeof GAME_VER!=='undefined'?GAME_VER:''};
+  const slot=r102Slot();
+  try{const snap=matchSnapshot(null);const meta={k:kind,t:Date.now(),turn:S.turnNo,rot:S.rotation,cur:S.cur,ver:typeof GAME_VER!=='undefined'?GAME_VER:''};
     snap.r102=meta;ok=matchSlotPut(slot,snap);
-    if(ok){localStorage.setItem(R102.KEY,JSON.stringify({slot,...meta,sum:snap.summary||'',name:snap.name||''}));try{sessionStorage.setItem(R102.TAB,'1')}catch(e){}R102.S=S}}catch(e){if(console.error)console.error(e)}
+    if(ok){
+      // The slot now has a marker even if the pointer fails. Clear it on game over.
+      R102.S=S;
+      localStorage.setItem(R102.KEY,JSON.stringify({slot,...meta,sum:snap.summary||'',name:snap.name||''}));
+      sessionStorage.setItem(R102.TAB,'1')
+    }
+  }catch(e){SAVE117A.fail('matchSave',slot,ok?'resume':'put',e);ok=false}
   R102.n++;R102.ms+=performance.now()-t0;return ok}
 /* r102Find — the match to resume: {slot, sv} — the pointer's slot, else the newer marked autosave ('auto' / the table's); a marked
    snapshot must be ≤ R102.MAX_MS old, of this GAME_VER and not over. The pointer only names the slot: a write the browser lost
@@ -63,7 +70,7 @@ function r102Find(){const ptr=r102Ptr();const now=Date.now();
 /* r102Idle — the 'idle' point: a human's own settled move, written when anything changed since the last write. */
 function r102Idle(){if(R102_OFF||!r102Elig())return;try{if(typeof matchSaveOK==='function'&&!matchSaveOK())return;const a=typeof awaiting==='function'?awaiting():null;if(!a||a.k!=='command')return;
   const p=cur();if(!p)return;const sig=[S.turnNo,S.phase,S.cur,S.rotation,p.r,p.c,p.mv,p.attacks,p.coin,p.cf,(p.items||[]).length,(S.logLines||[]).length,RNG?RNG.s:0].join('|');
-  if(sig===R102.sig&&R102.S===S)return;R102.sig=sig;r102Write('idle')}catch(e){}}
+  if(sig===R102.sig&&R102.S===S)return;if(r102Write('idle'))R102.sig=sig}catch(e){}}
 /* ---- the settled points ---- */
 {const base=beginTurn;beginTurn=async function(){try{if(!R102_OFF&&r102Elig()){r102Write('bt');R102.sig=''}}catch(e){}return base.apply(this,arguments)}}
 {const base=matchSaveUI;matchSaveUI=function(){const r=base.apply(this,arguments);try{r102Idle()}catch(e){}return r}}

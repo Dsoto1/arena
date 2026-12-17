@@ -47,11 +47,15 @@ function verAsk(anchor,v){return new Promise(res=>{const old=document.querySelec
   bar.addEventListener('click',e=>{const b=e.target.closest('[data-verask]');if(!b)return;e.stopPropagation();bar.remove();res(b.dataset.verask==='yes')})})}
 /* a career loaded from the list */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mg="load"]');if(!b||b.dataset.verOk)return;const d=(typeof MGR!=='undefined'&&MGR.careers||[]).find(c=>c.id===b.dataset.id);if(!d)return;const v=verOf(d);
-  if(v&&verCmp(v,GAME_VER)>=0)return;e.stopPropagation();e.preventDefault();if(!(await verAsk(b,v)))return;try{const w=migrateWorld(JSON.parse(d.world));d.world=JSON.stringify(w);await Store.put('mgrCareers',d.id,d)}catch(err){console.error(err)}
+  if(v&&verCmp(v,GAME_VER)>=0)return;e.stopPropagation();e.preventDefault();if(!(await verAsk(b,v)))return;try{
+    const next=upgradeCareer51(d);
+    if(!await Store.save('mgrCareers',d.id,next))return;
+    d.world=next.world;
+  }catch(err){mToastSafe(_T('That career file is damaged.'));return}
   b.dataset.verOk='1';b.click()},true);
 /* a Play now match from the slots */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mload]');if(!b||b.dataset.verOk)return;const sv=matchSlotGet(b.dataset.mload);if(!sv)return;const v=verOf(sv);if(v&&verCmp(v,GAME_VER)>=0)return;
-  e.stopPropagation();e.preventDefault();if(!(await verAsk(b,v)))return;sv.v=GAME_VER;matchSlotPut(b.dataset.mload,sv);b.dataset.verOk='1';b.click()},true);
+  e.stopPropagation();e.preventDefault();if(!(await verAsk(b,v)))return;sv.v=GAME_VER;if(!matchSlotPut(b.dataset.mload,sv))return;b.dataset.verOk='1';b.click()},true);
 /* an uploaded file */
 {const _su=saveUpload;saveUpload=async function(file){let d=null;try{d=JSON.parse(await file.text())}catch(e){return _su(file)}const v=verOf(d);
   if(d&&(d.game==='flavius-match'||typeof d.world==='string')&&!(v&&verCmp(v,GAME_VER)>=0)){if(!(await verAsk(document.querySelector('.upsave'),v)))return false;
@@ -59,7 +63,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-mloa
     return _su(new File([JSON.stringify(d)],file.name||'save.json'))}
   return _su(new File([JSON.stringify(d)],file.name||'save.json'))}}
 /* a whole-game backup: the restore bar says what it will do, and the careers inside are carried forward */
-{const _ls=loadSnapshot;loadSnapshot=async function(snap){try{if(snap&&snap.cols&&verCmp(snap.v,GAME_VER)<0){for(const d of snap.cols.mgrCareers||[])if(typeof d.world==='string'){try{d.world=JSON.stringify(migrateWorld(JSON.parse(d.world)))}catch(e){}}snap.v=GAME_VER}}catch(e){console.error(e)}return _ls(snap)}}
+/* Upgrade a copy so a failed attempt leaves the original backup and version intact.
+   The restore validator checks the original version before migration. */
+function upgradeCareer51(doc){
+  const w=JSON.parse(doc.world);
+  if(!w||typeof w!=='object'||Array.isArray(w))throw new Error('Invalid career');
+  return verCmp(w.ver,GAME_VER)<0?{...doc,world:JSON.stringify(migrateWorld(w))}:doc;
+}
 new MutationObserver(()=>{const bar=document.querySelector('.restoreask:not([data-vdone])');if(!bar)return;bar.dataset.vdone='1';const nm=/Restore “([^”]*)”/.exec(bar.textContent);
   const inp=document.getElementById('saveFile');/* the version is read from the file the bar was built for */
   const tag=document.createElement('div');tag.className='rc-sub';tag.style.margin='0 0 6px';tag.textContent=_T`Saves from older versions are upgraded to v${GAME_VER} as they are restored.`;const acts=bar.querySelector('.acts');if(acts)acts.before(tag)}).observe(document.body,{childList:true,subtree:true});

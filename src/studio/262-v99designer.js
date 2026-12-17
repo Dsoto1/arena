@@ -254,10 +254,11 @@ function ln99Live(){for(const root of document.querySelectorAll('.df99.ln99')){c
 /* the Studio's "Use in a new career": save, close the Studio, open Manager's Create your lanista from it */
 const LN99={pend:null};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-ln99="career"]');if(!b||typeof ST==='undefined'||!ST.lnd)return;e.stopPropagation();e.preventDefault();
-  const sv=document.querySelector('#studio [data-lna="save"]');if(sv&&typeof lanistaStudioClick==='function')await lanistaStudioClick(sv,()=>{});
+  const sv=document.querySelector('#studio [data-lna="save"]');if(!sv||!await lanistaStudioClick(sv,()=>{}))return;
+  if(MGR.world&&!MGR.world.tutorial&&!await saveWorld(true))return;
   if(!ST.lnd.id)return;LN99.pend=ST.lnd.id;if(typeof CUR_MODAL!=='undefined'&&CUR_MODAL&&CUR_MODAL.done)CUR_MODAL.done('ln99')},true);
 if(!DF99.off&&typeof openStudio==='function'){const base=openStudio;openStudio=async function(){const r=await base.apply(this,arguments);try{const id=LN99.pend;LN99.pend=null;
-  const x=id&&(CUSTOM.lanistas||[]).find(l=>l.id===id);if(x&&typeof openManager==='function'){if(MGR.world&&!MGR.world.tutorial){try{await saveWorld(true)}catch(err){}}MGR.world=null;MGR.sale=null;
+  const x=id&&(CUSTOM.lanistas||[]).find(l=>l.id===id);if(x&&typeof openManager==='function'){MGR.world=null;MGR.sale=null;
     NEWMGR={name:x.name,ludus:x.ludus,city:LANISTA_CITIES().includes(x.city)?x.city:LANISTA_CITIES()[0],color:x.color,p:{...x.p},portrait:JSON.parse(JSON.stringify(x.portrait||{})),nick:x.nick||'',bio:x.bio||'',lanId:x.id};
     MGR.view='create';DF99.jump=Date.now();setTimeout(()=>{openManager()},60)}}catch(e){console.error(e)}return r}}
 

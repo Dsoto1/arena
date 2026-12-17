@@ -241,29 +241,52 @@ const SAVE_COLS=['arena','crowd','customChars','customEvents','customNpcs','cust
 /* mToastSafe — mToast that never throws. */
 const mToastSafe=html=>{try{mToast(html)}catch(e){}};
 /* snapshotAll — a whole-game backup: every SAVE_COLS collection plus the flavius_* localStorage keys. */
-async function snapshotAll(){const cols={};for(const c of SAVE_COLS){try{cols[c]=await Store.list(c)}catch(e){cols[c]=[]}}
-  const ls={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('flavius_')&&!SAVE_COLS.includes(k.slice(8))&&k!=='flavius_infamis')ls[k]=localStorage.getItem(k)}}catch(e){}
-  const mw=cols.mgrCareers||[];return {game:'flavius-rule',v:'0.21',id:'sv'+Date.now().toString(36),at:new Date().toISOString(),cols,ls,
+async function snapshotAll(){
+  let cols,ls,matchSlots;
+  try{({cols,ls,matchSlots}=await SAVE117A.capture())}
+  catch(e){
+    mToastSafe(_T('Backup stopped. Some saved data could not be read.'));
+    const error=new Error('Backup refused',{cause:e});error.refused=true;throw error;
+  }
+  const mw=cols.mgrCareers||[];return {game:'flavius-rule',v:'0.21',id:'sv'+Date.now().toString(36)+'-'+crypto.getRandomValues(new Uint32Array(1))[0],at:new Date().toISOString(),cols,ls,matchSlots,
     summary:_T`${mw.length} career${mw.length===1?'':'s'} · ${(cols.gladiators||[]).length} Ludus gladiators · ${(cols.customChars||[]).length} custom characters · ${(cols.crowd||[]).length} regulars`}}
 /* savesIDB — the IndexedDB shelf of game saves: op list / get / put / del. */
-function savesIDB(op,arg){return new Promise(res=>{try{const rq=indexedDB.open('flavius-saves',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('slots',{keyPath:'id'});
-  rq.onerror=()=>res(op==='list'?[]:null);rq.onsuccess=()=>{try{const tx=rq.result.transaction('slots',op==='list'||op==='get'?'readonly':'readwrite');const st=tx.objectStore('slots');
-    const r=op==='list'?st.getAll():op==='get'?st.get(arg):op==='put'?st.put(arg):st.delete(arg);r.onsuccess=()=>res(op==='put'||op==='del'?true:r.result);r.onerror=()=>res(op==='list'?[]:null)}catch(e){res(op==='list'?[]:null)}}}catch(e){res(op==='list'?[]:null)}})}
+function savesIDB(op,arg){
+  const failed=op==='list'?[]:null;
+  return new Promise(res=>{
+    try{
+      const rq=indexedDB.open('flavius-saves',1);
+      rq.onupgradeneeded=()=>rq.result.createObjectStore('slots',{keyPath:'id'});
+      rq.onerror=()=>res(failed);
+      rq.onsuccess=()=>{
+        const db=rq.result;
+        try{
+          const tx=db.transaction('slots',op==='list'||op==='get'?'readonly':'readwrite');
+          const st=tx.objectStore('slots');
+          const r=op==='list'?st.getAll():op==='get'?st.get(arg):op==='put'?st.put(arg):st.delete(arg);
+          // A successful request can still be followed by a quota abort at commit.
+          tx.oncomplete=()=>res(op==='put'||op==='del'?true:r.result);
+          tx.onabort=()=>res(failed);
+        }catch(e){res(failed)}finally{db.close()}
+      };
+    }catch(e){res(failed)}
+  });
+}
 /* refreshSaves — redraws the saves list in Settings → Saves. */
 async function refreshSaves(){const el=$('#saveList');if(!el)return;const L=((await savesIDB('list'))||[]).sort((a,b)=>b.at.localeCompare(a.at));
   el.innerHTML=L.length?L.map(sv=>`<div class="item"><span>💾 <b>${esc(sv.name||_T('Save'))}</b><em>${esc(new Date(sv.at).toLocaleString())} · v${esc(sv.v||'?')} · ${esc(sv.summary||'')}</em></span><span style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn" type="button" data-gload="${sv.id}">${_T`Load`}</button><button class="btn" type="button" data-gdl="${sv.id}">⬇</button><button class="btn" type="button" data-gover="${sv.id}" title="${_T`Replace this save with the game as it stands right now`}">${_T`✎ Overwrite`}</button><button class="btn" type="button" data-gdel="${sv.id}">🗑</button></span></div>`).join(''):`<p class="rc-sub">${_T`No saves yet. Name one above and press Save.`}</p>`}
 /* downloadSnapshot — downloads a game save as .json (through the host's save dialog when it has one). */
-async function downloadSnapshot(snap){const name=`flavius-save-${(snap.name||'game').replace(/[^\w-]+/g,'-').slice(0,40)}-${snap.at.slice(0,10)}.json`;const text=JSON.stringify(snap);
+async function downloadSnapshot(snap){const name=`flavius-save-${(snap.name||'game').replace(/[^\w-]+/g,'-').slice(0,40)}-${snap.at.slice(0,10)}.json`;const ls=Object.fromEntries(Object.entries(snap.ls||{}).filter(([k])=>SAVE117A.prefKey(k)));
+  const text=JSON.stringify({...snap,ls});
   let dl=null;try{dl=window.claude&&window.claude.use?await withTimeout(window.claude.use('downloads'),4000):null}catch(e){}
-  if(dl){try{await dl.save({filename:name,data:text});return}catch(e){if(e&&e.code==='declined')return}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){mToastSafe(_T('Downloads are not available in this view.'))}}
+  if(dl){try{await dl.save({filename:name,data:text});return true}catch(e){if(e&&e.code==='declined')return false}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true;
+  }catch(e){mToastSafe(_T('Downloads are not available in this view.'));return false}}
 /* loadSnapshot — restores a game save over every collection and the local settings, then reloads the page. */
-async function loadSnapshot(snap){if(!snap||snap.game!=='flavius-rule'||!snap.cols){mToastSafe(_T('That is not a Flavius Rule save.'));return}
-  mToastSafe(_T('Restoring the save…'));
-  for(const c of SAVE_COLS){const want=snap.cols[c]||[];const ids=new Set(want.map(d=>d.id));let cur=[];try{cur=await Store.list(c)}catch(e){}
-    for(const d of cur)if(!ids.has(d.id))await Store.del(c,d.id);for(const d of want){const {id,...rest}=d;await Store.put(c,id,rest)}}
-  try{for(const [k,v] of Object.entries(snap.ls||{}))localStorage.setItem(k,v)}catch(e){}
-  setTimeout(()=>location.reload(),400)}
+async function loadSnapshot(snap){return SAVE117A.restore(snap)}
+/* Refusal is already shown by snapshotAll. Button handlers must stop before writing a slot. */
+async function settingsBackup(){try{return await snapshotAll()}catch(e){return null}}
 /* openSettings — opens the Settings window and handles all of its tabs and controls. */
 function openSettings(tab='general'){if(tab==='visuals')tab='general'; // v0.35: Visuals folded into General
   if(modalBusy())return;
@@ -278,12 +301,12 @@ function openSettings(tab='general'){if(tab==='visuals')tab='general'; // v0.35:
     box.onclick=async e=>{const t=e.target;
       const st=t.closest('[data-stab]');if(st){redraw(st.dataset.stab);$('#mBody').scrollTop=0;return}
       {const sb=t.closest('[data-sharebuild]');if(sb){shareBuild(sb).catch(()=>{});return}}
-      if(t.closest('[data-gsave]')){const nm=($('#saveName')&&$('#saveName').value.trim())||_T`Save · ${new Date().toLocaleString()}`;const snap=await snapshotAll();snap.name=nm;const ok=await savesIDB('put',snap);mToastSafe(ok?_T`💾 Saved “${esc(nm)}”`:_T('This browser will not keep saves here — use Download instead.'));redraw();return}
-      const gdl=t.closest('[data-gdl]');if(gdl){const snap=gdl.dataset.gdl==='now'?await snapshotAll():await savesIDB('get',gdl.dataset.gdl);if(snap)await downloadSnapshot(snap);return}
+      if(t.closest('[data-gsave]')){const nm=($('#saveName')&&$('#saveName').value.trim())||_T`Save · ${new Date().toLocaleString()}`;const snap=await settingsBackup();if(!snap)return;snap.name=nm;const ok=await savesIDB('put',snap);mToastSafe(ok?_T`💾 Saved “${esc(nm)}”`:_T('This browser will not keep saves here — use Download instead.'));redraw();return}
+      const gdl=t.closest('[data-gdl]');if(gdl){const snap=gdl.dataset.gdl==='now'?await settingsBackup():await savesIDB('get',gdl.dataset.gdl);if(snap)await downloadSnapshot(snap);return}
       const gld=t.closest('[data-gload]');if(gld){if(!gld.dataset.armed){gld.dataset.armed=1;gld.innerHTML=_T('Confirm: replace my progress');gld.classList.add('primary');return}const snap=await savesIDB('get',gld.dataset.gload);if(snap)await loadSnapshot(snap);return}
       const gov=t.closest('[data-gover]');if(gov){ // v0.35: overwrite an existing save in place — same slot, same name, today's game
         if(!gov.dataset.armed){gov.dataset.armed=1;gov.innerHTML=_T('Confirm: overwrite');gov.classList.add('primary');return}
-        const old9=await savesIDB('get',gov.dataset.gover);const snap=await snapshotAll();snap.id=gov.dataset.gover;snap.name=(old9&&old9.name)||snap.name||'Save';
+        const old9=await savesIDB('get',gov.dataset.gover);const snap=await settingsBackup();if(!snap)return;snap.id=gov.dataset.gover;snap.name=(old9&&old9.name)||snap.name||'Save';
         const ok=await savesIDB('put',snap);mToastSafe(ok?_T`✎ Overwrote “${esc(snap.name)}” with the game as it stands.`:_T('This browser would not write the save.'));redraw();return}
       const gdel=t.closest('[data-gdel]');if(gdel){if(!gdel.dataset.armed){gdel.dataset.armed=1;gdel.textContent=_T('Confirm delete');return}await savesIDB('del',gdel.dataset.gdel);redraw();return}
       const sp=t.closest('[data-sspeed]');if(sp){const b=document.querySelector(`[data-speed="${sp.dataset.sspeed}"]`);if(b)b.click();redraw();return}
