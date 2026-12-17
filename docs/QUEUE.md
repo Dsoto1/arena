@@ -6,10 +6,22 @@ The copy on `origin/wip/astra-oversight` is authoritative. Read [PROCESS](PROCES
 
 | ID | Status | Owner | Branch | Scope and next check |
 | --- | --- | --- | --- | --- |
-| A0 | Claimed | Astra | wip/astra-oversight | Agent instructions, startup, queue, audit, roadmap, handoff, deploy branch default and offline tests. Verify old helper rollout. |
+| A0 | Tested | Astra | wip/astra-oversight | Review e886996 and 28ab1f4. Verify installed helper at next approved beta. |
 | A1 | Claimed | Astra | wip/astra-v117a-saves | Finish v1.17a F1, F2, F3 and F5 from Claude 4f99752. Hold duplicate work on wip/v117a-saves. Test failure and recovery paths. |
 
 Both branches start at Claude integration `1ac9574`. Astra owns the A0 documentation, hook and deployment helper, plus the A1 Store, Manager, Settings, match, gladiator, Studio and related save callers, translations, build, generated page and tests. One coordinated session. No release authorized.
+
+## Claude lead · start here
+
+Fetch the current state even if the local worktree predates Astra.
+
+```sh
+git fetch origin refs/heads/wip/astra-oversight:refs/remotes/origin/wip/astra-oversight refs/heads/wip/astra-v117a-saves:refs/remotes/origin/wip/astra-v117a-saves
+git show origin/wip/astra-oversight:docs/QUEUE.md
+git show origin/wip/astra-oversight:docs/PROCESS.md
+```
+
+**A0** · [e886996](https://github.com/Dsoto1/arena/commit/e886996) and [28ab1f4](https://github.com/Dsoto1/arena/commit/28ab1f4), in order. The canonical queue stays on this branch. The instructions and startup hook go to integration. Tested cached startup output and selection of default beta, explicit beta, missing branch, update, downgrade, numbered release and rollback. [GitHub deploy-scripts passed](https://github.com/Dsoto1/arena/actions/runs/50092599095). No AWS changes.
 
 ## Handoff
 
