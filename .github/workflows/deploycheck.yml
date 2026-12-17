@@ -2,7 +2,7 @@
 name: deploy-scripts
 on:
   push:
-    paths: ['tools/deploy/flavius.sh', 'server/deploy.sh', '.github/workflows/deploycheck.yml']
+    paths: ['tools/deploy/flavius.sh', 'tools/ci/deploy-branches.test.sh', 'server/deploy.sh', '.github/workflows/deploycheck.yml']
   workflow_dispatch:
 jobs:
   check:
@@ -15,6 +15,8 @@ jobs:
         run: bash -n tools/deploy/flavius.sh && sh -n server/deploy.sh
       - name: shellcheck (errors)
         run: shellcheck -S error tools/deploy/flavius.sh server/deploy.sh
+      - name: beta and update branch selection (offline)
+        run: bash tools/ci/deploy-branches.test.sh
       - name: guards
         run: |
           set -e

@@ -1,10 +1,17 @@
-# Handoff: where the work stands (for the next Claude session or agent)
+# Arena handoff
 
-Repo dsoto1/arena · work branch `claude/flavius-game-improvements-yg8qx0` · owner Virgilante (David).
-Read CLAUDE.md first (rules + how to work), then this file, then docs/decisions.md (his latest decisions are at the bottom).
-Always `git pull --no-rebase` before starting and push when stopping. One side at a time (THE BATON, below).
+## Start here · 2026-12-17
 
-Last updated: 2026-11-19 evening (cloud session). START WITH "SATURDAY 2026-11-22" BELOW.
+Run the fetch and queue check in [AGENTS.md](../../AGENTS.md) before resuming. Read [PROCESS](../../docs/PROCESS.md), [decisions](../../docs/decisions.md) and [v1.17a notes](v117a/NOTES.md). Integration is `claude/flavius-game-improvements-yg8qx0`. Read the shared queue directly with `git show origin/wip/astra-oversight:docs/QUEUE.md`.
+
+- v1.17 shipped. The CI shard hang change is on integration. The November blocker and release checklist below are historical.
+- Astra has approval for A0 coordination and A1 saves on isolated branches. Review the queue for exact commits, evidence and outstanding gates. The A1 branch incorporates Claude's `4f99752`. **Do not merge the older save branch separately.**
+- The WebKit corpse probe still needs the owner's go. The safe v1.18 split and lobby link remain later work. No deployment authorized by this handoff.
+- Until v21 is installed use an explicit integration branch for any authorized beta. See PROCESS for rollout.
+
+## Archive through 2026-12-12
+
+Earlier schedules and next steps below are for reference only.
 
 ## v1.17 SHIPPED to release/v1.17 + main (2026-12-12, his "Release") — HE RUNS `bash flavius.sh release` in the N. VIRGINIA CloudShell
 (flavius.sh lives in the us-east-1 CloudShell home; Ohio has none). Then `bash flavius.sh status`: game v1.17, page on the wire ≈ 2.3 MB (br).

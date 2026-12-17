@@ -1,5 +1,7 @@
 # Flavius Rule Arena — handoff notes for Claude Code
 
+**Start every session** with the [shared queue and baton check](AGENTS.md) and [team process](docs/PROCESS.md). Read the latest `origin/wip/astra-oversight:docs/QUEUE.md` before choosing work. The queue tracks Astra and Claude across branches. This supplements the branch baton in §1.
+
 A single-file HTML/JS/Canvas adaptation of **Virgilante's board game "Flavius Rule"** (gladiators in a 13×13 isometric
 arena, Roman-themed). Current version: **v1.17** (v1.17 shipped 2026-12-12). Owner: Virgilante. Repo dsoto1/arena.
 
@@ -198,7 +200,7 @@ deploys that one = ROLLBACK (the server too, if its code differs). Existing: rel
    with tools/i18n/TRANSLATE.md → `sh tools/i18n/finish.sh`).
 2. `sh tools/release.sh X.YY` — build, hygiene (cheat words, e-mail), version.json, server stamp, site What's new, advert shot. Commit with
    `[full]` in the message + push → the FULL GitHub regression. Fix until green.
-3. **BETA:** he runs `bash flavius.sh beta` in CloudShell (newest work branch → play-beta/ on CloudFront's own domain: its own saves, offline only;
+3. **BETA:** he runs `bash flavius.sh beta` in CloudShell (integration branch by default with helper v21, see [rollout](docs/PROCESS.md) → play-beta/ on CloudFront's own domain: its own saves, offline only;
    never the server, the live game or the site). He plays it; fixes go back to step 2.
 4. **SHIP:** when he says it's good: `git push origin HEAD:refs/heads/release/vX.YY` and `git push origin HEAD:refs/heads/main`, then he runs
    `bash flavius.sh release` (server only when its code changed → game → download → site → status → "Release vX.YY done: …" summary).
