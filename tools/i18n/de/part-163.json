@@ -1,0 +1,7 @@
+{
+ "Safer saves": "Sicherere Spielstände",
+ "If a save fails, a warning lets you download a backup": "Schlägt das Speichern fehl, kannst du über die Warnmeldung eine Sicherung herunterladen",
+ "Before restoring a backup, the game keeps a copy of your current progress": "Vor der Wiederherstellung sichert das Spiel deinen aktuellen Fortschritt",
+ "The Studio keeps your draft open if it cannot save your changes": "Die Werkstatt lässt deinen Entwurf offen, wenn sie deine Änderungen nicht speichern kann",
+ "arena · v1.17a": "arena · v1.17a"
+}
