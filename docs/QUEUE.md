@@ -10,9 +10,10 @@ The copy on `origin/wip/astra-oversight` is authoritative. Read [PROCESS](PROCES
 | A1 | Integrated | Astra | wip/astra-v117a-saves | F1, F2, F3 and F5 in 9090dcb, including Claude draft 4f99752. Picked as 3e9620b. Do not merge the draft again. |
 | A1.5 | Tested | Astra | wip/astra-v117a-integration | v1.17a at e6ae54f. 449/449 passed. WebKit zoom and parallel startup remain open. Owner beta pending. |
 | A2 | Tested | Astra | wip/astra-infrastructure | CI 4f5b6cb, Ranked and stack checks 86bb4b3, helper v22 + tests 21c683b. Independent of A1. Both hosted checks passed. |
+| A7-model | Claimed | Astra | wip/astra-aulus | Approved single-fighter comparison from 3606f06 (Claude 1ac9574 + A0). Tools only in tools/plans/poser/aulus and handoff. Render Aulus with Vesper in eight directions and compare with Soldier on the board. No blockers. |
 | A7 | Proposed | Unassigned | none | [Studio workflow and art study](audits/astra/STUDIO.md). No changes to the game. |
 
-The owner approved A1.5 and A2. Astra completed the approved branch work. No active builder claims. Both topics start at Claude integration `1ac9574` with A0 picked as `5ac597c` then `3606f06`. Check the work-branch batons before changing files. Leave Claude integration, the original save draft, main and releases in place. No deployment approved.
+The owner approved A1.5 and A2. Astra completed the approved branch work. A7-model is separate from the wider Studio proposal. Both topics start at Claude integration `1ac9574` with A0 picked as `5ac597c` then `3606f06`. Check the work-branch batons before changing files. Leave Claude integration, the original save draft, main and releases in place. No deployment approved.
 
 ## Claude lead · start here
 
