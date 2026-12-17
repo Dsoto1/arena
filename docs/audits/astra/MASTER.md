@@ -1,6 +1,6 @@
 # Flavius Rule Arena • Astra review
 
-**17 December 2026** · [Work queue](../../QUEUE.md) · [Findings and checks](FINDINGS.md) · [Roadmap](../../../tools/plans/ROADMAP.md) · [Handoff](../../../tools/plans/HANDOFF.md)
+**17 December 2026** · [Work queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) · [Findings and checks](FINDINGS.md) · [Roadmap](../../../tools/plans/ROADMAP.md) · [Handoff](../../../tools/plans/HANDOFF.md)
 
 The owner approved A0 and A1. [The queue on `origin/wip/astra-oversight`](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) records current claims, branches and handoffs. A2–A8 require a separate go. A beta and production release remain separate decisions.
 
@@ -16,4 +16,4 @@ The owner approved A0 and A1. [The queue on `origin/wip/astra-oversight`](https:
 
 1. **[A0 coordination](FINDINGS.md#a0-branch-selection)** — Verify that both sessions find the same queue and the helper selects the intended beta. A local helper test cannot confirm which version is installed in CloudShell.
 2. **[A1 saves](FINDINGS.md#a1-save-integrity)** — Check the [approved F1, F2, F3 and F5 scope](../../../tools/plans/v117a/NOTES.md) against the candidate. Preserve existing storage and compatibility. F4 migration remains out of scope.
-3. Record the tested commit and results in the [queue](../../QUEUE.md). The [regression workflow](../../../.github/workflows/regression.yml) runs on eligible `claude/**` pushes or manual dispatch. A `wip/**` push alone gives no CI result. Track integration, owner beta and live verification separately under the [Arena process](../../PROCESS.md).
+3. Record the tested commit and results in the [queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). The [regression workflow](../../../.github/workflows/regression.yml) runs on eligible `claude/**` pushes or manual dispatch. A `wip/**` push alone gives no CI result. Track integration, owner beta and live verification separately under the [Arena process](../../PROCESS.md).
