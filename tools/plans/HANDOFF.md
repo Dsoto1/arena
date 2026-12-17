@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A7-body · 2026-12-17 · owner review
+
+Astra rebuilt the base requested by the owner. Review [6379f9a](https://github.com/Dsoto1/arena/commit/6379f9a9f6c6fbd3ac74eb7e3278ce658259ee55) on `wip/astra-human`, based on A7-model `08deaaf`. The study depends on `d3e2b88`. [Reproduce the study](poser/aulus/README.md) and check the shared queue before working. Keep the baton and notes commits out of a feature pick.
+
+- The new athletic frame is opt-in through rig92. The same skeleton and solver drive the training kit and fitted Aulus. This changes the Studio bundle, with no default selection, saved data changes or roster rebake. The regenerated stock body and gear differ only in source hash and date. The original study also passed its quick render.
+- Minified build, syntax, selector search, smart dry run and deploy-branches checks passed. Scoped local smart run passed 7/7 (tv93k, tv100g, tv102e, tv82o, tv106d, tv91r and tv92p). Chromium used the built page on loopback HTTP because of local file restrictions. A separate comparison confirmed all 36 stock primitive lists tested against the parent and finite primitives for all nine grip pairs on the athlete.
+- Checked joint indices, weights and vertex positions on 147,607 body vertices in the fitted stance, guard and lunge. Only the fitted stance is dressed for the board. Both wrist mounts, flex limits, ankle heights, standard scale and all eight 184 × 279 cells passed. Four comparisons with printed Soldier at 1440 and 390 CSS pixels, 1× and 2.4×, changed only the fighter area. The offline viewer passed both widths. The smaller viewport is a simulation.
+- The inspection scene has 602,481 triangles. One sheet took 9.1 s here. Use precomputed art for play. The face, mantle, armor, boots and shield fit are a single character study. No collision or performance guarantee in motion. Next decision belongs to the owner. Before broad adoption, validate moving equipment in a lunge and shield block and simplify the mesh. No merge or deployment.
+
 ## A7-model · 2026-12-17 · owner review
 
 The owner approved a single fighter comparison and asked for a different name. Aulus carries Vesper and Sol. [Reproduce the study](poser/aulus/README.md) on `wip/astra-aulus` at d3e2b88. This is tooling only on 3606f06 (Claude integration 1ac9574 plus A0). Leave this study separate from v1.17a and A2. No merge or release requested. Read the authoritative queue on `origin/wip/astra-oversight` for all other work.
