@@ -1,10 +1,17 @@
-# Handoff: where the work stands (for the next Claude session or agent)
+# Arena handoff · 17 December 2026
 
-Repo dsoto1/arena · work branch `claude/flavius-game-improvements-yg8qx0` · owner Virgilante (David).
-Read CLAUDE.md first (rules + how to work), then this file, then docs/decisions.md (his latest decisions are at the bottom).
-Always `git pull --no-rebase` before starting and push when stopping. One side at a time (THE BATON, below).
+## Claude lead · v1.17a review
 
-Last updated: 2026-11-19 evening (cloud session). START WITH "SATURDAY 2026-11-22" BELOW.
+Start with the [shared queue on wip/astra-oversight](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). It has the A0 coordination commits, A1 evidence and integration order. The owner approved these two phases on Astra branches. The integration base is `1ac9574`. Production is v1.17.
+
+- Review A1 [9090dcb](https://github.com/Dsoto1/arena/commit/9090dcb) and [the implementation notes](v117a/NOTES.md). This carries forward the work on `wip/v117a-saves`. Do not merge that draft separately. Preserve its history.
+- Keep this branch's baton and handoff commits out of integration. The lead's current handoff comes from A0. The published commit was rehearsed on a clean checkout after A0. Both builds had SHA-256 `3844e6caf00f8c02a792b1bee42a7bbd703a3d8cb6437633374f7b692b4a92cd`.
+- Local validation includes 64 Chromium save checks, a real late quota failure with exact career rollback, a Spanish 390 px rescue download containing the unsaved Manager balance, old-career migration, minification, the test list, identifier scan and translation checks. The queue records broader results and remaining gates.
+- Next the lead reviews the combined diff and runs the combined regression. Keep the v1.17 badge until the release preparation step. Full CI, actual Safari, the owner's beta and live release approval are outstanding. The WebKit figure probe and v1.18 work remain separate.
+
+## Historical handoff through 12 December
+
+The dates and next actions below are archived. Follow the shared queue for current work.
 
 ## v1.17 SHIPPED to release/v1.17 + main (2026-12-12, his "Release") — HE RUNS `bash flavius.sh release` in the N. VIRGINIA CloudShell
 (flavius.sh lives in the us-east-1 CloudShell home; Ohio has none). Then `bash flavius.sh status`: game v1.17, page on the wire ≈ 2.3 MB (br).
