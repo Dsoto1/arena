@@ -952,3 +952,4 @@ Release-specific notes live in tools/plans/vX.YY/NOTES.md; parked ideas in tools
 - 2026-12-12 his "Go" (resume) and "add the force-kill fix after v1.17 ships": v1.17 = per-module minify (ledger text modules raw) +
   434 figure cache, beta first; then the CI shard-hang fix (force-kill after the 30-min guard, partial results on SIGTERM) — tooling only.
 
+- 2026-12-17 owner approved Astra A0 (coordination, roadmap, beta branch selection) and A1 (finish Claude's v1.17a F1/F2/F3/F5 on an isolated branch). The [shared queue](PROCESS.md) supplements the branch baton. The v21 helper replaces automatic newest-work-branch selection with the integration branch. Release approval remains separate.

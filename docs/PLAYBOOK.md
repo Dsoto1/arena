@@ -131,7 +131,7 @@ fixes + small changes first (ships in days), then each big feature area as its o
    - the version manifest, the site's What's new, the server stamp if any.
    Commit with `[full]` and push → the full CI run. Fix until green.
 3. **Beta** (unless the owner says "ship when green, no beta"):
-   - The owner runs `<deploy> beta`: the newest work branch goes to a private test address with its own data, never the live service.
+   - The owner runs `<deploy> beta`: the designated integration branch goes to a private test address with its own data, never the live service.
    - They play it; fixes go back to step 2.
    - A release that changes the server/protocol skips the beta's online part; say so.
 4. **Ship**, when the owner says go:

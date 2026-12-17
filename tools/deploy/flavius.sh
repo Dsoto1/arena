@@ -17,9 +17,9 @@
 #   bash flavius.sh signin                                 points the game's sign-in at the shared ToshiroPlay address (login.toshiroplay.com,
 #                                                           play/online.json "auth") and checks that it answers for Flavius
 #                                                           (`login` is retired: the sign-in address now belongs to ToshiroPlay)
-#   bash flavius.sh beta [branch]                          the work in progress → a PRIVATE test copy (its own address, its own saves):
-#                                                           page + assets only, never the server, the download or the site
-#   bash flavius.sh update                                 this script itself, from the newest work branch on GitHub (beta does it too)
+#   bash flavius.sh beta [branch]                          the integration branch by default, or the branch you name → a PRIVATE test copy
+#                                                           with its own saves. Only the integration branch can update this script during beta.
+#   bash flavius.sh update                                 this script itself, from the integration branch on GitHub
 #   bash flavius.sh status                                 what is live: game version, page size on the wire (v1.16a), server, sign-in, styles
 #   bash flavius.sh budget                                 v1.14: the budget counts ONLY Flavius: tags the site bucket + CloudFront AppName=FlaviusRule (the
 #                                                           server's resources carry it from the stack) and turns the tag on for billing (also
@@ -40,7 +40,9 @@
 # Your alert e-mail is asked once and kept in ~/.flavius.conf (never in this file).
 set -euo pipefail
 # this script's own version: a release only swaps in its copy when that copy is NEWER (a rollback never brings back an old script)
-FSH_VER=20
+FSH_VER=21
+# Keep beta and update on the team's integration branch even when audit notes or a work in progress were pushed more recently.
+INTEGRATION_BRANCH="claude/flavius-game-improvements-yg8qx0"
 BUCKET="flaviusrule.com"
 STACK="flavius-arena"
 REGION="us-east-1"
@@ -331,7 +333,10 @@ gh_pick(){ local want="${1:-}" b v best="" bestv="0"; local list; list=$(gh_api 
 srv_hash(){ (cd "$1" && cat server/template.yaml server/deploy.sh server/src/*.js server/src/*.json server/verify/*.js tools/node/*.js flavius-arena.html 2>/dev/null | sha256sum | cut -c1-16); }
 # room for a release in CloudShell's 1 GB home: old clones/temp dirs, filed zips beyond the newest 3, npm caches
 free_space(){ rm -rf "$HOME/.npm/_cacache" "$HOME/.cache/pip" "$HOME/server/node_modules" 2>/dev/null || true
-  ls -t "$HOME"/flavius-done/*.zip 2>/dev/null | tail -n +4 | xargs -r rm -f
+  # A fresh CloudShell has no filed zips. An unmatched glob would fail the pipeline before beta could clone.
+  if compgen -G "$HOME/flavius-done/*.zip" >/dev/null; then
+    ls -t "$HOME"/flavius-done/*.zip 2>/dev/null | tail -n +4 | xargs -r rm -f
+  fi
   local av; av=$(df -Pm "$HOME" | awk 'NR==2{print $4}'); ok "free space in your home: ${av:-?} MB"
   [ "${av:-999}" -ge 250 ] || die "Only ${av} MB free in your home (a release needs ~250 MB). See what is big: du -sh ~/* ~/.[!.]* | sort -h | tail"; }
 fsh_ver(){ [ -f "$1" ] || { echo 0; return 0; }; sed -n 's/^FSH_VER=\([0-9]*\).*/\1/p' "$1" | head -1; }
@@ -374,27 +379,20 @@ site_git(){ local d="$1"; [ -f "$d/index.html" ] || return 0; [ -f "$CONF" ] && 
     run aws s3 rm "s3://$BUCKET/$f" --only-show-errors || true; done < "$d/REMOVED.txt"; fi
   ok "site synced"; clear_cdn "/*"; [ "${DRY:-}" = 1 ] || conf_set SITE_HASH "$h"; }
 
-# ---- update: only this script, from the newest work branch (never older than the one running)
-cmd_update(){ gh_token; local b d best="" bestd=""
-  for b in $(gh_api "branches?per_page=100" | python3 -c "import json,sys;[print(x['name']) for x in json.load(sys.stdin)]"); do case "$b" in release/*) continue;; esac
-    d=$(gh_api "commits/$b" | python3 -c "import json,sys;print(json.load(sys.stdin)['commit']['committer']['date'])" 2>/dev/null || true); [ -n "$d" ] || continue
-    [[ "$d" > "$bestd" ]] && { best="$b"; bestd="$d"; }; done; [ -n "$best" ] || die "No branch found."
-  local t; t=$(mktemp); curl -fsS -m 20 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/$REPO/contents/tools/deploy/flavius.sh?ref=$best" -o "$t" || die "download failed"
+# ---- update: only this script, from the integration branch (never older than the one running)
+cmd_update(){ gh_token; local t; t=$(mktemp)
+  curl -fsS -m 20 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/$REPO/contents/tools/deploy/flavius.sh?ref=$INTEGRATION_BRANCH" -o "$t" || { rm -f "$t"; die "Could not download flavius.sh from $INTEGRATION_BRANCH."; }
   # a new file (mv), never written over the running one: bash reads this script while it runs
-  if fsh_newer "$t"; then local v; v=$(fsh_ver "$t"); chmod +x "$t"; mv -f "$t" "$0"; ok "flavius.sh updated to version $v (from $best)"; exit 0; else ok "flavius.sh is already the newest (version $(fsh_ver "$0"))"; rm -f "$t"; fi; }
+  if fsh_newer "$t"; then local v; v=$(fsh_ver "$t"); chmod +x "$t"; mv -f "$t" "$0"; ok "flavius.sh updated to version $v (from $INTEGRATION_BRANCH)"; exit 0; else ok "flavius.sh is already the newest (version $(fsh_ver "$0"))"; rm -f "$t"; fi; }
 
 # ---- beta: the work in progress on its OWN address (CloudFront's own domain = another origin → its own saves, never the players')
-cmd_beta(){ gh_token; local br="${1:-}"
-  if [ -z "$br" ]; then say "Looking for the newest work branch"; local b d best="" bestd=""
-    for b in $(gh_api "branches?per_page=100" | python3 -c "import json,sys;[print(x['name']) for x in json.load(sys.stdin)]"); do case "$b" in main|release/*) continue;; esac
-      d=$(gh_api "commits/$b" | python3 -c "import json,sys;print(json.load(sys.stdin)['commit']['committer']['date'])" 2>/dev/null || true); [ -n "$d" ] || continue
-      [[ "$d" > "$bestd" ]] && { best="$b"; bestd="$d"; }; done; br="$best"; [ -n "$br" ] || die "No work branch found."; fi
+cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
   ok "beta from $br"; rm -rf "$SRC" "$HOME"/.flavius-????; free_space
   local gauth; gauth="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
   git -c http.extraHeader="$gauth" clone -q --depth 1 --filter=blob:none --sparse --branch "$br" "https://github.com/$REPO.git" "$SRC" || die "git clone failed"
   git -C "$SRC" -c http.extraHeader="$gauth" sparse-checkout set assets tools/deploy || die "git sparse checkout failed (disk full? run: bash flavius.sh clean)"
   ok "fetched $(git -C "$SRC" log -1 --format='%h · %cd' --date=format:'%Y-%m-%d %H:%M')"
-  if [ -z "${FLAVIUS_BETA_OK:-}" ] && fsh_newer "$SRC/tools/deploy/flavius.sh"; then cp "$SRC/tools/deploy/flavius.sh" "$0"; ok "flavius.sh updated — continuing with the new one"; FLAVIUS_BETA_OK=1 exec bash "$0" beta "$br"; fi
+  if [ "$br" = "$INTEGRATION_BRANCH" ] && [ -z "${FLAVIUS_BETA_OK:-}" ] && fsh_newer "$SRC/tools/deploy/flavius.sh"; then cp "$SRC/tools/deploy/flavius.sh" "$0"; ok "flavius.sh updated — continuing with the new one"; FLAVIUS_BETA_OK=1 exec bash "$0" beta "$br"; fi
   say "Beta: page + assets → play-beta/ (the live game, the server and the site are not touched)"
   run aws s3 sync "$SRC/assets" "s3://$BUCKET/play-beta/assets/" --only-show-errors
   put_page "$SRC/flavius-arena.html" "play-beta/index.html"; put "$SRC/version.json" "play-beta/version.json"
