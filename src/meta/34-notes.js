@@ -5,6 +5,7 @@
    milestone, a title and a few highlights. Small fixes stay out. Newest first; the first card is "What's new".
    ===================================================================== */
 const MILESTONES=[
+  {v:'1.17a',ic:'🛡',t:_T('Safer saves'),hi:[_T('If a save fails, a warning lets you download a backup'),_T('Before restoring a backup, the game keeps a copy of your current progress'),_T('The Studio keeps your draft open if it cannot save your changes')]},
   {v:'1.17',ic:'🪶',t:_T('Lighter still'),hi:[_T('The game is a fifth smaller to download and opens sooner on phones'),_T('Safari private windows: animated figures are kept between matches, not rebuilt each time')]},
   {v:'1.16a',ic:'⏳',t:_T('Quicker to open'),hi:[_T('The game downloads at about a quarter of its old size'),_T('The opening screen stays until the arena is ready'),_T('Safari and iPad: the first tap on a target selects it again; the second strikes')]},
   {v:'1.16',ic:'🧪',t:_T('Behind the scenes'),hi:[_T('Testing tools: Safari-style checks run on every build; nothing changes in play')]},

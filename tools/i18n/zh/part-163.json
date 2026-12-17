@@ -1,0 +1,7 @@
+{
+ "Safer saves": "存档更安全",
+ "If a save fails, a warning lets you download a backup": "保存失败时，可通过警告提示下载备份",
+ "Before restoring a backup, the game keeps a copy of your current progress": "恢复备份前，游戏会保留当前进度的副本",
+ "The Studio keeps your draft open if it cannot save your changes": "如果无法保存更改，创作工坊会让草稿保持打开状态",
+ "arena · v1.17a": "arena · v1.17a"
+}
