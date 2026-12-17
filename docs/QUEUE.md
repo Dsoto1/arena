@@ -1,31 +1,32 @@
 # Arena work queue
 
-The copy on `origin/wip/astra-oversight` is authoritative. Read [PROCESS](PROCESS.md) before claiming work. Timestamps use UTC. See [roadmap](../tools/plans/ROADMAP.md) for direction and [handoff](../tools/plans/HANDOFF.md) for the last session.
+The copy on `origin/wip/astra-oversight` is authoritative. Read [PROCESS](PROCESS.md) before claiming work. Timestamps use UTC. See [roadmap](../tools/plans/ROADMAP.md) and [handoff](../tools/plans/HANDOFF.md).
 
-## 17 December 2026 · Astra leads the 1.17a candidate
+## 17 December 2026 · Astra leads v1.17a candidate verification
 
 | ID | Status | Owner | Branch | Scope and next check |
 | --- | --- | --- | --- | --- |
-| A0 | Tested | Astra | wip/astra-oversight | Review e886996 and 28ab1f4. Verify installed helper at next approved beta. |
-| A1 | Tested | Astra | wip/astra-v117a-saves | Review 9090dcb for v1.17a F1, F2, F3 and F5. Keep wip/v117a-saves as the original draft. |
-| A1.5 | Claimed | Astra | wip/astra-v117a-integration | Base 1ac9574 + A0/A1. Badge, notes, languages, generated game and site assets. Full regression, saved games, WebKit and owner beta preparation. |
-| A2 | Claimed | Astra | wip/astra-infrastructure | Base 1ac9574 + A0. tools/ci, workflows, deployment scripts and recovery checks. Offline tests first. |
+| A0 | Integrated | Astra | wip/astra-oversight | Coordination and pinned helper e886996 + 28ab1f4. Integrated on the candidate only. |
+| A1 | Integrated | Astra | wip/astra-v117a-saves | F1, F2, F3 and F5 in 9090dcb, including Claude draft 4f99752. Picked as 3e9620b. Do not merge the draft again. |
+| A1.5 | Built | Astra | wip/astra-v117a-integration | v1.17a at e6ae54f. Save upgrade and fresh restore passed. Full CI and WebKit below. |
+| A2 | Built | Astra | wip/astra-infrastructure | CI 4f5b6cb, Ranked and stack checks 86bb4b3, helper v22 + tests 21c683b. Independent of A1. |
+| A7 | Proposed | Unassigned | none | Studio workflow and art study. No changes to the game. |
 
-Owner approved both phases. One Astra lead coordinates builders. Please leave the work branches and Claude integration untouched until handoff. No deployment approved.
+The owner approved A1.5 and A2. One Astra lead coordinates builders. Both topics start at Claude integration `1ac9574` with A0 picked as `5ac597c` then `3606f06`. Check the work-branch batons before changing files. Leave Claude integration, the original save draft, main and releases in place. No deployment approved.
 
 ## Claude lead · start here
 
-Fetch the current state even if the local worktree predates Astra.
-
 ```sh
-git fetch origin refs/heads/wip/astra-oversight:refs/remotes/origin/wip/astra-oversight refs/heads/wip/astra-v117a-saves:refs/remotes/origin/wip/astra-v117a-saves
+git fetch origin '+refs/heads/wip/astra-*:refs/remotes/origin/wip/astra-*' refs/heads/claude/flavius-game-improvements-yg8qx0:refs/remotes/origin/claude/flavius-game-improvements-yg8qx0
 git show origin/wip/astra-oversight:docs/QUEUE.md
 git show origin/wip/astra-oversight:docs/PROCESS.md
+git show origin/wip/astra-v117a-integration:tools/plans/HANDOFF.md
+git show origin/wip/astra-infrastructure:tools/plans/HANDOFF.md
 ```
 
-**A0** · [e886996](https://github.com/Dsoto1/arena/commit/e886996) and [28ab1f4](https://github.com/Dsoto1/arena/commit/28ab1f4), in order. The canonical queue stays on this branch. The instructions and startup hook go to integration. Tested cached startup output and selection of default beta, explicit beta, missing branch, update, downgrade, numbered release and rollback. [GitHub deploy-scripts passed](https://github.com/Dsoto1/arena/actions/runs/50092599095). No AWS changes.
+The earlier three-pick plan is superseded by the complete [v1.17a candidate](https://github.com/Dsoto1/arena/commit/e6ae54f). Check [449 tests](https://github.com/Dsoto1/arena/actions/runs/50099199203) and [WebKit over HTTP](https://github.com/Dsoto1/arena/actions/runs/50099206843). The candidate contains helper v21. Keep the exact tested game on this branch for the owner's beta. Do not use bare beta while the default integration ref carries v1.17.
 
-**A1** · [9090dcb](https://github.com/Dsoto1/arena/commit/9090dcbaa5123e76bc59fd775831e347b8c2343f) carries forward Claude's [original draft](https://github.com/Dsoto1/arena/commit/4f99752d5d7b55ff6a605ff6887624969842dbca). Read the [save notes and limitations](https://github.com/Dsoto1/arena/blob/wip/astra-v117a-saves/tools/plans/v117a/NOTES.md). Leave the old draft unmerged.
+Review [A2](https://github.com/Dsoto1/arena/compare/3606f06...21c683b) separately. Check [offline deployment tests](https://github.com/Dsoto1/arena/actions/runs/50101130938) and [repeated CI sample](https://github.com/Dsoto1/arena/actions/runs/50101185938). In a detached rehearsal the A2 tools replayed the v1.17a rules in 67 turns, build `c8a83df6b318`. The rebuilt page matched the candidate byte for byte. No AWS operations. Keep the lead's own BATON and handoff when promoting changes.
 
 ### Evidence from the Astra branches
 
@@ -34,7 +35,3 @@ git show origin/wip/astra-oversight:docs/PROCESS.md
 - The local browser blocks standalone file URLs. The web portions of `tv84` passed separately. The standalone button logic passed an isolated check. Run the complete original test in CI.
 - Translation part 162 passed all 56 translations. The language-pack check reports zero broken placeholders and stays within its existing ceilings. The identifier scan, test list and minified build passed.
 - Rehearsed the three changes below on a detached clean checkout of `1ac9574`. The rebuilt game matched A1 byte for byte (SHA-256 prefix `3844e6caf00f`). The integration baton was unchanged. This was a local rehearsal only.
-
-## Handoff
-
-The prior three-pick plan is superseded. Astra is assembling one release candidate with the save fixes. Infrastructure will stay separate. Await exact hashes and checks here. A3 through A8 are still proposals.
