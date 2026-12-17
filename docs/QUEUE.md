@@ -10,7 +10,7 @@ The copy on `origin/wip/astra-oversight` is authoritative. Read [PROCESS](PROCES
 | A1 | Integrated | Astra | wip/astra-v117a-saves | F1, F2, F3 and F5 in 9090dcb, including Claude draft 4f99752. Picked as 3e9620b. Do not merge the draft again. |
 | A1.5 | Built | Astra | wip/astra-v117a-integration | v1.17a at e6ae54f. Save upgrade and fresh restore passed. Full CI and WebKit below. |
 | A2 | Built | Astra | wip/astra-infrastructure | CI 4f5b6cb, Ranked and stack checks 86bb4b3, helper v22 + tests 21c683b. Independent of A1. |
-| A7 | Proposed | Unassigned | none | Studio workflow and art study. No changes to the game. |
+| A7 | Proposed | Unassigned | none | [Studio workflow and art study](audits/astra/STUDIO.md). No changes to the game. |
 
 The owner approved A1.5 and A2. One Astra lead coordinates builders. Both topics start at Claude integration `1ac9574` with A0 picked as `5ac597c` then `3606f06`. Check the work-branch batons before changing files. Leave Claude integration, the original save draft, main and releases in place. No deployment approved.
 

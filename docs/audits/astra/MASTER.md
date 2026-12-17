@@ -2,7 +2,7 @@
 
 **17 December 2026** · [Work queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) · [Findings and checks](FINDINGS.md) · [Roadmap](../../../tools/plans/ROADMAP.md) · [Handoff](../../../tools/plans/HANDOFF.md)
 
-The owner approved A0 and A1. [The queue on `origin/wip/astra-oversight`](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) records current claims, branches and handoffs. A2–A8 require a separate go. A beta and production release remain separate decisions.
+The owner approved A0, A1, A1.5 and A2 on separate Astra branches. The [Creator Studio study](STUDIO.md) is a proposal for A7. [The queue on `origin/wip/astra-oversight`](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) records current claims, branches and handoffs. A2–A8 require a separate go. A beta and production release remain separate decisions.
 
 ## What the evidence establishes
 
