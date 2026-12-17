@@ -5,14 +5,16 @@
 #   bash flavius.sh release [1.02]                          EVERYTHING, straight from GitHub (no uploads): the newest release branch
 #                                                           release/vX.YY on the repo (or the version named = a rollback) → server (only when it changed) → game →
 #                                                           download → status. The GitHub token is asked once (hidden), kept in
-#                                                           ~/.flavius.conf. If zips WERE uploaded here, they are used instead:
+#                                                           ~/.flavius.conf. A named release ignores all local uploads, including privacy.html.
+#                                                           With no version, uploaded zips take priority:
 #                                                           server zip → game zip → site zip → privacy.html (each only if present) → status
 #   bash flavius.sh game   flavius-site-update-v0.80.zip   the game: play/assets (if any) → play/index.html → play/version.json
 #   bash flavius.sh download flavius-download-v0.88.zip    the standalone download: play/flavius-rule-arena.zip
 #   (release finds every zip above by its name, updates this script from the game zip, and files used zips in ~/flavius-done)
 #   bash flavius.sh site   flavius-site-v0.78.zip          the whole website (never touches play/ or FlaviusSiteMedia/)
 #   bash flavius.sh page   privacy.html                    one file at the site root (or: page file.css some/folder/file.css)
-#   bash flavius.sh server flavius-server-8.zip            the online server (asks for the Google client secret, hidden)
+#   bash flavius.sh server flavius-server-8.zip            complete server zip with server/, tools/node/ and flavius-arena.html
+#                                                           from the same build. Extracted into a new directory for each invocation.
 #   bash flavius.sh online online.json                     play/online.json (the game's server settings)
 #   bash flavius.sh signin                                 points the game's sign-in at the shared ToshiroPlay address (login.toshiroplay.com,
 #                                                           play/online.json "auth") and checks that it answers for Flavius
@@ -20,7 +22,7 @@
 #   bash flavius.sh beta [branch]                          the integration branch by default, or the branch you name → a PRIVATE test copy
 #                                                           with its own saves. Only the integration branch can update this script during beta.
 #   bash flavius.sh update                                 this script itself, from the integration branch on GitHub
-#   bash flavius.sh status                                 what is live: game version, page size on the wire (v1.16a), server, sign-in, styles
+#   bash flavius.sh status                                 live game, server, sign-in and site checks. Red checks fail status and release.
 #   bash flavius.sh budget                                 v1.14: the budget counts ONLY Flavius: tags the site bucket + CloudFront AppName=FlaviusRule (the
 #                                                           server's resources carry it from the stack) and turns the tag on for billing (also
 #                                                           runs after every server deploy; billing sees a new tag within ~24 h — run it again then)
@@ -40,7 +42,7 @@
 # Your alert e-mail is asked once and kept in ~/.flavius.conf (never in this file).
 set -euo pipefail
 # this script's own version: a release only swaps in its copy when that copy is NEWER (a rollback never brings back an old script)
-FSH_VER=21
+FSH_VER=22
 # Keep beta and update on the team's integration branch even when audit notes or a work in progress were pushed more recently.
 INTEGRATION_BRANCH="claude/flavius-game-improvements-yg8qx0"
 BUCKET="flaviusrule.com"
@@ -101,7 +103,9 @@ clear_cdn(){ # clear_cdn <path> [<path> …] — and wait until CloudFront is do
   local id; id=$(aws cloudfront create-invalidation --distribution-id "$dist" --paths "$@" --query Invalidation.Id --output text)
   printf '   waiting (usually under a minute)…\n'; aws cloudfront wait invalidation-completed --distribution-id "$dist" --id "$id" && ok "CloudFront cleared"; }
 unpack(){ # unpack <zip> → prints the folder
-  local d; d=$(mktemp -d "$HOME/.flavius-XXXX"); unzip -oq "$1" -d "$d"; echo "$d"; }
+  local d; d=$(mktemp -d "$HOME/.flavius-XXXX") || return 1
+  unzip -oq "$1" -d "$d" || { rm -rf -- "$d"; die "Could not unpack $1."; }
+  echo "$d"; }
 
 cmd_game(){ need_zip "${1:-}"; local d; d=$(unpack "$1"); game_dir "$d/play"; rm -rf "$d"; }
 # the standalone download built HERE from a game zip (v0.91: the download zip outgrew 30 MiB — the game zip carries tools/mkshare.py)
@@ -111,14 +115,18 @@ dl_from_game(){ local d v; d=$(unpack "$1"); [ -f "$d/tools/mkshare.py" ] || { r
   mkdir -p "$d/b/tools"; cp "$d/play/index.html" "$d/b/flavius-arena.html"; cp -r "$d/play/assets" "$d/b/assets"; cp "$d/tools/mkshare.py" "$d/b/tools/"
   (cd "$d/b" && python3 tools/mkshare.py "$v" | tail -1 && cd share && zip -q -9 flavius-rule-arena.zip "flavius-rule-arena-v$v.html") || die "building the download failed"
   put "$d/b/share/flavius-rule-arena.zip" "play/flavius-rule-arena.zip"; clear_cdn "/play/flavius-rule-arena.zip"; rm -rf "$d"; }
+UPLOADED_VERSION=""
 game_dir(){ local p="$1"
   [ -f "$p/index.html" ] && [ -f "$p/version.json" ] || die "That zip has no play/index.html + play/version.json — is it a game update?"
-  local v; v=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$p/version.json"); say "Game update v$v"
+  local v; v=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$p/version.json")
+  [[ "$v" =~ ^[0-9]+\.[0-9]+[a-z]?$ ]] || die "Invalid game version in version.json"
+  say "Game update v$v"
   if [ -d "$p/assets" ]; then say "New art first (old files are kept)"; run aws s3 sync "$p/assets" "s3://$BUCKET/play/assets/" --only-show-errors; ok "play/assets synced"; fi
   put_page "$p/index.html" "play/index.html"
   [ -f "$p/flavius-rule-arena.zip" ] && put "$p/flavius-rule-arena.zip" "play/flavius-rule-arena.zip"
   [ -f "$p/arena_shot.webp" ] && put "$p/arena_shot.webp" "play/arena_shot.webp"   # the advert shot on play.html, retaken every release
   put "$p/version.json" "play/version.json"
+  UPLOADED_VERSION="$v"
   [ -f "$p/online.json" ] && printf '   (play/online.json in the zip was NOT uploaded — use: bash flavius.sh online …)\n'
   local cl=("/play/" "/play/index.html" "/play/version.json" "/play/flavius-rule-arena.zip" "/play/arena_shot.webp")
   [ -d "$p/assets" ] && cl+=("/play/assets/*")   # art that kept its name (arena.jpg, lang_*.js, card backs) must not be served from the old cache
@@ -142,11 +150,31 @@ cmd_online(){ local f="${1:-}"; [ -n "$f" ] && [ -f "$f" ] || die "Which file? e
   python3 -c "import json,sys;j=json.load(open(sys.argv[1]));assert j.get('ws','').startswith('wss://'),'no ws'" "$f" 2>/dev/null || die "$f is not a valid online.json (needs a wss:// \"ws\")"
   say "Online settings → /play/online.json"; cat "$f"; echo; put "$f" "play/online.json"; clear_cdn "/play/online.json"; }
 
-cmd_server(){ need_zip "${1:-}"; local email=""
-  [ -f "$CONF" ] && . "$CONF"; email="${ALERT_EMAIL:-}"
-  if [ -z "$email" ]; then read -r -p "Budget alert e-mail (asked once, kept in ~/.flavius.conf): " email; email=$(printf '%s' "$email" | tr -d '\r\n\t '); printf 'ALERT_EMAIL=%q\n' "$email" > "$CONF"; fi
-  say "Server: $1"; cd "$HOME"; run unzip -oq "$1"; [ "${DRY:-}" = 1 ] || [ -f "$HOME/server/deploy.sh" ] || die "The zip did not contain server/deploy.sh"
-  server_dir "$HOME/server" "$email"; [ "${DRY:-}" = 1 ] || [ "$CMD" = release ] || cmd_status; }
+# An old $HOME/server, page or verifier bundle must never complete a partial ZIP.
+# Keep the CloudShell home for credentials. Only the extracted source is temporary.
+cmd_server()(
+  need_zip "${1:-}"
+  local stage file email
+  stage=$(unpack "$1")
+  trap 'rm -rf -- "$stage"' EXIT
+  for file in server/deploy.sh server/template.yaml server/src/{store,onlcore}.js server/verify/{index,verify}.js \
+              flavius-arena.html tools/node/{dom,page,mkbundle}.js; do
+    [ -s "$stage/$file" ] || die "Server zip is missing $file. Package the server, game page and tools/node together."
+  done
+  command -v node >/dev/null || die "Node is required to build the Ranked verifier."
+  [ -f "$CONF" ] && . "$CONF"
+  email="${ALERT_EMAIL:-}"
+  if [ -z "$email" ]; then
+    read -r -p "Budget alert e-mail (asked once, kept in ~/.flavius.conf): " email
+    email=$(printf '%s' "$email" | tr -d '\r\n\t ')
+    conf_set ALERT_EMAIL "$email"
+  fi
+  # After a manual server deployment the last Git release hash no longer proves which server is live.
+  if [ "${DRY:-}" != 1 ] && [ -n "${SERVER_HASH:-}" ]; then conf_set SERVER_HASH ""; fi
+  say "Server: $1"
+  server_dir "$stage/server" "$email"
+  [ "${DRY:-}" = 1 ] || [ "$CMD" = release ] || cmd_status
+)
 server_dir(){ local sd="$1" email="$2"
   # the Google secret stays in the server once set: only asked when you want to change it (NEW_SECRET=1 bash flavius.sh …)
   local sec=""; if [ "${NEW_SECRET:-}" = 1 ]; then printf 'Paste the NEW Google client SECRET (nothing shows), then Enter: '; read -r -s sec; echo; sec=$(printf '%s' "$sec" | tr -d '\r\n\t ')
@@ -219,7 +247,7 @@ lambda_quota(){ local cur st dv
        else printf '\033[1;33m! Lambda limit: %s — the raise could not be asked for (permissions?). The Ranked check works anyway, sharing the pool.\033[0m\n' "$cur"; fi;;
   esac; return 0; }
 # the own sign-in address: run once → certificate; run again 15+ minutes later → the address goes live and the game switches to it
-conf_set(){ touch "$CONF"; grep -v "^$1=" "$CONF" > "$CONF.tmp" || true; printf '%s=%q\n' "$1" "$2" >> "$CONF.tmp"; mv "$CONF.tmp" "$CONF"; }
+conf_set(){ (umask 077; touch "$CONF" "$CONF.tmp"); chmod 600 "$CONF.tmp"; grep -v "^$1=" "$CONF" > "$CONF.tmp" || true; printf '%s=%q\n' "$1" "$2" >> "$CONF.tmp"; mv "$CONF.tmp" "$CONF"; }
 # the sign-in address (2026-10-27): ToshiroPlay moved the shared pool's own address from login.flaviusrule.com to login.toshiroplay.com.
 # Flavius's app client is unchanged; only play/online.json's "auth" moves. `login` (which built login.flaviusrule.com) is retired.
 signin_probe(){ # signin_probe <auth> <client> → the hosted page's answer for Flavius's client + callback (302 = it accepts them)
@@ -240,23 +268,43 @@ G(){ printf '  \033[1;32m●\033[0m %-16s %s\n' "$1" "$2"; }   # fine
 Y(){ printf '  \033[1;33m●\033[0m %-16s %s\n' "$1" "$2"; YN=$((YN+1)); }   # worth a look
 R(){ printf '  \033[1;31m●\033[0m %-16s %s\n' "$1" "$2"; RN=$((RN+1)); }   # needs attention now
 K(){ printf '  \033[2m○ %-16s %s\033[0m\n' "$1" "$2"; }   # v1.15: skipped (not a fault, not counted)
-page_text(){ # the game page as text: v1.16a stores it Brotli-compressed (Content-Encoding br); curl without brotli support would print the raw bytes
-  local t; t=$(mktemp "$HOME/.flavius-pt-XXXX"); curl -s -m 60 --compressed -H 'Accept-Encoding: br, gzip' "$1" -o "$t" || true
-  if [ -s "$t" ] && ! head -c 400 "$t" | grep -aq '<'; then
-    node -e 'const z=require("zlib"),fs=require("fs");const b=fs.readFileSync(process.argv[1]);let r;try{r=z.brotliDecompressSync(b)}catch(e){try{r=z.gunzipSync(b)}catch(e2){r=b}}process.stdout.write(r)' "$t" 2>/dev/null || cat "$t"
-  else cat "$t"; fi; rm -f "$t"; }
-cmd_status(){ set +e +o pipefail; say "What is live   (green = fine · yellow = worth a look · red = fix now)"; YN=0; RN=0; local closed=0
+page_text()( # page_text <url> [required HTTP status] — emit the decompressed bytes only after a complete transfer
+  local t code
+  t=$(mktemp "$HOME/.flavius-pt-XXXX") || return 1
+  trap 'rm -f -- "$t"' EXIT
+  if code=$(curl -fs -m 60 --compressed -w '%{http_code}' "$1" -o "$t"); then
+    [ -s "$t" ] && [ "$code" = "${2:-$code}" ] || return 1
+    cat "$t"
+  else
+    # Older CloudShell curl builds cannot decode the precompressed Brotli page.
+    # Retry raw bytes only on unsupported encoding (61), never on a failed transfer.
+    [ "$?" = 61 ] || return 1
+    code=$(curl -fs -m 60 -H 'Accept-Encoding: br, gzip' -w '%{http_code}' "$1" -o "$t") || return 1
+    [ -s "$t" ] && [ "$code" = "${2:-$code}" ] || return 1
+    node -e 'const z=require("zlib"),b=require("fs").readFileSync(process.argv[1]);let r;try{r=z.brotliDecompressSync(b)}catch(e){r=z.gunzipSync(b)}process.stdout.write(r)' "$t"
+  fi
+)
+# Run every probe even if one fails. Keep the relaxed shell options inside this
+# subshell so the caller still stops on failed uploads and on a red summary.
+cmd_status()(
+  set +e +o pipefail
+  say "What is live   (green = fine · yellow = worth a look · red = fix now)"
+  local YN=0 RN=0 closed=0
   # the game page and its version
-  local vj v page pver; vj=$(curl -s -m 10 "$SITE/play/version.json?x=$RANDOM" || true); v=$(printf '%s' "$vj" | sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p')
+  local vj v page pver; vj=$(curl -fs -m 10 "$SITE/play/version.json?x=$RANDOM") || vj=""
+  v=$(printf '%s' "$vj" | sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p')
   page=$(page_text "$SITE/play/?x=$RANDOM"); pver=$(printf '%s' "$page" | grep -oE 'arena · v[0-9.]+[a-z]?' | head -1 | sed 's/.*v//')
-  if [ -z "$v" ]; then R "game version" "play/version.json is missing or unreadable"
-  elif [ -n "$pver" ] && [ "$pver" != "$v" ]; then Y "game version" "version.json says v$v but the page is v$pver (upload both, version.json last)"
+  if ! [[ "$v" =~ ^[0-9]+\.[0-9]+[a-z]?$ ]]; then R "game version" "play/version.json is missing or unreadable"
+  elif [ -z "$pver" ]; then R "game version" "could not read the version on the game page"
+  elif [ "$pver" != "$v" ]; then R "game version" "version.json says v$v but the page is v$pver (upload both, version.json last)"
+  elif [ -n "$UPLOADED_VERSION" ] && [ "$v" != "$UPLOADED_VERSION" ]; then R "game version" "expected v$UPLOADED_VERSION but the site serves v$v"
   else G "game version" "v$v"; fi
   # v1.16a: is the page really compressed on the wire? (CloudFront's own compression stops at 10 MB; flavius.sh uploads it Brotli since FSH_VER 20)
   local pw pwc pws pwe; pw=$(curl -sS -m 90 -L -H 'Accept-Encoding: br, gzip' -o /dev/null -w '%{http_code} %{size_download} %header{content-encoding}' "$SITE/play/index.html?x=$RANDOM" 2>/dev/null || true)
   read -r pwc pws pwe <<< "$pw"; pws=${pws:-0}
   case "$pws" in *[!0-9]*) pws=0;; esac
-  if [ "$pwc" = 200 ] && { [ "$pwe" = br ] || [ "$pwe" = gzip ]; } && [ "$pws" -lt 5000000 ]; then G "page on the wire" "$(mb "$pws") MB ($pwe)"
+  if [ "$pwc" != 200 ] || [ "$pws" -eq 0 ]; then R "page on the wire" "game page unavailable (HTTP $pwc, $pws bytes)"
+  elif { [ "$pwe" = br ] || [ "$pwe" = gzip ]; } && [ "$pws" -lt 5000000 ]; then G "page on the wire" "$(mb "$pws") MB ($pwe)"
   else Y "page on the wire" "${pwc:-?}: $(mb "$pws") MB, encoding '${pwe:-none}' — run: bash flavius.sh release"; fi
   # online.json → the server address and the sign-in address the page uses
   local oj ws auth; oj=$(curl -s -m 10 "$SITE/play/online.json?x=$RANDOM" || true)
@@ -266,7 +314,7 @@ cmd_status(){ set +e +o pipefail; say "What is live   (green = fine · yellow = 
   local st; st=$(aws cloudformation describe-stacks --stack-name "$STACK" --query 'Stacks[0].StackStatus' --output text 2>/dev/null || echo "?")
   case "$st" in
     UPDATE_ROLLBACK_COMPLETE) Y "server stack" "$st — the last update failed and was undone; the server before it is running";;
-    *ROLLBACK*|*FAILED*|"?") R "server stack" "$st";;
+    *ROLLBACK*|*FAILED*|"?"|None|"") R "server stack" "$st";;
     *IN_PROGRESS*) Y "server stack" "$st — a deploy is running";;
     *) G "server stack" "$st";; esac
   # the sign-in address (shared with ToshiroPlay since 2026-10-27): online.json must use it, and it must accept Flavius's client + callback
@@ -276,9 +324,15 @@ cmd_status(){ set +e +o pipefail; say "What is live   (green = fine · yellow = 
   # the arena Lambda: when it was updated, and whether the budget switch closed it
   local fn; fn=$(aws cloudformation describe-stack-resources --stack-name "$STACK" --logical-resource-id Fn --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)
   if [ -n "$fn" ] && [ "$fn" != "None" ]; then
-    G "server updated" "$(aws lambda get-function --function-name "$fn" --query Configuration.LastModified --output text 2>/dev/null | cut -c1-16 | tr T ' ') UTC"
-    local cc; cc=$(aws lambda get-function-concurrency --function-name "$fn" --query ReservedConcurrentExecutions --output text 2>/dev/null || echo None)
-    [ "$cc" = "0" ] && { closed=1; R "arena open?" "CLOSED by the budget switch — reopen: bash flavius.sh reopen"; } || G "arena open?" "open"
+    local updated cc
+    updated=$(aws lambda get-function --function-name "$fn" --query Configuration.LastModified --output text 2>/dev/null) || updated=""
+    if [[ "$updated" == *T* ]]; then G "server updated" "$(printf '%s' "$updated" | cut -c1-16 | tr T ' ') UTC"
+    else Y "server updated" "could not read the update time"; fi
+    cc=$(aws lambda get-function-concurrency --function-name "$fn" --query ReservedConcurrentExecutions --output text 2>/dev/null) || cc=""
+    # A successful 'None' means unreserved. An AWS error cannot establish that the arena is open.
+    if [ "$cc" = 0 ]; then closed=1; R "arena open?" "CLOSED by the budget switch — reopen: bash flavius.sh reopen"
+    elif [[ "$cc" == None || "$cc" =~ ^[1-9][0-9]*$ ]]; then G "arena open?" "open"
+    else R "arena open?" "could not read the arena's concurrency"; fi
     # v1.12 the Ranked check: its mode and its own 3 replays (reserved concurrency; a new account's limit cannot hold them yet)
     local rc vc; rc=$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Parameters[?ParameterKey=='RankedCheck'].ParameterValue" --output text 2>/dev/null || true)
     vc=$(aws lambda get-function-concurrency --function-name flavius-arena-verify --query ReservedConcurrentExecutions --output text 2>/dev/null || echo None)
@@ -309,7 +363,11 @@ cmd_status(){ set +e +o pipefail; say "What is live   (green = fine · yellow = 
   case "$css" in *"look of the digital arena"*) G "site styles" "the arena look";; "") R "site styles" "styles.css not served";; *) Y "site styles" "an older styles.css is live — bash flavius.sh site <full site zip>";; esac
   local pc; pc=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$SITE/privacy" || true)
   [ "$pc" = "200" ] && G "privacy page" "/privacy" || Y "privacy page" "/privacy answers $pc (Google's consent screen links to it)"
-  echo; if [ "$RN" -gt 0 ]; then printf '\033[1;31m%s to fix now\033[0m' "$RN"; elif [ "$YN" -gt 0 ]; then printf '\033[1;33mAll working — %s worth a look\033[0m' "$YN"; else printf '\033[1;32mAll green\033[0m'; fi; echo; }
+  echo
+  if [ "$RN" -gt 0 ]; then printf '\033[1;31m%s to fix now\033[0m\n' "$RN"; return 1
+  elif [ "$YN" -gt 0 ]; then printf '\033[1;33m%s worth a look\033[0m\n' "$YN"
+  else printf '\033[1;32mAll green\033[0m\n'; fi
+)
 
 # ---- releases straight from GitHub (his pick 2026-10-06: no more uploading zips) ----
 REPO="dsoto1/arena"; SRC="$HOME/.flavius-src"
@@ -317,17 +375,21 @@ gh_token(){ [ -f "$CONF" ] && . "$CONF"; if [ -z "${GH_TOKEN:-}" ]; then
     printf 'GitHub token (read-only, this repo only; asked once, kept in ~/.flavius.conf — nothing shows): '; read -r -s GH_TOKEN; echo; GH_TOKEN=$(printf '%s' "$GH_TOKEN" | tr -d '\r\n\t ')
     [ ${#GH_TOKEN} -ge 20 ] || die "That token is ${#GH_TOKEN} characters — expected 40 or more. Run again."; conf_set GH_TOKEN "$GH_TOKEN"; chmod 600 "$CONF"; ok "token kept"; fi; }
 gh_api(){ curl -fsS -m 20 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/$1"; }
-# the branch carrying the release: the version asked for, else the highest version.json among the branches
-gh_pick(){ local want="${1:-}" b v best="" bestv="0"; local list; list=$(gh_api "branches?per_page=100" | python3 -c "import json,sys;[print(x['name']) for x in json.load(sys.stdin)]") || die "GitHub refused the token (or the repo is not reachable). Make a new token and run: GH_TOKEN= bash flavius.sh release"
-  # a letter release (1.08a) sorts after 1.08, before 1.09
-  # from v1.02 every release is a branch release/vX.YY (made when the release is pushed): the newest one, or the one asked for (a rollback)
-  local rl; rl=$(printf '%s\n' $list | sed -n 's|^release/v\([0-9.]*[a-z]\{0,1\}\)$|\1|p' | sort -t. -k1,1n -k2,2n -k2,2 | tr '\n' ' ')
-  if [ -n "$rl" ]; then if [ -n "$want" ]; then printf '%s\n' $rl | grep -qx "$want" || die "No release v$want on GitHub (releases there: $rl)"; echo "release/v$want $want"; return; fi
-    local last; last=$(printf '%s\n' $rl | tail -1); echo "release/v$last $last"; return; fi
-  for b in $list; do v=$(curl -fsS -m 20 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/$REPO/contents/version.json?ref=$b" 2>/dev/null | sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' || true)
-    [ -n "$v" ] || continue; if [ -n "$want" ]; then [ "$v" = "$want" ] && { echo "$b $v"; return; }; continue; fi
-    if python3 -c "import sys;a,b=sys.argv[1:];sys.exit(0 if tuple(map(int,a.split('.')))>tuple(map(int,b.split('.'))) else 1)" "$v" "$bestv"; then best="$b"; bestv="$v"; fi; done
-  [ -n "$want" ] && die "No branch on GitHub carries v$want yet."; [ -n "$best" ] || die "No release found on GitHub."; echo "$best $bestv"; }
+# Only numbered release branches are eligible. A named rollback can be fetched
+# directly, even when the branch no longer fits on GitHub's first list page.
+gh_pick(){
+  local want="${1:-}" list last
+  if [ -n "$want" ]; then
+    [[ "$want" =~ ^[0-9]+\.[0-9]+[a-z]?$ ]] || die "Use a release number such as 1.17 or 1.17a."
+    echo "release/v$want $want"
+    return
+  fi
+  list=$(gh_api "branches?per_page=100" | python3 -c "import json,sys;[print(x['name']) for x in json.load(sys.stdin)]") || die "Could not read the release branches from GitHub."
+  # A letter release (1.08a) sorts after 1.08 and before 1.09.
+  last=$(printf '%s\n' "$list" | sed -nE 's|^release/v([0-9]+\.[0-9]+[a-z]?)$|\1|p' | sort -t. -k1,1n -k2,2n -k2,2 | tail -1)
+  [ -n "$last" ] || die "No numbered release found. No files were uploaded."
+  echo "release/v$last $last"
+}
 # the server's code — and, since v1.01, the rules its Ranked verifier replays with (the page + tools/node, bundled by deploy.sh): a release that
 # changes the game redeploys the stack so the verifier always holds the build the players run (matches on another build are only skipped)
 srv_hash(){ (cd "$1" && cat server/template.yaml server/deploy.sh server/src/*.js server/src/*.json server/verify/*.js tools/node/*.js flavius-arena.html 2>/dev/null | sha256sum | cut -c1-16); }
@@ -343,6 +405,10 @@ fsh_ver(){ [ -f "$1" ] || { echo 0; return 0; }; sed -n 's/^FSH_VER=\([0-9]*\).*
 # swap in the release's flavius.sh only when it is newer than this one
 fsh_newer(){ local a b; a=$(fsh_ver "$1"); b=$(fsh_ver "$0"); [ "${a:-0}" -gt "${b:-0}" ]; }
 cmd_clean(){ rm -rf "$SRC" "$HOME"/.flavius-????; free_space; }
+release_status(){
+  if [ "${DRY:-}" = 1 ]; then say "Dry run complete. Live checks skipped."; return 0; fi
+  cmd_status || die "Uploads finished but live checks failed. Review the errors above and recheck with bash flavius.sh status."
+}
 cmd_gitrelease(){ local want="${1:-}"; gh_token
   local br v; if [ -n "${FLAVIUS_SRC_OK:-}" ] && [ -d "$SRC/.git" ]; then br=$(git -C "$SRC" rev-parse --abbrev-ref HEAD); v=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$SRC/version.json")
   else say "Looking for the release on GitHub"; local pk; pk=$(gh_pick "$want") || exit 1; read -r br v <<< "$pk"; [ -n "$br" ] || die "No release found on GitHub."; ok "v$v on $br"
@@ -353,8 +419,13 @@ cmd_gitrelease(){ local want="${1:-}"; gh_token
     git -c http.extraHeader="$gauth" clone -q --depth 1 --filter=blob:none --sparse --branch "$br" "https://github.com/$REPO.git" "$SRC" || die "git clone failed"
     git -C "$SRC" -c http.extraHeader="$gauth" sparse-checkout set assets server site tools/deploy tools/node || die "git sparse checkout failed (disk full? run: bash flavius.sh clean)"
     ok "fetched $(git -C "$SRC" log -1 --format='%h · %cd' --date=format:'%Y-%m-%d %H:%M')"
-    # the release carries the newest flavius.sh: when it differs from this one, swap it in and run again (so the steps never change)
-    if fsh_newer "$SRC/tools/deploy/flavius.sh"; then cp "$SRC/tools/deploy/flavius.sh" "$0"; ok "flavius.sh updated from the release — continuing with the new one"; FLAVIUS_SRC_OK=1 exec bash "$0" release "$want"; fi; fi
+  fi
+  # Check the release file and branch together, including after a helper restart.
+  local packaged
+  packaged=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$SRC/version.json")
+  [[ "$v" =~ ^[0-9]+\.[0-9]+[a-z]?$ && "$br" = "release/v$v" && "$packaged" = "$v" && ( -z "$want" || "$want" = "$v" ) ]] ||
+    die "Release mismatch. Git branch $br carries v$packaged. No files were uploaded."
+  if fsh_newer "$SRC/tools/deploy/flavius.sh"; then cp "$SRC/tools/deploy/flavius.sh" "$0"; ok "flavius.sh updated from the release — continuing with the new one"; FLAVIUS_SRC_OK=1 exec bash "$0" release "$want"; fi
   [ -f "$CONF" ] && . "$CONF"; local sh; sh=$(srv_hash "$SRC"); local live; live=$(curl -s -m 10 "$SITE/play/version.json?x=$RANDOM" | sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p')
   local dosrv=0; [ "$sh" != "${SERVER_HASH:-}" ] && dosrv=1
   say "Release plan (from GitHub, $br)"; echo "  1 server   : $([ $dosrv = 1 ] && echo "deploy — its code or the game's rules changed since the last server deploy from here (the Ranked verifier replays with this build)" || echo 'unchanged — skipped')"
@@ -367,7 +438,8 @@ cmd_gitrelease(){ local want="${1:-}"; gh_token
   [ -f "$SRC/tools/deploy/arena_shot.webp" ] && cp "$SRC/tools/deploy/arena_shot.webp" "$P/play/"; cp -r "$SRC/assets" "$P/play/assets"
   say "The standalone download (built here from the release)"; (cd "$SRC" && python3 tools/mkshare.py "$v" | tail -1 && rm -f share/flavius-rule-arena.zip && cd share && zip -q -9 flavius-rule-arena.zip "flavius-rule-arena-v$v.html") || die "building the download failed"
   cp "$SRC/share/flavius-rule-arena.zip" "$P/play/flavius-rule-arena.zip"
-  game_dir "$P/play"; rm -rf "$P" "$SRC/share"; site_git "$SRC/site"; cmd_status
+  game_dir "$P/play"; rm -rf "$P" "$SRC/share"; site_git "$SRC/site"; release_status
+  [ "${DRY:-}" != 1 ] || return 0
   say "Release v$v done: server $([ $dosrv = 1 ] && echo deployed || echo unchanged) · game ✓ · download ✓ · site ✓"; }
 # the public site pages from the release's site/ folder (in git since 2026-10-11) — only when they changed since the last site deploy from here
 site_hash(){ (cd "$1" && find . -type f -not -name 'README*' -print0 | sort -z | xargs -0 cat | sha256sum | cut -c1-16); }
@@ -393,21 +465,37 @@ cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
   git -C "$SRC" -c http.extraHeader="$gauth" sparse-checkout set assets tools/deploy || die "git sparse checkout failed (disk full? run: bash flavius.sh clean)"
   ok "fetched $(git -C "$SRC" log -1 --format='%h · %cd' --date=format:'%Y-%m-%d %H:%M')"
   if [ "$br" = "$INTEGRATION_BRANCH" ] && [ -z "${FLAVIUS_BETA_OK:-}" ] && fsh_newer "$SRC/tools/deploy/flavius.sh"; then cp "$SRC/tools/deploy/flavius.sh" "$0"; ok "flavius.sh updated — continuing with the new one"; FLAVIUS_BETA_OK=1 exec bash "$0" beta "$br"; fi
+  local page_hash manifest_hash v
+  [ -s "$SRC/flavius-arena.html" ] && [ -s "$SRC/version.json" ] || die "Beta needs both flavius-arena.html and version.json."
+  v=$(python3 -c 'import json,sys;print(json.load(sys.stdin)["v"])' < "$SRC/version.json") || die "Unreadable beta version.json."
+  [[ "$v" =~ ^[0-9]+\.[0-9]+[a-z]?$ ]] || die "Invalid beta version in version.json."
+  page_hash=$(sha256sum < "$SRC/flavius-arena.html")
+  manifest_hash=$(sha256sum < "$SRC/version.json")
   say "Beta: page + assets → play-beta/ (the live game, the server and the site are not touched)"
   run aws s3 sync "$SRC/assets" "s3://$BUCKET/play-beta/assets/" --only-show-errors
   put_page "$SRC/flavius-arena.html" "play-beta/index.html"; put "$SRC/version.json" "play-beta/version.json"
   run aws s3 cp "s3://$BUCKET/play/online.json" "s3://$BUCKET/play-beta/online.json" --cache-control no-cache --only-show-errors || true
   clear_cdn "/play-beta/*"; rm -rf "$SRC"
-  local dom; dom=$(aws cloudfront get-distribution --id "$(dist_id)" --query Distribution.DomainName --output text 2>/dev/null || echo "?")
+  if [ "${DRY:-}" = 1 ]; then say "Dry run complete. Beta checks skipped."; return 0; fi
+  local dom actual
+  dom=$(aws cloudfront get-distribution --id "$(dist_id)" --query Distribution.DomainName --output text) || die "Could not get the beta address."
+  case "$dom" in ""|None|null) die "Missing beta address.";; esac
+  say "Checking the beta page and version.json against $br"
+  actual=$(page_text "https://$dom/play-beta/index.html?x=$RANDOM" 200 | sha256sum) || die "Could not fetch the beta page."
+  [ "$actual" = "$page_hash" ] || die "The beta page does not match $br."
+  actual=$(page_text "https://$dom/play-beta/version.json?x=$RANDOM" 200 | sha256sum) || die "Could not fetch beta version.json."
+  [ "$actual" = "$manifest_hash" ] || die "Beta version.json does not match $br."
   say "Beta ready:  https://$dom/play-beta/index.html"
-  local code; code=$(curl -s -L -m 20 -o /dev/null -w '%{http_code}' "https://$dom/play-beta/index.html?x=$RANDOM" || true)
-  [ "$code" = 200 ] && ok "it answers (200)" || printf '\033[1;31m✗ the beta address answers %s — send Claude this line\033[0m\n' "$code"
   echo "  · its own saves (a different address): to try your careers there, Saves → Backups → Export on the live game, Import on the beta"
   echo "  · Online sign-in only works on flaviusrule.com — test online on the live game"
   echo "  · when it is good, tell Claude: the release branch is made, then  bash flavius.sh release"; }
 
 # one command per release: the newest server zip, game zip, site zip and privacy.html found here, in the safe order
-cmd_release(){ local here; here=$(pwd)
+cmd_release(){
+  # An explicit version always means exactly that Git release. Leave loose files
+  # and uploaded zips in place, including any newer helper inside a game zip.
+  if [ -n "${1:-}" ]; then cmd_gitrelease "$1"; return; fi
+  local here; here=$(pwd)
   local srv gam dl sit pri; srv=$(ls -t "$here"/flavius-server-*.zip 2>/dev/null | head -1 || true); gam=$(ls -t "$here"/flavius-site-update-*.zip 2>/dev/null | head -1 || true)
   dl=$(ls -t "$here"/flavius-download-*.zip 2>/dev/null | head -1 || true)
   # the game zip carries the newest flavius.sh: when it differs from this one, swap it in and run again (so the steps never change)
@@ -417,7 +505,7 @@ cmd_release(){ local here; here=$(pwd)
   sit=$(ls -t "$here"/flavius-site-v*.zip 2>/dev/null | head -1 || true)
   pri=""; [ -f "$here/privacy.html" ] && pri="$here/privacy.html"
   # no zips here = a GitHub release; a privacy.html lying here never blocks it (it goes up after, then is filed away)
-  if [ -z "$srv$gam$sit" ]; then cmd_gitrelease "${1:-}"; if [ -n "$pri" ] && [ "${DRY:-}" != 1 ]; then cd "$here"; cmd_page "$pri"; mkdir -p "$HOME/flavius-done"; mv -f "$pri" "$HOME/flavius-done/"; fi; return; fi
+  if [ -z "$srv$gam$sit" ]; then cmd_gitrelease; if [ -n "$pri" ] && [ "${DRY:-}" != 1 ]; then cd "$here"; cmd_page "$pri"; mkdir -p "$HOME/flavius-done"; mv -f "$pri" "$HOME/flavius-done/"; fi; return; fi
   say "Release plan"; echo "  1 server   : ${srv:-(none uploaded — skipped)}"; echo "  2 game     : ${gam:-(none uploaded — skipped)}"; echo "  3 download : ${dl:-$( [ -n "$gam" ] && unzip -l "$gam" tools/mkshare.py >/dev/null 2>&1 && echo "built here from the game zip" || echo "(none uploaded — skipped)")}"; echo "  4 site     : ${sit:-(none uploaded — skipped)}"; echo "  5 page     : ${pri:-(none uploaded — skipped)}"
   if [ "${DRY:-}" != 1 ]; then read -r -p "Go? [y/N] " ok; case "$ok" in y|Y|yes) ;; *) die "Stopped — nothing changed.";; esac; fi
   [ -n "$srv" ] && { cmd_server "$srv"; cd "$here"; }
@@ -428,7 +516,7 @@ cmd_release(){ local here; here=$(pwd)
   # file the zips that went out, so the next release only sees new ones (kept in ~/flavius-done, the last 3 releases)
   if [ "${DRY:-}" != 1 ]; then mkdir -p "$HOME/flavius-done"; for f in $srv $gam $dl $sit $pri; do [ -n "$f" ] && mv -f "$f" "$HOME/flavius-done/"; done
     ls -t "$HOME"/flavius-done/*.zip 2>/dev/null | tail -n +13 | xargs -r rm -f; fi
-  cmd_status; }
+  release_status; }
 
 # v1.14a: READ-ONLY look at what else sits in the account (describe/list/get calls only). Prints no account number and no full ARN, and
 # masks subscriber endpoints, because the output is pasted into a chat.

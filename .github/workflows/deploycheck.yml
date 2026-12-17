@@ -2,8 +2,21 @@
 name: deploy-scripts
 on:
   push:
-    paths: ['tools/deploy/flavius.sh', 'tools/ci/deploy-branches.test.sh', 'server/deploy.sh', '.github/workflows/deploycheck.yml']
+    paths:
+      - tools/deploy/flavius.sh
+      - tools/ci/**
+      - tools/node/**
+      - tools/smartreg.js
+      - server/deploy.sh
+      - server/template.yaml
+      - server/src/**
+      - server/verify/**
+      - .github/workflows/deploycheck.yml
+      - .github/workflows/regression.yml
+      - version.json
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -11,12 +24,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
       - name: syntax
         run: bash -n tools/deploy/flavius.sh && sh -n server/deploy.sh
       - name: shellcheck (errors)
         run: shellcheck -S error tools/deploy/flavius.sh server/deploy.sh
       - name: beta and update branch selection (offline)
         run: bash tools/ci/deploy-branches.test.sh
+      - name: release status, rollback and ZIP isolation (offline)
+        run: bash tools/ci/deploy-status.test.sh
+      - name: verify an isolated Ranked replay package (offline)
+        run: bash tools/ci/server-package.test.sh
+      - name: retention checks and recovery rehearsal (offline)
+        run: node tools/ci/recovery.test.js
+      - name: regression reports and history safeguards (offline)
+        run: node --test tools/ci/regression.test.js
       - name: guards
         run: |
           set -e
