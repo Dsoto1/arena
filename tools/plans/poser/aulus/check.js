@@ -17,17 +17,54 @@ async function check() {
       await pg.goto(url);
       const click=s=>pg.locator(s).click({timeout:10000});
       const fits=async()=>assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      for(let i=0;i<8;i++){
-        await click('#next');
-        assert.equal(await pg.locator('#degree').innerText(),((i+2)%8)*45+'°');
-        await pg.evaluate(()=>Promise.all(['#soldier','#aulus','#sheet'].map(s=>document.querySelector(s).decode())));
+      const human=await pg.locator('#duo').count()>0;
+      if(human){
+        for(const mode of ['art','old','body','face']){
+          const tab='[data-mode='+mode+']';
+          if(!await pg.locator(tab).isVisible()){
+            assert(['art','old'].includes(mode));
+            continue;
+          }
+          await click(tab);
+          const first=await pg.locator('#angle').innerText();
+          await pg.evaluate(()=>Promise.all(Array.from(document.querySelectorAll('#duo img'))
+            .filter(i=>i.offsetHeight).map(i=>i.decode())));
+          for(let i=0;i<(mode==='face'?4:8);i++){
+            await click('#next');
+            await pg.locator('#hero').evaluate(img=>img.decode());
+            if(mode!=='art')await pg.locator('#other').evaluate(img=>img.decode());
+            if(i===0)assert.notEqual(await pg.locator('#angle').innerText(),first);
+          }
+          await click('#reset');
+          assert.equal(await pg.locator('#angle').innerText(),first);
+          await fits();
+        }
+        await click('[data-mode=body]');
+        if(width===390){
+          await click('#expand');
+          assert(!await pg.locator('#left').isVisible());
+          await fits();
+          await click('#expand');
+        }
+        await pg.keyboard.press('ArrowLeft');
+        assert.equal(await pg.locator('#angle').innerText(),'315°');
+        await click('[data-mode=arena]');
+        await click('#mark');
+        assert(!await pg.locator('#board span').isVisible());
+        await pg.locator('#sheet').evaluate(img=>img.decode());
+      }else{
+        for(let i=0;i<8;i++){
+          await click('#next');
+          assert.equal(await pg.locator('#degree').innerText(),((i+2)%8)*45+'°');
+          await pg.evaluate(()=>Promise.all(['#soldier','#aulus','#sheet'].map(s=>document.querySelector(s).decode())));
+        }
+        await fits();
+        await click('[data-view=solo]');
+        await pg.keyboard.press('ArrowLeft');
+        assert.equal(await pg.locator('#degree').innerText(),'0°');
+        await fits();
+        await click('[data-view=arena]');
       }
-      await fits();
-      await click('[data-view=solo]');
-      await pg.keyboard.press('ArrowLeft');
-      assert.equal(await pg.locator('#degree').innerText(),'0°');
-      await fits();
-      await click('[data-view=arena]');
       for(const w of [1440,390]) for(const z of [1,2.4]){
         await click('[data-w="'+w+'"]');
         await click('[data-z="'+z+'"]');

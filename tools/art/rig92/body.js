@@ -16,6 +16,8 @@
    opt.grip  {L,R: 'open' | 'hilt' | 'bar'} — fingers + thumb closed round a bar along the hand's forward axis (a hilt or a shield handle)
    kit.sever(side, t)  cut the forearm away below t (0 elbow … 1 wrist) and return the cut frame for a stump cap */
 import * as THREE from 'three';
+import { buildAthlete } from './athlete.js';
+import { humanGrip } from './hands.js';
 import { JK, ENDS, makeBones, SOLE_Y } from './rig.js';
 
 /* ---------- colours sampled from assets/avatar.png (sRGB) ---------- */
@@ -111,49 +113,7 @@ export function gripBar(W0, tip, sx, kind) { const Lh = Math.hypot(tip[0] - W0[0
   const hd = limbFrame(W0, tip, sx, [0, 0, 1]); return { r, d: 0.52 * Lh + 0.020, o: -0.026 - (r - 0.011), Lh, u: hd.u, f: hd.f, o3: hd.o,
     c: add(add(W0, mul(hd.u, 0.52 * Lh + 0.020)), mul(hd.o, -0.026 - (r - 0.011))) }; }
 export const FEM = { pec: 0.5, lat: 0.72, girdle: 0.84, trap: 0.62, neck: 0.8, abd: 0.8, delt: 0.74, bi: 0.74, fore: 0.8, thigh: 1.04, calf: 0.95 };
-export function sculpt(opt = {}) {
-  const prims = [];
-  const add_ = (p) => { prims.push(p); return p; };
-  const ath = opt.ath == null ? 1 : +opt.ath || 0; const FEMT = opt.fem ? FEM : null;
-  const bulk = (p, k) => { const f = FEMT ? (FEMT[k] || 1) : 1 + ((ATH[k] || 1) - 1) * ath; if (f === 1) return p; const wOnly = k === 'girdle' || k === 'abd';
-    if (p.t === 'e') { p.r = [p.r[0] * f, p.r[1], wOnly ? p.r[2] : p.r[2] * f]; } else { p.r1 *= f; p.r2 *= f; } return p; };
-  /* ---------------- torso (T) ---------------- */
-  const T = (b, k = 0.03) => ({ g: 'T', b, k, op: 'add' });
-  add_(E([0, 1.335, -0.026], [0.132, 0.175, 0.098], T('ch', 0.06)));                       /* ribcage */
-  bulk(add_(E([0, 1.452, -0.032], [0.158, 0.068, 0.078], T('ch', 0.045))),'girdle');  /* shoulder girdle */
-  bulk(add_(E([0, 1.155, -0.008], [0.115, 0.140, 0.090], T('sp', 0.07))),'abd');  /* abdomen */
-  add_(E([0, 0.968, -0.014], [0.145, 0.110, 0.100], T('pe')));                         /* pelvis */
-  for (const sx of [1, -1]) {
-    bulk(add_(E([sx * 0.076, 1.388, 0.054], [0.100, 0.040, 0.027], T('ch', 0.03), sx * -6)),'pec');  /* pec (v0.99: a flat, broad, high male pectoral — less forward, no drooping underside) */
-    add_(E([sx * 0.062, 1.290, 0.040], [0.090, 0.070, 0.048], T('ch', 0.05)));            /* v0.99 lower chest wall: carries the pec smoothly into the ribs (no gap under it) */
-    add_(C([sx * 0.150, 1.285, -0.030], [sx * 0.112, 1.100, -0.004], 0.034, 0.040, T({ a: 'ch', b: 'sp', t0: 0.0, t1: 1.0 }, 0.07)));  /* v0.99 lateral taper: lats flow down into the waist (no step below the ribs) */
-    add_(C([sx * 0.110, 1.365, 0.058], [sx * 0.178, 1.408, 0.012], 0.040, 0.030, T('ch', 0.02)));  /* pec → arm insertion */
-    bulk(add_(E([sx * 0.112, 1.320, -0.044], [0.058, 0.125, 0.066], T('ch', 0.05), sx * 14)),'lat');  /* lat */
-    add_(E([sx * 0.098, 1.120, 0.004], [0.040, 0.080, 0.070], T('sp', 0.02), sx * -4));     /* oblique */
-    add_(E([sx * 0.080, 0.975, 0.036], [0.052, 0.065, 0.050], T('pe', 0.04)));             /* lower belly / hip front */
-    add_(M([sx * 0.125, 1.010, -0.018], [sx * 0.118, 0.800, -0.008], 0.052, 0.068, [0, 0, 1], T({ a: 'pe', b: 'h' + (sx > 0 ? 'L' : 'R'), t0: 0.35, t1: 0.85 }, 0.05)));  /* hip side flows into the thigh */
-    bulk(add_(E([sx * 0.068, 0.900, -0.064], [0.078, 0.095, 0.066], T({ a: 'pe', b: 'h' + (sx > 0 ? 'L' : 'R'), t0: 0.2, t1: 1.2 }, 0.045))),'fore');  /* glute */
-    bulk(add_(C([0, 1.545, -0.042], [sx * 0.165, 1.505, -0.030], 0.036, 0.032, T([['ch', 0.7], ['ne', 0.3]], 0.03))),'trap');  /* upper trapezius slope */
-    bulk(add_(E([sx * 0.088, 1.360, -0.088], [0.058, 0.075, 0.030], T('ch', 0.02), sx * 10)),'fore');  /* scapula */
-    add_(E([sx * 0.034, 1.130, -0.078], [0.030, 0.130, 0.030], T('sp', 0.015)));           /* spinal erector */
-    add_(C([sx * 0.044, 1.660, -0.018], [sx * 0.014, 1.515, 0.042], 0.013, 0.011, T('ne', 0.014)));  /* sternocleidomastoid */
-    /* abs: four rows of the six-pack (+ the lower pair) */
-    for (let i = 0; i < 4; i++) {
-      const y = 1.238 - i * 0.058, z = [0.066, 0.075, 0.075, 0.060][i];
-      add_(E([sx * 0.029, y, z - (opt.fem ? 0.008 : 0)], [0.027, 0.023, opt.fem ? 0.008 : 0.013], T('sp', opt.fem ? 0.02 : 0.014)));
-    }
-  }
-  if (opt.fem) {   /* look100: the gladiatrix — breasts, a fuller hip line and seat */
-    for (const sx of [1, -1]) {
-      add_(E([sx * 0.066, 1.336, 0.072], [0.062, 0.058, 0.056], T('ch', 0.035), sx * -8, sx * 10));     /* breast */
-      add_(E([sx * 0.132, 0.935, -0.010], [0.066, 0.095, 0.086], T({ a: 'pe', b: 'h' + (sx > 0 ? 'L' : 'R'), t0: 0.3, t1: 1.0 }, 0.06)));  /* hip */
-      add_(E([sx * 0.070, 0.905, -0.074], [0.072, 0.080, 0.062], T({ a: 'pe', b: 'h' + (sx > 0 ? 'L' : 'R'), t0: 0.2, t1: 1.2 }, 0.05)));   /* fuller seat */
-    }
-  }
-  bulk(add_(E([0, 1.400, -0.070], [0.095, 0.110, 0.042], T('ch', 0.04))),'trap');  /* mid trapezius */
-  bulk(add_(C([0, 1.470, -0.024], [0, 1.645, -0.012], 0.061, 0.054, T([['ne', 0.8], ['ch', 0.2]], 0.03))),'neck');  /* neck */
-  add_(S([0, 1.105, 0.093], 0.008, { g: 'T', b: 'sp', k: 0.004, op: 'sub' }));          /* navel */
-
+function sculptHead(opt, add_) {
   /* ---------------- head (H) ---------------- */
   const HO = [0, 1.605, 0]; const hs = opt.headScale || 1.0;
   const h = (x, y, z) => add(HO, [x * hs, y * hs, z * hs]);
@@ -200,6 +160,58 @@ export function sculpt(opt = {}) {
     add_(E(h(0, 0.034, 0.082), F([0.013, 0.0042, 0.0026], [0.013, 0.0054, 0.0038]).map(v => v * hs), Hd(0.012)));                     /* lower lip */
     add_(E(h(0, 0.0405, 0.0955), [0.018 * hs, 0.0012 * hs, 0.008 * hs], Hd(0.001, 'sub')));                                           /* mouth line */
   }
+}
+
+export function sculpt(opt = {}) {
+  const prims = [];
+  const add_ = (p) => { prims.push(p); return p; };
+  // A distinct build key prevents old precomputed bodies and shells being worn.
+  if (opt.frame === 'athlete') {
+    buildAthlete({add_, E, M, C, S, P, ENDS, limbFrame, SOLE_Y, add, mul, gripBar, humanGrip}, opt);
+    sculptHead(opt, add_);
+    return boundPrimitives(prims);
+  }
+  const ath = opt.ath == null ? 1 : +opt.ath || 0; const FEMT = opt.fem ? FEM : null;
+  const bulk = (p, k) => { const f = FEMT ? (FEMT[k] || 1) : 1 + ((ATH[k] || 1) - 1) * ath; if (f === 1) return p; const wOnly = k === 'girdle' || k === 'abd';
+    if (p.t === 'e') { p.r = [p.r[0] * f, p.r[1], wOnly ? p.r[2] : p.r[2] * f]; } else { p.r1 *= f; p.r2 *= f; } return p; };
+  /* ---------------- torso (T) ---------------- */
+  const T = (b, k = 0.03) => ({ g: 'T', b, k, op: 'add' });
+  add_(E([0, 1.335, -0.026], [0.132, 0.175, 0.098], T('ch', 0.06)));                       /* ribcage */
+  bulk(add_(E([0, 1.452, -0.032], [0.158, 0.068, 0.078], T('ch', 0.045))),'girdle');  /* shoulder girdle */
+  bulk(add_(E([0, 1.155, -0.008], [0.115, 0.140, 0.090], T('sp', 0.07))),'abd');  /* abdomen */
+  add_(E([0, 0.968, -0.014], [0.145, 0.110, 0.100], T('pe')));                         /* pelvis */
+  for (const sx of [1, -1]) {
+    bulk(add_(E([sx * 0.076, 1.388, 0.054], [0.100, 0.040, 0.027], T('ch', 0.03), sx * -6)),'pec');  /* pec (v0.99: a flat, broad, high male pectoral — less forward, no drooping underside) */
+    add_(E([sx * 0.062, 1.290, 0.040], [0.090, 0.070, 0.048], T('ch', 0.05)));            /* v0.99 lower chest wall: carries the pec smoothly into the ribs (no gap under it) */
+    add_(C([sx * 0.150, 1.285, -0.030], [sx * 0.112, 1.100, -0.004], 0.034, 0.040, T({ a: 'ch', b: 'sp', t0: 0.0, t1: 1.0 }, 0.07)));  /* v0.99 lateral taper: lats flow down into the waist (no step below the ribs) */
+    add_(C([sx * 0.110, 1.365, 0.058], [sx * 0.178, 1.408, 0.012], 0.040, 0.030, T('ch', 0.02)));  /* pec → arm insertion */
+    bulk(add_(E([sx * 0.112, 1.320, -0.044], [0.058, 0.125, 0.066], T('ch', 0.05), sx * 14)),'lat');  /* lat */
+    add_(E([sx * 0.098, 1.120, 0.004], [0.040, 0.080, 0.070], T('sp', 0.02), sx * -4));     /* oblique */
+    add_(E([sx * 0.080, 0.975, 0.036], [0.052, 0.065, 0.050], T('pe', 0.04)));             /* lower belly / hip front */
+    add_(M([sx * 0.125, 1.010, -0.018], [sx * 0.118, 0.800, -0.008], 0.052, 0.068, [0, 0, 1], T({ a: 'pe', b: 'h' + (sx > 0 ? 'L' : 'R'), t0: 0.35, t1: 0.85 }, 0.05)));  /* hip side flows into the thigh */
+    bulk(add_(E([sx * 0.068, 0.900, -0.064], [0.078, 0.095, 0.066], T({ a: 'pe', b: 'h' + (sx > 0 ? 'L' : 'R'), t0: 0.2, t1: 1.2 }, 0.045))),'fore');  /* glute */
+    bulk(add_(C([0, 1.545, -0.042], [sx * 0.165, 1.505, -0.030], 0.036, 0.032, T([['ch', 0.7], ['ne', 0.3]], 0.03))),'trap');  /* upper trapezius slope */
+    bulk(add_(E([sx * 0.088, 1.360, -0.088], [0.058, 0.075, 0.030], T('ch', 0.02), sx * 10)),'fore');  /* scapula */
+    add_(E([sx * 0.034, 1.130, -0.078], [0.030, 0.130, 0.030], T('sp', 0.015)));           /* spinal erector */
+    add_(C([sx * 0.044, 1.660, -0.018], [sx * 0.014, 1.515, 0.042], 0.013, 0.011, T('ne', 0.014)));  /* sternocleidomastoid */
+    /* abs: four rows of the six-pack (+ the lower pair) */
+    for (let i = 0; i < 4; i++) {
+      const y = 1.238 - i * 0.058, z = [0.066, 0.075, 0.075, 0.060][i];
+      add_(E([sx * 0.029, y, z - (opt.fem ? 0.008 : 0)], [0.027, 0.023, opt.fem ? 0.008 : 0.013], T('sp', opt.fem ? 0.02 : 0.014)));
+    }
+  }
+  if (opt.fem) {   /* look100: the gladiatrix — breasts, a fuller hip line and seat */
+    for (const sx of [1, -1]) {
+      add_(E([sx * 0.066, 1.336, 0.072], [0.062, 0.058, 0.056], T('ch', 0.035), sx * -8, sx * 10));     /* breast */
+      add_(E([sx * 0.132, 0.935, -0.010], [0.066, 0.095, 0.086], T({ a: 'pe', b: 'h' + (sx > 0 ? 'L' : 'R'), t0: 0.3, t1: 1.0 }, 0.06)));  /* hip */
+      add_(E([sx * 0.070, 0.905, -0.074], [0.072, 0.080, 0.062], T({ a: 'pe', b: 'h' + (sx > 0 ? 'L' : 'R'), t0: 0.2, t1: 1.2 }, 0.05)));   /* fuller seat */
+    }
+  }
+  bulk(add_(E([0, 1.400, -0.070], [0.095, 0.110, 0.042], T('ch', 0.04))),'trap');  /* mid trapezius */
+  bulk(add_(C([0, 1.470, -0.024], [0, 1.645, -0.012], 0.061, 0.054, T([['ne', 0.8], ['ch', 0.2]], 0.03))),'neck');  /* neck */
+  add_(S([0, 1.105, 0.093], 0.008, { g: 'T', b: 'sp', k: 0.004, op: 'sub' }));          /* navel */
+
+  sculptHead(opt, add_);
 
   /* ---------------- arms (AL / AR) ---------------- */
   for (const [sd, sx] of [['L', 1], ['R', -1]]) {
@@ -279,6 +291,10 @@ export function sculpt(opt = {}) {
     const sx3 = (v) => v && [v[0] * kx(v[1]), v[1], v[2]];
     for (const p of prims) if (p.g === 'T') { if (p.c) p.c = sx3(p.c); if (p.a) p.a = sx3(p.a); if (p.b2) p.b2 = sx3(p.b2); }
   }
+  return boundPrimitives(prims);
+}
+
+function boundPrimitives(prims) {
   for (const p of prims) { p.gi = GI[p.g]; p.box = primBox(p, Math.max(p.k, 0.006) + 0.012); }
   return prims;
 }

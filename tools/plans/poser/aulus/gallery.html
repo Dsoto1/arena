@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091817">
+<title>Aulus · Flavius Rule</title>
+<style>
+:root{color-scheme:dark;--gold:#e5bb79;--cream:#f4e5c8;--line:#89704a73;--dim:#b9b6a9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--cream);background:#071514 radial-gradient(ellipse at 60% 26%,#15312f,transparent 70%) fixed;font:15px/1.45 system-ui,sans-serif;min-height:100svh}
+main{width:min(1190px,95%);margin:auto;padding:0 12px 22px}
+header,nav,.bar,footer,.tabs,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:16px 0 12px;border-bottom:1px solid var(--line)}
+.brand,figcaption,.index{font:600 12px/1.45 Georgia,serif;letter-spacing:.21em;text-transform:uppercase;color:var(--gold)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{height:34px;width:34px}
+a{color:var(--gold);font-size:13px;text-underline-offset:4px}
+h1{font:normal clamp(31px,4vw,50px)/1 Georgia,serif;letter-spacing:.035em;margin:0}
+nav{padding:20px 0 17px}
+button{color:#ddd5c3;background:none;border:1px solid transparent;padding:10px 15px;border-radius:3px;cursor:pointer;font:inherit;white-space:nowrap;min-height:42px}
+button:hover{background:#e6b87615;color:white}
+button[aria-pressed=true]{border-color:#be975b80;background:#d2af721b;color:#ffdc9c}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+[hidden]{display:none!important}
+.tabs{gap:2px;font-size:14px}
+#duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1100px;margin:auto;touch-action:pan-y}
+figure{margin:0;overflow:hidden;min-width:0;text-align:center;background:#081616;border:1px solid var(--line);position:relative}
+figcaption{padding:13px 0;border-bottom:1px solid var(--line);position:relative;z-index:1}
+.frame{height:clamp(365px,62svh,700px);display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse at 50% 34%,#39524b,#1a302b 45%,#111d19 67%,#0d1616);overflow:hidden;position:relative}
+.frame:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 34% 5% at 50% 91%,#070c0b,transparent),radial-gradient(ellipse 100% 32% at 50% 93%,#8c704d98,transparent)}
+.frame.portrait:after{display:none}
+#duo.cover #hero{transform:translateY(-5.8%) scale(1.085)}
+.frame:not(.portrait) .model{transform:translateY(-2.3%) scale(1.038)}
+.model{position:absolute;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;filter:drop-shadow(4px 12px 9px #05080864)}
+#crop{position:absolute;aspect-ratio:414/510;max-width:100%;height:96.5%;overflow:hidden;user-select:none;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent)}
+#crop img{position:absolute;width:383.092%;height:auto;left:-271.5%;top:-27.65%}
+.bar{margin:12px auto;justify-content:center;flex-wrap:wrap}
+.controls{gap:5px}
+.controls button{border:1px solid var(--line);min-width:45px}
+#angle{min-width:54px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;color:var(--gold)}
+.note{max-width:880px;margin:10px auto;font-size:14px;text-align:center;color:#cbccbd}
+footer{border-top:1px solid var(--line);padding-top:13px;color:var(--dim);font-size:12px;margin-top:15px}
+#board{display:block;width:fit-content;max-width:100%;position:relative;margin:0 auto;cursor:pointer;line-height:0}
+#board img{max-width:100%;height:auto;display:block}
+#board span{position:absolute;border:2px solid #ffdc85;box-shadow:0 0 0 1px #532e11,0 0 11px #fa0;border-radius:50%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+#arena .bar{margin-top:0}
+details{margin:16px auto;width:min(100%,940px);color:var(--dim);font-size:13px}
+summary{cursor:pointer;text-align:center;color:var(--gold)}
+#sheet{display:block;max-width:100%;margin:auto}
+@media(max-width:780px){
+ main{padding:0 0 16px}header{padding:10px 0}.brand,.index{font-size:10px}nav{flex-direction:column;gap:11px;padding:14px 0}
+ .tabs{font-size:13px;justify-content:center;flex-wrap:wrap}.tabs button{padding:8px 7px}
+ #views{font-size:clamp(11px,3.3vw,13px);gap:0} #views button{padding:8px min(1.5vw,7px)}
+ .frame{height:min(55vw,54svh)}figcaption{font-size:10px;letter-spacing:.11em;padding:9px 4px}
+ #duo{gap:5px}.bar{margin:10px auto}footer{text-align:center;justify-content:center;flex-wrap:wrap}.note{font-size:13px}
+ #duo.one{grid-template-columns:1fr}.one #left{display:none}.one .frame{height:min(106vw,61svh)}
+}
+@media(min-width:781px){#expand{display:none}}
+</style>
+<main>
+<header>
+ <div class="brand">
+ <svg viewBox="-21 -21 42 42" fill="none" stroke="currentColor"><defs><path id="rays" d="M-2-9 0-20 2-9 M-1.5-9 0-15 1.5-9" /></defs>
+ <circle r="9"/><circle r="6.5"/><g id="sun"></g></svg>
+ Flavius Rule</div>
+ <div class="index">Studio &nbsp; / &nbsp; 02</div>
+</header>
+<nav><h1>Aulus</h1>
+<div id="views" class="tabs" aria-label="Study">
+ <button data-mode="art">Concept</button><button data-mode="old">Compare</button>
+ <button data-mode="body">Anatomy</button><button data-mode="face">Portrait</button><button data-mode="arena">Board</button>
+</div></nav>
+<section id="studio">
+ <div id="duo">
+  <figure id="left"><figcaption id="titleLeft"></figcaption><div class="frame">
+    <div id="crop"><img id="art" alt="Original painted miniature from the Vesper art study"></div>
+    <img id="other" class="model" alt="">
+  </div></figure>
+  <figure><figcaption id="titleRight"></figcaption><div class="frame"><img id="hero" class="model" alt="Aulus, rebuilt in Arena Studio"></div></figure>
+ </div>
+ <div class="bar"><div class="controls">
+ <button id="prev" aria-label="Rotate left">←</button><output id="angle" aria-live="polite"></output>
+ <button id="next" aria-label="Rotate right">→</button></div>
+ <button id="reset">Reset view</button><button id="expand">Enlarge</button></div>
+ <p class="note" id="story"></p>
+</section>
+<section id="arena" hidden>
+ <div class="bar">
+  <div class="tabs"><button data-w="1440">Desktop</button><button data-w="390">Phone</button></div>
+  <div class="tabs"><button data-z="1">1×</button><button data-z="2.4">2.4×</button></div>
+  <div class="tabs"><button data-id="soldier">Soldier</button><button data-id="aulus">Aulus</button></div>
+  <button id="mark" aria-pressed="true">Locate</button>
+ </div>
+ <div id="board" tabindex="0" role="button" aria-label="Swap active fighter"><img id="match" alt="Arena board with one active fighter"><span></span></div>
+ <p class="note" id="caption" aria-live="polite"></p>
+ <details><summary>Eight idle directions</summary><img id="sheet" alt="All eight rendered idle sprites"></details>
+</section>
+<footer><span>Roma &nbsp; · &nbsp; Soldier &nbsp; / &nbsp; Vesper &amp; Sol</span><span>Studio study &nbsp; · &nbsp; Static poses</span>
+<a href="index.html" download="Aulus-Studio.html" id="save">Save offline copy</a></footer>
+</main>
+<script>
+const {images,angles,board}=/*ASSETS*/{};
+const $=s=>document.querySelector(s);
+$('#sun').innerHTML=Array.from({length:12},(_,i)=>'<use href="#rays" transform="rotate('+30*i+')"/>').join('');
+const start=images.art?'art':images.old0?'old':'body';
+let mode=start,angle=0,w=innerWidth<740?390:1440,z=1,id='aulus',locate=true;
+if(images.art)$('#art').src=images.art;else $('[data-mode=art]').hidden=true;
+if(!images.old0)$('[data-mode=old]').hidden=true;
+if(location.protocol==='file:')$('#save').hidden=true;
+
+const text={
+  art:['Original painting','Rebuilt miniature','The original Vesper study sets the pose. Drag the miniature or use the arrow keys to see how the silhouette holds up from eight directions.'],
+  old:['First prototype','Rebuilt miniature','Both builds use the same camera and base size. Compare the reach of the axe hand, the stance and the fall of the cloak.'],
+  body:['Fitted armor','Training kit','The same weighted body is under the armor. The training kit leaves the shoulders, elbows, knees and feet exposed for inspection.'],
+  face:['Front','Portrait detail','The curls, brow scar, beard and eyes are sculpted into the head. The portrait uses the same geometry as the board piece.']
+};
+function active(attr,value){
+ document.querySelectorAll('[data-'+attr+']').forEach(el=>el.setAttribute('aria-pressed',el.dataset[attr]===String(value)));
+}
+function show(){
+ active('mode',mode);
+ $('#studio').hidden=mode==='arena';$('#arena').hidden=mode!=='arena';
+ if(mode==='arena'){
+   active('w',w);active('z',z);active('id',id);$('#mark').setAttribute('aria-pressed',locate);
+   if(!$('#sheet').getAttribute('src'))$('#sheet').src=images.sheet;
+   const b=board.find(b=>b.width===w&&b.zoom===z);
+   $('#match').src=images[b[id]];
+   const ring=$('#board span');
+   ring.hidden=!locate;ring.style.width=b.tw*1.25/b.w*100+'%';
+   ring.style.left=b.x/b.w*100+'%';ring.style.top=(b.y-b.tw*.44)/b.h*100+'%';
+   $('#caption').textContent=(id==='soldier'?'Printed Soldier':'Aulus')+' · '+w+' px · '+z+'×. Tap the board to swap the active piece.';
+   return;
+ }
+ const [left,right,note]=text[mode];
+ $('#duo').classList.toggle('cover',mode==='art'&&angle===10);
+ $('#titleLeft').textContent=left;$('#titleRight').textContent=right;
+ $('#story').textContent=note;
+ $('#crop').hidden=mode!=='art';$('#other').hidden=mode==='art';
+ document.querySelectorAll('.frame').forEach(m=>m.classList.toggle('portrait',mode==='face'));
+ if(mode!=='art'){
+   $('#other').src=images[mode==='face'?'face0':(mode==='old'?'old':'view')+angle];
+   $('#other').alt=left;
+ }
+ $('#hero').src=images[mode==='face'?'face'+angle:mode==='body'?'body'+angle:angle===10?'cover':'view'+angle];
+ $('#angle').textContent=(angle+360)%360+'°';
+}
+function reset(){ angle=mode==='face'||mode==='art'?10:0;show(); }
+function rotate(dir){
+ if(mode==='arena'){id=id==='aulus'?'soldier':'aulus';return show()}
+ const seq=mode==='face'?[-30,0,10,45]:angles;
+ angle=angle===10&&mode==='art'?(dir>0?45:0):seq[(seq.indexOf(angle)+dir+seq.length)%seq.length];
+ show();
+}
+document.addEventListener('click',e=>{
+ const {mode:view,w:width,z:zoom,id:who}=e.target.dataset;
+ if(view){mode=view;return reset()}
+ if(width)w=+width;if(zoom)z=+zoom;if(who)id=who;
+ if(e.target.id==='mark')locate=!locate;
+ if(width||zoom||who||e.target.id==='mark')show();
+});
+$('#prev').onclick=()=>rotate(-1);$('#next').onclick=()=>rotate(1);
+$('#reset').onclick=reset;$('#board').onclick=()=>rotate(1);
+$('#board').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rotate(1)}};
+$('#expand').onclick=()=>$('#expand').textContent=$('#duo').classList.toggle('one')?'Compare':'Enlarge';
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rotate(e.key==='ArrowRight'?1:-1)}
+});
+let down;
+$('#duo').onpointerdown=e=>{down=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)};
+$('#duo').onpointermove=e=>{
+ if(down!==undefined&&Math.abs(e.clientX-down)>48){rotate(e.clientX>down?1:-1);down=e.clientX}
+};
+$('#duo').onlostpointercapture=()=>down=undefined;
+reset();
+</script>
+</html>

@@ -37,50 +37,9 @@ function aulusDress(T, api) {
     if(m.name==='body') m.material=new T.MeshStandardMaterial({vertexColors:true,roughness:0.83});
   });
 
-  const TAU=2*Math.PI, {sin,cos}=Math;
-  const surface=(color,r=.78,m=.06)=>new T.MeshStandardMaterial({
-    color,roughness:r,metalness:m,side:T.DoubleSide
-  });
-  const bronze=surface(0x9c5420,.42,.35), gild=surface(0xe6a547,.36,.3);
-  const edge=surface(0xffcf6a,.32,.24), leather=surface(0x472218);
-  const oxblood=surface(0x7e2515), sand=surface(0x907958);
-  const madder=surface(0x881417), red=surface(0x9d1713);
-  function add(parent,geo,material,x=0,y=0,z=0) {
-    const obj=new T.Mesh(geo,material);
-    obj.position.set(x,y,z);
-    parent.add(obj); return obj;
-  }
-  const ball=(p,mat,x,y,z,rx,ry=rx,rz=rx)=>add(p,new T.SphereGeometry(1,12,9).scale(rx,ry,rz),mat,x,y,z);
-  function line(p,mat,r,points,n=32,closed=false) {
-    const path=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)),closed);
-    return add(p,new T.TubeGeometry(path,n,r,6,closed),mat);
-  }
-  function patch(p,mat,w,h,at) {
-    const positions=[],indices=[];
-    for(let j=0;j<=h;j++) for(let i=0;i<=w;i++){
-      positions.push(...at(i/w,j/h));
-      const a=j*(w+1)+i,b=a+w+1;
-      if(i<w&&j<h) indices.push(a,b,a+1,b,b+1,a+1);
-    }
-    const geom=new T.BufferGeometry();
-    geom.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-    geom.setIndex(indices);
-    geom.computeVertexNormals();
-    return add(p,geom,mat);
-  }
-  function seam(parent,mat,r,at,n=40,closed=false){
-    line(parent,mat,r,Array.from({length:n+Number(!closed)},(_,i)=>at(i/n)),n,closed);
-  }
-  function disc(p,x,y,z,r) {
-    const plate=add(p,new T.CylinderGeometry(r,r,.014,32).rotateX(Math.PI/2),bronze,x,y,z);
-    add(plate,new T.TorusGeometry(r*.92,r*.077,6,36),edge,0,0,.008);
-    ball(plate,gild,0,0,.008,r*.39,r*.39,r*.21);
-    for(let k=0;k<12;k++){
-      const a=TAU*k/12;
-      ball(plate,k%2?gild:edge,r*.57*sin(a),r*.57*cos(a),.009,r*.057,r*.22,r*.05).rotation.z=-a;
-    }
-    return plate;
-  }
+  const kit=dressTools(T);
+  const {TAU,sin,cos,surface,bronze,gild,edge,leather,oxblood,sand,madder,red,add,ball,line,patch,seam,disc}=kit;
+
 
   // A woven mantle. Pleats spread towards a diagonal double hem.
   // The shoulder yoke follows the chest. The hanging cloth is tailored to this guard pose.
@@ -205,6 +164,59 @@ function aulusDress(T, api) {
     for(const z of [.056,.104]) seam(a,leather,.012,u=>[.009*sign+.061*cos(u*Math.PI),-.061+.05*sin(u*Math.PI),z],14);
   }
 
+  stoneBase(T,api,kit);
+}
+
+function dressTools(T){
+  const TAU=2*Math.PI, {sin,cos}=Math;
+  const surface=(color,r=.78,m=.06)=>new T.MeshStandardMaterial({
+    color,roughness:r,metalness:m,side:T.DoubleSide
+  });
+  const bronze=surface(0x9c5420,.42,.35), gild=surface(0xe6a547,.36,.3);
+  const edge=surface(0xffcf6a,.32,.24), leather=surface(0x472218);
+  const oxblood=surface(0x7e2515), sand=surface(0x907958);
+  const madder=surface(0x881417), red=surface(0x9d1713);
+  function add(parent,geo,material,x=0,y=0,z=0) {
+    const obj=new T.Mesh(geo,material);
+    obj.position.set(x,y,z);
+    parent.add(obj); return obj;
+  }
+  const ball=(p,mat,x,y,z,rx,ry=rx,rz=rx)=>add(p,new T.SphereGeometry(1,12,9).scale(rx,ry,rz),mat,x,y,z);
+  function line(p,mat,r,points,n=32,closed=false) {
+    const path=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)),closed);
+    return add(p,new T.TubeGeometry(path,n,r,6,closed),mat);
+  }
+  function patch(p,mat,w,h,at) {
+    const positions=[],indices=[];
+    for(let j=0;j<=h;j++) for(let i=0;i<=w;i++){
+      positions.push(...at(i/w,j/h).slice(0,3));
+      const a=j*(w+1)+i,b=a+w+1;
+      if(i<w&&j<h) indices.push(a,b,a+1,b,b+1,a+1);
+    }
+    const geom=new T.BufferGeometry();
+    geom.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    geom.setIndex(indices);
+    geom.computeVertexNormals();
+    return add(p,geom,mat);
+  }
+  function seam(parent,mat,r,at,n=40,closed=false){
+    line(parent,mat,r,Array.from({length:n+Number(!closed)},(_,i)=>at(i/n)),n,closed);
+  }
+  function disc(p,x,y,z,r) {
+    const plate=add(p,new T.CylinderGeometry(r,r,.014,32).rotateX(Math.PI/2),bronze,x,y,z);
+    add(plate,new T.TorusGeometry(r*.92,r*.077,6,36),edge,0,0,.008);
+    ball(plate,gild,0,0,.008,r*.39,r*.39,r*.21);
+    for(let k=0;k<12;k++){
+      const a=TAU*k/12;
+      ball(plate,k%2?gild:edge,r*.57*sin(a),r*.57*cos(a),.009,r*.057,r*.22,r*.05).rotation.z=-a;
+    }
+    return plate;
+  }
+  return {TAU,sin,cos,surface,bronze,gild,edge,leather,oxblood,sand,madder,red,add,ball,line,patch,seam,disc};
+}
+
+function stoneBase(T,{B,baseG},kit,laurel=false){
+  const {TAU,sin,cos,bronze,gild,edge,leather,sand,add,ball}=kit, bones=B.rig.bones;
   // Bronze-bound stone base. Leave the stock footprint and pivot untouched.
   for(const m of baseG.children) m.visible=false;
   const rad=12.7*1.85/32.5;
@@ -214,7 +226,17 @@ function aulusDress(T, api) {
   tier(rad-.028,rad-.014,.029,-.029,gild);
   tier(rad-.048,rad-.028,.028,-.014,sand);
   for(const h of [-.132,-.06])add(baseG,new T.TorusGeometry(rad-.024,.006,6,84).rotateX(Math.PI/2),gild,0,h,0);
-  for(let i=0;i<48;i++){
+  if(laurel) {
+    // Facing pairs of chased leaves climbing from a continuous central stem.
+    const stem=new T.TorusGeometry(rad-.023,.003,5,128).rotateX(Math.PI/2);
+    add(baseG,stem,bronze,0,-.095,0);
+    const leaf=new T.SphereGeometry(1,9,5).scale(.031,.008,.005);
+    for(let i=0;i<96;i++)for(const s of [-1,1]){
+      const a=i*TAU/96;
+      const bud=add(baseG,leaf,gild,(rad-.021)*sin(a),-.095+s*.016,(rad-.021)*cos(a));
+      bud.rotation.set(0,a,s*.64*(i<48?1:-1),'YXZ');
+    }
+  }else for(let i=0;i<48;i++){
     const a=i*TAU/48;
     ball(baseG,i%4===0?edge:bronze,(rad-.025)*sin(a),-.095,(rad-.025)*cos(a),.012);
   }
@@ -229,6 +251,26 @@ function aulusDress(T, api) {
     g.fillStyle=['#b79b72','#ac8b65','#b99466','#c2a375'][Math.floor(rand()*4)];
     g.beginPath();g.roundRect(x+2,y+2,189,125,6);g.fill();
     g.strokeStyle='#dfbe8b';g.lineWidth=1.5;g.stroke();
+  }
+  if(laurel) {
+    for(let j=0;j<=6;j++){
+      const y=j*128;
+      for(let i=-1;i<4;i++){
+        const x=i*192+(j%2)*96;
+        g.strokeStyle='#624631';g.lineWidth=6;
+        g.beginPath();g.moveTo(x,y+1);
+        for(let k=1;k<=8;k++)g.lineTo(x+rand()*7-3,y+k*16);
+        g.stroke();
+        g.beginPath();g.moveTo(x,y);
+        for(let k=1;k<=12;k++)g.lineTo(x+k*16,y+rand()*6-3);
+        g.stroke();
+        if(rand()<.32){
+          g.beginPath();g.moveTo(x,y);
+          for(let k=1;k<7;k++)g.lineTo(x+k*9,y+k*(5+rand()*4));
+          g.lineWidth=2;g.stroke();
+        }
+      }
+    }
   }
   for(let i=0;i<24000;i++){
     g.globalAlpha=rand()*.22;g.fillStyle=rand()<.5?'#ffdb93':'#3c2820';
@@ -245,5 +287,5 @@ function aulusDress(T, api) {
   }
   const top=new T.CanvasTexture(c);
   top.colorSpace=T.SRGBColorSpace;
-  add(baseG,new T.CircleGeometry(rad-.049,88).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:top,roughness:1}),0,.001,0);
+  add(baseG,new T.CircleGeometry(rad-.049,88).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:top,roughness:1,color:laurel?0xbba58e:0xffffff}),0,.001,0);
 }

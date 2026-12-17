@@ -24,11 +24,12 @@ function aulusInspection(T,api,quick) {
   });
   api.B.setOutline(0);
   return {
-    view(yaw){
-      const half=1.29, side=w/h*half;
+    view(yaw,mode){
+      const portrait=mode==='face', half=portrait ? .392 : 1.29, side=w/h*half;
       const camera=new T.OrthographicCamera(-side,side,half,-half,.01,40);
-      camera.position.set(0,2.98,9.78);
-      camera.lookAt(0,.87,0);
+      if(portrait) camera.position.set(0,1.79,9.9);
+      else camera.position.set(0,2.98,9.78);
+      camera.lookAt(0,portrait ? 1.507 : .87,0);
       turn.rotation.y=yaw*Math.PI/180;
       turn.updateMatrixWorld(true);
       renderer.render(scene,camera);
@@ -45,13 +46,15 @@ function aulusInspection(T,api,quick) {
 
 // A deterministic, object-space patina. Fine grain in a local frame keeps
 // highlights continuous across camera changes. Inspection and sheet share it.
-function aulusPatina(api) {
+function aulusPatina(api,weathered=false) {
   const seen=new Set();
   api.turn.traverseVisible(m=>{
     const mat=m.material;
     if(!m.isMesh || !mat.isMeshStandardMaterial || seen.has(mat)) return;
     seen.add(mat);
     const steel=mat.metalness>.19;
+    const skin=m===api.B.body||m.name==='Aulus portrait';
+    const aged=weathered&&!skin;
     mat.onBeforeCompile=s=>{
       s.vertexShader='varying vec3 pLocal;\n'+s.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\npLocal=position;');
@@ -70,10 +73,13 @@ function aulusPatina(api) {
       `+s.fragmentShader.replace('#include <color_fragment>',`
         #include <color_fragment>
         float variation=grain(pLocal*26.)*.52+grain(pLocal*99.)*.29+grain(pLocal*301.)*.19;
+        ${aged?`variation+=.31*(grain(pLocal*216.)-.5)+.34*(grain(pLocal*55.)-.5);
+        diffuseColor.rgb*=.79+.18*smoothstep(.33,.62,variation);
+        `:''}
         diffuseColor.rgb*=1.+(variation-.5)*${steel?'1.18':'.62'};
         ${steel?'diffuseColor.rgb+=vec3(.19,.15,.1)*smoothstep(.85,.97,grain(pLocal*vec3(32.,461.,97.)));':''}
       `);
     };
-    mat.customProgramCacheKey=()=>steel?'cast':'matte';
+    mat.customProgramCacheKey=()=>(steel?'cast':'matte')+(aged?'-aged':'');
   });
 }

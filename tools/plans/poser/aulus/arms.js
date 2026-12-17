@@ -1,7 +1,7 @@
 /* Aulus study. Keep the modeller's wrist bones, grips and shaft-fit pass.
    Rebuild only the two rigid meshes in their own local frames (metres).
    The straps, brackets and handle behind the shield still come from rig92. */
-function aulusArms(T, api) {
+function aulusArms(T, api, haftCut=0, pad=0) {
   const { wR, wL } = api._dbg.B.rig.bones;
   const axe = wR.children.find(m => m.userData.w4?.k === 'axe');
   const shield = wL.children.find(m => m.userData.g102 && m.geometry.type === 'CylinderGeometry'
@@ -42,14 +42,18 @@ function aulusArms(T, api) {
   function vesper(add) {
     // The palm surrounds y=0. The thong winds up to the polished wood.
     const band = (r, h, y, c) => add(new T.CylinderGeometry(r, r, h, 16), c, 0, y);
-    band(0.021, 0.64, 0.19, '#6c3521');
+    band(0.021, 0.64-haftCut, 0.19-haftCut/2, '#6c3521');
     band(0.023, 0.28, 0.013, '#751d1a');
     for (let i = 0; i < 12; i++)
       add(hoop(0.021, 0.004, 16).rotateX(1.35), '#bb4225', 0, -0.108 + 0.022 * i);
     for (const y of [-0.13, 0.15, 0.374, 0.438, 0.565]) {
-      band(0.029, 0.023, y, brass);
-      band(0.030, 0.007, y + 0.005, light);
+      const at=y>.2?y-haftCut:y;
+      band(0.029, 0.023, at, brass);
+      band(0.030, 0.007, at + 0.005, light);
     }
+    // Move the entire iron as one piece, preserving the position of the grip.
+    const mount=add;
+    add=(g,c,x,y,z)=>mount(g,c,x,y-haftCut,z);
     // The back of the iron is square. Two deep arcs flare into the bit.
     const iron = new T.Shape();
     iron.moveTo(-0.087, -0.05);
@@ -78,7 +82,14 @@ function aulusArms(T, api) {
       }
     }
   }
-  function sol(add) {
+  function sol(mount) {
+    // Back the central boss with a leather grip pad to leave room at the rim
+    // for the mantle. Retain the modeller's handle, straps and wrist pivot.
+    if(pad){
+      mount(disc(.162,pad,48),'#40221b',0,0,pad/2-.015);
+      mount(hoop(.153,.009,48),bronze,0,0,-.015);
+    }
+    const add=(g,c,x=0,y=0,z=0)=>mount(g,c,x,y,z+pad);
     // Dark lacquer, turned bronze rim and sixteen repoussé rays.
     add(disc(0.332, 0.03, 64), '#141e25');
     add(disc(0.322, 0.004, 64), '#472b24', 0, 0, -0.015);

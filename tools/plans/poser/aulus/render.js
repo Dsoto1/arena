@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const { boot } = require('../../../tests/_wait');
 const root = path.resolve(__dirname, '../../../..');
 const output = path.resolve(process.argv[2] || path.join(__dirname, 'out'));
+const human = process.argv.includes('--human');
 const quick = process.argv.includes('--quick');
 
 async function open(browser) {
@@ -39,31 +40,71 @@ async function main() {
   const browser = await chromium.launch();
   try {
     const page = await open(browser);
-    for(const file of ['figure.js','arms.js','lighting.js','head.js'])
+    const files=['figure','arms','lighting','head'];
+    if(human) files.push('build-human','stance','visage','cuirass','boots','attire');
+    for(const file of files.map(n=>n+'.js'))
       await page.addScriptTag({path:path.join(__dirname,file)});
-    const data = await page.evaluate(async quick => {
-      const api=await t93Load();
+    const data = await page.evaluate(async ({quick,human}) => {
+      const stockApi=await t93Load(), api=human?await newHuman(THREE93):stockApi;
       const {B,turn}=api;
       const images={};
-      const stock=CLASSES.soldier;
-      const kit=an100GearOf(stock.armor,stock.R,stock.L);
-      api.apply({look:{...AN100_LOOK.soldier,cloth:CLOTH100.soldier},gear:kit,pose:api.standFor(kit)});
-      // Same camera and anchor for the two Studio figures. Keep the stock lighting.
       const angles=quick?[0,45,-45,180]:[0,45,90,135,180,-135,-90,-45];
-      if(!quick) for(const yaw of angles) images['stock'+yaw]=api.hero({
-        w:640,h:781,span:2.58,cy:.87,el:12.17,yaw,outlinePx:1.1
-      }).toDataURL();
-      const design={name:'Vesper',art:{type:'axe'}};
-      const chr={R:design.art.type,L:'achilles',portrait:{hs:'curly',bs:'full',skin:'#c1845b',hair:'#301c17'},color:'#a61917',
-        arm:{belt:true,chest:'musculata',legL:'greaves'}};
-      const {look,gear}=t93Parts(chr);
-      api.apply({look,gear,pose:api.standFor(gear)});
-      aulusDress(THREE93,api);
-      const mounts=aulusArms(THREE93,api);
-      aulusHead(THREE93,api);
-      aulusPatina(api);
+      let mounts,gear,body;
+      if(human){
+        const T=THREE93;
+        body={...checkSkin(api,T),stats:B.stats};
+        // Validate skinning on other poses before adding pose-specific gear.
+        body.bends=[];
+        for(const [name,spec] of [
+          ['guard',{p:[0,-73,0],f:{L:[203,124,17],R:[-210,-144,-22]},
+            h:{R:[-252,1420,320],L:[233,1316,310]}}],
+          ['lunge',{p:[0,-170,31],f:{L:[177,359,9],R:[-187,-342,-24]},
+            h:{R:[-122,1233,494],L:[300,991,244]}}]
+        ]){
+          api.setPose(api.specPose(spec));
+          turn.updateMatrixWorld(true);
+          body.bends.push({name,...checkSkin(api,T)});
+        }
+        aulusStance(api);
+        const kilt=trainingKit(T,api);
+        humanLights(T,api);
+        const off=[];
+        B.group.traverseVisible(m=>{
+          if(m.isMesh && m!==B.body && m.name!=='Aulus portrait' && m.parent!==kilt) off.push(m);
+        });
+        off.forEach(m=>m.visible=false);
+        const study=aulusInspection(T,api,quick);
+        for(const yaw of angles) images['body'+yaw]=study.view(yaw);
+        study.dispose();
+        kilt.removeFromParent();
+        off.forEach(m=>m.visible=true);
+        const pad=.063;
+        mounts=aulusArms(T,api,.107,pad);
+        aulusCuirass(T,api);
+        aulusBoots(T,api);
+        body.clothAdjustments=attire(T,api,mounts.shield,pad);
+        finishBronze(T,mounts);
+      }else{
+        const stock=CLASSES.soldier;
+        const kit=an100GearOf(stock.armor,stock.R,stock.L);
+        api.apply({look:{...AN100_LOOK.soldier,cloth:CLOTH100.soldier},gear:kit,pose:api.standFor(kit)});
+        // Same camera and anchor for the two Studio figures. Keep the stock lighting.
+        if(!quick) for(const yaw of angles) images['stock'+yaw]=api.hero({
+          w:640,h:781,span:2.58,cy:.87,el:12.17,yaw,outlinePx:1.1
+        }).toDataURL();
+        const design={name:'Vesper',art:{type:'axe'}};
+        const chr={R:design.art.type,L:'achilles',portrait:{hs:'curly',bs:'full',skin:'#c1845b',hair:'#301c17'},color:'#a61917',
+          arm:{belt:true,chest:'musculata',legL:'greaves'}};
+        const {look,gear:kitGear}=t93Parts(chr);
+        gear=kitGear;
+        api.apply({look,gear,pose:api.standFor(gear)});
+        aulusDress(THREE93,api);
+        mounts=aulusArms(THREE93,api);
+        aulusHead(THREE93,api);
+      }
+      aulusPatina(api,human);
       turn.updateMatrixWorld(true);
-      const info={held:api.holds(),pose:api.pose(),gear,scale:B.group.scale.x,angles,
+      const info={body,held:api.holds(),pose:api.pose(),gear,scale:B.group.scale.x,angles,
         wrists:api.wrists(),triangles:0,ankles:[],mounted:{},cached:!!(api.bodyBaked&&api.baked)};
       for(const side of ['L','R']){
         const a=B.rig.bones['a'+side].getWorldPosition(new THREE93.Vector3());
@@ -73,6 +114,10 @@ async function main() {
       turn.traverseVisible(m=>{if(m.isMesh) info.triangles+=(m.geometry.index||m.geometry.attributes.position).count/3;});
       const studio=aulusInspection(THREE93,api,quick);
       for(const yaw of angles) images['view'+yaw]=studio.view(yaw);
+      if(human){
+        images.cover=studio.view(10);
+        for(const yaw of [0,10,-30,45]) images['face'+yaw]=studio.view(yaw,'face');
+      }
       studio.dispose();
       const pxmm=2*3.143;
       const {canvas,meta,tile,ms}=api.sheet({pxmm,ss:2});
@@ -91,17 +136,19 @@ async function main() {
       }
       Object.assign(info,{meta,tile,ms,pxmm,margins});
       return {info,images};
-    },quick);
+    },{quick,human});
     for(const [name,url] of Object.entries(data.images))
       fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(url.split(',')[1],'base64'));
     const info=data.info;
     console.log(JSON.stringify(info));
+    fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(info,null,2));
     assert.deepEqual(info.held,{R:'axe',L:'shield'});
     assert.deepEqual(info.mounted,{axe:'wrist_R',shield:'wrist_L'});
     assert.equal(info.scale,1);
     assert(info.tile.half<=info.tile.limH && info.tile.below<=info.tile.limD, 'Figure extends past its cell');
     for(const wrist of Object.values(info.wrists)) assert(Math.abs(wrist.flex)<=15 && Math.abs(wrist.dev)<=10);
-    assert(info.cached);
+    assert.equal(info.cached,!human);
+    if(human)assert(info.body.vertices>0 && !info.body.stats.baked);
     assert(info.ankles.every(([x,y,z])=>Math.abs(y-.095)<.002 && Math.hypot(x,z)<.55));
     assert(info.margins.every(cell=>cell.every(n=>n>=1)&&cell[0]+cell[1]<info.meta[0]*.6));
     if(!quick){
@@ -111,7 +158,7 @@ async function main() {
       assert.equal(info.board.length,4);
     }
     fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(info,null,2));
-    if(!quick) require('./pack')(output);
+    if(!quick) require('./pack')(output,human);
   } finally {await browser.close();}
 }
 main().catch(e=>{ console.error(e); process.exitCode=1; });
