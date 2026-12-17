@@ -1,0 +1,10 @@
+{
+ "Backup stopped. Some saved data could not be read.": "Sicherung abgebrochen. Einige gespeicherte Daten waren nicht lesbar.",
+ "Progress could not be saved. Check your browser’s storage.": "Fortschritt nicht gespeichert. Prüfe den Speicher deines Browsers.",
+ "Download a backup": "Sicherung herunterladen",
+ "A shared database cannot be restored safely here.": "Eine gemeinsame Datenbank lässt sich hier nicht sicher wiederherstellen.",
+ "Before restore": "Vor der Wiederherstellung",
+ "Restore stopped. A recovery copy could not be saved.": "Wiederherstellung abgebrochen. Die Sicherungskopie konnte nicht gespeichert werden.",
+ "Restore failed. Open Settings → Saves and load “Before restore”.": "Wiederherstellung fehlgeschlagen. Öffne Einstellungen → Spielstände und lade „Vor der Wiederherstellung“.",
+ "Restore stopped. Your original saves are unchanged.": "Wiederherstellung abgebrochen. Deine ursprünglichen Spielstände sind unverändert."
+}

@@ -524,9 +524,9 @@ async function trophyStudioClick(btn,redraw){const a=btn.dataset.trs,id=btn.data
   if(a==='new'){ST.trd=blankTrophy();redraw();return}
   if(a==='rand'){const t=blankTrophy();t.shape=pickOne(TR_SHAPES)[0];t.metal=pickOne(Object.keys(TR_METALS));t.base=pickOne(TR_BASE_LBL.filter(x=>x[0]!=='none'))[0];t.topper=pickOne(TR_TOPPERS)[0];t.gem='#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');t.name=_T('The ')+pickOne([_T('Cup'),_T('Crown'),_T('Laurel'),_T('Shield'),_T('Eagle'),_T('Horn'),_T('Palm')])+' of '+pickOne(LOCATIONS.filter(Boolean)).n;t.ins=t.name.split(' ').pop().toUpperCase().slice(0,14);ST.trd=t;redraw();return}
   if(a==='edit'){const t=(CUSTOM.trophies||[]).find(x=>x.id===id);if(t)ST.trd=JSON.parse(JSON.stringify(t));redraw();return}
-  if(a==='del'){CUSTOM.trophies=(CUSTOM.trophies||[]).filter(x=>x.id!==id);await Store.del('customTrophies',id).catch(()=>{});for(const e of (CUSTOM.events||[]))if(e.trophy===id){e.trophy='';await Store.put('customEvents',e.id,e).catch(()=>{})}redraw();return}
+  if(a==='del'){if(!await Store.remove('customTrophies',id))return;CUSTOM.trophies=(CUSTOM.trophies||[]).filter(x=>x.id!==id);for(const e of (CUSTOM.events||[]))if(e.trophy===id){e.trophy='';await Store.put('customEvents',e.id,e).catch(()=>{})}redraw();return}
   if(a==='save'){const t=ST.trd;if(!String(t.name).trim())t.name=_T('The ')+pickOne([_T('Cup'),_T('Crown'),_T('Laurel')])+' of '+pickOne(LOCATIONS.filter(Boolean)).n;t.cat='custom';t.custom=true;if(!nameGuard('trophies',t,'[data-trf="name"]'))return;
-    CUSTOM.trophies=[...(CUSTOM.trophies||[]).filter(x=>x.id!==t.id),JSON.parse(JSON.stringify(t))].sort((x,y)=>String(x.name).localeCompare(y.name));await Store.put('customTrophies',t.id,t).catch(()=>{});
+    if(!await stSaveCreation('trophies','customTrophies',t,byName))return;
     if(typeof mToast==='function')mToast(_T`🏆 Saved <b>${esc(t.name)}</b> — attach it to an event in the Event Designer`);redraw();return}}
 /* trophyStudioInput — the trophy designer's fields. */
 function trophyStudioInput(input){const d=ST.trd;if(!d)return;const f=input.dataset.trf;if(f==='gilded'){d.gilded=input.checked?1:0;return}if(f.startsWith('r.'))d.rewards[f.slice(2)]=Math.max(0,+input.value||0);else d[f]=input.value;

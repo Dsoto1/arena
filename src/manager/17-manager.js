@@ -93,9 +93,36 @@ function mnews(text,cls=''){const w=W_();w.news.unshift({wk:w.week,s:w.season,te
 function tnews(text,cls=''){const w=W_();if(!w)return;(w.tlog=w.tlog||[]).unshift({wk:w.week,s:w.season,text,cls});w.tlog=w.tlog.slice(0,50)}
 // every fighter's career chronicle: the moments a life on the sand is remembered by
 function ghist(glad,txt){const w=W_();if(!w||!glad)return;(glad.hist=glad.hist||[]).unshift({s:w.season,wk:w.week,txt});glad.hist=glad.hist.slice(0,24)}
-let mgrSaveT=null;
-/* saveWorld — saves the open career to Store mgrCareers (debounced 400 ms unless now); the lesson's sandbox league is never saved. */
-function saveWorld(now=false){const w=W_();if(!w||w.tutorial)return; /* v0.44: the lesson's sandbox league is never saved */w.updated=new Date().toISOString().slice(0,16).replace('T',' ');if(ACTIVE.cid===w.id)ACTIVE.world=w;const doit=()=>{const m=me();return Store.put('mgrCareers',w.id,{name:m.name,ludus:m.ludus,week:w.week,season:w.season,custom:!!m.custom,dead:!!w.dead,fame:m.fame,coin:m.coin,wins:m.wins,bouts:m.bouts,betNet:m.betNet||0,deaths:m.deaths||0,updated:w.updated,world:JSON.stringify(w)}).catch(()=>{})};clearTimeout(mgrSaveT);if(now)return doit();mgrSaveT=setTimeout(doit,400)}
+let mgrSaveT=null,mgrPendingWorld=null;
+function cancelWorldSave(){clearTimeout(mgrSaveT);mgrSaveT=null;mgrPendingWorld=null}
+/* Keep the serialized career available for a rescue download even if localStorage is full. */
+function careerDocument(w){
+  const m=worldMe(w);
+  return {name:m.name,ludus:m.ludus,week:w.week,season:w.season,custom:!!m.custom,dead:!!w.dead,fame:m.fame,coin:m.coin,wins:m.wins,bouts:m.bouts,betNet:m.betNet||0,deaths:m.deaths||0,updated:w.updated,world:JSON.stringify(w)};
+}
+/* saveWorld — saves the open career to Store mgrCareers (debounced 400 ms unless now). */
+function saveWorld(now=false){
+  const w=W_();if(!w||w.tutorial)return;
+  w.updated=new Date().toISOString().slice(0,16).replace('T',' ');
+  if(ACTIVE.cid===w.id)ACTIVE.world=w;
+  const doit=async()=>{
+    cancelWorldSave();
+    try{
+      const data=careerDocument(w);
+      const receipt={};
+      await Store.put('mgrCareers',w.id,data,receipt);
+      if(!receipt.ok){
+        if(receipt.failed)SAVE117A.remember({...data,id:w.id});
+        return false;
+      }
+      try{if(!w.dead)last76Note({kind:'career',id:w.id,label:_T`${data.ludus} · season ${w.season}, week ${wkOf(w.week)}`})}catch(e){}
+      return true;
+    }catch(err){SAVE117A.fail('mgrCareers',w.id,'put',err);return false}
+  };
+  cancelWorldSave();
+  if(now)return doit();
+  mgrPendingWorld=w;mgrSaveT=setTimeout(doit,400);
+}
 
 /* ---------- the ACTIVE lanista: the career whose treasury bankrolls wagers everywhere ---------- */
 const ACTIVE={cid:null,world:null};
@@ -1066,7 +1093,7 @@ async function openManager(tab){
   if(tab)MGR.tab=tab;
   const v=await modal(_T('Manager mode'),`<div id="mgrBody">${mgrHTML()}</div>`,[{label:_T('Close'),value:'close'}],{wide:1,xwide:1,full:1,close:'close',onOpen:done=>{mgrCloseLabel();wireManager(done)}});
   if(v==='close'&&MGR.world&&MGR.world.tutorial){if(typeof mtutLeave==='function')mtutLeave();return}
-  if(v==='close'){if(MGR.world){try{await saveWorld(true);if(typeof mToast==='function')mToast(_T`💾 Saved — ${esc(me()?me().ludus:_T('your career'))}`)}catch(e){}}
+  if(v==='close'){if(MGR.world){try{if(await saveWorld(true)&&typeof mToast==='function')mToast(_T`💾 Saved — ${esc(me()?me().ludus:_T('your career'))}`)}catch(e){}}
     if(typeof menuShow==='function'&&$('#mainMenu').hidden&&!(S&&!S.over&&S.phase!=='setup')){MM.fromMenu=false;menuShow()}} // v0.43: both lead back to the main menu
   $('#mBody').onclick=null;$('#mBody').onchange=null;$('#mBody').oninput=null;
   if(typeof v==='string'&&v.startsWith('watch:')){watchBout(+v.slice(6))}
@@ -1799,8 +1826,8 @@ function wireManager(done){
     if(a==='load'){const d=MGR.careers.find(c=>c.id===id);if(d){MGR.view=null;MGR.world=mgrMigrate(JSON.parse(d.world));MGR.tab='ludus';MGR.sel=null}redraw();return}
     if(a==='dlcareer'){const d=MGR.careers.find(c=>c.id===id);if(d){const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a2.download=`flavius-career-${String(d.ludus).replace(/[^\w-]+/g,'-')}.json`;document.body.appendChild(a2);a2.click();a2.remove()}return}
     if(a==='setactive'){await setActiveCareer(id);const c=MGR.careers.find(x=>x.id===id);say(_T`${esc(c?c.name:_T('This lanista'))}'s treasury now bankrolls your wagers everywhere.`);redraw();return}
-    if(a==='delcareer'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent=_T('Confirm delete');b.classList.add('primary');return}await Store.del('mgrCareers',id);MGR.careers=MGR.careers.filter(c=>c.id!==id);if(MGR.world&&MGR.world.id===id)MGR.world=null;if(MGR.activeCid===id){const next=MGR.careers.find(c=>!c.dead);await setActiveCareer(next?next.id:null)}redraw();return}
-    if(a==='quit'){await saveWorld(true);MGR.world=null;MGR.careers=(await Store.list('mgrCareers')).sort((x,y)=>String(y.updated).localeCompare(String(x.updated)));redraw();return}
+    if(a==='delcareer'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent=_T('Confirm delete');b.classList.add('primary');return}if(!await Store.remove('mgrCareers',id))return;if(mgrPendingWorld?.id===id)cancelWorldSave();MGR.careers=MGR.careers.filter(c=>c.id!==id);if(MGR.world&&MGR.world.id===id)MGR.world=null;if(MGR.activeCid===id){const next=MGR.careers.find(c=>!c.dead);await setActiveCareer(next?next.id:null)}redraw();return}
+    if(a==='quit'){if(W_()&&!W_().tutorial&&!await saveWorld(true))return;MGR.world=null;MGR.careers=(await Store.list('mgrCareers')).sort((x,y)=>String(y.updated).localeCompare(String(x.updated)));redraw();return}
     const w=W_();if(!w)return;const m=me();
     if(a==='city'&&w.tutorial){mToast(_T('🎓 The city square waits for your own career — not during the lesson.'));return}
     if(a==='city'&&typeof travelBlock==='function'&&travelBlock(_T('visit the square')))return;

@@ -56,7 +56,7 @@ classOpts=function(){return [...PRINTED_KEYS().map(k=>['cls:'+k,`🛡 ${CLASSES[
     let mine=(CUSTOM.classes||[]).find(k=>k.from==='preset:'+P.key);
     if(!mine){mine={...JSON.parse(JSON.stringify(P)),id:'kp_'+P.key,from:'preset:'+P.key,sys:0,custom:true,status:'active',created:new Date().toISOString().slice(0,10)};delete mine.key;delete mine.sysKey;
       let nm0=P.name;for(let i=2;(CUSTOM.classes||[]).some(k=>k.name.toLowerCase()===nm0.toLowerCase())||PRINTED_KEYS().some(k=>CLASSES[k].name.toLowerCase()===nm0.toLowerCase());i++)nm0=P.name+' '+i;mine.name=nm0;
-      if(classColorClash(mine.color,mine.id))mine.color=uniqueClassColor(mine.id);CUSTOM.classes.push(mine);await saveClass(mine)}
+      if(classColorClash(mine.color,mine.id))mine.color=uniqueClassColor(mine.id);if(!await saveClass(mine))continue;CUSTOM.classes.push(mine)}
     c.classRef='ccl:'+mine.id;applyClassToChar(c);changed++;Store.put('customChars',c.id,JSON.parse(JSON.stringify(c))).catch(()=>{})}
   if(changed)registerCustoms()}catch(e){console.error(e)}return r}}
 /* a small, legible thumbnail instead of a shrunken card */
@@ -132,7 +132,7 @@ document.addEventListener('click',async e=>{if(typeof ST==='undefined'||ST.tab!=
   if(kind==='stock')toggleStock(v);
   if(kind==='mine')toggleMine(v);
   if(kind==='myth'){const M=MYTH_BEASTS[+v];let have=(CUSTOM.npcs||[]).find(n=>n.name===M.name);
-    if(!have){const n=mythDraft(+v);n.id='n'+Date.now().toString(36);n.custom=true;n.created=new Date().toISOString().slice(0,10);CUSTOM.npcs.push(JSON.parse(JSON.stringify(n)));await Store.put('customNpcs',n.id,JSON.parse(JSON.stringify(n))).catch(()=>{});registerCustoms();have=n;mToast(_T`📜 ${esc(M.name)} is now one of your beasts — tweak it any time under 🐾 Beasts.`)}
+    if(!have){const n=mythDraft(+v);n.id='n'+Date.now().toString(36);n.custom=true;n.created=new Date().toISOString().slice(0,10);if(!await stSaveCreation('npcs','customNpcs',n))return;registerCustoms();have=n;mToast(_T`📜 ${esc(M.name)} is now one of your beasts — tweak it any time under 🐾 Beasts.`)}
     toggleMine(have.id)}
   if(kind==='cohort'){d.pairs=(d.pairs||[]).includes(v)?d.pairs.filter(x=>x!==v):[...(d.pairs||[]),v]}
   edStudioRedraw()},true);

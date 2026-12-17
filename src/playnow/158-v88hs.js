@@ -210,7 +210,7 @@ window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.clo
 const HS_SLOT='table';
 {const base=matchSnapshot;matchSnapshot=function(name){const snap=base.apply(this,arguments);try{if(hsTable()){const names=[...new Set(S.hotseat.players.map(h=>(hsProf(h.pid)||h).name))];const p=cur();const who=p&&!p.cpu?hsWho(p):'';
     if(!name)snap.name=_T`🪑 ${names.join(', ')} · ${EV().short||EV().n}`;snap.summary=snap.summary+(who?_T` · ${who} to move`:'');snap.hs=1}}catch(e){}return snap}}
-{const base=matchAutosave;matchAutosave=function(){if(!hsTable())return base.apply(this,arguments);if(!matchSaveOK()||S._autoRot===S.rotation)return;S._autoRot=S.rotation;matchSlotPut(HS_SLOT,matchSnapshot(null))}}
+{const base=matchAutosave;matchAutosave=function(){if(!hsTable())return base.apply(this,arguments);if(!matchSaveOK()||S._autoRot===S.rotation)return;if(matchSlotPut(HS_SLOT,matchSnapshot(null)))S._autoRot=S.rotation}}
 function hsResumeSnap(){const sv=matchSlotGet(HS_SLOT);return sv&&sv.game==='flavius-match'?sv:null}
 function hsAfterLoad(){if(!hsTable()||S.over)return;CFG.hotseat=true;CFG.mode='event';if(HS_HINTS_SAVE==null)HS_HINTS_SAVE=HINTS;HINTS=false;delete S.hsPrevP;
   try{if(S.hsCfg&&typeof LAST_CFG!=='undefined')LAST_CFG=JSON.parse(JSON.stringify(S.hsCfg))}catch(e){}

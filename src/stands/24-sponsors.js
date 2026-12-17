@@ -152,9 +152,9 @@ async function sponsorStudioClick(btn,redraw){const a=btn.dataset.sps,id=btn.dat
   if(a==='new'){ST.spd2=blankSponsor();redraw();return}
   if(a==='rand'){const d=blankSponsor();const hex=()=>'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');Object.assign(d,{skin:pickOne(['#f2cfae','#e0ac7e','#c98e62','#9a6a48','#7a4e30']),hair:pickOne(['#141010','#3a2a1a','#7a3b1a','#bcbcbc','#d8b060']),beard:pickOne(['none','short','full','long']),long:Math.random()<.4,head:pickOne(['none','laurel','flowers','diadem','hood','helm','turban']),robe:hex(),bg:hex(),gem:hex(),acc:pickOne(['goblet','scroll','fan','coins']),voice:pickOne(Object.keys(SPONSOR_VOICES)),name:genName()});d.short=d.name.split(' ')[0];ST.spd2=d;redraw();return}
   if(a==='edit'){const s=(CUSTOM.sponsors||[]).find(x=>x.id===id);if(s)ST.spd2=JSON.parse(JSON.stringify(s));redraw();return}
-  if(a==='del'){CUSTOM.sponsors=(CUSTOM.sponsors||[]).filter(x=>x.id!==id);await Store.del('customSponsors',id).catch(()=>{});for(const k of Object.keys(SPON.map))if(SPON.map[k]===id)delete SPON.map[k];sponSave();redraw();return}
+  if(a==='del'){if(!await Store.remove('customSponsors',id))return;CUSTOM.sponsors=(CUSTOM.sponsors||[]).filter(x=>x.id!==id);for(const k of Object.keys(SPON.map))if(SPON.map[k]===id)delete SPON.map[k];sponSave();redraw();return}
   if(a==='save'){const d=ST.spd2;if(!String(d.name).trim())d.name=genName();if(!d.short)d.short=d.name.split(' ')[0];d.custom=true;if(!nameGuard('sponsors',d,'[data-sonf="name"],[data-spf="name"],[data-spsf="name"]'))return;
-    CUSTOM.sponsors=[...(CUSTOM.sponsors||[]).filter(x=>x.id!==d.id),JSON.parse(JSON.stringify(d))].sort((x,y)=>String(x.name).localeCompare(y.name));await Store.put('customSponsors',d.id,d).catch(()=>{});
+    if(!await stSaveCreation('sponsors','customSponsors',d,byName))return;
     if(typeof mToast==='function')mToast(_T`🎭 Saved <b>${esc(d.name)}</b> — assign them in Settings → Sponsors or on a custom event`);redraw();return}}
 /* sponsorStudioInput — the sponsor designer's fields. */
 function sponsorStudioInput(input){const d=ST.spd2;if(!d)return;const f=input.dataset.sonf;if(f.startsWith('l.'))(d.lines=d.lines||{})[f.slice(2)]=input.value;else if(f==='long')d.long=!!input.value;else d[f]=input.value;

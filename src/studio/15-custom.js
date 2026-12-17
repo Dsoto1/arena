@@ -643,20 +643,29 @@ async function nameDedupeOnce(){try{if(localStorage.getItem('flavius_nameDedupe3
   const cols={chars:'customChars',npcs:'customNpcs',events:'customEvents',weapons:'customWeapons',armor:'customArmor',flags:'customFlags',trophies:'customTrophies',sponsors:'customSponsors'};
   const renamed=[];
   for(const [k,col] of Object.entries(cols)){const L=(NAME_KINDS[k][1]()||[]);const seen={};
-    for(const x of L){if(!x||!x.name)continue;const kk=nKey9(x.name);if(!seen[kk]){seen[kk]=1;continue}const old=x.name;x.name=nameSuggest(k,x.name,x.id);renamed.push(`${old} → ${x.name}`);await Store.put(col,x.id,x).catch(()=>{})}}
+    for(const x of L){if(!x||!x.name)continue;const kk=nKey9(x.name);if(!seen[kk]){seen[kk]=1;continue}const old=x.name,name=nameSuggest(k,x.name,x.id);if(!await Store.save(col,x.id,{...x,name}))return;x.name=name;renamed.push(`${old} → ${x.name}`)}}
   try{localStorage.setItem('flavius_nameDedupe36','1')}catch(e){}
   if(renamed.length&&typeof mToast==='function')mToast(_T`✎ Names are unique now. Renamed ${renamed.length} duplicate${renamed.length===1?'':'s'}: ${esc(renamed.slice(0,4).join(' · '))}${renamed.length>4?' …':''}`)}
+/* Stage a copy while the write is pending. Failed writes leave the designer's draft
+   available for retry and the last saved creation in the rolls. */
+async function stSaveCreation(kind,col,draft,compare){
+  const row=JSON.parse(JSON.stringify(draft));
+  if(!await Store.save(col,row.id,row))return null;
+  const list=CUSTOM[kind]||(CUSTOM[kind]=[]),i=list.findIndex(x=>x.id===row.id);
+  if(i<0)list.push(row);else list[i]=row;
+  if(compare)list.sort(compare);
+  return row;
+}
 /* stSaveDraft — saves the character / beast / event draft (id, dates, unique name) to its collection and registers it. Wrapped by several later modules. */
-function stSaveDraft(){
+async function stSaveDraft(){
   const d=ST.draft;const col=ST.tab==='chars'?'customChars':ST.tab==='npcs'?'customNpcs':'customEvents';
   if(!d.id)d.id=`${ST.tab[0]}${Date.now().toString(36)}${rnd(1296).toString(36)}`;
   d.updated=new Date().toISOString().slice(0,10);if(!d.created){d.created=d.updated;if(ST.tab==='chars'){d.rolls=false;d.status='active'}}d.custom=true;
   if(ST.tab==='chars'&&!String(d.name).trim())d.name=genName();
   if(ST.tab==='npcs'&&!String(d.name).trim())d.name='Beast';
-  if(!nameGuard(ST.tab==='chars'?'chars':ST.tab==='npcs'?'npcs':'events',d))return Promise.resolve(null);
-  const list=CUSTOM[ST.tab==='chars'?'chars':ST.tab==='npcs'?'npcs':'events'];const i=list.findIndex(x=>x.id===d.id);if(i>=0)list[i]=JSON.parse(JSON.stringify(d));else list.push(JSON.parse(JSON.stringify(d)));
+  if(!nameGuard(ST.tab,d)||!await stSaveCreation(ST.tab,col,d))return null;
   registerCustoms();
-  return Store.put(col,d.id,JSON.parse(JSON.stringify(d))).then(()=>d);
+  return d;
 }
 /* openStudio — opens the Creator Studio (loads every collection first); "play:" results open New event with the creation. */
 async function openStudio(tab){
@@ -716,13 +725,14 @@ function wireStudio(done){
     if(a==='tokreset'){const [k,id2]=(ST.tokT||'cls:soldier').split(':');if(k==='cls'){delete TOKEN_OVR[id2];saveTokenOvr()}if(k==='npc'){delete TOKEN_OVR['npc_'+id2];saveTokenOvr()}
       if(k==='cc'){const c=CUSTOM.chars.find(x=>x.id===id2);ST.tokS=autoTokenForChar(c)}else if(k==='cn'){const n=CUSTOM.npcs.find(x=>x.id===id2);ST.tokS=autoTokenForNpc(n)}else ST.tokS=tokLoad(ST.tokT);redraw();return}
     if(a==='tokkind'){ST.tokS=ST.tokS.kind==='beast'?{...TOKEN_DEF.commodus,c1:ST.tokS.c1}:{...TOKEN_DEF.wolf,c1:ST.tokS.c1};redraw();return}
-    if(a==='toklibnew'){const nm=prompt?null:null;const id2='t'+Date.now().toString(36);const name=(($('#tokName')&&$('#tokName').value.trim())||'')||(ST.tokS.kind==='beast'?_T('Beast token '):_T('Gladiator token '))+(CUSTOM.tokens.length+1);const rec={id:id2,name,spec:JSON.parse(JSON.stringify(ST.tokS)),created:new Date().toISOString().slice(0,10)};CUSTOM.tokens.push(rec);await Store.put('customTokens',id2,rec).catch(()=>{});ST.tokT='lib:'+id2;ST.tokSFor=ST.tokT;if(typeof mToast==='function')mToast(_T`📚 “${esc(name)}” is in your token library — assign it to any creation.`);redraw();return}
-    if(a==='tokassign'){const tv=$('#tokAssign')&&$('#tokAssign').value;const lid=(ST.tokT||'').split(':')[1];if(!tv||!lid)return;const [k2,id3]=tv.split(':');const col=k2==='cc'?CUSTOM.chars:CUSTOM.npcs;const x=col.find(z=>z.id===id3);if(!x)return;x.tokenRef=lid;await Store.put(k2==='cc'?'customChars':'customNpcs',x.id,x).catch(()=>{});for(const kk in TOKEN_IMG)delete TOKEN_IMG[kk];if(typeof mToast==='function')mToast(_T`🗿 ${esc(x.name)} now wears this token.`);redraw();return}
+    if(a==='toklibnew'){const nm=prompt?null:null;const id2='t'+Date.now().toString(36);const name=(($('#tokName')&&$('#tokName').value.trim())||'')||(ST.tokS.kind==='beast'?_T('Beast token '):_T('Gladiator token '))+(CUSTOM.tokens.length+1);const rec={id:id2,name,spec:JSON.parse(JSON.stringify(ST.tokS)),created:new Date().toISOString().slice(0,10)};if(!await stSaveCreation('tokens','customTokens',rec))return;ST.tokT='lib:'+id2;ST.tokSFor=ST.tokT;if(typeof mToast==='function')mToast(_T`📚 “${esc(name)}” is in your token library — assign it to any creation.`);redraw();return}
+    if(a==='tokassign'){const tv=$('#tokAssign')&&$('#tokAssign').value;const lid=(ST.tokT||'').split(':')[1];if(!tv||!lid)return;const [k2,id3]=tv.split(':');const col=k2==='cc'?CUSTOM.chars:CUSTOM.npcs;const x=col.find(z=>z.id===id3);if(!x)return;if(!await Store.save(k2==='cc'?'customChars':'customNpcs',x.id,{...x,tokenRef:lid}))return;x.tokenRef=lid;for(const kk in TOKEN_IMG)delete TOKEN_IMG[kk];if(typeof mToast==='function')mToast(_T`🗿 ${esc(x.name)} now wears this token.`);redraw();return}
     if(a==='toksave'){const [k,id2]=(ST.tokT||'cls:soldier').split(':');if(k==='cls'||k==='npc')return; /* v0.46: system figures are locked */const sp=JSON.parse(JSON.stringify(ST.tokS));
-      if(k==='cls'){TOKEN_OVR[id2]=sp;saveTokenOvr()}else if(k==='npc'){TOKEN_OVR['npc_'+id2]=sp;saveTokenOvr()}
-      else if(k==='lib'){const t=CUSTOM.tokens.find(x=>x.id===id2);if(t){t.spec=sp;const nm2=$('#tokName')&&$('#tokName').value.trim();if(nm2)t.name=nm2;await Store.put('customTokens',t.id,t).catch(()=>{})}}
-      else if(k==='cc'){const c=CUSTOM.chars.find(x=>x.id===id2);if(c){c.token=sp;c.tokenRef=null;await Store.put('customChars',c.id,c).catch(()=>{})}}
-      else{const n=CUSTOM.npcs.find(x=>x.id===id2);if(n){n.token=sp;n.tokenRef=null;await Store.put('customNpcs',n.id,n).catch(()=>{})}}
+      const kind=k==='lib'?'tokens':k==='cc'?'chars':'npcs',col=k==='lib'?'customTokens':k==='cc'?'customChars':'customNpcs';
+      const item=CUSTOM[kind].find(x=>x.id===id2);if(!item)return;
+      const patch=k==='lib'?{spec:sp,name:($('#tokName')&&$('#tokName').value.trim())||item.name}:{token:sp,tokenRef:null};
+      if(!await Store.save(col,id2,{...item,...patch}))return;
+      Object.assign(item,patch);
       for(const kk in TOKEN_IMG)delete TOKEN_IMG[kk];try{if(S)render()}catch(e){}if(typeof mToast==='function')mToast(_T('🗿 Token saved'));redraw();return}
     if(a==='allopen'){const [k,id2]=b.dataset.v.split('|');
       {const cp=x=>x?JSON.parse(JSON.stringify(x)):null;const G={weapons:()=>{ST.tab='gear';ST.gearSub='w';ST.cw=cp(CUSTOM.weapons.find(z=>z.id===id2))||ST.cw},armor:()=>{ST.tab='gear';ST.gearSub='a';ST.ca=cp(CUSTOM.armor.find(z=>z.id===id2))||ST.ca},
@@ -740,20 +750,23 @@ function wireStudio(done){
       ST.spd={...d2,name:genName({female:fem}),taste:pickOne(Object.keys(SPECT_TASTES)),temper:pickOne(Object.keys(SPECT_TEMPERS)),trouble:Math.random()<.12?1:0,
         look:{skin:pickOne(SKINS),hair:pickOne(HAIRS),fem,beard:!fem&&Math.random()<.5,long:fem?Math.random()<.75:Math.random()<.25,robe:pickOne(ROBES)}};redraw();return}
     if(a==='spedit'){const r=CROWD_CACHE.find(x=>x.id===id);if(r){ST.spd={id:r.id,name:r.name,taste:r.taste,temper:r.temper,trouble:r.trouble||0,look:{...(r.look||{})},kin:r.kin?{...r.kin}:null}}redraw();return}
-    if(a==='spdel'){const r=CROWD_CACHE.find(x=>x.id===id);if(!r)return;if(!b.dataset.armed){b.dataset.armed='1';b.textContent=_T('Confirm');b.classList.add('primary');return}CROWD_CACHE=CROWD_CACHE.filter(x=>x!==r);Store.del('crowd',r.id).catch(()=>{});if(ST.spd&&ST.spd.id===r.id)ST.spd=blankSpec();redraw();return}
+    if(a==='spdel'){const r=CROWD_CACHE.find(x=>x.id===id);if(!r)return;if(!b.dataset.armed){b.dataset.armed='1';b.textContent=_T('Confirm');b.classList.add('primary');return}if(!await Store.remove('crowd',r.id))return;CROWD_CACHE=CROWD_CACHE.filter(x=>x!==r);if(ST.spd&&ST.spd.id===r.id)ST.spd=blankSpec();redraw();return}
     if(a==='spsave'){const d2=ST.spd;const nm2=($('#spName')&&$('#spName').value.trim())||d2.name;
       {const tmp={id:d2.id,name:nm2};if(!nameGuard('spect',tmp,'#spName')){d2.name=tmp.name;return}}
-      let r=d2.id?CROWD_CACHE.find(x=>x.id===d2.id):null;
-      if(!r){r={id:'sp'+Date.now().toString(36)+rnd(46656).toString(36),visits:0,mem:[],quit:null,grudgeName:null,custom:1};CROWD_CACHE.push(r)}
+      const prev=d2.id?CROWD_CACHE.find(x=>x.id===d2.id):null;
+      const r=prev?{...prev}:{id:'sp'+Date.now().toString(36)+rnd(46656).toString(36),visits:0,mem:[],quit:null,grudgeName:null,custom:1};
       Object.assign(r,{name:nm2,taste:d2.taste,temper:d2.temper,trouble:d2.trouble?1:0,look:{...d2.look,beard:d2.look.fem?false:d2.look.beard},custom:1,kin:d2.kin&&d2.kin.name?{name:d2.kin.name,rel:d2.kin.rel||'sibling'}:null});
-      Store.put('crowd',r.id,r).catch(()=>{});ST.spd=blankSpec();redraw();return}
+      if(!await Store.save('crowd',r.id,r))return;
+      if(prev)Object.assign(prev,r);else CROWD_CACHE.push(r);
+      ST.spd=blankSpec();redraw();return}
     if(a==='lock'){const x=listOf().find(z=>z.id===id);if(!x)return;
       const at=new Date().toISOString().slice(0,16).replace('T',' ');
-      x.locked=!x.locked;x.lockLog=[...(x.lockLog||[]).slice(-5),{a:x.locked?'locked':'unlocked',at}];
-      await Store.put(ST.tab==='chars'?'customChars':ST.tab==='npcs'?'customNpcs':'customEvents',x.id,x).catch(()=>{});redraw();return}
+      const locked=!x.locked,lockLog=[...(x.lockLog||[]).slice(-5),{a:locked?'locked':'unlocked',at}];
+      if(!await Store.save(ST.tab==='chars'?'customChars':ST.tab==='npcs'?'customNpcs':'customEvents',x.id,{...x,locked,lockLog}))return;
+      Object.assign(x,{locked,lockLog});redraw();return}
     if(a==='edit'||a==='dup'){const x=listOf().find(z=>z.id===id);if(!x)return;if(a==='edit'&&x.locked)return;ST.draft=JSON.parse(JSON.stringify(x));if(a==='dup'){ST.draft.id=null;delete ST.draft.status;delete ST.draft.fell;delete ST.draft.rolls;delete ST.draft.created;ST.draft.name=ST.tab==='chars'?genName():ST.draft.name+' (copy)';ST.draft.events=[];ST.draft.trophies=0;ST.draft.rr=0;ST.draft.ff=false}ST.view='edit';ST.sub='board';redraw();return}
-    if(a==='del'){const x=listOf().find(z=>z.id===id);if(!x||x.locked)return;if(!b.dataset.armed){b.dataset.armed='1';b.textContent=_T('Confirm delete');b.classList.add('primary');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=_T('Delete');b.classList.remove('primary')}},4000);return}await Store.del(ST.tab==='chars'?'customChars':ST.tab==='npcs'?'customNpcs':'customEvents',id);const L=listOf();L.splice(L.indexOf(x),1);redraw();return}
-    if(a==='rolls'){const c=CUSTOM.chars.find(z=>z.id===id);if(!c||(c.status&&c.status!=='active'))return;c.rolls=!onRolls(c);await Store.put('customChars',c.id,c).catch(()=>{});redraw();return}
+    if(a==='del'){const x=listOf().find(z=>z.id===id);if(!x||x.locked)return;if(!b.dataset.armed){b.dataset.armed='1';b.textContent=_T('Confirm delete');b.classList.add('primary');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=_T('Delete');b.classList.remove('primary')}},4000);return}const L=listOf();if(!await Store.remove(ST.tab==='chars'?'customChars':ST.tab==='npcs'?'customNpcs':'customEvents',id))return;const i=L.indexOf(x);if(i>=0)L.splice(i,1);redraw();return}
+    if(a==='rolls'){const c=CUSTOM.chars.find(z=>z.id===id);if(!c||(c.status&&c.status!=='active'))return;const rolls=!onRolls(c);if(!await Store.save('customChars',c.id,{...c,rolls}))return;c.rolls=rolls;redraw();return}
     if(a==='play'){if(ST.tab==='chars'&&!onRolls(CUSTOM.chars.find(z=>z.id===id)))return;if(ST.tab==='chars'&&typeof rosterEnsure==='function')rosterEnsure('chars',id);done(_T`play:${ST.tab==='events'?'ev':'ch'}:${id}`);return}
     if(a==='cancel'){stReady(true);redraw();return}
     if(a==='save'||a==='saveplay'){const d=await stSaveDraft();if(!d)return;if(a==='saveplay'){done(_T`play:${ST.tab==='events'?'ev':'ch'}:${d.id}`);return}stReady(true);redraw();if(typeof mToast==='function')mToast(_T`✓ Saved <b>${esc(d.name||'')}</b> — the next one is ready`);return}

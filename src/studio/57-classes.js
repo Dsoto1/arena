@@ -60,7 +60,7 @@ function classCardHTML(ref,size='sm'){const w=CLS_SZ[size]||130;
   return `<span class="clscard" style="display:inline-block;width:${w}px;line-height:0">${classCardSVG(c||{})}</span>`}
 
 /* ---------- storage and the one-time conversion of older characters ---------- */
-async function saveClass(k){const d=JSON.parse(JSON.stringify(k));delete d._cls;await Store.put('customClasses',d.id,d).catch(()=>{});return d}
+async function saveClass(k){const d=JSON.parse(JSON.stringify(k));delete d._cls;return await Store.save('customClasses',d.id,d)?d:null}
 {const _lc=loadCustoms;loadCustoms=async function(){const r=await _lc.apply(this,arguments);
   try{CUSTOM.classes=(await Store.list('customClasses')).sort((a,b)=>String(a.name).localeCompare(b.name))}catch(e){CUSTOM.classes=CUSTOM.classes||[]}
   let changed=0;
@@ -72,7 +72,7 @@ async function saveClass(k){const d=JSON.parse(JSON.stringify(k));delete d._cls;
     const k={id:'k_'+c.id,name:nm0,hero:c.name,city:c.city,color:c.color,
       abil:c.abil||'none',abilVal:c.abilVal||1,weak:c.weak||'none',abilText:c.abilText||'',R:c.R||null,L:c.L||null,arm:JSON.parse(JSON.stringify(c.arm||blankClass().arm)),coin:c.coin||0,keys:c.keys||0,cf:0,
       items:[...(c.items||[]),'','',''].slice(0,3),lore:_T`Carried over from ${c.name}’s original loadout.`,sandbox:!!c.sandbox,status:'active',created:new Date().toISOString().slice(0,10),custom:true,from:c.id};
-    CUSTOM.classes.push(k);await saveClass(k);c.classRef='ccl:'+k.id;changed++;Store.put('customChars',c.id,JSON.parse(JSON.stringify(c))).catch(()=>{})}
+    if(!await saveClass(k))continue;CUSTOM.classes.push(k);c.classRef='ccl:'+k.id;changed++;Store.put('customChars',c.id,JSON.parse(JSON.stringify(c))).catch(()=>{})}
   if(changed)registerCustoms();return r}}
 /* a character's class card figures carry the class's starting CF into play */
 {const _cc=charClass;charClass=function(c){const r=_cc(c);try{const L=c.classRef?classLoadout(c.classRef):null;r.cf=L?+L.cf||0:0;r.clsRef=c.classRef||null;r.clsName=classNameOf(c.classRef)}catch(e){}return r}}
@@ -130,12 +130,16 @@ async function classStudioClick(b,redraw){const a=b.dataset.clsa,v=b.dataset.v;
   if(a==='del'){const c=(CUSTOM.classes||[]).find(x=>x.id===v);if(!c)return;const us=(CUSTOM.chars||[]).filter(x=>x.classRef==='ccl:'+v);
     if(us.length){mToast(_T`🎭 ${esc(c.name)} is used by ${us.map(x=>esc(x.name)).slice(0,3).join(', ')}${us.length>3?'…':''}. Give them another class first.`);return}
     if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=_T('Confirm delete');return}
-    await Store.del('customClasses',v).catch(()=>{});CUSTOM.classes=CUSTOM.classes.filter(x=>x.id!==v);if(ST.draft&&ST.draft.id===v)ST.draft=blankClass();redraw();return}
+    if(!await Store.remove('customClasses',v))return;CUSTOM.classes=CUSTOM.classes.filter(x=>x.id!==v);if(ST.draft&&ST.draft.id===v)ST.draft=blankClass();redraw();return}
   if(a==='save'){const k=ST.draft;if(!String(k.name||'').trim())k.name=pickOne(CLS_TYPES);
     if((CUSTOM.classes||[]).some(c=>c.id!==k.id&&c.name.toLowerCase()===String(k.name).trim().toLowerCase())||BASE_CLS.some(b=>CLASSES[b].name.toLowerCase()===String(k.name).trim().toLowerCase())){mToast(_T('🎭 That class name is taken — pick another.'));return}
     if(!k.id)k.id='k'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);k.updated=new Date().toISOString().slice(0,10);if(!k.created)k.created=k.updated;k.custom=true;
-    const d=await saveClass(k);const i=CUSTOM.classes.findIndex(x=>x.id===d.id);if(i>=0)CUSTOM.classes[i]=d;else CUSTOM.classes.push(d);CUSTOM.classes.sort((x,y)=>String(x.name).localeCompare(y.name));
-    const us=(CUSTOM.chars||[]).filter(x=>x.classRef==='ccl:'+d.id);for(const c of us){applyClassToChar(c);await Store.put('customChars',c.id,JSON.parse(JSON.stringify(c))).catch(()=>{})}registerCustoms();
+    const d=await saveClass(k);if(!d)return;const i=CUSTOM.classes.findIndex(x=>x.id===d.id);if(i>=0)CUSTOM.classes[i]=d;else CUSTOM.classes.push(d);CUSTOM.classes.sort((x,y)=>String(x.name).localeCompare(y.name));
+    const us=(CUSTOM.chars||[]).filter(x=>x.classRef==='ccl:'+d.id);
+    for(const c of us){const next=JSON.parse(JSON.stringify(c));applyClassToChar(next);
+      if(!await Store.save('customChars',c.id,next)){registerCustoms();return}
+      Object.assign(c,next)}
+    registerCustoms();
     mToast(_T`✓ Saved the class <b>${esc(d.name)}</b>${us.length?_T` — ${us.length} character${us.length===1?'':'s'} updated`:''}`);ST.draft={...JSON.parse(JSON.stringify(d)),_cls:1};redraw();return}}
 /* live card and cost while sliders move */
 document.addEventListener('input',e=>{if(typeof ST==='undefined'||ST.tab!=='classes'||!ST.draft||!ST.draft._cls)return;const t=e.target;if(!t.dataset||!t.dataset.f)return;

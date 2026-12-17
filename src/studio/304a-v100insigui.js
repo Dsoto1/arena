@@ -96,7 +96,7 @@ if(ins100On()){
     if(a==='new'){ST.fd=blankFlag();studioRedraw();return}
     if(a==='save'){if(!String(d.name||'').trim())d.name=_T('Insignia ')+(d.ins||'');if(!nameGuard('flags',d,'[data-fdf="name"]'))return;
       const row={...ins100Row(d),rack:d.rack};if(!row.created)row.created=new Date().toISOString().slice(0,10);Object.assign(d,row);
-      CUSTOM.flags=[...(CUSTOM.flags||[]).filter(x=>x.id!==row.id),JSON.parse(JSON.stringify(row))].sort((x,y)=>String(x.name).localeCompare(String(y.name)));await Store.put('customFlags',row.id,row).catch(()=>{});
+      if(!await stSaveCreation('flags','customFlags',row,byName))return;
       if(typeof mToast==='function')mToast(_T`🛡 <b>${esc(row.name)}</b> is ready to fly.`);studioRedraw();return}
     if(a==='house'){if(!in100HouseOK())return;const m=me();const row=ins100Row(d);for(const k of ['id','lockLog','locked','rack','created'])delete row[k];m.flag=row;try{if(typeof saveWorld==='function')saveWorld()}catch(err){}
       if(typeof mToast==='function')mToast(_T`🛡 ${esc(m.ludus||'')} now flies <b>${esc(d.name||_T('this design'))}</b>.`);return}});

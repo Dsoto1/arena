@@ -150,8 +150,8 @@ document.addEventListener('click',async e=>{if(typeof ST==='undefined'||!documen
   if(a==='fill'){const ros=LUDUS_CACHE.filter(g=>g.roster&&gladActive(g));const used=new Set((d.seats||[]).filter(s=>s&&s.g).map(s=>s.g));const free=ros.filter(g=>!used.has(g.id));
     d.seats=Array.from({length:d.size},(_,i)=>{const s=(d.seats||[])[i];if(s&&s.g)return s;const g=free.shift();return g?{g:g.id,human:false}:null})}
   if(a==='copysys'){const T=SYS_TOURNEYS.find(t=>t.id===b.dataset.v);const x={...JSON.parse(JSON.stringify(T)),id:'tt'+Date.now().toString(36),sys:undefined,name:T.name+' (copy)',seats:[]};if(nameClash('tourneys',x.name))x.name=nameSuggest('tourneys',x.name);ST.tnd=x}
-  if(a==='save'){if(tErrors(d).length)return;if(!nameGuard('tourneys',d,'[data-tnf="name"]'))return;CUSTOM.tourneys=[...(CUSTOM.tourneys||[]).filter(x=>x.id!==d.id),JSON.parse(JSON.stringify(d))].sort((x,y)=>String(x.name).localeCompare(String(y.name)));
-    await Store.put('customTourneys',d.id,d).catch(()=>{});if(typeof mToast==='function')mToast(_T`🏆 <b>${esc(d.name)}</b> is on the Play Now tournament list.`)}
+  if(a==='save'){if(tErrors(d).length)return;if(!nameGuard('tourneys',d,'[data-tnf="name"]'))return;
+    if(!await stSaveCreation('tourneys','customTourneys',d,byName))return;if(typeof mToast==='function')mToast(_T`🏆 <b>${esc(d.name)}</b> is on the Play Now tournament list.`)}
   studioRedraw()},true);
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.tnf==null||typeof ST==='undefined'||!ST.tnd)return;const k=t.dataset.tnf;const d=ST.tnd;
   if(k==='opp0'||k==='opp1'){d.opp[k==='opp0'?0:1]=+t.value;if(t.nextElementSibling)t.nextElementSibling.textContent=t.value;return}

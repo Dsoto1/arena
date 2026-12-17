@@ -152,8 +152,8 @@ function bk84HTML(why){return `<div class="bk84" id="bk84" role="note"><div clas
 function bk84Paint(){const mm=document.getElementById('mainMenu');if(!mm)return;let el=mm.querySelector('#bk84');const why=bk84Due();
   if(!why||mm.hidden){if(el)el.remove();return}const h=bk84HTML(why);if(el){if(el.dataset.why!==why){el.outerHTML=h;el=mm.querySelector('#bk84')}}
   else{const box=mm.querySelector('.mmbtns');if(!box)return;box.insertAdjacentHTML('afterend',h);el=mm.querySelector('#bk84')}if(el)el.dataset.why=why}
-async function bk84Go(){try{await downloadSnapshot(await snapshotAll());return true}catch(e){try{mToast(_T('⚠ The backup could not be made here.'))}catch(err){}return false}}
-{const base=downloadSnapshot;downloadSnapshot=async function(){const r=await base.apply(this,arguments);bk84Set({last:Date.now(),ev:0,season:0,later:0});try{bk84Paint()}catch(e){}return r}}
+async function bk84Go(){try{return await downloadSnapshot(await snapshotAll())}catch(e){try{mToast(_T('⚠ The backup could not be made here.'))}catch(err){}return false}}
+{const base=downloadSnapshot;downloadSnapshot=async function(){const r=await base.apply(this,arguments);if(!r)return false;bk84Set({last:Date.now(),ev:0,season:0,later:0});try{bk84Paint()}catch(e){}return r}}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bk84]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.bk84==='later')bk84Set({later:Date.now()+BK84.laterDays*864e5});else await bk84Go();
   bk84Paint();for(const x of document.querySelectorAll('#hub76 #bk84'))x.remove();const hb=document.getElementById('hub76');if(hb&&typeof hubRedraw76==='function')hubRedraw76()},true);

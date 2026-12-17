@@ -1,0 +1,34 @@
+[
+ {
+  "k": "Backup stopped. Some saved data could not be read.",
+  "w": "12-settings.js:251"
+ },
+ {
+  "k": "Progress could not be saved. Check your browser’s storage.",
+  "w": "435-v117asave.js:12"
+ },
+ {
+  "k": "Download a backup",
+  "w": "435-v117asave.js:12"
+ },
+ {
+  "k": "A shared database cannot be restored safely here.",
+  "w": "435-v117asave.js:128"
+ },
+ {
+  "k": "Before restore",
+  "w": "435-v117asave.js:132"
+ },
+ {
+  "k": "Restore stopped. A recovery copy could not be saved.",
+  "w": "435-v117asave.js:134"
+ },
+ {
+  "k": "Restore failed. Open Settings → Saves and load “Before restore”.",
+  "w": "435-v117asave.js:154"
+ },
+ {
+  "k": "Restore stopped. Your original saves are unchanged.",
+  "w": "435-v117asave.js:156"
+ }
+]

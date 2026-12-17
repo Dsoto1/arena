@@ -1,0 +1,10 @@
+{
+ "Backup stopped. Some saved data could not be read.": "Se detuvo la copia de seguridad. No se pudieron leer algunos datos guardados.",
+ "Progress could not be saved. Check your browser’s storage.": "No se pudo guardar tu progreso. Revisa el almacenamiento del navegador.",
+ "Download a backup": "Descargar una copia",
+ "A shared database cannot be restored safely here.": "Aquí no se puede restaurar una base de datos compartida de forma segura.",
+ "Before restore": "Antes de restaurar",
+ "Restore stopped. A recovery copy could not be saved.": "Se detuvo la restauración. No se pudo guardar una copia de recuperación.",
+ "Restore failed. Open Settings → Saves and load “Before restore”.": "Falló la restauración. Abre Ajustes → Partidas guardadas y carga «Antes de restaurar».",
+ "Restore stopped. Your original saves are unchanged.": "Se detuvo la restauración. Tus partidas originales siguen intactas."
+}
