@@ -26,7 +26,7 @@ async function open(browser) {
   });
   page.on('pageerror', e => console.error(e.message));
   page.on('console', m => { if (m.type()==='error' && /shader|WebGL/.test(m.text())) console.error(m.text()); });
-  await page.goto('http://arena.local/flavius-arena.html');
+  await page.goto('http://arena.local/flavius-arena.html',{waitUntil:'domcontentloaded',timeout:120000});
   await page.waitForFunction(()=>window.FLAVIUS_READY, null, {timeout:60000});
   await page.evaluate(async()=>{
     for(let i=0;i<6 && CUR_MODAL;i++){ CUR_MODAL.done(null); await new Promise(r=>setTimeout(r,250)); }
@@ -40,7 +40,7 @@ async function main() {
   const browser = await chromium.launch();
   try {
     const page = await open(browser);
-    const files=['figure','arms','lighting','head'];
+    const files=['figure','arms','lighting','head','grip-check'];
     if(human) files.push('build-human','stance','visage','cuirass','boots','attire');
     for(const file of files.map(n=>n+'.js'))
       await page.addScriptTag({path:path.join(__dirname,file)});
@@ -80,6 +80,9 @@ async function main() {
         off.forEach(m=>m.visible=true);
         const pad=.063;
         mounts=aulusArms(T,api,.107,pad);
+        checkMount(T,api,'R',mounts.axe,80);
+        body.axe=checkAxe(T,api,mounts.axe,'R');
+        body.shield=checkSol(T,api,mounts.shield,pad);
         aulusCuirass(T,api);
         aulusBoots(T,api);
         body.clothAdjustments=attire(T,api,mounts.shield,pad);
@@ -116,6 +119,10 @@ async function main() {
       for(const yaw of angles) images['view'+yaw]=studio.view(yaw);
       if(human){
         images.cover=studio.view(10);
+        for(const yaw of [-45,0,39,79]){
+          images['edge'+yaw]=studio.view(yaw,{target:mounts.axe,offset:[.01,.20,0],radius:.43});
+          images['fist'+yaw]=studio.view(yaw,{target:mounts.axe,offset:[0,.015,0],radius:.194});
+        }
         for(const yaw of [0,10,-30,45]) images['face'+yaw]=studio.view(yaw,'face');
       }
       studio.dispose();

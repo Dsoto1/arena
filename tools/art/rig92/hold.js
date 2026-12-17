@@ -48,7 +48,7 @@ export const WGEO4 = {
   sling: () => merge([[tube([[0, 0.02, 0], [0.01, -0.12, 0.01], [0.0, -0.3, 0.0]], 0.003, 12, 4), '#c9b8a0'], [tube([[0, 0.02, 0], [-0.01, -0.12, -0.01], [0.0, -0.3, 0.0]], 0.003, 12, 4), '#c9b8a0'],
     [at(new THREE.SphereGeometry(0.03, 10, 8).scale(1.2, 0.8, 1), 0, -0.31, 0), '#7a4a2a'], [ball(0.016, 0, -0.29, 0), '#8a7a66']]),
   arcu: () => merge([[box(0.05, 0.62, 0.05, 0, 0.18), '#6a4a2c'], [at(new THREE.TorusGeometry(0.28, 0.012, 6, 24, Math.PI * 0.75).rotateZ(Math.PI * 0.125), 0, 0.33, 0), '#3a3a3a'],
-    [box(0.48, 0.004, 0.004, 0, 0.36), '#e8dcc0'], [box(0.012, 0.32, 0.012, 0, 0.42, 0.03), '#8a6a3a'], [at(new THREE.ConeGeometry(0.012, 0.04, 4), 0, 0.6, 0.03), STL]]),
+    [box(0.48, 0.004, 0.004, 0, 0.36), '#e8dcc0'], [box(0.012, 0.32, 0.012, 0, 0.42, 0.03), '#8a6a3a'], [at(new THREE.ConeGeometry(0.012, 0.04, 4), 0, 0.6, 0.03), STL]]).rotateY(-Math.PI / 2),  /* bolt above the stock, limbs horizontal */
   charun: () => merge([[cyl(0.017, 0.02, 0.75, 0.25, 8), '#3a2a1c'], [box(0.24, 0.1, 0.1, 0, 0.6), '#3a3634'], [box(0.25, 0.02, 0.105, 0, 0.56), '#6b625a']]),
   flavgl: () => merge([...hilt('#d6ab4c', '#d6ab4c', '#5a2a1a'), [leaf(0.6, 0.06, 0.07), '#e6e9ec'], [plate([[-0.005, 0.1], [0.005, 0.1], [0.004, 0.55], [-0.004, 0.55]], 0.0095), '#d6ab4c']]),
   jade: () => merge([[cyl(0.014, 0.014, 1.8, 0.15, 8), '#2f7a52'], [at(leaf(0.26, 0.055, 0), 0, 1.04, 0), '#4fae7a'], ...[0, 1, 2].map(i => [at(new THREE.ConeGeometry(0.012, 0.12, 5).rotateZ(Math.PI + (i - 1) * 0.3), (i - 1) * 0.02, 0.97, 0), '#c23a2a'])]),
@@ -83,8 +83,18 @@ const REST = {}; for (const sd of ['L', 'R']) { const W0 = V(JK['w' + sd].pos), 
 /* ---------- THE HOLDS (figure metres, facing +z, the right hand at −x). θ° = blade angle off the forearm line toward the thumb ---------- */
 export const STANCE = { p: [0, -140, 10], j: { pe: [4, -20, 0], sp: [12, 10, 0], ch: [8, 10, 0], he: [-16, 8, 0] }, f: { L: [150, 230, 10], R: [-160, -230, -40] } };
 /* the stance for what a gear spec holds (H5[hold].j replaces joints of STANCE: the archer turns his chest so the draw shoulder goes back) */
-export function stanceFor(gear) { const ho = holdsOf(gear || {}), R = ho.R, H = R && !isShield(R) ? H5[WHOLD[R]] : null;
-  return { p: STANCE.p, j: Object.assign({}, STANCE.j, (H && H.j) || {}), f: STANCE.f }; }
+export function stanceFor(gear) {
+  const ho = holdsOf(gear || {});
+  const j = Object.assign({}, STANCE.j, ho.solo && ho.solo.j);
+  // Mirror the shoulder line and footwork as well as the wrists. The
+  // support hand needs the same reach when a two-handed weapon swaps sides.
+  if (ho.solo && ho.solo.two && ho.L) {
+    for (const [k, [x, y, z]] of Object.entries(j)) j[k] = [x, -y, -z];
+    const foot = ([x, z, yaw]) => [-x, z, -yaw];
+    return { p: STANCE.p, j, f: { L: foot(STANCE.f.R), R: foot(STANCE.f.L) } };
+  }
+  return { p: STANCE.p, j, f: STANCE.f };
+}
 export const H5 = {
   /* round 8: the sword hold the max-load search settled on (gladius clear of the scutum and the body) */
   sword: { R: { th: 15, b: [-0.1, 0.2, 1], hint: [-0.14, -0.06, 1], at: [-0.33, 1.2, 0.44] } },
@@ -99,8 +109,12 @@ export const H5 = {
      nearly straight; draw hand at the cheek, forearm along the arrow, elbow back and out at shoulder height (elbowCheck, bowOk, armClash) */
   bow: { j: { sp: [12, -16, 0], ch: [8, -22, 0], he: [-16, 50, 0] }, L: { th: 90, b: [0, 1, 0.05], hint: [0.25, 0, 1], rel: [-0.03, 0.03, 0.5], pole: [1, -0.45, -0.25] }, hand: 'L',
     drawR: { rel: [0.12, 0.13, 0.16], elb: [0.22, 0, -0.3] } },
-  crossbow: { R: { th: 90, b: [0.05, 0.02, 1], hint: [0, -0.7, -0.6], at: [-0.15, 1.42, 0.28] }, two: { d: 0.32, th: 90, hint: [0, -1, 0.3] } },
-  labrys: { R: { th: 75, b: [0.35, 1, 0.35], hint: [0.1, -0.2, 1], at: [-0.17, 1.02, 0.3] }, two: { d: 0.32, th: 75, hint: [-0.1, -0.2, 1], pole: [1, -0.3, -0.2] } },   /* pole: the left elbow out, not into the chest (armClash) */
+  /* Paired grip targets fitted to the actual shaft after arm IK, straight
+     wrists and integer pose quantization. Check both slots in tgripRig. */
+  crossbow: { R: { th: 90, b: [.215, -.033, 1.011], hint: [-.054, -.581, -.419], at: [-.137, 1.341, .457] },
+    two: { d: .281, th: 90, hint: [-.661, -.461, .125] } },
+  labrys: { R: { th: 75, b: [.54, 1.243, .297], hint: [-.178, -.569, 1.687], at: [-.133, .994, .318] },
+    two: { d: .318, th: 75, hint: [-1.818, .015, .575] } },
   sling: { R: { th: 0, b: [0, -1, 0.1], hint: [0, 0, 1], at: [-0.36, 0.98, 0.12] } },
   lyre: { L: { th: 90, b: [0, 1, 0.1], hint: [-0.1, -0.3, 1], at: [0.12, 1.12, 0.4] }, hand: 'L', drawR: { h: [-40, 1150, 420], hp: [1, -1, -0.3] } },
   arm: { R: { th: 0, b: [0, 0.05, 1], hint: [0, 0, 1], at: [-0.26, 1.08, 0.38] } },
@@ -201,25 +215,44 @@ function clampWrist(rig, sd) {
   const bone = rig.bones['w' + sd]; const fa = REST[sd].u; const q = bone.quaternion; const rv = V([q.x, q.y, q.z]); const pr = fa.clone().multiplyScalar(rv.dot(fa));
   bone.quaternion.copy(new THREE.Quaternion(pr.x, pr.y, pr.z, q.w).normalize()); bone.updateMatrixWorld(true); return true;
 }
-/* what each hand holds: [[side, card key, θ]] + the shield side */
+/* Resolve the physical hand once for both the wrist targets and meshes.
+   A lone bow or lyre uses the left hand, leaving the right free to draw.
+   When both slots are full, each hand carries its own item instead. */
 export function holdsOf(gear) {
-  const R = weaponKey(gear && gear.wR), L = weaponKey(gear && gear.wL), out = { mounts: [], shield: null, R, L };
-  if (R && isShield(R)) out.shield = ['R', R]; if (L && isShield(L)) out.shield = ['L', L];
-  if (R && !isShield(R)) { const H = H5[WHOLD[R]] || H5.sword; if (H.hand === 'L') out.mounts.push(['L', R, H.L.th]); else out.mounts.push(['R', R, H.R.th]); if (R === 'knives' && !L) out.mounts.push(['L', 'pugio', H5.dagger.R.th]); }
-  if (L && !isShield(L)) { const hl = WHOLD[L] === 'dagger' ? H5.dagger.R : H5.sword.R; out.mounts.push(['L', L, hl.th]); }
-  return out;
+  const R = weaponKey(gear && gear.wR), L = weaponKey(gear && gear.wL);
+  const solo = R && L ? null : H5[WHOLD[R || L]];
+  const mounts = [], shields = {}, hands = {};
+  for (const [slot, k] of [['R', R], ['L', L]]) {
+    if (!k) continue;
+    if (isShield(k)) { shields[slot] = k; continue; }
+    const H = H5[WHOLD[k]], sd = (solo && H.hand) || slot;
+    if (H.hand && !solo) {
+      const carry = sd === 'L' ? mirH(H5.hafted.R) : H5.hafted.R;
+      hands[sd] = { ...carry, th: H.L.th };
+    } else hands[sd] = H[sd] || mirH(H.R);
+    mounts.push([sd, k, hands[sd].th]);
+  }
+  if (R === 'knives' && !L) {
+    hands.L = mirH(H5.dagger.R);
+    mounts.push(['L', 'pugio', hands.L.th]);
+  }
+  return { mounts, shields, R, L, hands, solo };
 }
 
-/* THE ARMED STAND: the pose spec (stance + hand targets) and, after it is applied, the grip twists + clamp */
 export function armedSpec(rig, gear) {
-  const ho = holdsOf(gear), R = ho.R, H = R && !isShield(R) ? H5[WHOLD[R]] || H5.sword : null; const h = {}, hp = {}, fr = {};
-  if (H && H.R) fr.R = frame5(rig, 'R', H.R);
-  if (H && H.L) fr.L = frame5(rig, 'L', H.L);
-  if (H && H.two && fr.R) { const q = fr.R.grip.clone().add(fr.R.b.clone().multiplyScalar(H.two.d)); fr.L = frame5(rig, 'L', { th: H.two.th, b: fr.R.b.toArray(), hint: H.two.hint, at: q.toArray(), pole: H.two.pole }); }
-  if (R === 'knives' && !ho.L) fr.L = frame5(rig, 'L', mirH(H5.dagger.R));
-  const L = ho.L; if (L && !isShield(L)) { const hl = WHOLD[L] === 'dagger' ? H5.dagger.R : H5.sword.R; fr.L = frame5(rig, 'L', mirH(hl)); }
-  if (ho.shield && ho.shield[0] === 'L') { fr.L = frame5(rig, 'L', { th: 0, b: [0, -1, 0.03], hint: [0, 0, 1], at: SHIELD8.at }); fr.L.shield = 1; }
-  if (ho.shield && ho.shield[0] === 'R') { fr.R = frame5(rig, 'R', { th: 0, b: [0, -1, 0.03], hint: [0, 0, 1], at: mir(SHIELD8.at) }); fr.R.shield = 1; }
+  const ho = holdsOf(gear), H = ho.solo, h = {}, hp = {}, fr = {};
+  for (const sd of ['L', 'R']) {
+    if (ho.hands[sd]) fr[sd] = frame5(rig, sd, ho.hands[sd]);
+    if (ho.shields[sd]) {
+      fr[sd] = frame5(rig, sd, { th: 0, b: [0, -1, .03], hint: [0, 0, 1], at: sd === 'L' ? SHIELD8.at : mir(SHIELD8.at) });
+      fr[sd].shield = 1;
+    }
+  }
+  if (H && H.two) {
+    const main = ho.R ? fr.R : fr.L, sd = ho.R ? 'L' : 'R';
+    const q = main.grip.clone().addScaledVector(main.b, H.two.d);
+    fr[sd] = frame5(rig, sd, { th: H.two.th, b: main.b.toArray(), hint: ho.R ? H.two.hint : mir(H.two.hint), at: q.toArray() });
+  }
   for (const sd of ['L', 'R']) if (fr[sd]) { h[sd] = fr[sd].h; hp[sd] = fr[sd].hp; }
   if (H && H.drawR) { const d = H.drawR; if (d.rel) { const S = jointPos(rig, 'sR'); h.R = [(S.x - d.rel[0]) * 1000, (S.y + d.rel[1]) * 1000, (S.z + d.rel[2]) * 1000];
       /* elb: where the elbow should be (shoulder + [out, up, z]) → the pole from the arm's middle toward it */
@@ -253,16 +286,20 @@ function net(B) { const g = new THREE.PlaneGeometry(0.42, 0.62, 9, 12); const P 
 /* every held thing for a gear spec (built once per spec; they ride the bones, so any pose carries them) */
 export function mountWeapons(B, gear) {
   const ho = holdsOf(gear), out = [];
-  for (const [sd, k, th] of ho.mounts) out.push(mount5(B, k, sd, th));
-  if (ho.shield) out.push(...weaponKit(B, { [ho.shield[0]]: ho.shield[1], up8: 1 }));
+  for (const [sd, k, th] of ho.mounts) {
+    const item = mount5(B, k, sd, th);
+    if (ho.solo && ho.solo.two) item.userData.w4.two = true;
+    out.push(item);
+  }
+  if (ho.shields.R || ho.shields.L) out.push(...weaponKit(B, { ...ho.shields, up8: 1 }));
   if (ho.R === 'trident' && !ho.L) out.push(...net(B));
-  for (const m of out.slice()) if (m.userData && m.userData.w4 && m.userData.w4.k === 'bow') out.push(...bowString(B, m));
+  for (const m of out.slice()) if (m.userData && m.userData.w4 && m.userData.w4.k === 'bow') out.push(...bowString(B, m, !!ho.solo));
   return out;
 }
 /* v1.0 (his 3a): THE BOW STRING — rebuilt at every render (so every sheet, facing, thumbnail and the editor) from the bow's two tips
    (the mounted bow, geometry userData.tips) and the draw hand: when the right hand's grip is beyond the chord, away from the bow's grip
    (a drawn bow, any pose / facing / yaw), the string runs tip → hand → tip; otherwise it is straight. Two thin segments + their ink. */
-function bowString(B, bow) {
+function bowString(B, bow, canDraw) {
   const tips = bow.geometry && bow.geometry.userData && bow.geometry.userData.tips; if (!tips) return [];
   const R = 0.0032, gl = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true); gl.translate(0, 0.5, 0);
   const light = B.kit.makeToon('#efe4c8'), dark = new THREE.MeshBasicMaterial({ color: 0x120c0a, side: THREE.BackSide });
@@ -274,7 +311,7 @@ function bowString(B, bow) {
     const A = bow.localToWorld(t1.clone()), C = bow.localToWorld(t2.clone()), G = bow.localToWorld(V([0, 0, 0]));
     const H = B.rig.bones.wR.localToWorld(loc.clone()), AC = C.clone().sub(A), L2 = AC.lengthSq() || 1e-9;
     const t = Math.max(0, Math.min(1, H.clone().sub(A).dot(AC) / L2)), P = A.clone().add(AC.clone().multiplyScalar(t));
-    const pull = H.clone().sub(P), drawn = t > 0.15 && t < 0.85 && pull.dot(P.clone().sub(G)) > 0 && pull.length() < Math.sqrt(L2) * 1.1;
+    const pull = H.clone().sub(P), drawn = canDraw && t > 0.15 && t < 0.85 && pull.dot(P.clone().sub(G)) > 0 && pull.length() < Math.sqrt(L2) * 1.1;
     const mid = drawn ? H : A.clone().add(C).multiplyScalar(0.5), sw = B.group.scale.x || 1, ink = (B.mats.out.userData.u.value || 0) * sw;
     place(segs[0][0], A, mid, R * sw); place(segs[0][1], A, mid, R * sw + ink); place(segs[1][0], mid, C, R * sw); place(segs[1][1], mid, C, R * sw + ink);
     bow.userData.string = { drawn, t: +t.toFixed(3) };

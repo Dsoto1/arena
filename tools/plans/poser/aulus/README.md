@@ -2,6 +2,24 @@
 
 A7-model is a visual test for the [poser roadmap](../NOTES.md). It uses the existing Arena Studio model and printed Soldier. No script here loads in the shipping game. The shared queue on `wip/astra-oversight` tracks the study separately from the Studio proposal and the save candidate.
 
+## Weapon alignment · A7-grip
+
+Open **Grip** or append `#grip` to the viewer URL. Compare the right hand with the whole axe at the same angle. The 39° view looks nearly into the edge. The camera moves around the mounted weapon. Vesper has the same cutting direction as the stock axe. Sol keeps its handle and forearm strap on the left wrist, with the strap post extended to meet the padded disc.
+
+The full human render records the cutting edge and shield measurements in `report.json` under `body.axe` and `body.shield`. [grip-check.js](grip-check.js) measures the single bit from actual mesh vertices and compares it with the wrist-to-knuckle direction projected across the haft. The default stance must also lead the forearm and face forward. A swing or a raised hand can point elsewhere. The source checks are independent of camera angle and item name.
+
+After changes to rig92, rebuild the token bundle and page, then run the focused regressions.
+
+```sh
+node tools/art/rig92/mkgame.js
+BUILD_REQUIRE_MIN=1 sh build.sh
+node tools/smartreg.js -j 2 tgripRig tgripA7 tv100g tv102e
+```
+
+- `tgripRig` checks stock mounts in both slots, the two-hand Labrys and crossbow support positions, mixed kits, bow draw, both axe hands across presets, the study's armaments and deliberately reversed meshes.
+- `tgripA7` checks that registered Studio art selects the weapon family, board overrides retain only matching grips, affected caches refresh and custom heavy weapons select a swing. A new item may reuse a shape without inheriting its predecessor's adjustment.
+- The measurements cover neutral mounts and fitted stands. Saved manual turns and slides still take precedence. The rig does not lock a second hand to a shaft through arbitrary edited poses or every animation frame. Previously printed sheets need a separate rebake for updated poses.
+
 ## Rebuilt human · A7-body
 
 The Studio factory accepts an opt-in adult athletic frame. The same rig92 bones, joint names and weapon mounts drive the new torso, arms, hands, legs and feet. Use the new frame from code with `createToken({body:{frame:'athlete',face2:1,grip:{R:'hilt',L:'bar'}}})`. `handle.R` and `handle.L` inside `body` can set a radius in mm and tilt in degrees. See [build-human.js](build-human.js) for Aulus's axe and shield fit. The profile is a single build. It does not implement the stock body sliders. Existing fighters still request the stock sculpt. Its prebuilt mesh and gear payloads are unchanged.
@@ -37,7 +55,7 @@ Open `tools/plans/poser/aulus/out/review/index.html` in a browser. It contains t
 
 ### What the comparison tests
 
-- The shipped `t93Load` API loads the existing Three.js, prebuilt body and gear. The left figure uses the Soldier class kit, stock armed stance, lighting and materials. The right uses the same skeleton, scale, camera framing and arm and foot solvers. It adds a fitted costume, a face sculpt and a separate inspection renderer for shadows. The design explicitly selects an axe mount. It does not use the faulty custom-name inference or fix that production path.
+- The shipped `t93Load` API loads the existing Three.js, prebuilt body and gear. The left figure uses the Soldier class kit, stock armed stance, lighting and materials. The right uses the same skeleton, scale, camera framing and arm and foot solvers. It adds a fitted costume, a face sculpt and a separate inspection renderer for shadows. The design explicitly selects an axe mount. The separate Studio regression exercises the actual custom-weapon registration path.
 - `api.sheet` renders Aulus at 30° in the eight native directions. The script checks for empty or cropped cells, the two wrist mounts, wrist limits, ankle height and base fit at normal figure scale. See `out/report.json` for pose, margins, dimensions and times. These checks cannot detect every cloth or armor intersection.
 - `board.js` opens a second disposable page, stages the pieces in a seeded match and pauses it. It substitutes just the active Soldier's idle artwork at the existing cell draw call. The control is the game’s printed Soldier. Both variants use Light shadows and the game’s normal layer order. The test rejects changes in anchor, no visual change, or any changed pixel outside the fighter area. The 390 px run is a resized Chromium viewport.
 - `node tools/plans/poser/aulus/pack.js <output-directory>` rebuilds the offline review after viewer changes without rendering the scene again.

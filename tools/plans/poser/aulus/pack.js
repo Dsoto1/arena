@@ -14,6 +14,7 @@ function pack(dir,human=false,web=false) {
   for(const pair of board) for(const k of ['soldier','aulus']) image(pair[k],pair[k]);
   if(human){
     for(const name of ['cover','face0','face10','face-30','face45']) image(name,name+'.png');
+    for(const yaw of [-45,0,39,79])for(const k of ['edge','fist'])image(k+yaw,k+yaw+'.png');
     const prior=process.env.AULUS_PREVIOUS, ref=process.env.AULUS_REFERENCE;
     if(prior)for(const angle of angles)image('old'+angle,'view'+angle+'.png',prior);
     // Optional local art board. Never include this in a build or commit it.

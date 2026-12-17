@@ -55,6 +55,9 @@ summary{cursor:pointer;text-align:center;color:var(--gold)}
  #duo{gap:5px}.bar{margin:10px auto}footer{text-align:center;justify-content:center;flex-wrap:wrap}.note{font-size:13px}
  #duo.one{grid-template-columns:1fr}.one #left{display:none}.one .frame{height:min(106vw,61svh)}
 }
+@media(max-width:420px){
+ #views{display:grid;grid-template-columns:repeat(3,1fr);width:98%;font-size:13px}
+}
 @media(min-width:781px){#expand{display:none}}
 </style>
 <main>
@@ -68,7 +71,7 @@ summary{cursor:pointer;text-align:center;color:var(--gold)}
 <nav><h1>Aulus</h1>
 <div id="views" class="tabs" aria-label="Study">
  <button data-mode="art">Concept</button><button data-mode="old">Compare</button>
- <button data-mode="body">Anatomy</button><button data-mode="face">Portrait</button><button data-mode="arena">Board</button>
+ <button data-mode="body">Anatomy</button><button data-mode="face">Portrait</button><button data-mode="grip">Grip</button><button data-mode="arena">Board</button>
 </div></nav>
 <section id="studio">
  <div id="duo">
@@ -102,7 +105,7 @@ summary{cursor:pointer;text-align:center;color:var(--gold)}
 const {images,angles,board}=/*ASSETS*/{};
 const $=s=>document.querySelector(s);
 $('#sun').innerHTML=Array.from({length:12},(_,i)=>'<use href="#rays" transform="rotate('+30*i+')"/>').join('');
-const start=images.art?'art':images.old0?'old':'body';
+const start=location.hash==='#grip'?'grip':images.art?'art':images.old0?'old':'body';
 let mode=start,angle=0,w=innerWidth<740?390:1440,z=1,id='aulus',locate=true;
 if(images.art)$('#art').src=images.art;else $('[data-mode=art]').hidden=true;
 if(!images.old0)$('[data-mode=old]').hidden=true;
@@ -111,6 +114,7 @@ if(location.protocol==='file:')$('#save').hidden=true;
 const text={
   art:['Original painting','Rebuilt miniature','The original Vesper study sets the pose. Drag the miniature or use the arrow keys to see how the silhouette holds up from eight directions.'],
   old:['First prototype','Rebuilt miniature','Both builds use the same camera and base size. Compare the reach of the axe hand, the stance and the fall of the cloak.'],
+  grip:['Vesper · Axe','Right hand','Rotate to 39° to look straight down the cutting edge. The blade leads the knuckles, and the thumb wraps over the fingers just below the leather binding.'],
   body:['Fitted armor','Training kit','The same weighted body is under the armor. The training kit leaves the shoulders, elbows, knees and feet exposed for inspection.'],
   face:['Front','Portrait detail','The curls, brow scar, beard and eyes are sculpted into the head. The portrait uses the same geometry as the board piece.']
 };
@@ -136,18 +140,19 @@ function show(){
  $('#titleLeft').textContent=left;$('#titleRight').textContent=right;
  $('#story').textContent=note;
  $('#crop').hidden=mode!=='art';$('#other').hidden=mode==='art';
- document.querySelectorAll('.frame').forEach(m=>m.classList.toggle('portrait',mode==='face'));
+ document.querySelectorAll('.frame').forEach(m=>m.classList.toggle('portrait',mode==='face'||mode==='grip'));
  if(mode!=='art'){
-   $('#other').src=images[mode==='face'?'face0':(mode==='old'?'old':'view')+angle];
+   $('#other').src=images[mode==='grip'?'edge'+angle:mode==='face'?'face0':(mode==='old'?'old':'view')+angle];
    $('#other').alt=left;
  }
- $('#hero').src=images[mode==='face'?'face'+angle:mode==='body'?'body'+angle:angle===10?'cover':'view'+angle];
+ $('#hero').alt=right+' of Aulus';
+ $('#hero').src=images[mode==='grip'?'fist'+angle:mode==='face'?'face'+angle:mode==='body'?'body'+angle:angle===10?'cover':'view'+angle];
  $('#angle').textContent=(angle+360)%360+'°';
 }
 function reset(){ angle=mode==='face'||mode==='art'?10:0;show(); }
 function rotate(dir){
  if(mode==='arena'){id=id==='aulus'?'soldier':'aulus';return show()}
- const seq=mode==='face'?[-30,0,10,45]:angles;
+ const seq=mode==='grip'?[-45,0,39,79]:mode==='face'?[-30,0,10,45]:angles;
  angle=angle===10&&mode==='art'?(dir>0?45:0):seq[(seq.indexOf(angle)+dir+seq.length)%seq.length];
  show();
 }

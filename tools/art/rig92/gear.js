@@ -430,12 +430,12 @@ export function weaponKit(B, spec, sink) {
       const boss = new THREE.SphereGeometry(big ? 0.065 : 0.05, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2); boss.rotateX(Math.PI / 2);
       const bp = [0, 1, 2].map(i => ctr[i] + on[i] * 0.012); const bm = rig_(boss, toon(GOLD2), 'w' + sd, bp, q);
       /* the handle in the fist + two brackets back to the board, the forearm strap riveted to it */
-      rig_(colorize(cyl(0.011, 0.011, 0.16, 0, 10), '#6e4a2c'), vmat(), 'w' + sd, b.c, basisQ(b.u, b.f));
+      rig_(colorize(cyl(0.011, 0.011, 0.16, 0, 10), '#6e4a2c'), vmat(), 'w' + sd, b.c, basisQ(b.u, b.f)).userData.shieldPart = 'handle';
       for (const k of [-0.07, 0.07]) rig_(colorize(box(0.016, 0.016, OFF + 0.03), '#5a3a22'), vmat(), 'w' + sd, [0, 1, 2].map(i => b.c[i] + b.f[i] * k + on[i] * (OFF / 2 + 0.01)), basisQ(fa, hd2));
       const st = [E0[0] + fa[0] * 0.09, E0[1] + fa[1] * 0.09, E0[2] + fa[2] * 0.09];
       const band = new THREE.TorusGeometry(0.046, 0.009, 6, 20); const bq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...fa));
       rig_(band, toon('#5a3a22'), 'w' + sd, st, bq);
-      rig_(colorize(box(0.03, 0.028, OFF - 0.02), '#5a3a22'), vmat(), 'w' + sd, [0, 1, 2].map(i => st[i] + on[i] * (OFF / 2 + 0.015)), basisQ(fa, hd2));
+      rig_(colorize(box(0.03, 0.028, OFF - 0.02), '#5a3a22'), vmat(), 'w' + sd, [0, 1, 2].map(i => st[i] + on[i] * (OFF / 2 + 0.015)), basisQ(fa, hd2)).userData.shieldPart = 'brace';
       if (spec.handle) for (const x of [m, bm]) { x.visible = false; if (x.userData.ink) x.userData.ink.visible = false; }
     } else {
       const t = W_ALIAS[t0] || t0, b = held(sd, 'hilt');

@@ -25,13 +25,18 @@ function aulusInspection(T,api,quick) {
   api.B.setOutline(0);
   return {
     view(yaw,mode){
-      const portrait=mode==='face', half=portrait ? .392 : 1.29, side=w/h*half;
+      const portrait=mode==='face', half=mode?.radius || (portrait ? .392 : 1.29), side=w/h*half;
       const camera=new T.OrthographicCamera(-side,side,half,-half,.01,40);
       if(portrait) camera.position.set(0,1.79,9.9);
       else camera.position.set(0,2.98,9.78);
       camera.lookAt(0,portrait ? 1.507 : .87,0);
       turn.rotation.y=yaw*Math.PI/180;
       turn.updateMatrixWorld(true);
+      if(mode?.target){
+        const focus=mode.target.localToWorld(new T.Vector3(...mode.offset));
+        camera.position.set(0,1.5,9.89).add(focus);
+        camera.lookAt(focus);
+      }
       renderer.render(scene,camera);
       turn.rotation.y=0;
       turn.updateMatrixWorld(true);

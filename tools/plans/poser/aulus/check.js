@@ -19,7 +19,7 @@ async function check() {
       const fits=async()=>assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const human=await pg.locator('#duo').count()>0;
       if(human){
-        for(const mode of ['art','old','body','face']){
+        for(const mode of ['art','old','body','face','grip']){
           const tab='[data-mode='+mode+']';
           if(!await pg.locator(tab).isVisible()){
             assert(['art','old'].includes(mode));
@@ -29,10 +29,14 @@ async function check() {
           const first=await pg.locator('#angle').innerText();
           await pg.evaluate(()=>Promise.all(Array.from(document.querySelectorAll('#duo img'))
             .filter(i=>i.offsetHeight).map(i=>i.decode())));
-          for(let i=0;i<(mode==='face'?4:8);i++){
+          for(let i=0;i<(['face','grip'].includes(mode)?4:8);i++){
             await click('#next');
             await pg.locator('#hero').evaluate(img=>img.decode());
             if(mode!=='art')await pg.locator('#other').evaluate(img=>img.decode());
+            if(mode==='grip'){
+              assert.equal(await pg.locator('#angle').innerText(),['39°','79°','315°','0°'][i]);
+              assert(await pg.evaluate(()=>document.querySelector('#hero').src!==document.querySelector('#other').src));
+            }
             if(i===0)assert.notEqual(await pg.locator('#angle').innerText(),first);
           }
           await click('#reset');

@@ -337,9 +337,23 @@ function an100Bm(s,set,name){const o=s[set];if(!o||!o.meta||!o.meta.rows[name])r
 const AN100_LIMBS=['rarm','larm','rleg','lleg'];
 const an100Lost=p=>p&&p.hp?AN100_LIMBS.filter(l=>p.hp[l]!=null&&p.hp[l]<=0):[];
 const an100Maimed=p=>an100Lost(p).length>=2;
+/* The loadout may override either hand. Keep the authored turn and slide
+   only for the same object and shape in the same physical hand. */
+function an100Held(gear,sd){if(!gear)return null;
+  const r=gear.wR,left=!gear.wL&&r&&(r.t==='bow'||r.t==='lyre'||r.k==='bow'||r.k==='lyre');
+  if(sd==='R')return left?null:r;
+  return gear.wL||(r&&(left||r.k==='knives')?r:null)}
+function an100LoadoutParts(base,gear){
+  const parts={look:base.look,gear};
+  if(base.grip)for(const sd of ['R','L']){
+    const a=an100Held(base.gear,sd),b=an100Held(gear,sd);
+    if(Array.isArray(base.grip[sd])&&a&&b&&a.t===b.t&&a.k===b.k){
+      if(!parts.grip)parts.grip={};parts.grip[sd]=base.grip[sd].slice()
+    }}
+  return parts}
 function an100SrcFor(p,sp,o){if(!p||!an100On())return null;const lost=o&&o.whole?[]:an100Lost(p);if(lost.length>1)return null;const limb=lost[0]||'';
   const g=AN100.gear.get(p);
-  if(sp&&sp.t93){if(g&&g.gear){if(!g.tp){const base=an100Parts(p,sp.t93);if(!base)return null;g.tp={look:base.look,gear:g.gear}}return an100Dev(g.tp,limb)}
+  if(sp&&sp.t93){if(g&&g.gear){if(!g.tp){const base=an100Parts(p,sp.t93);if(!base)return null;g.tp=an100LoadoutParts(base,g.gear)}return an100Dev(g.tp,limb)}
     const base=an100Parts(p,sp.t93);if(!base)return null;return an100Dev(base,limb)}
   if(p._onlSc||p._onlLook||p._onlTok)return null;
   const C=typeof CLASSES!=='undefined'&&CLASSES[p.cls];if(!C||C.custom)return null;const pre=an100Printed(p.cls,limb);
@@ -478,7 +492,7 @@ function an100AtkRow(p,src,t){try{const w=(src&&src.w)||{},k=w.key||'';
     if(src&&src.thr)return 'throw';if(k==='knives')return 'throw';
     if(AN100_SPEAR.has(k))return 'thrust';
     let fam=AN100_BLADE.has(k)?(AN100_CHOP.has(k)?'chop':'blade'):'';
-    if(!fam&&w.custom){const ty=String((w.art&&w.art.type)||'')+' '+String(w.n||'');if(/spear|trident|pike|lance|hasta|pilum/i.test(ty))return 'thrust';if(/axe|mace|club|hammer|maul/i.test(ty))fam='chop';else if(/sword|blade|dagger|knife|gladius|sica|falx|scimitar/i.test(ty))fam='blade'}
+    if(!fam&&w.custom){const ty=t93Shape(w)||String((w.art&&w.art.type)||'')+' '+String(w.n||'');if(/spear|trident|pike|lance|hasta|pilum/i.test(ty))return 'thrust';if(/axe|mace|club|hammer|maul|flail/i.test(ty))fam='chop';else if(/sword|blade|dagger|knife|gladius|sica|falx|scimitar/i.test(ty))fam='blade'}
     if(fam){const pool=fam==='chop'?['slash','sweep']:['slash','sweep','thrust'];return pool[Math.floor(Math.random()*pool.length)]}}catch(e){}
   return 'attack'}
 /* an100Slash — a short arc of light along the swing (slash = down in front, sweep = across, thrust = a streak toward the target), drawn after
@@ -528,7 +542,7 @@ function an100Parts(p,t){try{if(t&&t.parts&&t.parts.look)return t.parts;
 function an100DevOf(p){try{const sp=typeof tokenForP==='function'?tokenForP(p):null;return sp&&sp.t93?an100SrcFor(p,sp):null}catch(e){return null}}
 /* parts = {look, gear}; limb = a severed set (rendered lazily the first time that limb is lost; its own cache key) */
 const AN100_DK=new WeakMap();
-function an100DevKey(parts,limb){let k=AN100_DK.get(parts);if(!k){k='d:'+an100Fnv(JSON.stringify(parts)+'|'+AN100_POSESET+'|'+AN100_PX);AN100_DK.set(parts,k)}return k+(limb?':'+limb:'')}
+function an100DevKey(parts,limb){let k=AN100_DK.get(parts);if(!k){k='d:'+an100Fnv(JSON.stringify(parts)+t93GripRevision(parts.gear)+'|'+AN100_POSESET+'|'+AN100_PX);AN100_DK.set(parts,k)}return k+(limb?':'+limb:'')}
 function an100Dev(parts,limb){if(!parts)return null;const key=an100DevKey(parts,limb);
   let s=AN100.dev.get(key);if(s)return s.ready?s:null;s={key,parts,limb:limb||'',ready:false,move:null,act:null};AN100.dev.set(key,s);
   if(an100DevOK())an100Queue(s);return null}

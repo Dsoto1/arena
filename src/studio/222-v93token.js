@@ -42,8 +42,13 @@ function t93Load(onStep){if(T93.api)return Promise.resolve(T93.api);if(T93.loadi
 /* ---------- what a character's token is made of ---------- */
 const T93_WK={gladius:'sword',psykhe:'sword',flavgl:'flavgl',sica:'sica',falcata:'sica',pugio:'dagger',knives:'dagger',scissor:'dagger',mace:'mace',charun:'hammer',rudis:'club',flail:'flail',
   axe:'axe',labrys:'labrys',hasta:'spear',pilum:'spear',jade:'jade',trident:'trident',bow:'bow',arcu:'crossbow',sling:'sling',stones:'sling',lyre:'lyre',scutum:'scutum',thracian:'parma',achilles:'round'};
+/* The designer's chosen shape survives renaming and localization. Unknown or
+   blank legacy art still uses the name and range fallback. */
+const T93_ART=new Map(['sword','dagger','axe','spear','trident','hammer','club','flail','bow','sling'].map(t=>[t,t]));
+T93_ART.set('scythe','sica');T93_ART.set('shield','parma');
+function t93Shape(w){return w&&w.custom&&w.art&&T93_ART.get(w.art.type)}
 function t93Weapon(k){if(!k)return null;if(T93_WK[k])return {t:T93_WK[k]};const w=typeof W!=='undefined'&&W[k];if(!w)return null;
-  if(w.shield)return {t:'parma'};const n=String(w.n||'').toLowerCase();
+  if(w.shield)return {t:'parma'};const shape=t93Shape(w);if(shape)return {t:shape};const n=String(w.n||'').toLowerCase();
   for(const [re,t] of [[/bow/,'bow'],[/trident/,'trident'],[/spear|hasta|pilum|lance/,'spear'],[/axe/,'axe'],[/mace|club|hammer/,'mace'],[/dagger|knife|pugio/,'dagger'],[/sica|falx|scythe/,'sica']])if(re.test(n))return {t};
   return {t:(w.r||1)>=3?'bow':(w.r||1)===2?'spear':'sword'}}
 /* one armor piece: printed key, or a custom design in its metal colour (+ the shape it was started from, + its extras) */
@@ -61,7 +66,13 @@ function t93Parts(c){const p=c.portrait||{},A=c.arm||{};
   if(lu||ll){g.leg={};for(const s of ['L','R']){g.leg[s]={};if(lu)g.leg[s].upper=lu;if(ll)g.leg[s].lower=ll}}
   const wr=t93Weapon(c.R),wl=t93Weapon(c.L);if(wr)g.wR=wr;if(wl)g.wL=wl;
   return {look,gear:g}}
-const t93Hash=(c,pose)=>hashStr(JSON.stringify({v:T93_VER,p:t93Parts(c),pose:String(pose||'')})).toString(36);
+/* Invalidate just the sheets with changed mounts or a new support hand. */
+function t93GripRevision(gear){const l=gear&&gear.wL,r=gear&&gear.wR;
+  const shield=w=>w&&/^(parma|round|scutum)$/.test(w.t);
+  if(r&&/^(labrys|crossbow)$/.test(r.t))return '|grip2';
+  return l&&(/^(axe|mace|hammer|flail|spear|trident|jade|labrys|bow|crossbow|lyre|sling)$/.test(l.t)||l.k==='scissor'||
+    (r&&/^(bow|lyre)$/.test(r.t))||(shield(r)&&shield(l)))?'|grip2':''}
+const t93Hash=(c,pose)=>{const p=t93Parts(c);return hashStr(JSON.stringify({v:T93_VER,p,pose:String(pose||'')})+t93GripRevision(p.gear)).toString(36)};
 /* the record that draws: 3D on and a sheet made */
 const t93Rec=c=>{const t=c&&c.tok93;return t&&t.mode!=='classic'&&t.sheet&&Array.isArray(t.meta)&&t.meta.length===4?t:null};
 const t93Live=()=>typeof HEADLESS!=='undefined'&&!HEADLESS&&!(typeof S!=='undefined'&&S&&(S.onl||S.sim));

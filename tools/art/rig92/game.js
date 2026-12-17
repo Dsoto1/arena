@@ -145,7 +145,11 @@ export async function createToken(opts = {}) {
     if (hw > TILE_HALF - pad) f = Math.min(f, (TILE_HALF - pad) / hw);
     if (dn > TILE_HALF / 2 - pad && dn + BH > 1e-6) f = Math.min(f, (TILE_HALF / 2 - pad + BH) / (dn + BH));
     return f; };
-  const shaftList = () => held.filter(m => m.parent && ((m.userData && m.userData.w4 && !/^(bow|lyre)$/.test(m.userData.w4.k)) || m.name === 'net'));
+  // Re-angling a shaft around just the main fist breaks a two-handed grip.
+  const shaftList = () => held.filter(m => {
+    const w = m.userData && m.userData.w4;
+    return m.parent && ((w && !w.two && !/^(bow|lyre)$/.test(w.k)) || m.name === 'net');
+  });
   function meshReach(m, el, out) {
     const P = m.geometry.attributes.position, v = new THREE.Vector3(), ce = Math.cos(el * D2R), se = Math.sin(el * D2R); m.updateMatrixWorld(true);
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);

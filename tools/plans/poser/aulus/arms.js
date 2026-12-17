@@ -134,8 +134,19 @@ function aulusArms(T, api, haftCut=0, pad=0) {
     mesh.material = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.22, roughness: 0.48, side: T.DoubleSide });
     if (mesh.userData.ink) mesh.userData.ink.visible = false;
   }
-  // Cant the blade about its handle to show the crescent in the front view.
-  replace(axe, 'Vesper', assemble(vesper).rotateY(-1.29));
+  // Vesper and the stock axe both have their cutting bit on +X. Keep the
+  // wrist's knuckle direction and let the camera determine the silhouette.
+  replace(axe, 'Vesper', assemble(vesper));
+  if(pad){
+    const support=wL.children.find(m=>m.userData.shieldPart==='brace');
+    if(!support)throw Error('Missing forearm brace');
+    const g=support.geometry;
+    g.computeBoundingBox();
+    const depth=g.boundingBox.max.z-g.boundingBox.min.z;
+    // The pad moves the disc, leaving the strap on the forearm. Extend just
+    // the disc end of its post along local +Z until it meets the new back.
+    g.scale(1,1,(depth+pad)/depth).translate(0,0,pad/2);
+  }
   const up = new T.Vector3(0, 1, 0).applyQuaternion(shield.getWorldQuaternion(new T.Quaternion()).invert());
   replace(shield, 'Sol', assemble(sol).rotateZ(Math.atan2(-up.x, up.y)));
   oldBoss.visible = false;
