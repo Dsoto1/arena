@@ -5,7 +5,7 @@
 Run the fetch and queue check in [AGENTS.md](../../AGENTS.md) before resuming. Read [PROCESS](../../docs/PROCESS.md), [decisions](../../docs/decisions.md) and [v1.17a notes](v117a/NOTES.md). Integration is `claude/flavius-game-improvements-yg8qx0`. Read the shared queue directly with `git show origin/wip/astra-oversight:docs/QUEUE.md`.
 
 - v1.17 shipped. The CI shard hang change is on integration. The November blocker and release checklist below are historical.
-- Astra has approval for A0 coordination and A1 saves on isolated branches. Review the queue for exact commits, evidence and outstanding gates. The A1 branch incorporates Claude's `4f99752`. **Do not merge the older save branch separately.**
+- Astra completed A0 coordination and A1 saves on isolated branches. Claude lead can review [the tested commits and checks](../../docs/QUEUE.md). Pick `e886996`, `28ab1f4` and `9090dcb` in order after review. The startup reminder takes effect when A0 is adopted. The A1 branch incorporates Claude's `4f99752`. **Do not merge the older save branch separately.**
 - The WebKit corpse probe still needs the owner's go. The safe v1.18 split and lobby link remain later work. No deployment authorized by this handoff.
 - Until v21 is installed use an explicit integration branch for any authorized beta. See PROCESS for rollout.
 
