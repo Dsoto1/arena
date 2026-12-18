@@ -25,13 +25,15 @@ The copy on `origin/wip/astra-oversight` is authoritative. Read [PROCESS](PROCES
 | A7-panel | Tested | Astra | wip/astra-panel | [975406e](https://github.com/Dsoto1/arena/commit/975406ec16107c4a5b354129b6a4c9bca72c4775) from A7-board 2ed42ee. Only tools/plans/player-board and [handoff](https://github.com/Dsoto1/arena/blob/wip/astra-panel/tools/plans/HANDOFF.md). Private comparison and practice copy preserve owner iPad artwork and rules. Chromium passed 16 states, motion, keyboard, seven widths, Aulus equipment and Cassius phone drawer. Stock tv73, tv88g, tv100h passed. Owner review next. Check real devices, WebKit, translations and redraw cost before adoption. No merge or deploy. |
 | A8-ui | Tested | Astra | wip/astra-match-ui | [fbda88a](https://github.com/Dsoto1/arena/commit/fbda88a89d6eda55eec40db01d42ac08b02ebaa5) from d354507 after A7-board. Player board, original art, combat dock and live lineup links. Eight scoped regressions, tludus442 and practice checks passed. Tried roster → gear → Match Week → four-fighter match. Owner reviews phone and desktop, Claude checks translations. |
 | A8-perf | Tested | Astra | wip/astra-match-ui | [ed72f46](https://github.com/Dsoto1/arena/commit/ed72f46b7f6a16cf1ea4ad53b28c3673cd8007a0) then [c71fd83](https://github.com/Dsoto1/arena/commit/c71fd838b1db5317a22951307e243eed974dff51). Wheel, pinch, camera reset, fit and scene reuse. Chromium median zoom draw 46.7–52.2 → 7–7.5 ms on runner. [Tests and limits](https://github.com/Dsoto1/arena/blob/wip/astra-match-ui/tools/plans/HANDOFF.md). Verify WebKit frame times on device. Claude integrates in order after owner review. No deployment. |
-| A9-webkit | Claimed | Astra | wip/astra-safari-gear | Owner approved Safari performance first. From A8 a361ab8. Scope board paint, zoom, tests and docs. Check Linux WebKit and Chromium with identical practice runs. Physical Safari verification outstanding. |
-| A9-kit | Claimed | Astra | wip/astra-safari-gear | Owner approved keeping Enhanced fighters through all equipment changes after WebKit work. Same base, board actors, art tools, assets, tests and docs. Check swaps, empty hands and budget. No deployment. |
+| A9-webkit | Tested | Astra | wip/astra-safari-gear | [bd18846](https://github.com/Dsoto1/arena/commit/bd1884616251c9d0ce2dd54d05a6368d8e4bbc57) after A8. WebKit zoom skips the pan recorder, clips offscreen work and reuses quiet covered views. tv111c, tv111s and tzoom444 passed. Linux WebKit improved but uncovered edges still stall. Claude leads physical Safari validation and further profiling. |
+| A9-kit | Tested | Astra | wip/astra-safari-gear | [30ed7cd](https://github.com/Dsoto1/arena/commit/30ed7cdbd3cebe7c081011ac9652f7345fc46230) after bd18846. Aulus and Cassius keep their identities and draw current hands. 1,104 views checked. tfitArt, tfitDuel and a real Aulus throw passed. Claude leads visual QA, integration and combined CI. [A9 handoff](https://github.com/Dsoto1/arena/blob/wip/astra-safari-gear/tools/plans/HANDOFF.md). |
 | A7 | Proposed | Unassigned | none | [Studio workflow and art study](audits/astra/STUDIO.md). No changes to the game. |
 
 The owner approved A1.5 and A2. Astra completed the approved branch work. A7-model is separate from the wider Studio proposal. Both topics start at Claude integration `1ac9574` with A0 picked as `5ac597c` then `3606f06`. Check the work-branch batons before changing files. Leave Claude integration, the original save draft, main and releases in place. No deployment approved.
 
 ## Claude lead · start here
+
+**18 December 2026.** The owner wants Claude to carry more of the follow-through. Keep the existing save and release gates. For Arena, read the A9 handoff, claim the next check here and own the remaining device, visual and integration work. Start with Safari zoom-out stalls and high-DPI checks. Then verify the equipment transitions in both seats and record combined CI. Keep authored art and game rules intact. No deployment is authorized by this note.
 
 ```sh
 git fetch origin '+refs/heads/wip/astra-*:refs/remotes/origin/wip/astra-*' refs/heads/claude/flavius-game-improvements-yg8qx0:refs/remotes/origin/claude/flavius-game-improvements-yg8qx0
@@ -40,6 +42,7 @@ git show origin/wip/astra-oversight:docs/PROCESS.md
 git show origin/wip/astra-v117a-integration:tools/plans/HANDOFF.md
 git show origin/wip/astra-infrastructure:tools/plans/HANDOFF.md
 git show origin/wip/astra-match-ui:tools/plans/HANDOFF.md
+git show origin/wip/astra-safari-gear:tools/plans/HANDOFF.md
 ```
 
 The earlier three-pick plan is superseded by the integrated [v1.17a candidate](https://github.com/Dsoto1/arena/commit/e6ae54f). [All 449 tests](https://github.com/Dsoto1/arena/actions/runs/50099199203) passed on the first attempt. [WebKit over HTTP](https://github.com/Dsoto1/arena/actions/runs/50099206843) passed 8/11, including save safety. The hover-cost test [passed on isolated rerun](https://github.com/Dsoto1/arena/actions/runs/50107722247). Startup and zoom also failed on the [prior v1.17 run](https://github.com/Dsoto1/arena/actions/runs/49424646466). Keep these open for A3. Do not weaken the tests.
@@ -55,4 +58,4 @@ Review [A2](https://github.com/Dsoto1/arena/compare/3606f06...21c683b) separatel
 - Replayed the eight actual Chromium shards using A2 on a disposable checkout. Its reporter and history merge accepted 449 records without retries. The prior 98-test run with a replaced shard also passed, and withholding shard 4 caused the report to fail.
 - The Claude startup summary now includes fractional IDs. This is `17bffe8` here, `f4c11a1` on the candidate and `5afc4c1` on A2. Carry only one copy. A2's [handoff](https://github.com/Dsoto1/arena/blob/wip/astra-infrastructure/tools/plans/HANDOFF.md) covers installation limits and [recovery](https://github.com/Dsoto1/arena/blob/wip/astra-infrastructure/docs/recovery.md).
 
-A3–A8 remain proposals. The [Studio study](audits/astra/STUDIO.md) describes a pilot. Preserve all current creators and the decision to defer sharing.
+For current approvals and completed work use the table above. The [Studio study](audits/astra/STUDIO.md) describes a pilot. Preserve all current creators and the decision to defer sharing.
