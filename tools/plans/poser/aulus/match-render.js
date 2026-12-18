@@ -6,61 +6,119 @@
   const motion = new WeakMap(), prepared = new WeakMap();
   let actors, paintTime;
 
-  // One strip = one sample in eight directions. Translate the baked base
-  // anchor into 311's cell metadata without resampling or mirroring hands.
-  async function decode(frame, url) {
-    const {w,h,ax,ay,unit,file} = frame;
-    const image = new Image();
-    image.src = new URL(file, url);
-    await image.decode();
-    if (!(unit > 0) || ![unit,ax,ay].every(Number.isFinite) ||
-        image.naturalWidth !== 8*w || image.naturalHeight !== h)
-      throw Error('Invalid match strip ' + file);
-    const meta = {pxmm:unit*MINI_BASE/25.4, rows:{idle:[[0,w,h,ax,ay]]}};
-    return {move:{meta, bm:{idle:{whole:image,y0:0}}}};
+  // Keep the board's shading, flashes, rim and camera. A cropped page is
+  // already decoded at the chosen resolution. Do not keep a second copy
+  // of every pose at every zoom step in the stock canvas cache.
+  const atlases=new WeakSet(),nativeScale=an100CellCanvas;
+  an100CellCanvas=function(image){
+    return atlases.has(image) ? null : nativeScale.apply(this,arguments);
+  };
+  const query=new URLSearchParams(location.search);
+  const preferred=query.get('quality');
+  const defaults=Object.hasOwn(FighterPages.limits,preferred)?preferred:'enhanced';
+  let piecesURL,pages,pending,revision=0,misses=0,draws=0;
+
+  async function decode(info,signal){
+    const response=await fetch(new URL(info.file,piecesURL),{signal});
+    if(!response.ok)throw Error('Fighter image unavailable '+info.file);
+    const blob=await response.blob();
+    let image;
+    if(typeof createImageBitmap==='function')image=await createImageBitmap(blob);
+    else{
+      const url=URL.createObjectURL(blob);
+      try{image=new Image();image.src=url;await image.decode()}
+      finally{URL.revokeObjectURL(url)}
+    }
+    if(image.width!==info.w||image.height!==info.h){
+      image.close?.();
+      throw Error('Invalid image size '+info.file);
+    }
+    atlases.add(image);
+    return image;
+  }
+  const quality=()=>pages?.stats().quality||defaults;
+  const stats=()=>({...pages?.stats(),misses,draws});
+
+  function cellInfo(rect,image){
+    const [,x,y,w,h,ax,ay,unit]=rect;
+    const meta={pxmm:unit*MINI_BASE/25.4,rows:{idle:[[y,w,h,ax,ay]]}};
+    // 311 offsets its source by face × width. Give its blitter the
+    // horizontal offset in those units, after the true facing is chosen.
+    return {move:{meta,bm:{idle:{bm:image,y0:0}}},offset:x/w};
   }
 
-  async function load(path, progress) {
-    const url = new URL(path, document.baseURI);
-    const response = await fetch(url);
-    if (!response.ok) throw Error('Match pieces unavailable (' + response.status + ')');
-    const manifest = await response.json(), ready = {}, queue = [], strips = new Map();
-    for (const profile of FIGHTERS) {
-      const role=profile.id;
-      const actor = manifest[role], frames = {};
-      for (const [name,keys] of Object.entries(profile.clips)) {
-        if (actor?.[name]?.length!==keys.length) throw Error('Missing ' + role + ' ' + name);
-        frames[name] = [];
-        actor[name].forEach((frame,i) => queue.push(async () => {
-          // Recovery and wind-up reuse idle. Share even in-flight decodes.
-          if (frame.file!==role+'-'+keys[i]+'.webp') throw Error('Wrong strip for '+role+' '+name);
-          if (!strips.has(frame.file)) strips.set(frame.file,decode(frame,url));
-          frames[name][i] = await strips.get(frame.file);
-        }));
-      }
-      const {contact,attack,block} = actor;
-      if (contact!==profile.contact || contact < 1 || contact >= attack.length-1 ||
-          attack.length !== block.length) throw Error('Invalid ' + role + ' contact');
-      ready[role] = {role, profile, key:'match:' + role, frames, contact, act:{meta:{rows:{}},bm:{}}};
-    }
-    const total=queue.length;
+  async function setQuality(name,progress){
+    if(!Object.hasOwn(FighterPages.limits,name))throw Error('Unknown fighter quality');
+    const version=++revision;
+    pending?.dispose();
+    pending=null;
+    if(pages&&quality()===name)return;
+    const response=await fetch(new URL(name+'.json',piecesURL));
+    if(version!==revision)return;
+    if(!response.ok)throw Error('Missing graphics settings');
+    const tier=await response.json();
+    if(version!==revision)return;
+    FighterPages.validate(name,tier,FIGHTERS);
+    const next=pending=FighterPages.cache(name,tier,decode);
+    const ready={};
     let completed=0;
-    await Promise.all(Array.from({length:4}, async () => {
-      while (queue.length) {
-        await queue.shift()();
-        progress?.(++completed/total);
-      }
-    }));
-    for (const actor of Object.values(ready)) {
-      // The native ticker checks for a decoded idle and uses the walk
-      // row's length to time one footfall per tile at the selected speed.
-      const {meta,bm} = actor.frames.idle[0].move;
-      const walk = actor.frames.walk.map(frame => frame.move.meta.rows.idle[0]);
-      actor.move = {meta:{...meta,rows:{...meta.rows,walk}},bm};
+    try{
+      // Always keep all eight idle views. Swap tiers only after the new
+      // idle pages are ready, even if the player switches during a hit.
+      await Promise.all(FIGHTERS.map(async profile=>{
+        const role=profile.id,table=tier.cells[role],idle=table[0][0];
+        const image=await next.request(idle[0]);
+        if(version!==revision)return;
+        const {move}=cellInfo(idle,image);
+        const frames={};
+        for(const [clip,keys] of Object.entries(profile.clips))frames[clip]=keys.map(k=>table[k]);
+        move.meta.rows.walk=frames.walk.map(()=>move.meta.rows.idle[0]);
+        ready[role]={role,profile,frames,move,key:'match:'+role,contact:profile.contact,
+          act:{meta:{rows:{}},bm:{}}};
+        progress?.(++completed/FIGHTERS.length);
+      }));
+    }catch(error){
+      next.dispose();
+      if(version===revision){pending=null;throw error}
+      return;
     }
-    actors = ready;
+    if(version!==revision)return;
+    const old=pages;
+    pages=next;actors=ready;pending=null;
+    old?.dispose();
+    if(old){
+      const p=cur();
+      if(p)plan(p,opponent(p));
+      draw();
+    }
   }
 
+  async function load(path,progress){
+    piecesURL=new URL(path,document.baseURI);
+    await setQuality(defaults,progress);
+  }
+  function want(key,urgent=false){
+    // The pinned guard in the right direction covers slow requests. A
+    // transient network failure may retry after a cooldown, never per draw.
+    if(!pages.get(key))pages.request(key,urgent).catch(()=>{});
+  }
+  function facing(from,to){
+    return face89(face82({r:from.r,c:from.c},to))??0;
+  }
+  function plan(p,q,destination){
+    if(!pages||!an100Motion()||!p||!actorFor(p))return;
+    const a=actorFor(p).role;
+    if(destination)want(FighterPages.pageName(a,'walk',facing(p,destination)),true);
+    const from=destination||p;
+    if(!q||!actorFor(q)||Math.max(Math.abs(from.r-q.r),Math.abs(from.c-q.c))>1)return;
+    const b=actorFor(q).role,forward=facing(from,q),back=facing(q,from);
+    want(FighterPages.pageName(a,'attack',forward));
+    want(FighterPages.pageName(b,'block',back));
+    want(FighterPages.pageName(a,'stance',forward));
+    want(FighterPages.pageName(b,'stance',back));
+  }
+
+  const gearKey=key=>window.AULUS_MATCH.gearKey?.(key)??key;
   function actorFor(p) {
     if (!actors || !p?.alive || p.exited || !an100On()) return null;
     const actor = actors[window.AULUS_MATCH.fighter(p)];
@@ -68,7 +126,7 @@
     // Let the game draw changed equipment or missing limbs. A shield
     // broken by this blow remains visible through the strike itself.
     if (playing(p)) return actor;
-    return !an100Lost(p).length && p.wR?.key === actor.profile.weapon && p.wL?.key === actor.profile.shield ? actor : null;
+    return !an100Lost(p).length && gearKey(p.wR?.key) === actor.profile.weapon && gearKey(p.wL?.key) === actor.profile.shield ? actor : null;
   }
 
   function playing(p) {
@@ -96,9 +154,10 @@
     const actor = actorFor(p);
     const q = target?.kind === 'player' && target.ref;
     if (!actor || !actorFor(q) || !an100Motion() || an100Still(p) ||
-        src.thr || src.w?.key !== actor.profile.weapon)
+        src.thr || gearKey(src.w?.key) !== actor.profile.weapon)
       return slash.apply(this, arguments);
 
+    plan(p,q);
     const start = an100Now();
     const duration = SPEED === 'fast' ? 480 : SPEED === 'normal' ? 760 : 900;
     // Give the point of contact enough time to read before recoil.
@@ -130,9 +189,15 @@
     an100Kick(true);
   });
 
+  function opponent(p) {
+    const shot=playing(p);
+    if(shot)return shot.p===p?shot.q:shot.p;
+    return window.AULUS_MATCH.opponent?.(p) ||
+      S.players.find(other=>other!==p&&other.alive&&!other.exited);
+  }
   function opponentFace(p) {
-    const q = S.players.find(other => other!==p && other.alive && !other.exited);
-    return q ? face89(face82({r:p.r,c:p.c},q)) : null;
+    const q=opponent(p);
+    return q?facing(p,q):null;
   }
 
   // The scripted opening can anticipate its first step. No player
@@ -154,10 +219,14 @@
       return move.apply(this,arguments);
     const key = step => typeof step==='number' ? step : step.k;
     const route = {first:key(path[0]),last:key(path[path.length-1]),tiles:path.map(key)};
+    // Warm the actual travel direction for manual commands as well.
+    const first={r:Math.floor(route.first/N),c:route.first%N};
+    want(FighterPages.pageName(actorFor(p).role,'walk',facing(p,first)),true);
     paths.set(p,route);
     const finish = () => {
       if (paths.get(p)!==route) return;
       paths.delete(p);
+      plan(p,opponent(p));
       an100Kick(true);
     };
     try {
@@ -261,10 +330,14 @@
     // Walk along the native path. On planting the feet, turn toward the
     // opponent in board space. face82 writes only to this temporary point.
     if (P.name !== 'walk' && !P.moving) face = P.face ?? opponentFace(p) ?? face;
-    const sheet = src.frames[P.name][P.i];
-    const top = cell(sheet,{set:'move',name:'idle',i:0},face,x,y,
+    const rect=src.frames[P.name][P.i][face],image=pages.get(rect[0]);
+    draws++;
+    if(!image){misses++;want(rect[0],true)}
+    const idle=src.frames.idle[0][face];
+    const sheet=image?cellInfo(rect,image):cellInfo(idle,pages.get(idle[0]));
+    const top = cell(sheet,{set:'move',name:'idle',i:0},sheet.offset,x,y,
       P.flash == null ? opt : {...opt,flash:P.flash});
-    drawn.set(p,{role:src.role,name:P.name,i:P.i,face,contact:src.contact,
+    drawn.set(p,{role:src.role,name:image?P.name:'idle',i:image?P.i:0,face,contact:src.contact,
       outcome:P.outcome,t:paintTime ?? an100Now()});
     return top;
   };
@@ -286,5 +359,5 @@
     while (an100Motion() && S.players.some(p => p.alive && playing(p)))
       await new Promise(resolve => setTimeout(resolve,16));
   }
-  window.AULUS_RENDER = {load,prepare,brace,settle,sample:p => drawn.get(p)};
+  window.AULUS_RENDER = {load,quality,setQuality,stats,plan,prepare,brace,settle,sample:p => drawn.get(p)};
 })();

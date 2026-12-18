@@ -2,6 +2,12 @@
 
 A7-model is a visual test for the [poser roadmap](../NOTES.md). It uses the existing Arena Studio model and printed Soldier. No script here loads in the shipping game. The shared queue on `wip/astra-oversight` tracks the study separately from the Studio proposal and the save candidate.
 
+## Fighter performance · A7-performance
+
+[Play the review](#playable-duel--a7-match) after building. Use the sliders button in the upper left to change **Fighter detail** during play. Enhanced is the default. Standard is the smallest download. Ultra preserves every visible source pixel. The same menu lets you restart with [four players](http://127.0.0.1:8041/?players=4) or [eight players](http://127.0.0.1:8041/?players=8). Only a restart discards the match. Each player has separate gear, health and a colored base. The larger lineups repeat the Aulus and Cassius models.
+
+[Performance results and test commands](PERFORMANCE.md) cover startup and match traffic, frame intervals, decoded images and renderer memory. The packer trims each pose around its silhouette. The browser loads both guards at startup and requests movement, attack, block and recovery pages by facing as needed. A delayed page leaves the fighter in guard. The game clock continues and the next draw uses the current pose. The mobile layout offers the same three choices.
+
 ## Shared fighters · A7-fighters
 
 [Run the local duel](#playable-duel--a7-match) to see Cassius approach from the left, turn on his lead foot and cut with the gladius. The same rig, footwork, cape solver, impact clock and return to guard drive Aulus with his axe. Both have distinct hand sockets and recovery timing. The blue shoulder mantle has a shorter drop and a silver woven edge. The red cloak has a longer, heavier sweep.
@@ -12,11 +18,11 @@ A7-model is a visual test for the [poser roadmap](../NOTES.md). It uses the exis
 2. [Build the body](build-human.js) once per fighter using the Studio skeleton, then [attach the matching kit](motion.js) to its bones. Both fighters use the same boots and fitted cuirass. The [gladius fittings](rival.js) use the same tilt as the grip sculpt. Aulus uses the [Vesper and Sol fittings](arms.js).
 3. [Movement settings](match-walk.js) specify each weapon’s ready position, sway, carry and hand path. The [shared transitions](match-stride.js) solve foot placement, weight transfer, arm alignment and the return to guard. The shorter sword stays closer to the ribs. Odd-length paths use one extra short step so the planted turn begins on the correct boot. Input and tile costs stay with Arena.
 4. Both costumes supply a back panel and five trims to the [cloth solver](match-cape.js). Each clip starts at the fitted anchor. The offline solver keeps the shoulders pinned and approximates clearance at the legs. The client loads the resulting poses.
-5. The baker, packager and board use the same clip plan. Each fighter has 69 distinct strips across nine clips and eight facings. The idle strip is shared across clip boundaries. The package rejects missing, misordered or cross-fighter files. The renderer falls back to native art when weapons change or a fighter loses a limb.
+5. The baker, packager and board use the same clip plan. Each fighter has 69 distinct strips across nine clips and eight facings. The idle strip is shared across clip boundaries. The packer indexes strips by pose ID and rejects missing or cross-fighter pages. The renderer falls back to native art when weapons change or a fighter loses a limb.
 
 Run `node tools/plans/poser/aulus/check-fighters.js` for the board adapter without a browser. Run `node tools/plans/poser/aulus/check-stride.js` for 328 rig samples across both builds with Playwright. The full bake also checks the 72-frame exchange, including the blade edge, wrist limits and shield clearance. The recorder compares health loss with reactions in each seat. An absorbed strike can damage armor while the fighter stays behind the shield.
 
-This study covers one fitted axe and gladius pairing. For another kit, fit its sockets and guard, provide matching attack and defense tracks, and verify contact in both directions before exporting. The two-fighter review loads about 14.8 MB of compressed strips up front. Measure memory on physical phones and load only the active fighters before considering roster use.
+This study covers one fitted axe and gladius pairing. For another kit, fit its sockets and guard, provide matching attack and defense tracks, and verify contact in both directions before exporting. The prior two-fighter review loaded 14.85 MB of compressed strips up front. Enhanced now starts with 215 KB of fighter data. Physical phone testing and a lineup with more unique kits remain open.
 
 ## Aulus on the move · A7-stride
 
@@ -29,9 +35,9 @@ Select **Aulus first** after the duel or use [the Aulus opening](http://127.0.0.
 
 ## Playable duel · A7-match
 
-Use this branch for a disposable local, two-player Roma duel. The review injects [two Studio characters and one event](match-play.js) into a **copy** of the minified game. The center lane has four fewer pillars. Seed 793, a coin choice and a raised shield when offered give a repeatable opening. Native movement costs, targeting, rolls, hit locations, shield uses and armor determine the results. Nothing registers in a player's Studio library. This page keeps browser storage in memory, disables IndexedDB and cross-tab claims, and discards the match on reload. It uses the stock side panels.
+Use this branch for a disposable local Roma match. The review injects [Studio characters and one event](match-play.js) into a **copy** of the minified game. The center lane has four fewer pillars. Seed 793, a coin choice and a raised shield when offered give a repeatable opening. Native movement costs, targeting, rolls, hit locations, shield uses and armor determine the results. Nothing registers in a player's Studio library. This page keeps browser storage in memory, disables IndexedDB and cross-tab claims, and discards the match on reload. It uses the stock side panels.
 
-Build from the repository root with Playwright Chromium, Node, an OpenMP C++17 compiler and libwebp. Use a fresh output directory when changing the rig. On Linux with only the versioned runtime, substitute `-l:libwebp.so.7` for `-lwebp`.
+Build from the repository root with Playwright Chromium, Node, Python 3 with Pillow 9.1 or newer and WebP support, an OpenMP C++17 compiler and libwebp. Use a fresh output directory when changing the rig. On Linux with only the versioned runtime, substitute `-l:libwebp.so.7` for `-lwebp`.
 
 ```sh
 BUILD_REQUIRE_MIN=1 sh build.sh
@@ -44,8 +50,8 @@ python3 -m http.server --bind 127.0.0.1 --directory "$study/out/match/site" 8041
 ```
 
 - [Cassius first](http://127.0.0.1:8041/) is the default. In the unmodified Slow setting he walks three tiles from (7,3) to (7,6). [Aulus first](http://127.0.0.1:8041/?lead=aulus) starts at (7,2) because his paired greaves permit a fourth tile. Each fighter attacks twice. The opening chooses to raise a shield on contact and hands control to the starter on turn five. The review disables automatic see-through. Inspect the log with `AULUS_MATCH.status().log`.
-- **Take over** hands off during the opening. [Play from turn one](http://127.0.0.1:8041/?play) skips the demonstration. Both seats are human. **Replay** preserves the opener. The other fighter’s button swaps the seats. Each replay reloads the page and discards changes.
-- The optional `?film` route waits for `AULUS_READY` before the recorder calls `AULUS_BEGIN()`. With the server running, `node tools/plans/poser/aulus/film-match.js` records the silent opening at 1440 × 900 and 30 fps in `out/match/take/Duel.mp4` with its trace in `take.json`. For the reverse order, pass a fresh output directory and the quoted URL `'http://127.0.0.1:8041/?film&lead=aulus'`. Requires FFmpeg with libx264.
+- **Take over** hands off during the opening. [Play from turn one](http://127.0.0.1:8041/?play) skips the demonstration. All seats are human. **Replay** preserves the opener. The other fighter’s button swaps the seats. Each replay reloads the page and discards changes.
+- For the two-player recording, the optional `?film` route waits for `AULUS_READY` before the recorder calls `AULUS_BEGIN()`. With the server running, `node tools/plans/poser/aulus/film-match.js` records the silent opening at 1440 × 900 and 30 fps in `out/match/take/Duel.mp4` with its trace in `take.json`. For the reverse order, pass a fresh output directory and the quoted URL `'http://127.0.0.1:8041/?film&lead=aulus'`. Requires FFmpeg with libx264.
 - [The baker](bake-match.js) exports posed triangles over loopback for the eight-view renderer. The [board adapter](match-render.js) follows the native glide, actor sorting, camera and facing. Both fighters use 15 attack and block samples and hold the same contact beat. Recovery depends on the fighter and the result.
 - The gladius has a matching 60° fist and mount. A raised point, bent elbow and shoulder-led diagonal cut replace the old extended guard. The closest sampled cutting edge on Sol is now 506 mm from the fist, within 0.5 mm of the surface. These measurements use the sparring poses at the designed distance. Board pieces use separate depth-sorted sprites. Off-axis attacks, misses, different ranges and individual body locations do not have bespoke contact solutions. Review the silhouette during play before considering broader adoption.
 
