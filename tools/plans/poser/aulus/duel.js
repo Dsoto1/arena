@@ -4,14 +4,14 @@ const DUEL={length:72, fps:30, strike:20, swordStart:36, guard:52, scale:.8*32.5
 const guard=[0,-94,0,7,-12, -370,1260,330,  0,1,-.35];
 const high=[0,-77,-42,-9,-27, -318,1860,-126,  .08,.03,-1];
 const chop=[0,-184,111,26,19, -169,1110,828,  0,1,.42];
-const wait=[0,-107,0,10,-11, -358,1150,238,  0,1,.08];
+const wait=[0,-107,0,10,-11, -353,1135,284,  .035,1,.09];
 const catchAxe=[0,-128,65,10,-24, -390,1044,171,  0,1,-.14];
 // The blue fighter draws the right shoulder back, brings the edge through a
 // diagonal arc, drives into Sol for a second beat and recovers behind the rim.
 const cover=[18,-112,65,16,-24,-376,1030,202, -.14,1,.11];
-const slash=[-8,-172,92,23,22,-196,1130,660, -.065,1,.07];
-const readySword=[-8,-99,-48,0,-39,-504,1400,50, -.76,.46,-.41];
-const backswing=[-15,-92,-76,-7,-47,-408,1610,-163, -.37,.03,-.93];
+const slash=[-8,-172,92,23,22,-170,1235,710, -.08,1,.34];
+const readySword=[-8,-99,-48,0,-39,-493,1330,135, -.28,1,.08];
+const backswing=[-15,-92,-76,-7,-47,-438,1540,-25, -.22,.49,-.84];
 // The shield shoulder yields first. The hips finish absorbing the blow
 // over the rear leg while the weapon starts its return. Aulus turns the
 // gladius aside. The heavier axe compresses the other guard for longer.
@@ -29,13 +29,13 @@ const deflect=[
   [69,guard],[72,guard]];
 const swing=[
   [38,wait],[43,readySword],[46,backswing],[47,backswing],
-  [49,[-16,-118,24,5,-16,-453,1575,300, -.38,.56,-.71]],
-  [51,[-12,-159,79,19,14,-301,1315,577, -.39,.90,-.27]],
-  [52,slash],[53,[-8,-184,99,25,25,-178,1109,684, -.04,1,.07]],
-  [54,[-4,-195,120,27,30,-154,1085,697, .03,1,.04]],
-  [56,[9,-197,126,24,31,-139,1131,556, .17,1,-.11]],
-  [59,[11,-172,86,15,17,-239,1097,407, .22,1,-.14]],
-  [64,[-5,-112,-13,8,-13,-379,1160,217, 0,1,.09]],
+  [49,[-16,-118,24,5,-16,-421,1604,359, -.22,.76,-.47]],
+  [51,[-12,-159,79,19,14,-259,1410,638, -.16,.96,.11]],
+  [52,slash],[53,[-8,-184,99,25,25,-157,1211,731, -.04,1,.36]],
+  [54,[-4,-195,120,27,30,-174,1176,688, -.16,1,.28]],
+  [56,[9,-197,126,24,31,-269,1118,565, -.33,1,.24]],
+  [59,[11,-172,86,15,17,-360,1058,368, -.12,1,.21]],
+  [64,[-5,-112,-13,8,-13,-386,1158,239, .02,1,.14]],
   [68,wait],[72,wait]];
 const duelTracks=[
   [[0,guard],[6,guard],
@@ -113,6 +113,11 @@ function setRoundGuard(api,spec,hold) {
   return facing.toArray();
 }
 
+const swordPole=[
+  [0,[.62,-1,-.18]],[38,[.62,-1,-.18]],[43,[1,-.66,-.15]],[47,[1,-.47,-.2]],
+  [50,[1,.1,.18]],[52,[1,.65,.24]],[53,[1,.64,.24]],[55,[1,.34,.2]],[59,[1,-.56,-.1]],[62,[.8,-.8,-.1]],[68,[.62,-1,-.18]],[72,[.62,-1,-.18]]
+];
+
 function duelPose(api,side,frame) {
   const [x,y,z,pitch,yaw,rx,ry,rz,tx,ty,tz]=duelSample(duelTracks[side],frame);
   const top=Math.max(0,Math.min(1,(ry-1300)/520));
@@ -130,6 +135,7 @@ function duelPose(api,side,frame) {
     j:{pe:[pitch*.27,yaw*.4,0],sp:[pitch*.4,yaw*.35,1+lean*.55],ch:[pitch*.33,yaw*.25,-1+lean*.45],
        ne:[-pitch*.25-track*.6,-yaw*.33,-lean*.3],he:[-pitch*.67-6-track*.4,-yaw*.6,-lean*.4]},
     h:{R:[rx,ry,rz]},hp:{R:[.62,-1+top*1.25,-.18+top*.9]}};
+  if(side)spec.hp.R=duelSample(swordPole,frame);
   const normal=setRoundGuard(api,spec,duelSample(shieldTracks[side],frame));
   api.setPose(api.specPose(spec));
   api.align('R',{tf:[tx,ty,tz]});

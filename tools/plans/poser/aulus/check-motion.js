@@ -59,6 +59,29 @@ module.exports=async function checkMotion(pg) {
       }
     }
 
+    let previousAxis, maxTurn=0, minClearance=Infinity;
+    function checkSword(t){
+      // In guard the point is high, tilted toward the opponent. An old
+      // mount almost parallel to the forearm fails even at rest.
+      const dir=axis(blade,0,1,0);
+      if(t===0){
+        const ahead=axis(b.api.turn,0,0,1);
+        requireAt(dir.y>.78&&dir.dot(ahead)>.18,t,'Gladius guard lost its point');
+      }
+      if(previousAxis)maxTurn=Math.max(maxTurn,previousAxis.angleTo(dir)*180/Math.PI);
+      previousAxis=dir;
+      requireAt(maxTurn<32,t,'Gladius flicked between poses');
+      // Check the entire mesh against its own round shield, in shield
+      // coordinates. Reserve space for its relief beyond the basic disc.
+      const xform=b.shield.matrixWorld.clone().invert().multiply(blade.matrixWorld);
+      const point=new T.Vector3(),vertices=blade.geometry.attributes.position;
+      for(let i=0;i<vertices.count;i++){
+        point.fromBufferAttribute(vertices,i).applyMatrix4(xform);
+        minClearance=Math.min(minClearance,Math.max(Math.hypot(point.x,point.y)-.34,Math.abs(point.z)-.015));
+      }
+      requireAt(minClearance>.03,t,'Gladius crossed its own shield');
+    }
+
     // The moving edge should lead through the swing in the plane normal
     // to the blade. Test the drawn frames even if a contact pose looks good.
     function checkSwing(t){
@@ -188,7 +211,7 @@ module.exports=async function checkMotion(pg) {
             requireAt(v(s[k]).distanceTo(v(first[i][k]))<.001,t,'Discontinuous loop on fighter '+i);
         });
         checkMount(T,a.api,'R',a.axe,80);
-        checkMount(T,b.api,'R',b.sword,15);
+        checkMount(T,b.api,'R',b.sword,SWORD_GRIP);
         const edge=checkAxe(T,a.api,a.axe,'R',false);
         minEdge=Math.min(minEdge,edge.alongArm);
         requireAt(minEdge>.96,t,'Blade misaligned with forearm');
@@ -197,6 +220,7 @@ module.exports=async function checkMotion(pg) {
           requireAt(edge.forward>.8,t,'Axe turned away at contact');
           contacts.axe=contact(t,cut,a.axe,b.shield,stats[1].normal[2],true);
         }
+        checkSword(t);
         checkSwing(t);
         const sample=swordEdge(t);
         if(t===guard){
@@ -208,7 +232,8 @@ module.exports=async function checkMotion(pg) {
       const response={axe:weigh(strike,0),sword:weigh(guard,1)};
       requireAt(response.axe.retreatMm>response.sword.retreatMm+25&&
         response.axe.delayMs>response.sword.delayMs,strike,'Axe and sword need distinct reactions');
-      return {frames:length,fps,stock,fitted,contacts,response,minEdgeAlongArm:+minEdge.toFixed(5)};
+      const sword={tilt:SWORD_GRIP,maxTurnDeg:+maxTurn.toFixed(2),ownDiscGapMm:mm(minClearance)};
+      return {frames:length,fps,stock,fitted,contacts,response,sword,minEdgeAlongArm:+minEdge.toFixed(5)};
     }finally{duel.pose(0)}
   });
 };

@@ -277,6 +277,14 @@ function stoneBase(T,{B,baseG},kit,laurel=false){
     g.fillRect(rand()*768,rand()*768,rand()*4,rand()*2);
   }
   g.globalAlpha=1;
+  // Save the unshaded stone for animated feet. The offline match
+  // renderer casts a new contact shadow from each pose.
+  if(laurel){
+    const floor=document.createElement('canvas');
+    floor.width=floor.height=256;
+    floor.getContext('2d').drawImage(c,0,0,256,256);
+    baseG.userData.stone=floor;
+  }
   for(const a of [bones.aL,bones.aR]){
     const p=a.getWorldPosition(new T.Vector3());
     g.save();g.translate(384+p.x*570,384+(p.z+.045)*570);
