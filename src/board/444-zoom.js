@@ -5,10 +5,13 @@ var Zoom444=(()=>{
   let on=true;
   try{on=localStorage.getItem('flavius_zoom444off')!=='1'}catch{}
   const stats={paints:0,queued:0,merged:0,skipped:0,flat:0,resets:0};
-  let pending=0,scene=null,until=0,stamp=null;
+  let pending=0,scene=null,until=0,stamp=null,motionFrame=-1;
   const api={on,stats,active,manual,release,frame,focus,surface,flat};
   function active(){
-    return api.on&&scene===S&&!!S&&!HEADLESS&&Z100.on&&!Z100.force&&performance.now()<until;
+    /* A slow paint can itself exceed the 160 ms hold. Keep its geometry
+       consistent through the last layer. Only the next draw may settle. */
+    return api.on&&scene===S&&!!S&&!HEADLESS&&Z100.on&&!Z100.force&&
+      ((Z100.d&&motionFrame===Z100.n)||performance.now()<until);
   }
   function interrupt(){
     if(Z101.raf){cancelAnimationFrame(Z101.raf);Z101.raf=0;Z101.iter=0}
@@ -48,10 +51,14 @@ var Zoom444=(()=>{
     if(pending){cancelAnimationFrame(pending);pending=0;stats.merged++}
     if(Z100.force){until=0;return}
     if(scene!==S){scene=S;stamp=z;until=0;return}
-    if(stamp===z)return;
+    if(stamp===z){
+      if(performance.now()<until)motionFrame=Z100.n;
+      return;
+    }
     stamp=z;
     if(!Z100.on||!S||S.over||S.ed94||HEADLESS)return;
     interrupt();
+    motionFrame=Z100.n;
     until=performance.now()+Z100.hold;
     z100Settle();
   }
