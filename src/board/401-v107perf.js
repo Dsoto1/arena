@@ -71,6 +71,7 @@ if(!P107.off&&typeof l106DrawStatic==='function'){const base=l106DrawStatic;l106
   try{const t=ctx.getTransform();if(t.b||t.c||Math.abs(t.a-t.d)>1e-9)return base.apply(this,arguments);const ds=t.a;
     const c0=center(0,0),X=c0.x+Ly.rx*TW,Y=c0.y+Ly.ry*TW,W=Ly.rw*TW;
     if(Math.abs((Ly.ds||0)-ds)>1e-6||Math.abs(W*ds-Ly.c.width)>1.5){P107.st.staticScaled++;
+      if(WK445?.moving()&&Ly.ds===ds&&ds>0)return WK445.shadows(Ly,hp,t,X,Y);
       /* built for another size inside 399's 3% step (it was made while the zoom eased): once the zoom holds, have it rebuilt at this size */
       if(!(typeof zoom103Moving==='function'&&zoom103Moving())&&L106.layer===Ly){L106.layer=null;P107.st.rebuild++;try{requestAnimationFrame(()=>{try{if(S&&!HEADLESS)draw()}catch(e){}})}catch(e){}}
       return base.apply(this,arguments)}   /* this frame: 399's scaled draw */
