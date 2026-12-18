@@ -2,6 +2,29 @@
 
 A7-model is a visual test for the [poser roadmap](../NOTES.md). It uses the existing Arena Studio model and printed Soldier. No script here loads in the shipping game. The shared queue on `wip/astra-oversight` tracks the study separately from the Studio proposal and the save candidate.
 
+## Arena sparring · A7-motion
+
+Use the Studio rig and the fitted Vesper and Sol from A7-grip. This is a staged exchange for visual review. It does not load new art into games, change a combat rule, or rebake the roster.
+
+From the repository root, with Chromium and Playwright installed, run the build and render. The optional final encoder step needs ffmpeg with libx264.
+
+```sh
+BUILD_REQUIRE_MIN=1 sh build.sh
+study=tools/plans/poser/aulus
+node "$study/bake-motion.js" "$study/out/combat"
+node "$study/film.js" "$study/out/combat"
+python3 -m http.server --bind 127.0.0.1 --directory "$study/out/combat" 8040
+```
+
+Open [the local player](http://127.0.0.1:8040/). Choose **Vesper · Strike** or **Sol · Block** to stop on the impact and see that arm in front. Switch sides to inspect the same moment from behind. The player supports the arrow keys, slow motion and scrubbing. Append `#strike`, `#block` or `#board` for a direct view. Pass `--check` to the bake command to run just the numerical checks. Use a separate output directory for `--draft` (512 px). Only use `--resume` to finish an interrupted bake with identical inputs. Clear the output or choose a new directory after changing any geometry, poses or resolution.
+
+- **Fitted** runs the [two independent pose tracks](duel.js) at 30 fps. Both characters use the same rig and scale. The axe strikes the blue shield at frame 20 (0.67 s). The gladius meets Sol at frame 52 (1.73 s). The player places the sparks at the sampled weapon vertex. The two camera views share the same world coordinates, so a change of view preserves handedness.
+- **Game poses** applies the existing 120 ms slash, thrust and block keys from `AN100L.ROWS` to these models. The player synchronizes attack and block keys for comparison. This does not reproduce a live match clock, random row selection or damage calculation. At this seat spacing, the original slash stopped 286 mm short of the shield and the gladius stopped 222 mm short. The sweep is measured separately. The original sweep reached 70.7° of wrist flexion on this model. The original slash reached 55.1° of deviation.
+- [Stage capture](stage.js) creates a disposable seeded Democritus game, moves the two seats and nearby objects, and records two cell anchors in the board renderer. It then hides the two pieces for the background capture. Two 30° views of the sparring pair render together in one depth buffer per view. The player layers them onto the recorded board. **1×** and **2.4×** use the captured game zooms scaled to fit the screen. **Close** magnifies the scene for inspection.
+- [Numerical checks](check-motion.js) sample all 72 fitted poses before rendering. See `checks.json` for wrist angles, blade direction, ankle drift, arm clearance and impact distances. The test checks the sampled weapon vertex against a finite disc and casts a ray at the modeled surface. The axe had 2.4 mm of clearance at the sample. The gladius entered the raised detail by 0.4 mm. Both distances are below a pixel on the 960 px plate. This is a discrete visual tolerance. The check cannot rule out intersections at other vertices, between frames, or with clothing and armor. The cloak follows the chest without cloth physics.
+
+Use the player to review readability and timing. A playable version would need independent per-fighter sheets, action timing tied to match events, and validation at every facing. Rendering the high-detail pair live on each device is outside this study. Keep generated media out of Git.
+
 ## Weapon alignment · A7-grip
 
 Open **Grip** or append `#grip` to the viewer URL. Compare the right hand with the whole axe at the same angle. The 39° view looks nearly into the edge. The camera moves around the mounted weapon. Vesper has the same cutting direction as the stock axe. Sol keeps its handle and forearm strap on the left wrist, with the strap post extended to meet the padded disc.

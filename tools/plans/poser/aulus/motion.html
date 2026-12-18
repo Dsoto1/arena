@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071715">
+<title>Aulus · Arena sparring · Flavius Rule</title>
+<style>
+:root{color-scheme:dark;--gold:#e6bd7b;--ivory:#f7e8ce;--dim:#bfc2b5;--edge:#be9b623f;--fine:1px solid var(--edge)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ivory);background:radial-gradient(ellipse at 55% 22%,#173530,#071514 75%) fixed;font:14px/1.5 system-ui,sans-serif}
+main{width:min(94vw,1190px,154vh);margin:auto;padding:0 0 22px}
+header,nav,.controls,.tools,footer,.group,.watch,.brand,.choose{display:flex;align-items:center;gap:12px}
+header,nav,.controls,footer{justify-content:space-between}
+header{border-bottom:var(--fine);padding:14px 0 12px}
+.brand,.mark{color:var(--gold);font:600 12px/1.4 Georgia,serif;text-transform:uppercase;letter-spacing:.21em}
+.brand svg{width:35px}
+.mark{font-size:11px;letter-spacing:.18em}
+nav{padding:14px 0}
+h1{font:normal clamp(33px,3.5vw,47px)/1.15 Georgia,serif;letter-spacing:.025em;margin:0}
+h1 span{font:italic 52%/1 Georgia,serif;letter-spacing:0;color:#d4c6ac;margin-left:12px;white-space:nowrap}
+button,a{touch-action:manipulation}
+button{background:none;color:var(--dim);font:inherit;border:1px solid transparent;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:4px;white-space:nowrap;padding:8px 13px}
+button:hover{color:white;background:#fae5be12}
+button[aria-pressed=true]{background:#dbb16f1f;border-color:#be975b8a;color:#ffdb9a}
+:focus-visible{outline:2px solid #ffcf7b;outline-offset:2px}
+button svg{width:18px;height:18px;fill:currentColor}
+.group{border:var(--fine);border-radius:5px;gap:0;background:#091d1b88}
+.screen{overflow:hidden;position:relative;border:1px solid #b99860;border-radius:5px 5px 0 0;background:#182621}
+canvas{width:100%;height:clamp(365px,min(49vw,58vh),647px);display:block;cursor:pointer}
+#status{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#0b1d1af2;color:var(--ivory);padding:7px 16px;border-radius:4px;pointer-events:none;font-size:13px;white-space:nowrap}
+#status:empty{display:none}
+.watch{background:#05100fcc;border:var(--fine);padding:10px 14px;border-radius:0 0 5px 5px}
+.watch button{padding:5px 7px;min-width:36px}
+#play{background:var(--gold);color:#11201b;border-radius:50%;width:40px;flex:none}
+#play:hover{background:#ffdc9d}
+#play svg{width:21px;height:21px}
+.tools{gap:2px}
+#clock{font:13px/1.3 ui-monospace,monospace;color:#ead5ad;min-width:50px;text-align:center}
+.track{position:relative;flex:1;display:flex}
+input{margin:0;width:100%;accent-color:var(--gold);cursor:pointer;height:38px;min-width:30px}
+.track i{background:#edc17b;height:6px;width:2px;position:absolute;top:-1px;pointer-events:none}
+.controls{padding:16px 0}
+.choose{gap:6px}
+.choose button{border:var(--fine);color:#efd2a1}
+.choose button:hover{border-color:var(--gold)}
+footer{border-top:var(--fine);padding-top:12px;font-size:13px;color:var(--dim)}
+footer p{margin:0;max-width:78ch}
+a{color:var(--gold);text-underline-offset:4px;white-space:nowrap}
+a:hover{color:#fff}
+[hidden]{display:none!important}
+@media(max-width:930px){
+ .controls{flex-wrap:wrap;justify-content:center;gap:10px}
+ button{padding:8px 10px}
+ footer{flex-wrap:wrap}
+}
+@media(max-width:700px){
+ main{width:96%;padding-inline:4px}
+ .brand{font-size:10px;gap:6px}.brand svg{width:29px}
+ header{padding:10px 0}.mark{font-size:10px;letter-spacing:.1em}
+ h1{font-size:31px}h1 span{display:none}
+ nav{padding:10px 0}
+ body{font-size:13px}
+ .watch{padding:8px 7px;gap:6px;flex-wrap:wrap}
+ .watch .tools{gap:0}.tools button{padding:4px;min-width:29px}
+ .watch .group{gap:0}.watch .group button{min-width:30px;padding:5px;font-size:12px}
+ #clock{font-size:11px;min-width:39px}
+ .controls{padding:10px 0}
+ .controls>.choose{order:1;width:100%}.choose button{flex:1}
+ .controls button{padding:8px}
+ canvas{height:clamp(265px,92vw,48vh)}
+ .controls{gap:6px}
+}
+@media(max-width:410px){
+ .controls button{padding:6px}.controls{font-size:12px}
+ #clock{display:none}
+ .watch{gap:3px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ header,footer{display:none}nav{padding:4px 0}h1{font-size:24px}canvas{height:64vh}main{width:95%}
+ .controls,.watch{padding:4px}.watch button{min-height:34px}
+}
+</style>
+<main>
+<header>
+ <div class="brand">
+ <svg viewBox="-21 -21 42 42" fill="none" stroke="currentColor" aria-hidden="true"><defs><path id="rays" d="M-2-9 0-20 2-9 M-1.5-9 0-15 1.5-9"/></defs>
+ <circle r="9"/><circle r="6.5"/><g id="sun"></g></svg>
+ Flavius Rule</div>
+ <div class="mark">Studio &nbsp; / &nbsp; 03</div>
+</header>
+<nav><h1>Aulus <span>Arena sparring</span></h1>
+ <div class="group" aria-label="Choreography" role="group" id="poses">
+ <button value="fitted" aria-pressed="true">Fitted</button>
+ <button value="stock" aria-pressed="false">Game poses</button>
+ </div>
+</nav>
+<div class="screen">
+ <canvas aria-label="Aulus in red strikes with his right-hand axe, then catches a sword thrust on his left shield."></canvas>
+ <div id="status" role="status">Setting the board…</div>
+</div>
+<div class="watch">
+ <div class="tools">
+ <button id="play" title="Play or pause (Space)" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg></button>
+ <button id="back" title="Previous frame (←)" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="M4 4h2v16H4zm15 0v16L7 12Z"/></svg></button>
+ <button id="next" title="Next frame (→)" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="M18 4h2v16h-2zM5 4l12 8-12 8Z"/></svg></button>
+ </div>
+ <div class="track"><input id="seek" aria-label="Frame" type="range" min="0" value="0" max="71"><i></i><i></i></div>
+ <output id="clock" for="seek">0.00s</output>
+ <div class="group" id="speed" role="group" aria-label="Playback speed">
+ <button value="0.25">¼×</button><button value="0.5">½×</button><button value="1" aria-pressed="true">1×</button>
+ </div>
+</div>
+<div class="controls">
+ <div class="group" id="angle" role="group" aria-label="Camera">
+ <button value="axe">Axe side</button><button value="shield">Shield side</button>
+ </div>
+ <div class="choose">
+ <button id="strikeBtn" title="Pause at the axe strike">Vesper · Strike</button>
+ <button id="guard" title="Pause at the shield block">Sol · Block</button>
+ </div>
+ <div class="group" id="zoom" role="group" aria-label="Zoom">
+ <button value="close">Close</button><button value="arena">2.4×</button><button value="wide">1×</button>
+ </div>
+</div>
+<footer>
+ <p id="note"></p><div class="tools"><a hidden id="movie" href="Aulus.mp4" download>Download film</a></div>
+</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+$('#sun').innerHTML=Array.from({length:12},(_,i)=>'<use href="#rays" transform="rotate('+30*i+')"/>').join('');
+const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false}),statusLine=$('#status');
+const exportMode=new URLSearchParams(location.search).has('export');
+const options={poses:'fitted',angle:'axe',zoom:'close',speed:'1'};
+const boards={},plates=new Map();
+let meta,stage,frame=0,playing=false,busy=true,generation=0,previous=0,carry=0;
+let wantsPlay=!exportMode&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function read(url){
+  return fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.json()});
+}
+async function image(url){
+  const im=new Image();im.src=url;await im.decode();return im;
+}
+function error(e){
+  console.error(e);
+  statusLine.textContent='Couldn’t load the sparring study. Reload to try again.';
+}
+function labels(){
+  for(const [name,value] of Object.entries(options)){
+    for(const b of $('#'+name).children)b.setAttribute('aria-pressed',b.value===value);
+  }
+  $('#note').textContent=options.poses==='fitted'
+    ? 'Aulus wears red. This 30 fps study uses the Studio rig on a staged Arena board. Select a strike or block to pause at impact.'
+    : 'Original slash, thrust and block poses on the same two models. The timing lines up the attack and defense keys for comparison.';
+}
+function play(on){
+  wantsPlay=on;
+  playing=on&&!busy;
+  previous=0;carry=0;
+  $('#play path').setAttribute('d',playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3 21 12 6 21Z');
+  $('#play').setAttribute('aria-label',playing?'Pause':'Play');
+}
+function resize(){
+  if(exportMode){canvas.width=1280;canvas.height=720}
+  else{
+    const d=Math.min(devicePixelRatio,2);
+    canvas.width=Math.round(canvas.clientWidth*d);canvas.height=Math.round(canvas.clientHeight*d);
+  }
+  draw();
+}
+// The selected camera plate and its contact points share the same projection.
+// Short ballistic flecks leave the actual blade position on impact.
+function impact(now,beat,index,x,y,unit){
+  const dt=(now-beat)/meta.fps;
+  if(dt<0||dt>.2)return;
+  const dir=options.angle==='axe'?1:-1;
+  const [cx,cy,cz]=meta.points[index];
+  ctx.save();
+  ctx.translate(x+dir*cx*unit,y-((cy+3.2*1.85/32.5)*Math.sqrt(3)/2-dir*cz*.5)*unit);
+  ctx.scale(unit,unit);
+  ctx.globalCompositeOperation='lighter';
+  const flash=ctx.createRadialGradient(0,0,0,0,0,.15);
+  flash.addColorStop(0,'#fff3bd');flash.addColorStop(.24,'#ffaf50a8');flash.addColorStop(1,'#9f380000');
+  ctx.globalAlpha=Math.max(0,.9-dt*12);ctx.fillStyle=flash;ctx.fillRect(-.16,-.16,.32,.32);
+  ctx.lineCap='round';
+  for(let k=0;k<14;k++){
+    const a=k*2.4+index, v=.6+(k%5)*.34, t=dt+.012;
+    const sx=Math.cos(a)*v,sy=Math.sin(a)*v-1.2;
+    ctx.globalAlpha=Math.max(0,1-t*(4.6+k%4));
+    ctx.strokeStyle=k%3?'#ffb847':'#fff4ba';
+    ctx.lineWidth=.004+(k%3)*.002;
+    ctx.beginPath();ctx.moveTo(sx*t,sy*t+4.9*t*t);
+    const u=t-.018;ctx.lineTo(sx*u,sy*u+4.9*u*u);ctx.stroke();
+  }
+  ctx.restore();
+}
+function draw(){
+  if(!meta)return;
+  const key=meta[options.poses][frame],sprite=plates.get(key);
+  const {width:w,height:h}=canvas,close=options.zoom==='close';
+  const b=options.zoom==='wide'?'wide':'arena',plate=stage[b];
+  if(!sprite||!boards[b])return;
+  const factor=exportMode?1:canvas.width/canvas.clientWidth;
+  // Keep the 1× and 2.4× boards at the same display scale. On narrow
+  // screens, leave room on both sides and headroom for the backswing.
+  const fit=Math.max(Math.min(factor,w/740,h/600),w/stage.arena.w,h/stage.arena.h);
+  const z=close?Math.max(Math.min(w*.475,h*.59)/plate.tw,w/plate.w,h/plate.h):fit;
+  const tw=z*plate.tw,unit=tw*meta.scale;
+  const x=w*.5,mid=(plate.left[0]+plate.right[0])/2;
+  const y=close?Math.min(h*.76,h*.52+tw*.42):h*(b==='wide'?.60:.68);
+  const top=Math.max(h-plate.h*z,Math.min(0,y-plate.left[1]*z));
+  const base=top+plate.left[1]*z;
+  ctx.imageSmoothingQuality=exportMode?'high':'medium';
+  ctx.drawImage(boards[b],x-mid*z,top,plate.w*z,plate.h*z);
+  for(const shift of [-.5,.5]){
+    ctx.save();ctx.translate(x+shift*tw,base+.012*tw);ctx.scale(tw,tw*.5);
+    const shadow=ctx.createRadialGradient(0,0,.29,0,0,.49);
+    shadow.addColorStop(0,'#37190499');shadow.addColorStop(.6,'#37190454');shadow.addColorStop(1,'#37190400');
+    ctx.fillStyle=shadow;ctx.fillRect(-.5,-.5,1,1);ctx.restore();
+  }
+  const scale=unit*4/meta.w;
+  ctx.drawImage(sprite,x-meta.anchor[0]*scale,base-meta.anchor[1]*scale,meta.w*scale,meta.h*scale);
+  if(options.poses==='fitted'){
+    impact(frame,meta.strike,0,x,base,unit);
+    impact(frame,meta.guard,1,x,base,unit);
+  }
+  const shade=ctx.createRadialGradient(w*.5,h*.48,h*.25,w*.5,h*.48,Math.hypot(w,h)*.52);
+  shade.addColorStop(0,'#1d120800');shade.addColorStop(.7,'#22150416');shade.addColorStop(1,'#150e0466');
+  ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+  $('#clock').value=(frame/meta.fps).toFixed(2)+'s';
+  $('#seek').value=frame;
+}
+// Soften the outer limits of the cast shadows, clear of both bases.
+function plateWithFade(im){
+  const c=document.createElement('canvas');
+  // Keep the full-size plates for large displays and film capture.
+  const scale=exportMode?1:Math.min(1,Math.max(.6,canvas.width/im.width));
+  c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);
+  const g=c.getContext('2d');
+  g.drawImage(im,0,0,c.width,c.height);
+  const alpha=g.createLinearGradient(0,0,c.width,0);
+  alpha.addColorStop(0,'transparent');alpha.addColorStop(.085,'black');
+  alpha.addColorStop(.915,'black');alpha.addColorStop(1,'transparent');
+  g.globalCompositeOperation='destination-in';g.fillStyle=alpha;g.fillRect(0,0,c.width,c.height);
+  return c;
+}
+async function load(){
+  const id=++generation, {angle,poses}=options;
+  busy=true;play(wantsPlay);labels();
+  for(const plate of plates.values())plate.width=plate.height=0;
+  plates.clear();
+  const sequence=meta[poses],keys=[...new Set([sequence[frame],...sequence])];
+  statusLine.textContent='Preparing '+(angle==='axe'?'Vesper':'Sol')+'…';
+  let done=0;
+  async function renderKey(key){
+    const im=await image('frames/'+angle+'-'+key+'.webp');
+    if(generation!==id)return;
+    plates.set(key,plateWithFade(im));
+    if(key===sequence[frame])draw();
+    statusLine.textContent='Preparing motion · '+Math.round(100*++done/keys.length)+'%';
+  }
+  await renderKey(keys[0]);
+  let next=1;
+  await Promise.all(Array.from({length:5},async()=>{
+    while(next<keys.length&&generation===id)await renderKey(keys[next++]);
+  }));
+  if(generation!==id)return;
+  statusLine.textContent='';busy=false;draw();play(wantsPlay);
+}
+function move(t){
+  frame=(+t+meta.length)%meta.length;
+  draw();
+}
+function seek(t){play(false);move(t)}
+function jump(beat){
+  const angle=beat==='guard'?'shield':'axe';
+  play(false);frame=meta[beat];
+  if(options.angle!==angle){options.angle=angle;load().catch(error)}
+  else draw();
+}
+function tick(time){
+  if(playing&&!document.hidden){
+    if(previous)carry+=Math.min(100,time-previous)*meta.fps*+options.speed/1000;
+    previous=time;
+    if(carry>=1){
+      const n=Math.floor(carry);carry-=n;move(frame+n);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+async function init(){
+  [meta,stage,boards.arena,boards.wide]=await Promise.all([read('motion.json'),read('stage.json'),image('arena.webp'),image('wide.webp')]);
+  if(location.hash==='#board')options.zoom='wide';
+  if(location.hash==='#strike'||location.hash==='#block'){
+    const guard=location.hash==='#block';
+    wantsPlay=false;frame=guard?meta.guard:meta.strike;options.angle=guard?'shield':'axe';
+  }
+  $('#seek').max=meta.length-1;
+  document.querySelectorAll('.track i').forEach((el,i)=>{
+    const t=(i?meta.guard:meta.strike)/(meta.length-1);
+    el.style.left='calc('+(100*t)+'% + '+(8-t*16)+'px)';
+  });
+  $('#play').onclick=canvas.onclick=()=>play(!wantsPlay);
+  $('#next').onclick=()=>seek(frame+1);
+  $('#back').onclick=()=>seek(frame-1);
+  $('#strikeBtn').onclick=()=>jump('strike');
+  $('#guard').onclick=()=>jump('guard');
+  $('#seek').oninput=e=>seek(e.target.value);
+  for(const name of Object.keys(options)){
+    for(const b of $('#'+name).children)b.onclick=()=>{
+      if(options[name]===b.value)return;
+      options[name]=b.value;labels();
+      if(name==='angle'||name==='poses')load().catch(error);
+      else draw();
+    };
+  }
+  addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')seek(frame+(e.key==='ArrowLeft'?-1:1));
+    else if(e.code==='Space'&&e.target.tagName!=='BUTTON')play(!wantsPlay);
+    else return;
+    e.preventDefault();
+  });
+  addEventListener('resize',resize);
+  document.addEventListener('visibilitychange',()=>{previous=0});
+  resize();
+  await load();
+  if(exportMode){
+    window.captureFrame=async(t,angle,zoom)=>{
+      frame=t;options.zoom=zoom;
+      if(options.angle!==angle){options.angle=angle;await load()}
+      draw();return canvas.toDataURL('image/jpeg',.98);
+    };
+  }else{
+    requestAnimationFrame(tick);
+    if(meta.movie)$('#movie').hidden=false;
+  }
+}
+init().catch(error);
+</script>
+</html>

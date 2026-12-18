@@ -168,4 +168,5 @@ async function main() {
     if(!quick) require('./pack')(output,human);
   } finally {await browser.close();}
 }
-main().catch(e=>{ console.error(e); process.exitCode=1; });
+if(require.main===module) main().catch(e=>{ console.error(e); process.exitCode=1; });
+module.exports={open};
