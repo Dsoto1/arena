@@ -39,8 +39,13 @@ if(AMPH111.on&&typeof ar91Under==='function'){
     return {stone:ar91Mat().cap,bench:(typeof THEME!=='undefined'&&(THEME.standB||THEME.standA))||'#82302a',cloth:(P&&P.ui&&P.ui.blood)||AR91RED}}
   function amphTint(im,col,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
     g.drawImage(im,0,0,W,H);g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-in';g.drawImage(im,0,0,W,H);return c}
-  function amphComp(){const M=AMPH111.meta,t=amphTints(),dpr=window.devicePixelRatio||1,k=TW*dpr<80?0.5:1;const key=[t.stone,t.bench,t.cloth,k].join('|');
-    if(AMPH111.comp&&AMPH111.key===key)return AMPH111.comp;const t0=performance.now();
+  function amphComp(strip=false){const M=AMPH111.meta,t=amphTints(),dpr=window.devicePixelRatio||1,k=TW*dpr<80?0.5:1;const key=[t.stone,t.bench,t.cloth,k].join('|');
+    if(AMPH111.comp&&AMPH111.key===key)return AMPH111.comp;
+    /* 444 · Only the uncovered strips can borrow another resolution while
+       crossing 80 px. Actual under/deco bakes always get the correct source. */
+    if(strip&&AMPH111.comp&&typeof zoom444Active==='function'&&zoom444Active()&&
+       AMPH111.key===[t.stone,t.bench,t.cloth,AMPH111.comp.width/M.w].join('|'))return AMPH111.comp;
+    const t0=performance.now();
     const W=Math.round(M.w*k),H=Math.round(M.h*k),I=AMPH111.img;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
     g.globalCompositeOperation='lighter';g.drawImage(amphTint(I.stone,t.stone,W,H),0,0);g.drawImage(amphTint(I.bench,t.bench,W,H),0,0);g.drawImage(amphTint(I.cloth,t.cloth,W,H),0,0);
     g.drawImage(I.fixed,0,0,W,H);g.drawImage(I.fire,0,0,W,H);
@@ -61,7 +66,7 @@ if(AMPH111.on&&typeof ar91Under==='function'){
   /* v1.11c amphExt: beyond the frame's side edge (xe), the bake's outer column — enc's edge band made it one colour per row, so it
      stretches with no streaks — easing over 4 TW into that column's own mean colour (a calm haze, no sky beside the towers), then that
      on to the layer's edge. Cached per composite (2 strips 48 px wide); tw = one tile in the target's pixels. */
-  function amphExtC(){if(AMPH111.ec&&AMPH111.ek===AMPH111.key)return AMPH111.ec;const c=amphComp(),H=c.height,out=[];
+  function amphExtC(){if(AMPH111.ec&&AMPH111.ek===AMPH111.key)return AMPH111.ec;const c=amphComp(true),H=c.height,out=[];
     for(const side of [0,1]){const E=document.createElement('canvas');E.width=48;E.height=H;const g=E.getContext('2d'),sx=side?c.width-1:0;g.drawImage(c,sx,0,1,H,0,0,48,H);
       let col='42,33,25';try{const t=document.createElement('canvas');t.width=t.height=1;const tg=t.getContext('2d');tg.drawImage(c,sx,Math.round(H*0.25),1,Math.round(H*0.75),0,0,1,1);const d=tg.getImageData(0,0,1,1).data;if(d[3]>8)col=d[0]+','+d[1]+','+d[2]}catch(e){}
       const gr=g.createLinearGradient(side?0:48,0,side?48:0,0);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(1,`rgba(${col},.8)`);g.globalCompositeOperation='source-atop';g.fillStyle=gr;g.fillRect(0,0,48,H);out.push(E)}
@@ -74,7 +79,7 @@ if(AMPH111.on&&typeof ar91Under==='function'){
   /* PASS 7 FRONT: the stair's two pillars + their braziers + banners stand IN FRONT of the game's stands corner (his picture), but the
      bake is painted under the game. So their pixels (the composite cut to the 'front' coverage mask, a 382×302 box) are painted once
      more at the end of 192's cached 'deco' layer (after the benches, before the spectators): 0 cost per frame. */
-  function amphFront(){const M=AMPH111.meta,c=amphComp(),k=c.width/M.w,[x,y,w,h]=M.front;const key=AMPH111.key;if(AMPH111.fc&&AMPH111.fk===key)return AMPH111.fc;
+  function amphFront(strip=false){const M=AMPH111.meta,c=amphComp(strip),k=c.width/M.w,[x,y,w,h]=M.front;const key=AMPH111.key;if(AMPH111.fc&&AMPH111.fk===key)return AMPH111.fc;
     const W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k)),f=document.createElement('canvas');f.width=W;f.height=H;const g=f.getContext('2d');
     g.drawImage(c,x*k,y*k,w*k,h*k,0,0,W,H);g.globalCompositeOperation='destination-in';g.drawImage(AMPH111.img.front,0,0,W,H);AMPH111.fc=f;AMPH111.fk=key;return f}
   if(typeof ar91DecoPaint==='function'){const base=ar91DecoPaint;ar91DecoPaint=function(g){const r=base.apply(this,arguments);
@@ -101,7 +106,7 @@ if(AMPH111.on&&typeof ar91Under==='function'){
   {const base=ar91Blit;ar91Blit=function(L,op){
     try{if(!op&&L&&L.cv&&typeof AR91!=='undefined'&&!AR91.noStatic&&(L===AR91.L.under||L===AR91.L.deco)&&!skip()&&ready()){const nm=L===AR91.L.under?'under':'deco';
       if(!(typeof LAYERS93!=='undefined'&&LAYERS93.on&&LAYERS93.dbg.has(nm))){const M=AMPH111.meta;
-        if(nm==='under')amphOutside(L,amphComp(),0,0,M.w,M.h,1);else{const [x,y,w,h]=M.front;amphOutside(L,amphFront(),x,y,w,h)}}}}catch(e){console.error(e)}
+        if(nm==='under')amphOutside(L,amphComp(true),0,0,M.w,M.h,1);else{const [x,y,w,h]=M.front;amphOutside(L,amphFront(true),x,y,w,h)}}}}catch(e){console.error(e)}
     return base.apply(this,arguments)}}
   /* the glow is mostly black: find the lit cells once (a 1/8 thumbnail, 16×10 grid) and add only those each night frame */
   function amphCells(){if(AMPH111.cells)return AMPH111.cells;const M=AMPH111.meta,im=AMPH111.img.glow;let out=null;
@@ -118,7 +123,11 @@ if(AMPH111.on&&typeof ar91Under==='function'){
       /* v1.11a: the lit cells come from a copy pre-scaled to this TW × device pixels, so each night frame is a 1:1 copy (scaling the
          2576-px bake every frame cost ~16 ms on a CPU raster, tv91r) */
       for(const c of amphCells())if(c.w>0&&c.h>0)ctx.drawImage(G.c,c.x*G.k,c.y*G.k,c.w*G.k,c.h*G.k,x0+c.x*s,y0+c.y*s,c.w*s,c.h*s);ctx.restore()}}catch(e){console.error(e)}return r}}
-  function amphGlowAt(s){const M=AMPH111.meta,t=ctx.getTransform?ctx.getTransform():{a:1},k=s*(Math.abs(t.a)||1),key=k.toFixed(4)+'|'+AMPH111.key;
-    if(AMPH111.gc&&AMPH111.gk===key)return AMPH111.gc;const c=document.createElement('canvas');c.width=Math.max(1,Math.round(M.w*k));c.height=Math.max(1,Math.round(M.h*k));
-    c.getContext('2d').drawImage(AMPH111.img.glow,0,0,c.width,c.height);AMPH111.gc={c,k:c.width/M.w};AMPH111.gk=key;return AMPH111.gc}
+  function amphGlowAt(s){const M=AMPH111.meta,t=ctx.getTransform?ctx.getTransform():{a:1},ds=Math.abs(t.a)||1,k=s*ds,key=k.toFixed(4)+'|'+AMPH111.key;
+    /* 444 · The lit cells use G.k for their source and the live scale for
+       their destination. Keep the original key so the settle draw refreshes. */
+    const old=AMPH111.gc;
+    if(old&&(AMPH111.gk===key||(old.arena===AMPH111.key&&old.ds===ds&&typeof zoom444Active==='function'&&zoom444Active())))return old;
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(M.w*k));c.height=Math.max(1,Math.round(M.h*k));
+    c.getContext('2d').drawImage(AMPH111.img.glow,0,0,c.width,c.height);AMPH111.gc={c,k:c.width/M.w,arena:AMPH111.key,ds};AMPH111.gk=key;return AMPH111.gc}
 }

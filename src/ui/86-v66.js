@@ -43,8 +43,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#btnZoom')){CAM.z=nul
 /* pinch on the sand */
 {let pin=null;const d2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   document.addEventListener('touchstart',e=>{if(e.touches.length===2&&e.target===cv){pin={d:d2(e.touches),z:CAM.z||(typeof duelCam==='function'?duelCam():1)};e.preventDefault()}},{passive:false});
-  document.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();CAM.z=Math.max(1,Math.min(CAM_MAX,pin.z*d2(e.touches)/pin.d));if(S)S.zoomIn=CAM.z>1.02;try{draw()}catch(err){}}},{passive:false});
-  document.addEventListener('touchend',e=>{if(pin&&e.touches.length<2){pin=null;if(CAM.z&&CAM.z<1.03)CAM.z=null;try{duelUI()}catch(err){}}})}
+  document.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();if(Zoom444?.on){if(pin.d>0&&!duelZoneOn())Zoom444.manual(pin.z*d2(e.touches)/pin.d);return}CAM.z=Math.max(1,Math.min(CAM_MAX,pin.z*d2(e.touches)/pin.d));if(S)S.zoomIn=CAM.z>1.02;try{draw()}catch(err){}}},{passive:false});
+  document.addEventListener('touchcancel',()=>{pin=null});
+  document.addEventListener('touchend',e=>{if(pin&&e.touches.length<2){pin=null;if(CAM.z&&CAM.z<1.03){if(Zoom444?.on)Zoom444.manual(1,true);else CAM.z=null}try{duelUI()}catch(err){}}})}
 /* the drawers and the dock */
 {const st=document.createElement('style');st.textContent=`
 body.phoneL{overflow:hidden}
@@ -68,7 +69,7 @@ function plBuild(){if(document.getElementById('plDock'))return;const d=document.
   d.innerHTML=`<button type="button" data-pl="nav" title="${_T`Top bar: speed, rules, menu`}">☰</button><button type="button" data-pl="act" title="${_T`Your actions`}">⚔</button><button type="button" data-pl="side" title="${_T`Fighter board and gladiators`}">🛡</button><button type="button" data-pl="log" title="${_T`Arena log`}">📜</button><button type="button" data-pl="zoom" title="${_T`Zoom (or pinch the sand)`}">🔍</button>`;
   document.body.appendChild(d);const r=document.createElement('div');r.id='plRot';r.innerHTML=`${_T`<span>↻ Turn your phone sideways for the full arena</span>`}<button class="btn tksm" type="button" data-pl="rotx">✕</button>`;document.body.appendChild(r)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;e.preventDefault();const k=b.dataset.pl,B=document.body;
-  if(k==='zoom'){if(S){S.zoomIn=!(S.zoomIn||CAM.z>1.02);CAM.z=null;try{draw();duelUI()}catch(err){}}return}
+  if(k==='zoom'){if(S){const next=!(S.zoomIn||CAM.z>1.02);if(Zoom444?.on)Zoom444.release();S.zoomIn=next;CAM.z=null;try{draw();duelUI()}catch(err){}}return}
   if(k==='rotx'){B.classList.add('pl-rotx');return}
   const was=B.classList.contains('pl-'+k);for(const x of ['nav','side','log'])B.classList.remove('pl-'+x);if(k==='act'){B.classList.toggle('pl-act',!was);PL.actUser=!was}else B.classList.toggle('pl-'+k,!was);plSync()});
 /* tapping the sand closes the side drawers */

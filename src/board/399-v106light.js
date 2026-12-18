@@ -126,8 +126,8 @@ function l106ContactAt(g,x,y,rx,ry,L){const c=l106Contact(),sft=l106Soft(),{kx,k
 const l106PilMoving=pl=>{try{return typeof PUSH100!=='undefined'&&(PUSH100.live.has(pl)||PUSH100.wob.has(pl))}catch(e){return false}};
 const l106PilOK=pl=>pl&&!pl.f76&&!pl.w76&&!pl.bst100g;
 const l106HasPots=pl=>!!(pl.pots&&pl.pots.length);
-function l106Key(md,night,ds){const c0=center(0,0),c1=center(0,1),c2=center(1,0),o=v=>Math.round(v/TW*20);
-  let k=md+'|'+(night?1:0)+'|'+l106Q(TW*ds)+'|'+o(c1.x-c0.x)+','+o(c1.y-c0.y)+','+o(c2.x-c0.x)+','+o(c2.y-c0.y)+'|';
+function l106Key(md,night,ds,bakeTW=TW){const c0=center(0,0),c1=center(0,1),c2=center(1,0),o=v=>Math.round(v/TW*20);
+  let k=md+'|'+(night?1:0)+'|'+l106Q(bakeTW*ds)+'|'+o(c1.x-c0.x)+','+o(c1.y-c0.y)+','+o(c2.x-c0.x)+','+o(c2.y-c0.y)+'|';
   for(const pl of S.pillars)k+=l106PilOK(pl)?pl.r+':'+pl.c+(l106HasPots(pl)?'j':'')+(l106PilMoving(pl)?'m':'')+';':'-;';
   k+='|'+(S.chest&&S.chest.held==null?S.chest.r+':'+S.chest.c:'');for(const rb of S.rubble||[])k+='|'+rb.r+':'+rb.c+':'+rb.dr+':'+rb.dc;return k}
 /* the items of the layer in CSS board px: casts (full) and contacts */
@@ -228,7 +228,19 @@ function l106Pass(){const md=l106Mode();if(md==='off')return;const t0=performanc
     for(const n of S.npcs)if(n.alive&&!n.out)pieces.push([n,true])}
   const hp=l106HLPath();
   /* 1 · the static layer */
-  const key=l106Key(md,night,ds);let Ly=L106.layer;if(!Ly||Ly.key!==key){Ly=l106Build(md,night,key,ds);last.built=true}
+  /* 444 · While zooming, reproject the existing static shadows in tile units.
+     Compare every scene field at the bake's resolution. A changed pillar,
+     light mode or rotation still repaints now. At rest restore exact size,
+     even if the last zoom step stayed within the same 3% bucket. */
+  let Ly=L106.layer;
+  const moving=Ly&&Ly.c&&typeof zoom444Active==='function'&&zoom444Active();
+  const invalid=moving&&(Ly.ds!==ds||Ly.sid!==sid91());
+  const scale=moving&&!invalid&&Ly.tw!==TW;
+  const key=l106Key(md,night,ds,scale?Ly.tw:TW);
+  if(!Ly||invalid||Ly.key!==key||(!scale&&Ly.scaled444&&Ly.tw!==TW)){
+    Ly=l106Build(md,night,scale?l106Key(md,night,ds):key,ds);
+    Ly.tw=TW;Ly.sid=sid91();last.built=true;
+  }else if(scale||Ly.scaled444)Ly.scaled444=!!scale;
   if(Ly.c){l106DrawStatic(Ly,hp);last.static=true}
   l106MovingPillars(md,L,ds);const t1=performance.now();
   /* 2 · figures + beasts */

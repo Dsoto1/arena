@@ -43,7 +43,7 @@ function sh103Blit(c,dx,dy,dw,dh,ax,ay){if(V103C.off||!c||!c.width)return false;
   const r=nw/dw,x0=ax-(ax-dx)*r,y0=ay-(ay-dy)*(nh/dh);const X=(Math.round(sx*x0+t.e)-t.e)/sx,Y=(Math.round(sy*y0+t.f)-t.f)/sy;
   ctx.drawImage(c,X,Y,nw,nh);V103C.st.blit++;return true}catch(e){return false}}
 /* the zoom is easing when TW changed within the last two draws */
-function zoom103Moving(){const F=V103C.frame;return F.n-F.twAt<=2}
+function zoom103Moving(){const F=V103C.frame;return F.n-F.twAt<=2||zoom444Active()}
 {const base=draw;draw=function(){const F=V103C.frame;F.n++;try{if(Math.abs((typeof TW!=='undefined'?TW:0)-F.tw)>1e-6){F.tw=TW;F.twAt=F.n}}catch(e){}return base.apply(this,arguments)}}
 /* sh103Sharpen — a light unsharp mask (3×3) on RGB and alpha, in place; false when the pixels cannot be read */
 function sh103Sharpen(c){try{const g=c.getContext('2d');const W=c.width,H=c.height;if(W<3||H<3)return true;const id=g.getImageData(0,0,W,H),d=id.data,o=new Uint8ClampedArray(d);const a=V103C.sharpAmt;

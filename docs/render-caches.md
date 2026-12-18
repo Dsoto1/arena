@@ -82,3 +82,11 @@ hand clear in 409), each with its kill switch and the replay / pixel tests (tv91
 
 Rejected alternatives (Q5): b) a dirty-region model (per-tile rects — a rewrite of every painter); c) keep per-module keys and only
 document them (this file) — the stale / over-invalidation history in §1 is what it costs.
+
+## A8 · Camera motion and settle (444)
+
+Wheel and pinch update the camera immediately. A pending paint belongs to one match. Any intervening draw consumes the request, and later events in that burst use the latest camera. A change in projection restarts 294's hold interval. A torch, combat or cursor redraw at the same scale leaves the deadline alone. On release 321 progressively repaints layers at the final scale. New motion cancels an unfinished settle.
+
+- 444 borrows the existing unzoomed tile canvas only while moving, when zoom chunks are unavailable. It validates 235's key in the original geometry, restores the live projection in a finally block and checks dimensions. The original renderers handle unsupported modes and cache misses. The borrowed projection never gets stored under a zoomed key.
+- 294 can scale stone, chunks and wear across the full legal gesture range while moving. 419 covers newly exposed strips. 399 checks the light, device scale, scene and geometry before scaling static shadows. The fighters, moving pieces and effects still use the live view. 419 retains the source scale of the glow cells and refreshes the composite after motion.
+- Set `flavius_zoom444off=1` before loading to compare the previous path. `tools/tests/tzoom444.js` exercises native practice, an eight-move pinch, button handoff, motion samples and the settled home view. Run with `ZOOM_REPORT=1` for two passes per path in one Chromium tab. Compare the time inside draw separately from the interval between frames. Timings are diagnostic and depend on load.

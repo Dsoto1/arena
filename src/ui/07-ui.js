@@ -1534,15 +1534,29 @@ function draw() {
   TH = TW / 2;
   OX = Wd / 2;
   OY = TW * (STANDS ? 2.3 + (V91 ? V91.dy : 0) : 1.9);
-  const Hd = V91 ? V91.hd(OY, fitH) : Math.ceil(OY + N * TH + TW * (STANDS ? 2.1 : 1.1));
+  const sceneH = V91 ? V91.hd(OY, fitH) : Math.ceil(OY + N * TH + TW * (STANDS ? 2.1 : 1.1));
+  /* 444 · The stands' 10.9-tile minimum can consume the dock's reserved
+     height. Trim the decorative apron only, retaining all playable tiles,
+     the tile scale and at least half a tile beyond the farthest edge. */
+  const Hd = Zoom444?.on && V91 && !mob9 && deskFit81() && STANDS && !S?.ed94
+    ? Math.min(sceneH, Math.max(Math.ceil(fitH), Math.ceil(OY + N * TH + TW / 2))) : sceneH;
   {
     const z = typeof duelCam === 'function' ? duelCam() : 1;
+    const smooth=Zoom444?.on;
+    if(smooth){
+      Zoom444.frame(z);
+      /* 192 checks this after painting and repeats the whole draw when it
+         changes. The incoming projection is already known at this point. */
+      AR91.det=ar91On()&&ar91Zoomed();
+    }
     if (z > 1.001) {
+      const original=smooth&&z<FREE_ZOOM?{ox:OX,oy:OY}:null;
       TW = TW * z;
       TH = TW / 2;
       OX = Wd / 2;
       OY = Hd * 0.56 - N * TH / 2;
-      const f = typeof camFocus === 'function' ? camFocus(Wd, Hd) : null; // v0.66: the camera follows the action
+      let f = typeof camFocus === 'function' ? camFocus(Wd, Hd) : null; // v0.66: the camera follows the action
+      if(original)f=Zoom444.focus(z,f,original,Wd,Hd);
       if (f) {
         OX = f.x - (f.c - f.r) * TW / 2;
         OY = f.y - (f.c + f.r) * TH / 2;
@@ -1553,11 +1567,14 @@ function draw() {
     }
   } /* v0.46: the final duel camera leans in on the centre of the sand */
   const dpr = window.devicePixelRatio || 1;
-  cv.width = Math.round(Wd * dpr);
-  cv.height = Math.round(Hd * dpr);
-  cv.style.height = Hd + 'px';
+  if(Zoom444?.on)Zoom444.surface(Math.round(Wd*dpr),Math.round(Hd*dpr),Hd);
+  else{
+    cv.width=Math.round(Wd*dpr);
+    cv.height=Math.round(Hd*dpr);
+    cv.style.height=Hd+'px';
+  }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, Wd, Hd);
+  if(!Zoom444?.on)ctx.clearRect(0,0,Wd,Hd);
   if (!S) return;
   computeHL();
   const [za, zb] = ZONES[RD().zone]; /* v0.93: read once, for the tiles and the zone ropes */
