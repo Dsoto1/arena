@@ -121,6 +121,7 @@ function lu100Desk(R,w,pm){const D=R.querySelector('#desk99');if(!D)return;D.cla
   /* the scroll area: rows + the done fold */
   const sc=document.createElement('div');sc.className='lu100tl';const foot=D.querySelector(':scope>.dk99foot');if(tw){tw.before(sc);sc.appendChild(tw)}if(foot)sc.appendChild(foot);
   if(!open)sc.insertAdjacentHTML('afterbegin',`<div class="lu100clear">✓ ${_T`Nothing waits for you. End the week when you are ready.`}</div>`);
+  sc.insertAdjacentHTML('beforeend',Ludus442.lineup(w,pm));
   sc.insertAdjacentHTML('afterend',`<button type="button" class="lu100more" data-lu100more="1" hidden>${_T`▾ more`}</button>`);
   /* the letters drawer */
   const dr=document.createElement('div');dr.className='lu100mail';dr.setAttribute('role','region');dr.setAttribute('aria-label',_T('Letters'));

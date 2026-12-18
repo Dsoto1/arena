@@ -1776,3 +1776,10 @@ their bullet at the END of the "Systems" list below (the release that ships them
 - **437-fitted** selects optional board art from the current hand equipment and samples motion, shield use and recovery on the board clock. See [board art](../tools/art/arena/README.md).
 - **438-wild** draws optional built-in NPC poses, using the native glide and a separate shared cache. Studio creatures keep their own art.
 - **439-duel** adds Play Now practice with a selectable fighter, CPU opponent and optional pair of bears through the existing unrecorded event flow.
+
+## A8 · The match and the ludus
+
+- `443-arena` applies the Roman frame to the standard interface and defers to a custom palette or high contrast. It loads before 440–442. Set `flavius_ui443off=1` in local storage before loading to disable the group.
+- `440-playerboard` fits the original avatar, condition rows and weapon cards. Inlined arch and wreath graphics also work offline. Render events wait for 230's patch before pairing the actual body zones with the rows. The module never writes to the fighter. `flavius_panel440off=1` disables this module separately.
+- `441-combat` styles the current combat action bar and phone controls. The original commands, phase decisions and hotkeys stay in place.
+- `442-ludus` uses the current week's entries and the actual roster. Small insertions in 294-v100ludus, 298-v100rooms, 225-v94armory and 360-v105mw keep 330's normal DOM patching. Follow a name to the record, go to the fighter's armor or open their booked bout. Navigation still uses the normal rooms, including the existing travel calculation on the first Match Week visit. `tludus442` checks that moving between them after this calculation leaves the wallet, kit, bookings and bets untouched.
