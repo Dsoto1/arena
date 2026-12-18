@@ -104,6 +104,9 @@ const name=n=>String(n).padStart(5,'0')+'.jpg';
     const locate=name=>axe.findIndex(p=>p?.name===name);
     assert(locate('launch') < locate('walk') && locate('walk') < locate('plant') &&
       locate('plant') < locate('attack') && locate('attack') < locate('stance'),'Out of order');
+    const approach=axe.slice(locate('launch'),locate('plant')+1).map(p=>p?.name);
+    assert.deepEqual(approach.filter((name,i)=>name!==approach[i-1]),
+      ['launch','walk','plant'],'Interrupted stride on the approach');
     const pivot=axe.filter(p=>p?.name==='plant');
     assert.equal((pivot.at(-1).face-pivot[0].face+8)%8,1,'No turn into guard');
     for(const role of ['axe','sword']){

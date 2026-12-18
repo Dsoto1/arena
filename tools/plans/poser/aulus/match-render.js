@@ -149,23 +149,54 @@
     an100Kick(true);
   }
 
+  // A slow paint or pickup can leave a gap between tiles longer than
+  // one glide. Track the path so a gap cannot trigger a second push-off
+  // or plant the feet before the last step. Preserve the native promise.
+  const paths = new WeakMap(), move = movePlayer;
+  movePlayer = function(p,path) {
+    if (!path?.length || !actorFor(p)?.frames.launch || !an100Motion())
+      return move.apply(this,arguments);
+    const key = step => typeof step==='number' ? step : step.k;
+    const route = {first:key(path[0]),last:key(path[path.length-1])};
+    paths.set(p,route);
+    const finish = () => {
+      if (paths.get(p)!==route) return;
+      paths.delete(p);
+      an100Kick(true);
+    };
+    try {
+      const result=move.apply(this,arguments);
+      Promise.resolve(result).then(finish,finish);
+      return result;
+    } catch (err) {
+      finish();
+      throw err;
+    }
+  };
+
   function transition(p,src,current,now) {
     if (!src.frames.stance) return current;
+    const route=paths.get(p),tile=p.r*N+p.c;
     if (current.name==='walk') {
       // Use the end of the latest glide, not a timer per tile. Subsequent
       // steps replace this record before the boots can settle mid-route.
       const st=an100St(p);
-      motion.set(p,{name:'land',start:st.gt0+st.gd,duration:st.gd*1.42});
+      motion.set(p,{name:'land',start:st.gt0+st.gd,duration:st.gd*1.42,i:current.i});
       // With human input we learn the path on the first glide. Fold a
       // short push-off into it without pausing or predicting the command.
-      if (st.gt0===st.ws && st.gt0>(prepared.get(p)??-Infinity) && st.gd>=180) {
+      if (route?.first===tile && st.gt0>(prepared.get(p)??-Infinity) && st.gd>=180) {
         const t=Math.max(0,now-st.gt0)/(st.gd*.42);
         if (t<1) return {set:'move',name:'launch',i:1+Math.floor(t*(src.frames.launch.length-1)),moving:true,next:0};
       }
       return current;
     }
     const m=motion.get(p);
-    if (!m || now<m.start || current.name!=='idle') return current;
+    if (!m || current.name!=='idle') return current;
+    // The native clock can finish a glide during a slow paint. Hold the
+    // walking pose until our shared frame clock catches up or the path ends.
+    if (m.name==='land' && (now<m.start || (route && route.last!==tile)))
+      return {set:'move',name:'walk',i:m.i,next:now<m.start ? 0 : Infinity};
+    if (now<m.start) return current;
     const t=(now-m.start)/m.duration;
     if (t>=1) {
       motion.delete(p);
