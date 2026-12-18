@@ -63,6 +63,8 @@ if(P107S.webkit&&!P107S.off&&!HEADLESS){
   let last=null,view=null,manual=false;
   const stats=WK445.stats;
   stats.views=stats.blits=0;
+  /* 447 paints the canvas itself: the last recorded projection no longer describes it. */
+  WK445.forget=()=>{last=null};
   const clear=()=>{
     if(view?.image)view.image.width=view.image.height=0;
     last=view=null;manual=false;
