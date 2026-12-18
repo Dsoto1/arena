@@ -343,6 +343,7 @@ async function abandonAsk(ctx){
 function eventLive(){return !!(S&&!S.over&&S.phase!=='setup')}
 /* New event: asks before abandoning a live event, stops it, then opens the New event window. */
 $('#btnNew').onclick=async()=>{if(modalBusy())return;
+  if(DUEL439.active())return e94TestEnd();
   if(S&&!S.over&&S.phase!=='setup'&&S.turnNo>0){
     if(await abandonAsk('new')!=='abandon')return;
   }
@@ -379,7 +380,8 @@ function mmLaunch(fn,label){if(Date.now()-(MM.launchedAt||0)<700)return; // v0.4
 /* v0.46: each mode owns its saves — Play now: a new event, load a Play now save, or manage those saves;
    Manager mode: continue the last career, load a career, or manage the careers */
 async function playNowMenu(){if(modalBusy())return;const any=MSAVE_SLOTS.some(k=>matchSlotGet(k));
-  const v=await modal(_T('⚔️ Play now'),`<p class="rc-sub" style="margin:0">${_T`Set up a new event, or pick up a saved match where you left it.`}</p>`,[{label:_T('⚔️ New event'),sub:_T('choose the arena, the event and the gladiators'),value:'new',primary:1},{label:_T('📂 Load game'),sub:any?_T('continue a saved Play now match'):_T('no saved matches yet'),value:'load',disabled:!any},{label:_T('🗂 Manage saves'),sub:_T('rename, download or delete your match saves'),value:'manage'},{label:_T('Back'),value:null}],{close:null,wide:false});
+  const v=await modal(_T('⚔️ Play now'),`<p class="rc-sub" style="margin:0">${_T`Set up a new event, or pick up a saved match where you left it.`}</p>`,[{label:_T('⚔️ New event'),sub:_T('choose the arena, the event and the gladiators'),value:'new',primary:1},...(DUEL439.available()?[DUEL439.button()]:[]),{label:_T('📂 Load game'),sub:any?_T('continue a saved Play now match'):_T('no saved matches yet'),value:'load',disabled:!any},{label:_T('🗂 Manage saves'),sub:_T('rename, download or delete your match saves'),value:'manage'},{label:_T('Back'),value:null}],{close:null,wide:false});
+  if(v==='duel439')return DUEL439.choose();
   if(v==='new'){mmLaunch(()=>openSetup(true),_T('Play now'));return}
   if(v==='load'||v==='manage')matchSavesWindow(v)}
 /* matchSavesWindow — the Play now saves window (load or manage); Back returns to the Play now menu. */
@@ -417,6 +419,7 @@ function mmAfterClose(){
  const bm=$('#btnMenu');if(bm)bm.onclick=()=>menuAsk()}
 /* v0.45: the 🏛 button never leaves a live event running behind the menu */
 async function menuAsk(){if(modalBusy())return;
+  if(DUEL439.active())return e94TestEnd();
   if(eventLive()&&!S.tutorial){
     if(S.mgrCtx||S.specCtx){const v=await modal(_T('Leave this bout?'),`<p>${_T`This Match Week bout is still on the sand. Manager mode needs its result before the week can move on.`}</p>`,[{label:_T('Stay and watch'),value:0,primary:1},{label:_T('⏭ Sim to the end'),sub:_T('resolve it now — the result goes back to your career'),value:1}]);
       if(v===1&&typeof simToEnd==='function')simToEnd(true);return}

@@ -30,7 +30,14 @@ function p107Blob(url){if(!url)return false;let e=P107.blob.get(url);if(e)return
   return null}
 /* ---------- P1 · 311's rows from the bytes, off the main thread ---------- */
 if(!P107.off&&typeof an100Bm==='function'){const base=an100Bm;an100Bm=function(s,set,name){
-  try{const o=s&&s[set];if(HEADLESS||!o||!o.meta||!o.meta.rows[name]||o.bm[name]||!s.cls||typeof createImageBitmap!=='function')return base.apply(this,arguments);
+  try{const o=s&&s[set];if(HEADLESS||!o||!o.meta||!o.meta.rows[name]||!s.cls||typeof createImageBitmap!=='function')return base.apply(this,arguments);
+    /* The first short move can finish before its row decodes. Warm just the active seat's walk
+       while it stands ready. Only use the worker path, never trigger an <img> decode on the main thread. */
+    if(o.bm[name]){
+      if(set==='move'&&name==='idle'&&o.bm.idle!==1&&!o.bm.walk&&o.meta.rows.walk&&o.img&&AN100.cur&&
+          S.phase!=='setup'&&!S.over&&AN100.cur===cur()&&AN100.cur.alive&&!AN100.cur.exited&&
+          an100Motion()&&!an100Still(AN100.cur)&&p107Blob(o.img.currentSrc||o.img.src))an100Bm(s,'move','walk');
+      return base.apply(this,arguments)}
     const src=an100Sheet(s,set);if(!src)return null;   /* the sheet is still loading: 311 answers null too */
     if(typeof HTMLImageElement==='undefined'||!(src instanceof HTMLImageElement))return base.apply(this,arguments);
     const url=src.currentSrc||src.src,bl=p107Blob(url);if(bl===false){P107.st.fallback++;return base.apply(this,arguments)}if(!bl)return null;
@@ -39,7 +46,10 @@ if(!P107.off&&typeof an100Bm==='function'){const base=an100Bm;an100Bm=function(s
     createImageBitmap(bl,0,y0*k,w*k,(y1-y0)*k).then(bm=>{if(o.bm[name]!==1){try{bm.close()}catch(x){}return}o.bm[name]={bm,y0,k};AN100.stats.bm++;P107.st.bm++;an100Kick(true)},
       ()=>{if(o.bm[name]===1)delete o.bm[name];const e=P107.blob.get(url);if(e)e.b=false;P107.st.blobFail++;an100Kick(true)});
     return null}catch(e){return base.apply(this,arguments)}}}
-if(!P107.off&&typeof an100Trim==='function'){const base=an100Trim;an100Trim=function(){const r=base.apply(this,arguments);try{for(const [k,e] of P107.blob)if(e.b)P107.blob.delete(k)}catch(e){}return r}}
+if(!P107.off&&typeof an100Trim==='function'){const base=an100Trim;an100Trim=function(){const r=base.apply(this,arguments);try{
+  /* Reuse the current figures' move bytes across the setup → match trim until their walk is decoded. */
+  const keep=new Set();for(const s of AN100.src.values()){const o=s.move;if(o&&o.img&&!o.bm.walk)keep.add(o.img.currentSrc||o.img.src)}
+  for(const [k,e] of P107.blob)if(e.b&&!keep.has(k))P107.blob.delete(k)}catch(e){}return r}}
 /* ---------- P2 · the v1.06 light pass: the static layer in aligned pieces, the lift clip kept small ---------- */
 /* the layer's pieces that hold pixels (399 keeps the rects it painted, device px): a grid of P107.chunk², runs on a row merged */
 function p107Chunks(Ly){if(Ly.p107)return Ly.p107;const c=Ly.c,CS=P107.chunk,nx=Math.ceil(c.width/CS),ny=Math.ceil(c.height/CS),on=new Uint8Array(nx*ny);

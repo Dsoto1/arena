@@ -52,7 +52,7 @@ const THEME_PRESETS={
 };
 for(const [k,t] of Object.entries(LOC_THEMES))THEME_PRESETS['loc'+k]={n:t.n,g:'Roman · Arenas',d:t.d,v:t.v};
 /* SETTINGS_DEF — defaults for every general setting (a missing key falls back to these). */
-const SETTINGS_DEF={gore:true,hints:true,thoughts:true,fx:true,reveals:true,shake:true,flavius:true,locFlavor:true,famous:true,xray:'auto',standees:true,banners:true,skipMenu:false,turnHints:true,ruleHints:true,turnRecap:true,ctxMenu:true,hintDock:true,rulePops:true,capFeed:false};
+const SETTINGS_DEF={gore:true,hints:true,thoughts:true,fx:true,reveals:true,shake:true,flavius:true,locFlavor:true,famous:true,xray:'auto',standees:true,fighterDetail:'classic',banners:true,skipMenu:false,turnHints:true,ruleHints:true,turnRecap:true,ctxMenu:true,hintDock:true,rulePops:true,capFeed:false};
 let SETTINGS={...SETTINGS_DEF};
 let THEME={...BASE_THEME};const TB={};
 /* lsGet — reads JSON from localStorage flavius_<key>, or the fallback. */
@@ -329,7 +329,13 @@ function openSettings(tab='general'){if(tab==='visuals')tab='general'; // v0.35:
       const pa=t.closest('[data-papply]');if(pa){const p=lsGet('profiles',[])[+pa.dataset.papply];if(p){SETTINGS={...SETTINGS_DEF,...p.settings};applySettings();applyTheme(p.theme)}redraw();return}
       const pd=t.closest('[data-pdel]');if(pd){const ps=lsGet('profiles',[]);ps.splice(+pd.dataset.pdel,1);lsSet('profiles',ps);redraw();return}
     };
-    box.onchange=e=>{const t=e.target;if(t.dataset&&t.dataset.lessonsmenu){SETTINGS.lessonsMenu=t.checked;applySettings();try{lessonsMenuVis()}catch(err){}return}if(typeof sponsorSettingsChange==='function'&&sponsorSettingsChange(t)){redraw('sponsors');return}if(t.dataset.aud){SETTINGS.audio={...audSet(),[t.dataset.aud]:t.checked};applySettings();audInit();audApplyVol();if(!audSet().on||!audSet().music)audStop();else audTick();if(typeof audMuteUI==='function')audMuteUI();return}if(t.dataset.set){const k9=t.dataset.set;if(k9==='hints'){hintsMaster(t.checked,true);redraw();return}SETTINGS[k9]=t.checked;if(HINT_SUBS.includes(k9)){SETTINGS.hints=HINT_SUBS.some(k=>SETTINGS[k]!==false);applySettings();settingsLive(k9);redraw();return}applySettings();settingsLive(k9);if(k9==='banners')redraw()}};
+    box.onchange=e=>{const t=e.target;
+      if(t.dataset&&t.dataset.fighterDetail){if(!t.disabled){SETTINGS.fighterDetail=t.value;applySettings()}return}
+      if(t.dataset&&t.dataset.set==='bases101'){
+        const detail=box.querySelector('[data-fighter-detail]');
+        if(detail)detail.disabled=!t.checked;
+      }
+      if(t.dataset&&t.dataset.lessonsmenu){SETTINGS.lessonsMenu=t.checked;applySettings();try{lessonsMenuVis()}catch(err){}return}if(typeof sponsorSettingsChange==='function'&&sponsorSettingsChange(t)){redraw('sponsors');return}if(t.dataset.aud){SETTINGS.audio={...audSet(),[t.dataset.aud]:t.checked};applySettings();audInit();audApplyVol();if(!audSet().on||!audSet().music)audStop();else audTick();if(typeof audMuteUI==='function')audMuteUI();return}if(t.dataset.set){const k9=t.dataset.set;if(k9==='hints'){hintsMaster(t.checked,true);redraw();return}SETTINGS[k9]=t.checked;if(HINT_SUBS.includes(k9)){SETTINGS.hints=HINT_SUBS.some(k=>SETTINGS[k]!==false);applySettings();settingsLive(k9);redraw();return}applySettings();settingsLive(k9);if(k9==='banners')redraw()}};
     box.oninput=e=>{const t=e.target;
       if(t.dataset.audv){SETTINGS.audio={...audSet(),[t.dataset.audv]:(+t.value)/100};applySettings();audApplyVol();if(t.nextElementSibling)t.nextElementSibling.textContent=t.value;return}
       if(t.dataset.tk){applyTheme({...(USER_THEME||THEME),[t.dataset.tk]:t.value});return} /* the player's own theme, never the arena tint of the live event */

@@ -68,6 +68,15 @@ function bst100Img(k,act){const id=k+(act?'_act':'');let im=BST100.img[id];
   if(!im){im=new Image();im.decoding='async';BST100.img[id]=im;im.onload=()=>{const ok=()=>{im._ok=1;bst100Kick()};try{im.decode().then(ok,ok)}catch(e){ok()}};im.onerror=()=>{im._bad=1};im.src=bst100URL(id)}
   return im._ok?im:null}
 /* screen px per sheet px: round base 0.8 tile, long base ≤1.1 tile (94's MINI_BASE / MINI_FIT) */
+// A fitted page can satisfy the readiness check without downloading
+// a second complete sheet. Still and unavailable are different states.
+function bst100Ready(k,act){
+  // The boot backdrop has six dummy beasts but no turn. Keep its
+  // lightweight stills instead of decoding sheets before a game exists.
+  if(S?.phase==='setup'&&!S.ed94&&!S.turnNo)return false;
+  const ready=Wild438.ready(k);
+  return ready==null?!!bst100Img(k,act):ready;
+}
 function bst100Scale(M){const per=TW*MINI_BASE/25.4;if(!M.base)return per/M.px;const L=M.base[0];return Math.min(L*per,TW*MINI_FIT)/(L*M.px)}
 const BST100_BASE_MM=2.94; /* the 3.4 mm base seen from the 30° camera: the sheet anchor is the base TOP, the minis' anchor its bottom */
 
@@ -83,7 +92,7 @@ function bst100Track(n,A,mode,now){
 function bst100Off(n,A,now){if(!A||!A.g)return null;const u=Math.min(1,(now-A.g.t0)/A.g.dur),e=1-(1-u)*(1-u);
   const a=center(A.g.r0,A.g.c0),b=center(n.r,n.c);return {dx:(a.x-b.x)*(1-e),dy:(a.y-b.y)*(1-e)}}
 /* bst100Act — start a pose run ('attack' | 'hit') on a beast; asks for the action sheet */
-function bst100Act(n,act){try{if(!n||!n.alive)return;const k=bst100Key(n);if(!k)return;const m=bst100Mode();if(m!=='full')return;bst100Img(k,1);
+function bst100Act(n,act){try{if(!n||!n.alive)return;const k=bst100Key(n);if(!k)return;const m=bst100Mode();if(m!=='full')return;bst100Ready(k,1);
   const A=bst100St(n);if(act==='hit'&&A.act==='attack'&&performance.now()-A.t0<BST100.step*3)return;A.act=act;A.t0=performance.now();bst100Kick()}catch(e){}}
 /* bst100Walks — a beast inside npcWalk shows the walk cycle; while the game is PAUSED mid-walk (npcWalk waits in sleep) it stands
    still in its idle pose — a paused board never runs the 120 ms walk clock (found by tv100z/tv100bs: 8 draws a second on a paused board) */
@@ -92,7 +101,7 @@ function bst100Walks(n){try{return BST100.walking.has(n)&&SPEED!=='pause'&&SPEED
 function bst100Pose(n,k,A,mode,now){const M=BEAST100_META[k];
   if(mode!=='full')return {act:false,name:'idle0'};
   if(A.act){const st=BST100.step*bst100K(),i=Math.floor((now-A.t0)/st),cnt=(M.ar||[]).filter(x=>x.indexOf(A.act)===0).length;
-    if(i<cnt&&bst100Img(k,1))return {act:true,name:A.act+i};if(i>=cnt||!M.ar)A.act=null}
+    if(i<cnt&&bst100Ready(k,1))return {act:true,name:A.act+i};if(i>=cnt||!M.ar)A.act=null}
   if(A.g||bst100Walks(n)){const st=BST100.step*bst100K();return {act:false,name:'walk'+(Math.floor(now/st)+A.ofs)%6}}
   /* v1.01 (G6, his note): a standing beast holds its still cell — no breathing; only walks and actions animate */
   return {act:false,name:'idle0'}}
@@ -118,7 +127,7 @@ function bst100Cell(k,face,pose,x,y,opt){const M=BEAST100_META[k];let im=null,me
    raised on a pillar like 07); the glide offset is already on ctx (bst100DrawNPC). Returns the idle cell's top (07 hangs the HP bar there). */
 function bst100Piece(base,self,args){const n=typeof MINI_CUR!=='undefined'?MINI_CUR:null;if(!n||n.cls||!n.t||!NPCT[n.t])return base.apply(self,args);
   const k=bst100Key(n);const mode=bst100Mode();if(!k||mode==='off')return base.apply(self,args);
-  if(!bst100Img(k,0))return base.apply(self,args);   /* still decoding → today's token this frame */
+  if(!bst100Ready(k,0))return base.apply(self,args);   /* still decoding → today's token this frame */
   const now=performance.now();const A=bst100St(n);const pose=bst100Pose(n,k,A,mode,now);
   let face=0;try{face=miniFace(n,k)}catch(e){}
   const M=BEAST100_META[k];const m=center(n.r,n.c);const x=m.x,y=m.y-(n.t==='zora'&&typeof pillarAt==='function'&&pillarAt(n.r,n.c)?TW*1.05:0);
@@ -136,9 +145,9 @@ function bst100DrawNPC(base,self,args){const n=args[0];if(!n||!BST100.on)return 
 
 /* ---------------- the dying beast: a ghost in S.pillars for the length of draw() ---------------- */
 function bst100Die(n){try{if(!n||n.alive)return;const k=bst100Key(n);if(!k||bst100Mode()!=='full')return;if(BST100.ghosts.some(g=>g.n===n))return;
-  bst100Img(k,1);let face=0;try{face=miniFace(n,k)}catch(e){}const A=BST100.anim.get(n);
+  bst100Ready(k,1);let face=0;try{face=miniFace(n,k)}catch(e){}const A=BST100.anim.get(n);
   BST100.ghosts.push({n,k,r:n.r,c:n.c,face,t0:0,born:performance.now(),zr:n.t==='zora'&&typeof pillarAt==='function'&&!!pillarAt(n.r,n.c),S});BST100.stats.ghosts++;if(A)A.act=null;bst100Kick()}catch(e){}}
-function bst100GhostLive(now){BST100.ghosts=BST100.ghosts.filter(g=>{if(g.S!==S)return false;if(!g.t0){if(bst100Img(g.k,1))g.t0=now;else return now-g.born<1500}
+function bst100GhostLive(now){BST100.ghosts=BST100.ghosts.filter(g=>{if(g.S!==S)return false;if(!g.t0){if(bst100Ready(g.k,1))g.t0=now;else return now-g.born<1500}
   const st=BST100.step*bst100K();return now-g.t0<st*5+BST100.dieHold+BST100.dieFade});return BST100.ghosts}
 function bst100GhostPaint(g){const now=performance.now();if(!g.t0)return;const st=BST100.step*bst100K(),el=now-g.t0,i=Math.min(4,Math.floor(el/st));
   const fade=el>st*5+BST100.dieHold?1-(el-st*5-BST100.dieHold)/BST100.dieFade:1;const m=center(g.r,g.c);
@@ -215,14 +224,18 @@ function bst100TossPaint(now){const k=bst100K();for(const t of BST100.tosses){if
 
 /* ---------------- one scheduler ---------------- */
 function bst100Frame(now){if(BST100.ghosts.length||BST100.nets.length||BST100.tosses.length||BST100.puffs.length)return true;
-  try{for(const n of S.npcs){const A=BST100.anim.get(n);if(A&&A.g&&now-A.g.t0<A.g.dur)return true}}catch(e){}return false}
+  try{for(const n of S.npcs){const A=BST100.anim.get(n);if(!A||!A.g||!n.alive||n.out)continue;
+    if(now-A.g.t0<A.g.dur)return true;
+    /* A long draw may have painted the last moving cell just before expiry. Give bst100Track
+       one more frame to land it, bounded even if the piece goes off screen. */
+    if(!A.g.finalQueued){A.g.finalQueued=true;return true}}}catch(e){}return false}
 function bst100Live(){try{if(!BST100.on||HEADLESS||!S||S.sim||S.ed94||document.hidden)return false;const cv0=document.getElementById('cv');if(!cv0||!cv0.offsetParent)return false;
   if(BST100.ghosts.length||BST100.nets.length||BST100.tosses.length||BST100.puffs.length)return true;return S.npcs.some(n=>n.alive&&!n.out&&BST100.last.has(n.id))}catch(e){return false}}
 function bst100Kick(){if(!BST100.on||HEADLESS)return;if(BST100.timer){clearTimeout(BST100.timer);BST100.timer=0}if(BST100.raf)return;BST100.raf=requestAnimationFrame(bst100Tick)}
-function bst100Tick(){BST100.raf=0;if(!bst100Live())return;const busy=(typeof fxRAF!=='undefined'&&fxRAF)||(typeof PUSH100!=='undefined'&&PUSH100.raf);
+function bst100Tick(stamp){BST100.raf=0;if(!bst100Live())return;const busy=(typeof fxRAF!=='undefined'&&fxRAF)||(typeof PUSH100!=='undefined'&&PUSH100.raf);
   /* one board draw serves 311's gladiators and the beasts: a draw in the last 10 ms (311's breath on the same clock) already shows the new pose */
   const fresh=typeof AN100!=='undefined'&&AN100.lastDraw&&performance.now()-AN100.lastDraw<10;
-  if(fresh)bst100Sched();else if(!busy){BST100.stats.ticks++;try{draw()}catch(e){console.error(e)}}else bst100Sched()}
+  if(fresh||busy)bst100Sched();else try{if(animDraw55(stamp))BST100.stats.ticks++;else bst100Sched()}catch(e){console.error(e)}}
 function bst100Sched(){if(BST100.timer||BST100.raf||!bst100Live())return;const now=performance.now(),mode=bst100Mode();
   if(bst100Frame(now)){BST100.raf=requestAnimationFrame(bst100Tick);return}
   if(mode!=='full')return;let step=(typeof AN100!=='undefined'&&AN100.idleMs)||BST100.idleStep,any=false;   /* breathe on 311's clock: one redraw for both */
@@ -236,7 +249,7 @@ if(BST100.on){
   {const base=drawFigureTok;drawFigureTok=function(){return bst100Piece(base,this,arguments)}}
   if(typeof drawZoraMini==='function'){const base=drawZoraMini;drawZoraMini=function(){return bst100Piece(base,this,arguments)}}
   {const base=drawNPC;drawNPC=function(){return bst100DrawNPC(base,this,arguments)}}
-  {const base=npcWalk;npcWalk=async function(npc){const on=npc&&bst100Key(npc);if(on){BST100.walking.add(npc);if(bst100Mode()==='full')bst100Img(on,1)}
+  {const base=npcWalk;npcWalk=async function(npc){const on=npc&&bst100Key(npc);if(on){BST100.walking.add(npc);if(bst100Mode()==='full')bst100Ready(on,1)}
     try{return await base.apply(this,arguments)}finally{if(on){BST100.walking.delete(npc);bst100Kick()}}}}
   {const base=fxLine;fxLine=function(from){try{if(from&&!from.cls&&from.t&&NPCT[from.t]&&Array.isArray(S&&S.npcs)&&S.npcs.includes(from))bst100Act(from,'attack')}catch(e){}return base.apply(this,arguments)}}
   {const base=tamedAttack;tamedAttack=function(npc){bst100Act(npc,'attack');return base.apply(this,arguments)}}

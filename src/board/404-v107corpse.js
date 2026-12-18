@@ -108,14 +108,18 @@ CV107.maxTiles=2.6;CV107.maxTilesH=3.2;CV107.stats.blind=0;
 /* ---------------- beasts ---------------- */
 function cv107Beast(n,m){const k=typeof bst100Key==='function'?bst100Key(n):null;if(!k||!BEAST100_META[k]||!BEAST100_META[k].ar)return false;const M=BEAST100_META[k];
   const face=cv107BeastFace(n,k);
-  /* 312's ghost still plays the die row → it draws the body */
-  try{const g=BST100.ghosts.find(x=>x.n===n&&x.S===S);if(g){const st=BST100.step*bst100K(),ai=BST100.img[k+'_act'];
-    if(g.t0?performance.now()-g.t0<st*5:!(ai&&ai._bad)){CV107.stats.wait++;return true}}}catch(e){}   /* its sheet failed → the still below */
   const can3=typeof BST100!=='undefined'&&BST100.on&&!HEADLESS;
-  if(can3&&bst100Img(k,0)&&bst100Img(k,1)&&!CV107.bad.has(k)&&cv107Sane(k,face)){const L=M.base?Math.min(M.base[0]*TW*MINI_BASE/25.4,TW*MINI_FIT)*0.55:TW*MINI_BASE*0.55;
+  // Fitted deaths have cropped widths. Never load two complete native
+  // sheets to check a fitted cell. A cold death uses the lying still.
+  const fitted=can3?Wild438.corpseWidth(k,face):null;
+  /* 312's ghost still plays the die row → it draws the body */
+  try{const g=BST100.ghosts.find(x=>x.n===n&&x.S===S);if(g&&fitted!==0){const st=BST100.step*bst100K(),ai=BST100.img[k+'_act'];
+    if(g.t0?performance.now()-g.t0<st*5:!(ai&&ai._bad)){CV107.stats.wait++;return true}}}catch(e){}   /* its sheet failed → the still below */
+  const key=fitted==null?k:'wild:'+k;
+  if(can3&&!CV107.bad.has(key)&&(fitted==null?bst100Img(k,0)&&bst100Img(k,1)&&cv107Sane(k,face):fitted>0)){const L=M.base?Math.min(M.base[0]*TW*MINI_BASE/25.4,TW*MINI_FIT)*0.55:TW*MINI_BASE*0.55;
     cv107Disc(m.x,m.y,L,L*(M.base?(M.base[1]/M.base[0])*0.75:0.5));
-    const sz=cv107Size(()=>bst100Cell(k,face,{act:true,name:'die4'},m.x,m.y,null));
-    if(sz.r!=null){if(!cv107Check(k,sz,M.aw[0]*bst100Scale(M)*cv107DS())){CV107.stats.d3++;return true}}}   /* flagged → the lying still, this frame already */
+    const sz=cv107Size(()=>bst100Cell(k,face,{act:true,name:'die4',corpse:true},m.x,m.y,null));
+    if(sz.r!=null){if(!cv107Check(key,sz,(fitted??M.aw[0]*bst100Scale(M))*cv107DS())){CV107.stats.d3++;return true}}}   /* flagged → the lying still, this frame already */
   /* the still, lying */
   const im=typeof st107Img==='function'&&typeof ST107!=='undefined'&&ST107.on?st107Img(k):null;const M1=typeof BST108X1!=='undefined'&&BST108X1[k]||M,me=M1.iw,s=bst100Scale(M1);   /* v1.08b: the still is cut from the 1× sheet (410 may hold the 2× meta) */
   const flat=!CV107_UP.includes(k);const rx=flat?TW*0.42:TW*0.34;

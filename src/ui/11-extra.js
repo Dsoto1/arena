@@ -690,7 +690,7 @@ function fx(r,c,text,color='#fff',opt={}){
 /* fxLine — a short attack line flashed from one tile to another. */
 function fxLine(from,to,color='#ff6a55'){if(HEADLESS||!SETTINGS.fx||!S||!from||!to)return;FXL.push({a:{r:from.r,c:from.c},b:{r:to.r,c:to.c},color,t0:performance.now(),dur:SPEED==='fast'?300:520});if(!fxRAF)fxLoop()}
 /* fxLoop — animation loop that redraws while any effect is still playing. */
-function fxLoop(){fxRAF=requestAnimationFrame(()=>{fxRAF=null;try{draw()}catch(e){}if(FX.length||FXL.length||HITFX.length||(S&&S.emotes&&S.emotes.length))fxLoop()})}
+function fxLoop(){fxRAF=requestAnimationFrame(stamp=>{fxRAF=null;try{animDraw55(stamp)}catch(e){}if(FX.length||FXL.length||HITFX.length||(S&&S.emotes&&S.emotes.length))fxLoop()})}
 /* drawFX — draws the hit flashes, attack lines and floating numbers. */
 function drawFX(){
   const now=performance.now();try{drawHitFX()}catch(e){}

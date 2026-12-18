@@ -82,7 +82,10 @@ function r102Idle(){if(R102_OFF||!r102Elig())return;try{if(typeof matchSaveOK===
   return r}}
 /* ---- the ends ---- */
 {const base=gameOver;gameOver=function(){const G=S;try{if(!HEADLESS&&G&&G===R102.S)r102Forget()}catch(e){}return base.apply(this,arguments)}}
-{const base=startEvent;startEvent=function(){try{if(!HEADLESS&&!R102_OFF)r102Forget()}catch(e){}R102.S=null;return base.apply(this,arguments)}}
+{const base=startEvent;startEvent=function(){
+  /* A practice duel leaves the active Play Now and hot-seat resume markers intact. */
+  if(arguments[0]?.ev==='__e94t' && E94T.pending && E94T.snap?.practice)return base.apply(this,arguments);
+  try{if(!HEADLESS&&!R102_OFF)r102Forget()}catch(e){}R102.S=null;return base.apply(this,arguments)}}
 {const base=abandonAsk;abandonAsk=async function(){const G=S;const r=await base.apply(this,arguments);try{if(r==='abandon'&&G&&G===R102.S)r102Forget()}catch(e){}return r}}
 /* ---- resume ---- */
 async function r102Resume(){const f=r102Find();if(!f){r102Forget();return false}

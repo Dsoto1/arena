@@ -431,7 +431,7 @@ if(typeof push100Tilt==='function'){const base=push100Tilt;push100Tilt=function(
    nothing runs when nothing animates (a still board costs nothing) */
 function an100Kick(now){if(HEADLESS||!AN100.on||AN100.inTick)return;if(now){if(AN100.raf)return;if(AN100.tmo){clearTimeout(AN100.tmo);AN100.tmo=0}AN100.raf=requestAnimationFrame(an100Tick);return}
   if(AN100.raf||AN100.tmo)return;AN100.tmo=setTimeout(()=>{AN100.tmo=0;if(!AN100.raf)AN100.raf=requestAnimationFrame(an100Tick)},16)}
-function an100Tick(){AN100.raf=0;AN100.stats.ticks++;if(!an100On()||document.hidden)return;
+function an100Tick(stamp){AN100.raf=0;AN100.stats.ticks++;if(!an100On()||document.hidden)return;
   let due=Infinity,frame=false,changed=false;const now=an100Now();
   try{for(const p of S.players){if(!p.alive||p.exited)continue;const s=AN100.st.get(p);if(!s)continue;const sev=s.sevT&&now<s.sevT;if(sev&&s.sevT-now<due)due=s.sevT-now;
       const src=an100SrcFor(p,null,sev?{whole:true}:null)||(AN100.dev.size?an100DevOf(p):null);if(!src||!an100Bm(src,'move','idle'))continue;
@@ -441,9 +441,11 @@ function an100Tick(){AN100.raf=0;AN100.stats.ticks++;if(!an100On()||document.hid
     if(AN100.ghosts.length||AN100.vfx.length)frame=true}catch(e){console.error(e)}
   /* one board draw a frame at most: a frame someone else already drew (294's push, 235's paced Fast step, a render) is not drawn twice;
      inside a paced Fast move the paced frame draws for us */
-  if((frame||changed)&&now-AN100.lastDraw>10){AN100.stats.frames++;
-    if(typeof PACE96!=='undefined'&&PACE96.depth>0)PACE96.dirty=1;
-    else{AN100.inTick=true;try{draw()}catch(e){console.error(e)}finally{AN100.inTick=false}}}
+  if(frame||changed){
+    /* Recheck a pose transition that fell just after another draw, including the final return to idle. */
+    if(now-AN100.lastDraw<=10)frame=true;
+    else if(typeof PACE96!=='undefined'&&PACE96.depth>0)PACE96.dirty=1;
+    else{AN100.inTick=true;try{if(animDraw55(stamp))AN100.stats.frames++;else frame=true}catch(e){console.error(e)}finally{AN100.inTick=false}}}
   if(AN100.raf||AN100.tmo)return;
   if(frame)AN100.raf=requestAnimationFrame(an100Tick);else if(due<Infinity)AN100.tmo=setTimeout(()=>{AN100.tmo=0;AN100.raf=requestAnimationFrame(an100Tick)},Math.max(16,due))}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)an100Kick(true)});

@@ -1,0 +1,14 @@
+{
+ "Standard": "標準",
+ "Enhanced": "高精細",
+ "Ultra": "最高精細",
+ "Fighter detail": "闘士の精細度",
+ "Requires token bases. Higher settings download extra art for supported fighters and beasts.": "台座の表示が必要です。精細度を上げると、一部の闘士と猛獣の追加画像をダウンロードします。",
+ "Aulus vs Cassius": "Aulus 対 Cassius",
+ "Practice against the CPU": "CPUと稽古",
+ "Pick your fighter. You move first. Practice is not saved.": "闘士を選んでください。あなたが先手です。稽古は保存されません。",
+ "Add two bears": "クマを2頭追加",
+ "Leave practice": "稽古を終了",
+ "Axeman": "斧闘士",
+ "Swordsman": "剣闘士"
+}
