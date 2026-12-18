@@ -1,5 +1,17 @@
 # Arena handoff
 
+## A10 · 2026-12-18 · Claude lead: A0–A9 integrated on `claude/flavius-game-improvements-yg8qx0`
+
+Owner's brief of 2026-12-18: Claude leads integration, performance, device QA; Astra reviews. Queue row **A10-integrate** on `origin/wip/astra-oversight`.
+
+- Picked with `-x` onto `1ac9574`, in order, no conflicts: A0 `5ac597c` `3606f06` `f4c11a1` · A1 `3e9620b` · A1.5 `e6ae54f` · A2 `4f5b6cb` `86bb4b3` `21c683b` · A7-board `b9a76b8` `a24728d` `7a49a85` · A8 `fbda88a` `ed72f46` `c71fd83` · A9 `bd18846` `30ed7cd`.
+- NOT carried: the A7-panel review harness (`975406e`, tools/plans/player-board), the tools-only A7 study chain (aulus … performance), Astra's baton/handoff/queue commits, the second and third copy of the startup-summary fix.
+- Strict rebuild: the page is byte-identical to `wip/astra-safari-gear` (sha256 `0f41c331f259f733…`); helper FSH_VER 22; badge v1.17a (the consolidated beta needs its own version name before he plays it — ask him).
+- The save-safety candidate stays on `wip/astra-v117a-integration` at `e6ae54f` (full run 50099199203, 449/449), untouched and deployable alone with `bash flavius.sh beta wip/astra-v117a-integration`.
+- Local: offline deploy/CI guard tests pass; tzoom444 tludus442 tfitDuel tfitArt tv117asave tv117min tv111s pass; tv111c failed once beside another test (still-cache hit count 0, pixels equal) and passed 3× alone.
+- NEXT: the combined full run on this branch; Safari zoom-out stalls on newly exposed edges and high-DPI (Linux WebKit only here — no Apple device attached); equipment transitions in both seats, eight directions; translations of 440–443; then a consolidated beta candidate. No deployment authorized.
+
+
 ## Start here · 2026-12-17
 
 Run the fetch and queue check in [AGENTS.md](../../AGENTS.md) before resuming. Read [PROCESS](../../docs/PROCESS.md), [decisions](../../docs/decisions.md) and [v1.17a notes](v117a/NOTES.md). Integration is `claude/flavius-game-improvements-yg8qx0`. Read the shared queue directly with `git show origin/wip/astra-oversight:docs/QUEUE.md`.
