@@ -11,9 +11,9 @@ async function film(out){
   // Open on the cut at half speed. Show it in the exchange at game
   // scale, then finish with the same attack at quarter speed.
   const shots=[
-    ['shield','close',2,meta.swordStart],
-    ['shield','wide',1,0],
-    ['axe','close',1,0],
+    ['axe','close',2,meta.swordStart],
+    ['axe','wide',1,0],
+    ['shield','close',1,0],
     ['shield','arena',1,0],
     ['shield','close',4,meta.swordStart]
   ];

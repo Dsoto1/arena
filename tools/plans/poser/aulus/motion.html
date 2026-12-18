@@ -122,7 +122,7 @@ a:hover{color:#fff}
 </div>
 <div class="controls">
  <div class="group" id="angle" role="group" aria-label="Camera">
- <button value="axe">Axe side</button><button value="shield">Sword side</button>
+ <button value="axe">Swing view</button><button value="shield">Shield view</button>
  </div>
  <div class="choose">
  <button id="strikeBtn" title="Pause at the axe strike">Axe impact</button>
@@ -141,7 +141,7 @@ const $=s=>document.querySelector(s);
 $('#sun').innerHTML=Array.from({length:12},(_,i)=>'<use href="#rays" transform="rotate('+30*i+')"/>').join('');
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false}),statusLine=$('#status');
 const exportMode=new URLSearchParams(location.search).has('export');
-const options={poses:'fitted',angle:'shield',zoom:'close',speed:'0.5',loop:'sword'};
+const options={poses:'fitted',angle:'axe',zoom:'close',speed:'0.5',loop:'sword'};
 const boards={},plates=new Map();
 let meta,stage,frame=0,playing=false,busy=true,generation=0,previous=0,carry=0;
 let wantsPlay=!exportMode&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -346,6 +346,7 @@ async function init(){
   }
   frame=startFrame();
   if(location.hash==='#board')options.zoom='wide';
+  if(location.hash==='#shield')options.angle='shield';
   if(location.hash==='#strike'||location.hash==='#block'){
     const guard=location.hash==='#block';
     wantsPlay=false;frame=guard?meta.guard:meta.strike;options.angle=guard?'shield':'axe';

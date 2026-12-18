@@ -18,7 +18,7 @@ node "$study/film.js" "$study/out/sword"
 python3 -m http.server --bind 127.0.0.1 --directory "$study/out/sword" 8040
 ```
 
-Open [the local player](http://127.0.0.1:8040/). The default view loops the sword cut at half speed on the sword side. **Full duel** includes Aulus's axe attack first. Select **Sword impact** or **Axe impact** to stop on a hit. Change sides to inspect the same moment, then step with the arrow keys. Direct links include `#block`, `#strike`, `#duel` and `#board`.
+Open [the local player](http://127.0.0.1:8040/). The default view loops the sword cut at half speed from the side that shows the full arc. **Shield view** puts the gladius hand and shield face in front. **Full duel** includes Aulus's axe attack first. Select **Sword impact** or **Axe impact** to stop on a hit. Change sides to inspect the same moment, then step with the arrow keys. Direct links include `#shield`, `#block`, `#strike`, `#duel` and `#board`.
 
 Pass `--check` to the bake command to run just the numerical checks. Use a separate output directory for `--draft` (512 px). Only use `--resume` to finish an interrupted bake with identical inputs. Start a new directory after changing geometry, poses or resolution.
 
