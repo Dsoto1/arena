@@ -1,0 +1,199 @@
+// Optional models for built-in NPCs. Keep the engine's target, depth,
+// combat, net, death and lighting passes. Studio creatures stay native.
+const Wild438=(()=>{
+  const folder='wild1', sizes={idle:1,walk:6,attack:5,hit:3,die:5};
+  const keys=new Set(['glykon','arenosus','valencia','moechus','ursa','brutum',
+    'leo','leaena','tholo','commodus','zora']);
+  let game,pages,controller,failed=false,draws=0,cold=0;
+  const missing=new Set(),pending=new Set(),steps=new WeakMap(),last=new WeakMap();
+
+  function check(tier){
+    let pinned=0,largest=0;
+    for(const k of keys)for(const [clip,count] of Object.entries(sizes)){
+      for(let i=0;i<count;i++){
+        const faces=tier.cells[k][clip+i];
+        if(faces.length!==8)throw Error('Invalid facing count');
+        for(let j=0;j<8;j++){
+          const [id,x,y,w,h,ax,ay,px]=faces[j],page=tier.pages[id];
+          const suffix=clip==='idle'?'rest':(clip==='walk'?'walk-':'act-')+j;
+          if(id!==k+'-'+suffix||page.file!==id+'.webp'||
+              ![x,y,w,h,page.w,page.h].every(Number.isInteger)||x<0||y<0||w<=0||h<=0||
+              page.w>2048||page.h>2048||
+              x+w>page.w||y+h>page.h||![ax,ay,px].every(Number.isFinite)||px<=0)
+            throw Error('Invalid beast page');
+          const size=4*page.w*page.h;
+          if(clip==='idle'){
+            if(j===0)pinned+=size; // all idle views share one page per key
+          }else largest=Math.max(largest,size);
+        }
+      }
+    }
+    // Even the full cast leaves space for two simultaneous action decodes.
+    if(pinned+2*largest>FighterPages.wildLimit)throw Error('Beast pages exceed cache');
+  }
+
+  function reset(){
+    controller?.abort();pages?.dispose();
+    controller=pages=game=null;
+    failed=false;missing.clear();pending.clear();
+  }
+  async function load(signal){
+    try{
+      const r=await fetch(Fitted437.asset(folder,'index.json'),{signal});
+      if(!r.ok)throw Error('Missing beast index');
+      const tier=await r.json();
+      if(signal.aborted)return;
+      check(tier);
+      pages=FighterPages.cache('wild',tier,Fitted437.decode.bind(null,folder));
+      for(const n of S.npcs||[]){
+        const k=bst100Key(n);
+        if(n.alive&&keys.has(k))request(k+'-rest');
+      }
+    }catch{
+      if(!signal.aborted){failed=true;Fitted437.refresh()}
+    }
+  }
+  function request(id){
+    const store=pages;
+    if(!store||missing.has(id)||pending.has(id))return;
+    if(store.get(id))return;
+    pending.add(id);
+    // The animation clock already redraws transient poses. Only pinned
+    // rests may schedule a draw, so LRU churn cannot sustain its own loop.
+    const rest=id.endsWith('-rest');
+    store.request(id).then(image=>{
+      if(rest&&image&&store===pages)Fitted437.refresh();
+    },()=>{
+      if(store!==pages)return;
+      missing.add(id);
+      if(rest)Fitted437.refresh();
+    }).finally(()=>{if(store===pages)pending.delete(id)});
+  }
+
+  // null asks for the native sheet. While a first view is in flight,
+  // the existing still keeps the piece visible without a second decode.
+  function enabled(k){
+    return keys.has(k)&&Fitted437.detail()!=='classic'&&
+      (game!==S||(!failed&&!missing.has(k+'-rest')));
+  }
+  function ready(k){
+    if(!enabled(k))return null;
+    if(game!==S){
+      reset();game=S;
+      controller=new AbortController();
+      load(controller.signal);
+    }
+    if(!pages)return false;
+    if(pages.get(k+'-rest'))return true;
+    request(k+'-rest');
+    return false;
+  }
+  const settings=applySettings;
+  applySettings=function(){
+    const result=settings.apply(this,arguments);
+    if(game&&(game!==S||Fitted437.detail()==='classic'))reset();
+    return result;
+  };
+  BUS.on('event.start',()=>{if(game&&game!==S)reset()});
+
+  // An abandoned practice has no game-over event. Release both sets of
+  // graphics when returning to the menu without a match to resume.
+  const menu=menuShow;
+  menuShow=function(){
+    const result=menu.apply(this,arguments);
+    if(!eventLive()){
+      Fitted437.sync();
+      if(game)reset();
+    }
+    return result;
+  };
+
+  // At rest, watch the current quarry or a nearby gladiator. The
+  // equipment, combat and walking systems still provide their own angles.
+  // Calculate on a temporary point so the turn never writes game state.
+  const nativeFace=miniFace;
+  miniFace=function(n,k){
+    const face=nativeFace.apply(this,arguments);
+    if(!pages||game!==S||!keys.has(k)||!n?.alive||n.tamedBy!=null||
+       !pages.get(k+'-rest')||!S.npcs?.includes(n))return face;
+    const a=BST100.anim.get(n);
+    if(a?.g||a?.act==='attack'||a&&(a.r!==n.r||a.c!==n.c))return face;
+    let target=null,distance=4;
+    for(const p of S.players){
+      if(!p.alive||p.exited)continue;
+      if(n.aggro===p.id){target=p;break}
+      const d=cheb(n,p);
+      if(d<distance){distance=d;target=p}
+    }
+    return target?face89(face82({r:n.r,c:n.c},target))??face:face;
+  };
+
+  const track=bst100Track;
+  bst100Track=function(n,A,mode,now){
+    const old=A.g;
+    track.apply(this,arguments);
+    if(!A.g||old===A.g||mode!=='full'||!ready(bst100Key(n)))return;
+    // Alternate the planted pair every tile. A gait that starts at an
+    // arbitrary wall-clock phase makes the paws slide during the glide.
+    const s=steps.get(n);
+    const phase=s&&now-s.start<A.g.dur*2 ? (s.phase+3)%6 : 0;
+    steps.set(n,{phase,start:now});
+    const face=face89(face82({r:A.g.r0,c:A.g.c0},n))??0;
+    request(bst100Key(n)+'-walk-'+face);
+  };
+  const pose=bst100Pose;
+  bst100Pose=function(n,k,A,mode,now){
+    const p=pose.apply(this,arguments);
+    if(!pages||game!==S||mode!=='full'||!keys.has(k)||p.act||!p.name.startsWith('walk'))return p;
+    const step=steps.get(n);
+    if(!step||!A.g)return {name:'idle0',act:false};
+    const u=Math.min(.999,Math.max(0,(now-A.g.t0)/A.g.dur));
+    return {name:'walk'+((step.phase+Math.floor(3*u))%6),act:false};
+  };
+
+  function scaleFor(k,rect){
+    const M=BEAST100_META[k];
+    return bst100Scale(M)*M.px/rect[7];
+  }
+  // Old bodies can use a resident die frame without pinning it, loading
+  // it again, or promoting it over live fighters. Zero selects the
+  // lying still, null keeps the native sheet and its own checks.
+  function corpseWidth(k,face){
+    if(!enabled(k))return null;
+    if(game!==S||!pages)return 0;
+    const rect=pages.tier.cells[k].die4[face||0];
+    return pages.get(rect[0],false)?rect[3]*scaleFor(k,rect):0;
+  }
+  const cell=bst100Cell;
+  bst100Cell=function(k,face,P,x,y,opt){
+    const fitted=ready(k);
+    if(fitted===null)return cell.apply(this,arguments);
+    if(!fitted)return null;
+    const rows=pages.tier.cells[k],dir=face||0;
+    let rect=rows[P.name]?.[dir];
+    const dying=P.name.startsWith('die');
+    if(!rect||missing.has(rect[0]))return dying?null:cell.apply(this,arguments);
+    let image=pages.get(rect[0],!P.corpse);
+    if(!image){
+      if(P.corpse)return null;
+      cold++;request(rect[0]);
+      if(dying)return null;
+      rect=rows.idle0[dir];image=pages.get(rect[0]);
+      if(!image)return cell.apply(this,arguments);
+    }
+    const [,sx,sy,w,h,ax,ay]=rect,scale=scaleFor(k,rect);
+    ctx.save();
+    try{
+      if(opt?.dim)ctx.globalAlpha*=opt.dim;
+      if(opt?.alpha!=null)ctx.globalAlpha*=opt.alpha;
+      if(opt?.filter)ctx.filter=opt.filter;
+      ctx.drawImage(image,sx,sy,w,h,x-ax*scale,y-ay*scale,w*scale,h*scale);
+    }finally{ctx.restore()}
+    if(MINI_CUR)last.set(MINI_CUR,{key:k,pose:P.name,page:rect[0],face:dir});
+    draws++;BST100.stats.cells++;
+    const kind=P.name.replace(/\d+$/,'');
+    BST100.stats.poses[kind]=(BST100.stats.poses[kind]||0)+1;
+    return y-rows.idle0[dir][6]*scale;
+  };
+  return {ready,check,corpseWidth,sample:n=>last.get(n),stats:()=>({...pages?.stats(),draws,cold,failed})};
+})();

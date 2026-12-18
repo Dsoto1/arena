@@ -190,7 +190,7 @@ function l106GladSh(p,ds){if(typeof AN100==='undefined'||!AN100.on||typeof an100
   const [ry,w,h,ax,ay]=row.map(v=>v*k),s=TW*MINI_BASE/25.4/(meta.pxmm*k);const c=l106Cell(id,im,face*w,ry,w,h,s,ds);
   return {c,x:-ax*s,y:-ay*s,w:w*s,h:h*s,key:P.set+P.name+P.i+'|'+face}}
 /* a beast's shadow now (312's sheets), or null */
-function l106BeastSh(n,ds,now){if(typeof BST100==='undefined'||!BST100.on||typeof bst100Key!=='function')return null;const k=bst100Key(n),mode=bst100Mode();if(!k||mode==='off'||!bst100Img(k,0))return null;
+function l106BeastSh(n,ds,now){if(typeof BST100==='undefined'||!BST100.on||typeof bst100Key!=='function')return null;const k=bst100Key(n),mode=bst100Mode();if(!k||mode==='off'||!bst100Ready(k,0))return null;
   if(n.t==='zora'&&typeof pillarAt==='function'&&pillarAt(n.r,n.c))return null;
   const A=bst100St(n);bst100Track(n,A,mode,now);const pose=bst100Pose(n,k,A,mode,now);let face=0;try{face=miniFace(n,k)}catch(e){}
   let part=k,SM=L106_BMETA[k],row=-1;   /* the act part when the act sheet drew this pose, else the idle/walk part (idle0 like 312's fallback) */

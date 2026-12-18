@@ -35,5 +35,5 @@ const b3105Off=()=>{try{return typeof bs101Mode==='function'&&bs101Mode()===2}ca
   if(!r||!(r.k105<1))return base.apply(this,arguments);const a=fl104Abs(p,r);if(!a)return 0;
   ctx.fillStyle=r.fs;ell(a.x,a.y,r.rx*TW*r.k105,r.ry*TW*r.k105);ctx.fill();B3105.st.shrunk++;return 64}}
 if(typeof bst100Piece==='function'){const base=bst100Piece;bst100Piece=function(){const was=B3105.bst;
-  B3105.bst=false;try{const n=typeof MINI_CUR!=='undefined'?MINI_CUR:null;if(n&&!n.cls&&n.t&&NPCT[n.t]&&bst100Mode()!=='off'){const k=bst100Key(n);B3105.bst=!!(k&&bst100Img(k,0))}}catch(e){} /* the 3D sheet path only (334/346 flood its base away) */
+  B3105.bst=false;try{const n=typeof MINI_CUR!=='undefined'?MINI_CUR:null;if(n&&!n.cls&&n.t&&NPCT[n.t]&&bst100Mode()!=='off'){const k=bst100Key(n);B3105.bst=!!(k&&bst100Ready(k,0))}}catch(e){} /* the 3D sheet path only (334/346 flood its base away) */
   try{return base.apply(this,arguments)}finally{B3105.bst=was}}}

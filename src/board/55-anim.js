@@ -12,7 +12,14 @@
 const PROJ=[],STUCK=[],CORPSES=[];let ANIM_RAF=null;
 const LOC_OFF={head:[0,-0.98],chest:[0,-0.66],rarm:[-0.2,-0.62],larm:[0.2,-0.62],rleg:[-0.08,-0.28],lleg:[0.08,-0.28]};
 function animOn(){return !HEADLESS&&typeof S!=='undefined'&&S&&!S.sim&&(typeof SETTINGS==='undefined'||SETTINGS.fx!==false)}
-function animKick(){if(ANIM_RAF)return;const tick=()=>{ANIM_RAF=null;try{draw()}catch(e){}if(PROJ.length||CORPSES.some(c=>c.crew&&!c.done))ANIM_RAF=requestAnimationFrame(tick)};ANIM_RAF=requestAnimationFrame(tick)}
+/* Every RAF callback in a frame gets the same timestamp, even when a board draw takes >10 ms.
+   Share that draw across projectiles, effects, gladiators and beasts. Inputs and rules still draw directly. */
+let animStamp55=-1;
+function animDraw55(stamp){
+  if(!Number.isFinite(stamp)||document.hidden){draw();return true}
+  if(stamp===animStamp55)return false;
+  draw();animStamp55=stamp;return true}
+function animKick(){if(ANIM_RAF)return;const tick=stamp=>{ANIM_RAF=null;try{animDraw55(stamp)}catch(e){}if(PROJ.length||CORPSES.some(c=>c.crew&&!c.done))ANIM_RAF=requestAnimationFrame(tick)};ANIM_RAF=requestAnimationFrame(tick)}
 function missileOf(src,dist){const w=src.w||{},k=w.key||'';
   if(src.thr)return k==='axe'?'axe':'spear';
   if(w.ammo!=null)return k==='bow'?'arrow':k==='arcu'?'bolt':k==='knives'?'knife':(k==='sling'||k==='stones'||w.stones)?'stone':'arrow';

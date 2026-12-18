@@ -378,7 +378,7 @@ for(const nm of ['recordEvent','achievementsAfterEvent','logCustomChars','update
 {const put=Store.put,del=Store.del;Store.put=function(){if(e94Testing())return Promise.resolve(false);return put.apply(this,arguments)};Store.del=function(){if(e94Testing())return Promise.resolve();return del.apply(this,arguments)}}
 /* the results window: only the way back */
 {const base=modal;modal=function(title,body,buttons,opt){if(e94Testing()&&S.over&&Array.isArray(buttons)&&buttons.some(b=>b&&(b.value==='new'||b.value==='replay'||b.value==='saveall')))
-  buttons=[{label:_T('◀ Back to the designer'),sub:_T('nothing from this test is kept'),value:'e94back',primary:1}];return base.call(this,title,body,buttons,opt)}}
+  buttons=[{label:E94T.snap?.back||_T('◀ Back to the designer'),sub:_T('nothing from this test is kept'),value:'e94back',primary:1}];return base.call(this,title,body,buttons,opt)}}
 {const base=gameOver;gameOver=async function(){const G=S;try{return await base.apply(this,arguments)}finally{if(G&&G.e94test&&G===S)setTimeout(()=>e94TestEnd(),50)}}}
 function e94BackBtn(on){let b=document.getElementById('e94back');if(!on){if(b)b.remove();return}
   if(!b){b=document.createElement('button');b.id='e94back';b.type='button';b.className='btn primary';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9000;box-shadow:0 4px 14px #000a';
@@ -401,7 +401,9 @@ async function e94TestEnd(){if(E94T.ending||!E94T.snap)return;E94T.ending=true;e
   for(let i=0;i<10&&CUR_MODAL;i++){try{CUR_MODAL.done(null)}catch(e){}await new Promise(r=>setTimeout(r,120))}
   try{if(typeof cleanFinishNow==='function')cleanFinishNow()}catch(e){}
   E94T.live=false; /* the test is over: the Store writes again (its results were never recorded; overShown keeps a late gameOver out) */
-  const sn=E94T.snap;openStudio('events');
+  const sn=E94T.snap;
+  if(sn.exit){E94T.snap=null;E94T.ending=false;return sn.exit()}
+  openStudio('events');
   for(let i=0;i<80&&!document.getElementById('studio');i++)await new Promise(r=>setTimeout(r,100));
   try{ST.tab='events';ST.draft=JSON.parse(sn.draft);ST.view='edit';ST.sub='board';ST.edStep=1;ST.edSeen=sn.seen||{};
     E94.undo=sn.undo;E94.redo=sn.redo;E94.round=sn.round;E94.tab=sn.tab;E94.tool=sn.tool;E94.opt=sn.opt;E94.ref=ST.draft;E94.refId=ST.draft.id||'new';

@@ -96,6 +96,17 @@ function set115Hints(src){const H=src('help'),P=src('pieces');
     set115Re(set115RowOf(H,'input[data-set="capFeed"]'),null,_T('The newest log lines over the arena corner. 📌 does the same.'))]);
   return `<div class="s98-sec"><h2>${_T('Hints')}</h2><p>${_T('What the game tells you.')}</p></div><div class="s98-stack"><div class="s98-grid2">${hints}${board}</div>${set115Left(H,'help')}</div>`}
 
+/* Offline builds have no extra art. Keep the chosen level while bases are hidden. */
+function set115Fighter(){
+  if(typeof Fitted437==='undefined'||!Fitted437.available)return '';
+  const detail=[['classic',_T('Classic')],['standard',_T('Standard')],['enhanced',_T('Enhanced')],['ultra',_T('Ultra')]];
+  return set98Row(`<label for="fighterDetail">${_T('Fighter detail')}</label>`,
+    `<span id="fighterDetailHint">${_T('Requires token bases. Higher settings download extra art for supported fighters and beasts.')}</span>`,
+    `<select id="fighterDetail" class="s98-select" data-fighter-detail="1" aria-describedby="fighterDetailHint"${SETTINGS.bases101===false?' disabled':''}>
+      ${detail.map(([key,name])=>`<option value="${key}"${SETTINGS.fighterDetail===key?' selected':''}>${name}</option>`).join('')}</select>`,
+    {cls:'s115-fighter'});
+}
+
 function set115Graphics(src){const P=src('pieces'),G=src('general'),H=src('help');
   const lr=set115RowOf(P,'[data-light106]');let light='';
   if(lr){const x=lr.cloneNode(true);const d=x.querySelector('.t>.d');if(d){const now=d.querySelector('#l111now');d.textContent='';if(now){d.appendChild(now);d.appendChild(document.createTextNode(' '))}
@@ -104,8 +115,9 @@ function set115Graphics(src){const P=src('pieces'),G=src('general'),H=src('help'
   const quality=set115Card('⚙',_T('Quality'),[set115Re(set115RowOf(P,'[data-q110]')),light,
     set115Re(set115RowOf(P,'[data-face99]'),null,_T('Light and shade on faces. Light and Off are plainer and faster.')),
     set115Re(set115RowOf(G,'input[data-set="fps100"]'),null,_T('Frames per second in a corner. Keeps the page awake while shown.'))],{span:1});
-  const pieces=set115Card('🗿',_T('Pieces'),[set115Re(set115RowOf(P,'input[data-set="bases101"]'),null,_T('The round base under gladiators and beasts.')),
-    set115Re(set115RowOf(H,'input[data-set="gore"]'))]);
+  const pieces=set115Card('🗿',_T('Pieces'),[
+    set115Re(set115RowOf(P,'input[data-set="bases101"]'),null,_T('The round base under gladiators and beasts.')),
+    set115Fighter(),set115Re(set115RowOf(H,'input[data-set="gore"]'))]);
   const pc=P&&P.querySelector('[data-pots90]');let bless='';if(pc&&pc.closest('section.s98-card')){const x=pc.closest('section.s98-card').cloneNode(true);x.removeAttribute('style');
     const sd=x.querySelector('[data-spike98]');const d=sd&&sd.closest('.s98-row')&&sd.closest('.s98-row').querySelector('.t>.d');if(d)d.textContent=_T('The metal of the spike caps.');bless=x.outerHTML}
   return `<div class="s98-sec"><h2>${_T('Graphics')}</h2><p>${_T('How the arena and its pieces are drawn.')}</p></div><div class="s98-stack">${quality}
@@ -165,6 +177,10 @@ if(set115On()){const st=document.createElement('style');st.textContent=`
 .s115 .s115-eds .s98-card>h3 small,.s115-eds>h3 small{white-space:nowrap}
 .s115 .s115-store .s115-ro{color:var(--gold2);font-size:18px;flex:none}
 .s115 .s98-row .s98-btn{flex:none;white-space:nowrap}
+.s115 .s115-fighter{flex-wrap:wrap;row-gap:6px}
+.s115 .s115-fighter .t{flex-basis:12em;overflow-wrap:anywhere}
+.s115 .s115-fighter select{min-width:0;max-width:100%}
+.s115 .s115-fighter select:disabled{opacity:.65;cursor:not-allowed}
 @media (max-width:600px){
  .s115 .s98-rail button[data-s115] .l115{display:none}
  .s115 .s98-rail button[data-s115]::after{content:attr(data-s115)}

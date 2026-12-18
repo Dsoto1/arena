@@ -1,0 +1,50 @@
+[
+ {
+  "k": "Standard",
+  "w": "430-v115set.js:102"
+ },
+ {
+  "k": "Enhanced",
+  "w": "430-v115set.js:102"
+ },
+ {
+  "k": "Ultra",
+  "w": "430-v115set.js:102"
+ },
+ {
+  "k": "Fighter detail",
+  "w": "430-v115set.js:103"
+ },
+ {
+  "k": "Requires token bases. Higher settings download extra art for supported fighters and beasts.",
+  "w": "430-v115set.js:104"
+ },
+ {
+  "k": "Aulus vs Cassius",
+  "w": "439-duel.js:12"
+ },
+ {
+  "k": "Practice against the CPU",
+  "w": "439-duel.js:20"
+ },
+ {
+  "k": "Pick your fighter. You move first. Practice is not saved.",
+  "w": "439-duel.js:25"
+ },
+ {
+  "k": "Add two bears",
+  "w": "439-duel.js:26"
+ },
+ {
+  "k": "Leave practice",
+  "w": "439-duel.js:58"
+ },
+ {
+  "k": "Axeman",
+  "w": "439-duel.js:42"
+ },
+ {
+  "k": "Swordsman",
+  "w": "439-duel.js:42"
+ }
+]

@@ -84,7 +84,7 @@ if(ST107.on&&typeof an100DrawP==='function'){const base=an100DrawP;an100DrawP=fu
 /* ---------------- 2a · the still on the board: beasts ---------------- */
 function st107BeastKey(n){try{if(!n||n.cls||!n.t||typeof NPCT==='undefined'||!NPCT[n.t]||NPCT[n.t].custom)return null;const k=typeof bst100Key==='function'?bst100Key(n):null;return k&&ST107.F[k]?k:null}catch(e){return null}}
 /* 312 draws its sheet itself this frame? (then today's chain runs untouched) */
-function st107Bst100(n,k){try{return typeof BST100!=='undefined'&&BST100.on&&bst100Mode()!=='off'&&!!bst100Img(k,0)}catch(e){return false}}
+function st107Bst100(n,k){try{return typeof BST100!=='undefined'&&BST100.on&&bst100Mode()!=='off'&&!!bst100Ready(k,0)}catch(e){return false}}
 function st107DrawBeast(n,k,args){const M=BEAST100_META[k];const im=st107Img(k);if(!M||!im)return null;
   let face=0;try{face=miniFace(n,k)}catch(e){}const m=center(n.r,n.c),x=m.x,y=m.y-(n.t==='zora'&&typeof pillarAt==='function'&&pillarAt(n.r,n.c)?TW*1.05:0);
   let opt={};for(const a of args)if(a&&typeof a==='object'&&!Array.isArray(a)&&('filter' in a||'dim' in a))opt=a;if(typeof args[2]==='string'&&args[2])opt={filter:args[2]};
