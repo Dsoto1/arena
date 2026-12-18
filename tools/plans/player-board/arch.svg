@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 350" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="metal" x2=".85" y2="1"><stop stop-color="#ffdf95"/><stop offset=".29" stop-color="#996237"/><stop offset=".55" stop-color="#d8a855"/><stop offset=".8" stop-color="#794420"/><stop offset="1" stop-color="#d19b53"/></linearGradient>
+  <radialGradient id="wall" cx=".53" cy=".45" r=".61" gradientTransform="translate(.5 0) scale(1.12 1.13) translate(-.5 0)">
+   <stop stop-color="#d7af72"/><stop offset=".38" stop-color="#a87a48"/><stop offset=".78" stop-color="#795032"/><stop offset="1" stop-color="#39251c"/>
+  </radialGradient>
+  <linearGradient id="shaft"><stop stop-color="#39241c"/><stop offset=".28" stop-color="#9b7041"/><stop offset=".53" stop-color="#614329"/><stop offset=".9" stop-color="#362017"/><stop offset="1" stop-color="#1c1410"/></linearGradient>
+  <radialGradient id="shadow"><stop stop-color="#170c07" stop-opacity=".76"/><stop offset="1" stop-color="#1f130d" stop-opacity="0"/></radialGradient>
+  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#37241b"/><stop offset=".55" stop-color="#946237"/><stop offset=".59" stop-color="#b38753"/><stop offset="1" stop-color="#412816"/></linearGradient>
+  <pattern id="stone" width="102" height="46" patternUnits="userSpaceOnUse">
+   <path d="M0 0H102M0 23H102M27 0V23M78 23V46" fill="none" stroke="#392817" opacity=".32"/>
+   <path d="M0 1H102M0 24H102M28 1V23M79 24V46" fill="none" stroke="#ffe1aa" opacity=".2"/>
+  </pattern>
+  <path id="niche" d="M9 281V80a71 71 0 1 1 142 0v201Z"/>
+  <g id="edge">
+    <path fill="url(#shaft)" stroke="#301b11" d="M2 83H12V272H2z"/>
+    <path stroke="#2e1d14" stroke-width="1.6" d="M5 84V270M8 84V270M11 84V270" opacity=".63"/>
+    <path stroke="#c79b57" stroke-width=".6" d="M3 85V268M6 85V268M9 85V268" opacity=".6"/>
+    <path fill="#48301e" stroke="url(#metal)" d="M1 74H17V77H15L12 84H2ZM1 281V275H2V271H13V275H15V281Z"/>
+    <path stroke="#c39257" d="M2 78H15M3 82H13M2 273H12M2 278H15"/>
+    <path d="M5 38V6H34L26 9H9V27ZM8 12L14 18L8 24" fill="url(#metal)"/>
+    <path d="M5 313V344H34L25 340H9V322Z" fill="url(#metal)"/>
+    <g transform="translate(15 16)" fill="url(#metal)"><path d="M0 8Q-3 2 0-7Q3 2 0 8M-5-3Q-6 5 0 8L5-3Q4 6 0 8"/></g>
+  </g>
+ </defs>
+ <rect width="160" height="350" fill="#261a14"/>
+ <use href="#niche" fill="url(#wall)"/><use href="#niche" fill="url(#stone)" opacity=".74"/>
+ <path d="M0 80a80 80 0 0 1 160 0h-11A69 69 0 0 0 11 80Z" fill="#66462c"/>
+ <g fill="none">
+  <path d="M6 80a74 74 0 0 1 148 0" stroke="#281912" stroke-width="9" stroke-dasharray="1.1 9.9"/>
+  <path d="M1 80a79 79 0 0 1 158 0M10 80a70 70 0 0 1 140 0" stroke="url(#metal)" stroke-width="1.4"/>
+  <path d="M14 80a66 66 0 0 1 132 0" stroke="#e6c18a" stroke-width=".6" opacity=".5"/>
+  <circle cx="80" cy="79" r="59" stroke="#efca8c" stroke-width="2.6" stroke-dasharray=".6 5" opacity=".48"/>
+ </g>
+ <path d="M70 1H90L86 15H74Z" fill="#654126" stroke="#dfad60"/>
+ <path d="M80 3L84 8 80 13 76 8Z" fill="#e8b66e"/>
+ <rect y="281" width="160" height="69" fill="url(#floor)"/>
+ <path fill="none" stroke="#3c2818" opacity=".7" d="M0 287H160M0 299H160M0 320H160M40 281L0 307M57 281L12 350M103 281L148 350M120 281L160 307"/>
+ <path d="M11 306Q80 293 149 306L160 313V321Q80 338 0 321V313Z" fill="#352116" stroke="#392317"/>
+ <ellipse cx="80" cy="312" rx="80" ry="12" fill="#916839" stroke="#d6a366"/>
+ <ellipse cx="80" cy="312" rx="74" ry="10" fill="none" stroke="#3a2112"/>
+ <ellipse cx="80" cy="311" rx="57" ry="10" fill="url(#shadow)"/>
+ <use href="#edge"/><use href="#edge" transform="translate(160 0) scale(-1 1)"/>
+ <rect x=".8" y=".8" width="158.4" height="348.4" fill="none" stroke="url(#metal)" stroke-width="1.6"/>
+ <path d="M12 338H70L80 333 90 338H148M12 341H70L80 346 90 341H148" stroke="url(#metal)" stroke-width=".8" fill="none"/>
+ <path d="M75 339L80 335 85 339 80 343Z" fill="#d9ab63"/>
+</svg>

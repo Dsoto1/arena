@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fighter equipment</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="game.css">
+<script>const revised=location.search==='?new';if(revised){const l=document.createElement('link');l.rel='stylesheet';l.href='panel.css';document.head.append(l)}</script>
+<style>
+html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;background:none!important;display:block!important;overflow:hidden!important}
+body{padding:3px!important}
+#board{display:block!important;width:100%;margin:0!important;max-height:none!important;overflow:visible!important}
+#board button,#board [data-card],#board .qi{cursor:default!important}
+#board .seatchip,#board button.stat{pointer-events:none}
+#board svg{max-width:100%}
+</style></head>
+<body data-sample><div id="board"></div>
+<script src="panel.js"></script>
+<script>
+let initialized=false;
+window.equipSample=(state,mask,action)=>{
+ const root=document.getElementById('board');
+ const el=document.createElement('template');
+ el.innerHTML=state.original;
+ const fresh=el.content.firstElementChild;
+ if(mask)fresh.querySelector('.boardgrid').outerHTML=state.variants[mask];
+ if(action)root.querySelector('.boardgrid').replaceWith(fresh.querySelector('.boardgrid'));
+ else{root.className=fresh.className;root.replaceChildren(...fresh.childNodes)}
+ for(const button of root.querySelectorAll('button')){
+   button.tabIndex=-1;button.setAttribute('aria-disabled','true');
+ }
+ if(revised){
+   if(!initialized){PanelReview.mount();initialized=true}
+   else if(action)PanelReview.refresh(action);
+   else PanelReview.reset();
+ }
+};
+new ResizeObserver(()=>parent.postMessage({size:Math.ceil(document.querySelector('#board').getBoundingClientRect().height)+6},location.origin)).observe(document.querySelector('#board'));
+</script></body></html>

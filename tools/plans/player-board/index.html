@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player board · Flavius Rule Arena</title>
+<link rel="icon" href="assets/fr_icon.png">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="review.css">
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="helm" viewBox="0 0 24 24"><path d="M5 14V10a7 7 0 0 1 14 0v4M3 14h18m-15 0v5l4 2v-6m8-1v5l-4 2v-6M10 4l1 6h2l1-6M6 9l2 1m10-1-2 1"/></symbol>
+ <symbol id="chest" viewBox="0 0 24 24"><path d="M8 3 4 5l2 4v6l-1 4 4 1 3 2 3-2 4-1-1-4V9l2-4-4-2Q12 10 8 3ZM6 10l6 2 6-2M6 14l6 2 6-2m-6-2v4"/></symbol>
+ <symbol id="bracer" viewBox="0 0 24 24"><path d="m7 3 3 5-4 2 5 2-3 3M7 3l-3 1 3 15 4 1v-3m3-13 6-1-3 16-4 2v-6l3-3-5-2 4-2-1-4Z"/></symbol>
+ <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></symbol>
+ <symbol id="audio" viewBox="0 0 24 24"><path d="M4 10h3l5-5v14l-5-5H4Z"/><path class="loud" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></symbol>
+ <symbol id="swords" viewBox="0 0 24 24"><path d="m3 3 1 4 12 11 2-2L7 4ZM3 21l5-5m-4-2 6 6m4 0 6-6m-3 3 4 4M14 8l4-4 3-1-1 4-4 4M7 15l3-3"/></symbol>
+</svg>
+<main>
+<header>
+ <div class="brand"><img src="assets/fr_icon.png" alt=""><div><p>Flavius Rule Arena</p><h1>Player board</h1></div></div>
+ <a href="practice.html" id="practice"><svg><use href="#swords"/></svg>Play practice</a>
+</header>
+<section class="toolbar" aria-label="Try equipment changes">
+ <div class="fighters" role="group" aria-label="Fighter">
+  <button data-lead="Aulus" aria-pressed="true"><i></i>Aulus</button>
+  <button data-lead="Cassius" aria-pressed="false"><i></i>Cassius</button>
+ </div>
+ <div class="actions">
+  <button data-equip="1"><svg><use href="#helm"/></svg><span>Equip helm</span></button>
+  <button data-equip="2"><svg><use href="#chest"/></svg><span>Hit chest</span></button>
+  <button data-equip="4"><svg><use href="#bracer"/></svg><span>Break bracer</span></button>
+ </div>
+ <div class="prefs">
+   <button id="reset" title="Reset equipment" aria-label="Reset equipment"><svg><use href="#resetIcon"/></svg></button>
+   <button id="sound" title="Sound off" aria-pressed="false" aria-label="Sound"><svg><use href="#audio"/></svg></button>
+ </div>
+</section>
+<div class="views" role="group" aria-label="Player board design"><button data-view="old" aria-pressed="false">Original</button><button data-view="new" aria-pressed="true">Revised</button></div>
+<div id="compare" data-active="new">
+ <section><h2>Original</h2><iframe id="old" title="Original player board"></iframe></section>
+ <section><h2>Revised</h2><iframe id="new" title="Revised player board"></iframe></section>
+</div>
+<p id="feedback" role="status">Loading the player boards…</p>
+<footer>Both boards use the original hand-drawn avatar and armor. Try the controls above or open practice to play a turn.</footer>
+</main><script src="review.js"></script>
+</body></html>
