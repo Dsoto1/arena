@@ -324,7 +324,7 @@ if(typeof Z100!=='undefined'&&typeof ar91Layer==='function'&&typeof z100Moving==
   const step=()=>{Z101.raf=0;if(!S||HEADLESS)return;Z101.stale=0;Z101.budget=1;Z100.force=true;try{draw()}catch(e){console.error(e)}finally{Z100.force=false}
     if(Z101.stale&&++Z101.iter<16)Z101.raf=requestAnimationFrame(step);else Z101.iter=0};
   {const b=z100Settle;z100Settle=function(){if(!Z101.on||B101.off||HEADLESS)return b.apply(this,arguments);
-    if(Z101.raf)return;if(Z100.st)clearTimeout(Z100.st);Z100.st=setTimeout(()=>{Z100.st=0;Z101.iter=0;Z101.stats.loops++;if(!Z101.raf)Z101.raf=requestAnimationFrame(step)},Z100.hold)}}
+    if(Z101.raf||(Z100.st&&zoom444Active()))return;if(Z100.st)clearTimeout(Z100.st);Z100.st=setTimeout(()=>{Z100.st=0;Z101.iter=0;Z101.stats.loops++;if(!Z101.raf)Z101.raf=requestAnimationFrame(step)},Z100.hold)}}
 }
 
 /* ---------------- the look ---------------- */

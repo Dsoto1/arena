@@ -49,7 +49,7 @@ duelCam=function(){if(HEADLESS)return 1;const duel=duelZoneOn();const want=duel?
 {const baseVig=duelVignette;duelVignette=function(w,h){if(duelZoneOn())return baseVig(w,h)}}
 duelUI=function(){const btn=document.getElementById('btnZoom');if(!btn)return;const live=!!(S&&!S.over&&S.phase!=='setup');btn.hidden=!live;if(!live)return;
   const zoomed=duelZoneOn()?!S.zoomOut:!!S.zoomIn;const label=zoomed?_T('🔍 Zoom out'):_T('🔍 Zoom in');if(btn.textContent!==label)btn.textContent=label;btn.title=zoomed?_T('Pull the camera back'):_T('Lean the camera in')};
-document.addEventListener('click',e=>{if(!e.target.closest('#btnZoom')||!S||duelZoneOn())return;e.stopImmediatePropagation();S.zoomIn=!S.zoomIn;draw();duelUI()},true);
+document.addEventListener('click',e=>{if(!e.target.closest('#btnZoom')||!S||duelZoneOn())return;e.stopImmediatePropagation();if(Zoom444?.on)Zoom444.release();S.zoomIn=!S.zoomIn;draw();duelUI()},true);
 {const baseRender=render;render=function(){const r=baseRender.apply(this,arguments);try{duelUI()}catch(e){}return r}}
 
 /* ---------- "look at the board" (👁) only while an event is actually on the sand ---------- */

@@ -17,6 +17,11 @@ if(!off&&typeof cv!=='undefined'&&cv&&typeof CAM!=='undefined'&&!HEADLESS){
     let dy=e.deltaY;if(e.deltaMode===1)dy*=33;else if(e.deltaMode===2)dy*=400;
     W115.acc+=dy;const n=Math.trunc(W115.acc/100);if(!n)return;W115.acc-=n*100;
     const z0=CAM.z||(typeof duelCam==='function'?duelCam():1)||1;
+    if(Zoom444?.on){
+      Zoom444.manual(z0*Math.pow(1.1,-n),true);
+      clearTimeout(W115.t);W115.t=setTimeout(()=>duelUI(),160);
+      return;
+    }
     CAM.z=Math.max(1,Math.min(CAM_MAX,z0*Math.pow(1.1,-n)));
     S.zoomIn=CAM.z>1.02;if(CAM.z<1.03)CAM.z=null;
     if(!W115.raf)W115.raf=requestAnimationFrame(flush);
