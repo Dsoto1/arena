@@ -2,7 +2,7 @@
 // offline eight-view renderer. The game consumes the resulting WebPs only.
 function matchMesh(T,api){
   const {turn}=api;
-  turn.position.setScalar(0);turn.rotation.y=0;turn.updateMatrixWorld(true);
+  turn.updateMatrixWorld(true);
   let vertices=0,indices=0;
   const parts=[];
   turn.traverseVisible(m=>{

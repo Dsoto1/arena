@@ -6,6 +6,8 @@
   const weapons = {axe:'axe', sword:'gladius'};
   const shields = {axe:'thracian', sword:'achilles'};
   const clips = ['idle','walk','attack','block','hit'];
+  const transitions = ['launch','plant','stop','stance'];
+  const motion = new WeakMap(), prepared = new WeakMap();
   let actors, paintTime;
 
   // One strip = one sample in eight directions. Translate the baked base
@@ -29,7 +31,7 @@
     const manifest = await response.json(), ready = {}, queue = [], strips = new Map();
     for (const role of Object.keys(weapons)) {
       const actor = manifest[role], frames = {};
-      for (const name of clips) {
+      for (const name of role === 'axe' ? [...clips,...transitions] : clips) {
         if (!actor?.[name]?.length) throw Error('Missing ' + role + ' ' + name);
         frames[name] = [];
         actor[name].forEach((frame,i) => queue.push(async () => {
@@ -103,11 +105,16 @@
     const duration = SPEED === 'fast' ? 480 : SPEED === 'normal' ? 760 : 900;
     // Give the point of contact enough time to read before recoil.
     const hold = duration * .13;
-    const step = (duration-hold)/(actor.frames.attack.length-1);
-    const impact = start + step*actor.contact;
+    // Both pieces reach frame six together, including when the axeman
+    // has more follow-through samples than his opponent.
+    const impact = start + (duration-hold)/2;
     const shot = {p,q,start,impact,hold,end:start+duration,outcome:'pending'};
     shots.set(p,shot);
     shots.set(q,shot);
+    // The heavier overhead swing needs a longer reset than a parry.
+    motion.delete(q);
+    if (actor.frames.stance)
+      motion.set(p,{name:'stance',start:shot.end,duration:duration*1.38});
     an100Kick(true);
     return slash.apply(this, arguments);
   };
@@ -120,18 +127,78 @@
     if (!shot || q !== shot.q || an100P(e.by) !== shot.p) return;
     shot.outcome = e.amount <= 0 ? 'miss' :
       e.before?.hp != null && e.before.hp === e.after?.hp ? 'block' : 'hit';
+    if (shot.outcome!=='miss' && actorFor(q)?.frames.stance) {
+      const duration=(shot.end-shot.start)*(shot.outcome==='hit'?1.55:1.14);
+      motion.set(q,{name:'stance',start:shot.end,duration});
+    }
     an100Kick(true);
   });
 
+  function opponentFace(p) {
+    const q = S.players.find(other => other!==p && other.alive && !other.exited);
+    return q ? face89(face82({r:p.r,c:p.c},q)) : null;
+  }
+
+  // The scripted opening can anticipate its first step. No player
+  // command is delayed waiting for a wind-up.
+  function prepare(p,ms) {
+    if (!actorFor(p)?.frames.launch || !an100Motion()) return;
+    const start=an100Now();
+    prepared.set(p,start+ms+350);
+    motion.set(p,{name:'launch',start,duration:ms});
+    an100Kick(true);
+  }
+
+  function transition(p,src,current,now) {
+    if (!src.frames.stance) return current;
+    if (current.name==='walk') {
+      // Use the end of the latest glide, not a timer per tile. Subsequent
+      // steps replace this record before the boots can settle mid-route.
+      const st=an100St(p);
+      motion.set(p,{name:'land',start:st.gt0+st.gd,duration:st.gd*1.42});
+      // With human input we learn the path on the first glide. Fold a
+      // short push-off into it without pausing or predicting the command.
+      if (st.gt0===st.ws && st.gt0>(prepared.get(p)??-Infinity) && st.gd>=180) {
+        const t=Math.max(0,now-st.gt0)/(st.gd*.42);
+        if (t<1) return {set:'move',name:'launch',i:1+Math.floor(t*(src.frames.launch.length-1)),moving:true,next:0};
+      }
+      return current;
+    }
+    const m=motion.get(p);
+    if (!m || now<m.start || current.name!=='idle') return current;
+    const t=(now-m.start)/m.duration;
+    if (t>=1) {
+      motion.delete(p);
+      return current;
+    }
+    if (m.name==='land') {
+      // The 45° lead-foot pivot is in the geometry. Other angles use
+      // the straight braking clip before adopting the target facing.
+      const last=drawn.get(p);
+      m.from=last?.face;
+      m.to=opponentFace(p) ?? m.from;
+      m.name=(m.to-m.from+8)%8===1?'plant':'stop';
+    }
+    const row=src.frames[m.name],i=Math.min(row.length-1,Math.floor(t*row.length));
+    const face=i===row.length-1 ? m.to : m.from;
+    return {set:'move',name:m.name,i,face,next:0};
+  }
+
   const pose = an100Pose;
   an100Pose = function(p, src) {
-    const shot = playing(p);
-    if (!shot || !src.frames || !an100Motion() || an100Still(p))
+    if (!src.frames || !an100Motion() || an100Still(p)) {
+      motion.delete(p);
       return pose.apply(this, arguments);
-    const now = paintTime ?? an100Now();
+    }
+    const now = paintTime ?? an100Now(),shot=playing(p);
+    if (!shot) return transition(p,src,pose.apply(this,arguments),now);
     const {start,impact,hold,end,outcome} = shot;
     const defender = p === shot.q;
-    const name = !defender ? 'attack' : ['brace','block'].includes(outcome) ? 'block' :
+    // On a partial block hold the raised shield through the first beat
+    // before the head and torso recoil. Avoid inserting idle at contact.
+    const guarding=outcome==='brace'||outcome==='block'||
+      (shot.raised&&outcome==='hit'&&now<impact+(end-impact)/src.frames.hit.length);
+    const name = !defender ? 'attack' : guarding ? 'block' :
       outcome === 'hit' && now >= impact ? 'hit' : 'idle';
     const n = src.frames[name].length, c = src.contact;
     let i = 0;
@@ -152,10 +219,7 @@
     const p = AN100.cur;
     // Walk along the native path. On planting the feet, turn toward the
     // opponent in board space. face82 writes only to this temporary point.
-    if (P.name !== 'walk') {
-      const q = S.players.find(other => other !== p && other.alive && !other.exited);
-      if (q) face = face89(face82({r:p.r,c:p.c},q)) ?? face;
-    }
+    if (P.name !== 'walk' && !P.moving) face = P.face ?? opponentFace(p) ?? face;
     const sheet = src.frames[P.name][P.i];
     const top = cell(sheet,{set:'move',name:'idle',i:0},face,x,y,
       P.flash == null ? opt : {...opt,flash:P.flash});
@@ -169,6 +233,7 @@
   async function brace(defender) {
     const shot = playing(defender);
     if (!shot || shot.q !== defender) return;
+    shot.raised = true;
     shot.outcome = 'brace';
     const wait = shot.impact - an100Now();
     if (wait > 0) await new Promise(resolve => setTimeout(resolve,wait));
@@ -180,5 +245,5 @@
     while (an100Motion() && S.players.some(p => p.alive && playing(p)))
       await new Promise(resolve => setTimeout(resolve,16));
   }
-  window.AULUS_RENDER = {load,brace,settle,sample:p => drawn.get(p)};
+  window.AULUS_RENDER = {load,prepare,brace,settle,sample:p => drawn.get(p)};
 })();

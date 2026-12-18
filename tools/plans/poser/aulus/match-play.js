@@ -89,7 +89,11 @@
     if (!await turn(0)) return;
     note('ready');
     // Let the game's opening curtain run once, including time spent starting the turn.
-    await sleep(Math.max(900, 4900 - (performance.now() - log[0].time)));
+    const launch = 280;
+    await sleep(Math.max(900, 4900 - (performance.now() - log[0].time)) - launch);
+    if (!active()) return;
+    window.AULUS_RENDER.prepare(cur(),launch);
+    await sleep(launch);
     if (!active()) return;
     note('walk');
     if (!await tile(7,6,'move')) return;

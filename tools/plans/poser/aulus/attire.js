@@ -28,12 +28,15 @@ function attire(T,api,shield,pad,fighting=false) {
        +(.02+.043*v)*f-.025*(1-v)*cos(8*u+v);
     return [x,y,z,(.41-.21*f)*(.73+.27*v)+.16*cos(3*v+9*u)];
   }
+  const start=p.children.length;
   cloth(190,55,fall);
   for(const u of [0,1]) {
     seam(p,rim,.005,v=>fall(u,v),68);
     seam(p,dark,.004,v=>fall(u===0?.009:.991,v),68);
   }
   seam(p,rim,.004,u=>fall(u,1),180);
+  // The back panel and its five piped edges share the same drape.
+  if(fighting)for(const mesh of p.children.slice(start))mesh.userData.cape=true;
   // Fan pleats converge on one fibula. Each pair of control points describes
   // opposite edges of the cloth, starting at the clasp, crossing the shoulder
   // and finally folding into the back.

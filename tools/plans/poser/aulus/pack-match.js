@@ -6,9 +6,9 @@ const dest=path.resolve(process.argv[3]||path.join(__dirname,'out/match/site'));
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const manifest=JSON.parse(fs.readFileSync(path.join(source,'manifest.json')));
 const files=new Set();
-for(const role of ['axe','sword']) for(const clip of ['idle','walk','attack','block','hit']){
+for(const role of ['axe','sword']) for(const clip of Object.keys(manifest[role]).filter(k=>k!=='contact')){
   for(const {file} of manifest[role][clip]){
-    if(!/^(axe|sword)-[wh]?\d+\.webp$/.test(file))throw Error('Invalid strip name');
+    if(!/^(axe|sword)-[whlpsg]?\d+\.webp$/.test(file))throw Error('Invalid strip name');
     files.add(file);
   }
 }

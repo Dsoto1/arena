@@ -95,7 +95,17 @@ const name=n=>String(n).padStart(5,'0')+'.jpg';
     assert.deepEqual([r,c],[7,6]);
     assert.equal(status.log.at(-1).turn,5);
     const walk=new Set(poses.flat().filter(p=>p?.name==='walk').map(p=>p.i));
-    assert(walk.size>=4,'Missing steps');
+    assert.equal(walk.size,8,'Missing steps');
+    const axe=poses.map(pair=>pair[0]);
+    for(const name of ['launch','plant','stance']){
+      const seen=new Set(axe.filter(p=>p?.name===name).map(p=>p.i));
+      assert(seen.size>=4,'Missing '+name);
+    }
+    const locate=name=>axe.findIndex(p=>p?.name===name);
+    assert(locate('launch') < locate('walk') && locate('walk') < locate('plant') &&
+      locate('plant') < locate('attack') && locate('attack') < locate('stance'),'Out of order');
+    const pivot=axe.filter(p=>p?.name==='plant');
+    assert.equal((pivot.at(-1).face-pivot[0].face+8)%8,1,'No turn into guard');
     for(const role of ['axe','sword']){
       assert(poses.some(pair=>pair.some(p=>p?.role===role && p.name==='attack' && p.i===p.contact) &&
         pair.some(p=>p?.name==='block' && p.i===p.contact)),role+' block missed contact');

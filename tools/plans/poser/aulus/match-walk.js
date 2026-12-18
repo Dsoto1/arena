@@ -20,25 +20,37 @@ function matchWalk(api,side,phase){
        he:[-11,-yaw*.6-4*lead,1.5*sway]},
     h:{R:[rx+dx*.7,ry+(py+95)*.78-27-13*sway,rz+65*lead]},
     hp:{R:[.62,-1,-.18]}};
+  const [spread,drop,face,tip,rise]=side?restB:restA;
+  const foot=(left)=>{
+    const [z,degrees,gap]=duelSample(keys,left?t:(t+4)%8);
+    return [left?111:-111,z,left?6:-8,degrees,gap];
+  };
+  matchSupport(api,spec,[tx,ty,tz-.09*lead],
+    [spread+4*lead,drop+2*lead,face+2*lead,tip-2*sway,rise+2],foot(true),foot(false));
+}
+
+// Solve in the instantaneous support plane. Share the same heel and
+// toe contacts across walk, push-off, pivot, and standing guard.
+function matchSupport(api,spec,axis,guardArm,L,R){
   const bones=api.B.rig.bones,legs=[];
+  const [dx,py,dz]=spec.p;
   for(const sd of ['L','R']){
-    const left=sd==='L', [z,degrees,gap]=duelSample(keys,left?t:(t+4)%8);
-    const foot=[left?111:-111,z,left?6:-8],rad=degrees*Math.PI/180;
+    const [x,z,yaw,degrees=0,gap=0]=sd==='L'?L:R;
+    const foot=[x,z,yaw],rad=degrees*Math.PI/180;
     // The heel and toe of Calceus are 84 and 206 mm from the ankle.
     // Solve the rolling foot about its end so the sole never sinks.
     const lift=gap+95*(Math.cos(rad)-1)+(rad<0?-84:206)*Math.sin(rad);
     const leg=['h','k','a'].map(k=>bones[k+sd]);
     // rig92 pins a foot to y=0. Solve relative to that plane, then carry
     // the local rotations back up with the pelvis to get a lifted boot.
-    api.specPose({p:[dx,py-lift,12],j:spec.j,f:{[sd]:foot}});
+    api.specPose({p:[dx,py-lift,dz],j:spec.j,f:{[sd]:foot}});
     leg[2].rotateX(rad);
     for(const b of leg)legs.push([b,b.quaternion.clone()]);
   }
-  const [spread,drop,face,tip,rise]=side?restB:restA;
-  const normal=setRoundGuard(api,spec,[spread+4*lead,drop+2*lead,face+2*lead,tip-2*sway,rise+2]);
+  const normal=setRoundGuard(api,spec,guardArm);
   api.setPose(api.specPose(spec));
   for(const [bone,q] of legs)bone.quaternion.copy(q);
-  api.align('R',{tf:[tx,ty,tz-.09*lead]});
+  api.align('R',{tf:axis});
   api.align('L',{o:normal});
   api.turn.updateMatrixWorld(true);
 }
