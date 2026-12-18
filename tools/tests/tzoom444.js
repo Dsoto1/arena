@@ -129,6 +129,19 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
       return !(Z100.st||Z101.raf||DUEL.raf||zoom444Active());
     };
     Zoom444.manual(1,true);await settle();
+    /* Model a paint taking longer than the camera hold without a busy wait.
+       Even with zero time left, the in-flight projection must stay coherent. */
+    const hold=Z100.hold,surface=Zoom444.surface;
+    let held;
+    try{
+      Z100.hold=0;
+      Zoom444.surface=function(){
+        if(held==null)held=zoom444Active();
+        return surface.apply(this,arguments);
+      };
+      Zoom444.manual(1.2);await frame();
+    }finally{Z100.hold=hold;Zoom444.surface=surface}
+    Zoom444.manual(1,true);await settle();
     const src=document.createElement('canvas');src.width=24;src.height=16;
     const g=src.getContext('2d',{willReadFrequently:true});
     const ox=OX,oy=OY,tw=TW;
@@ -141,10 +154,10 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
       if(!a.some((v,i)=>i%4===3&&v===255))missing++;
     }
     const settled=await settle();
-    return {step,missing,settled,home:TW===tw&&OX===ox&&OY===oy};
+    return {held,step,missing,settled,home:TW===tw&&OX===ox&&OY===oy};
   });
   console.log('Motion',JSON.stringify(motion));
-  assert(motion.step<20&&!motion.missing&&motion.settled&&motion.home);
+  assert(motion.held&&motion.step<20&&!motion.missing&&motion.settled&&motion.home);
   assert.deepEqual(errs,[]);
   console.log('PASS real equipment, redraws, animation controls, wheel, pinch, native zoom button and unchanged combat state');
  }finally{await browser.close()}
