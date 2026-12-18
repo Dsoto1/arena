@@ -1,6 +1,6 @@
 // Aulus · fitted leather, bronze scale panels, linen tunic and hanging pteruges.
 // Pose first. Cross-sections are lofted between the actual chest and pelvis frames.
-function aulusCuirass(T,api) {
+function aulusCuirass(T,api,fighting=false) {
   const {B}=api, bones=B.rig.bones, {sin,cos,PI}=Math, tau=2*PI;
   const chest=bones.ch, pelvis=bones.pe;
   api.turn.updateMatrixWorld(true);
@@ -175,7 +175,7 @@ function aulusCuirass(T,api) {
       panel(ivory,96,8,(u,v)=>sleeve(u*tau,v));
       panel(0xc29669,96,1,(u,v)=>sleeve(u*tau,1,-.055*v));
       for(const v of [.89,.968])line(ochreRed,.0023,u=>sleeve(u*tau,v),96,true);
-      if(side==='L')return; // cloak covers the shield shoulder
+      if(side==='L'&&!fighting)return; // portrait cloak covers the shield shoulder
       for(let i=-4;i<=4;i++){
         const tab=(u,v)=>{
           const a=.46*i+(u-.5)*.434-(side==='L'?1.45:0);

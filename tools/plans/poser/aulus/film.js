@@ -8,14 +8,12 @@ const {chromium}=require('playwright');
 async function film(out){
   const manifest=path.join(out,'motion.json');
   const meta=JSON.parse(fs.readFileSync(manifest,'utf8'));
-  // Open on the cut at half speed. Show it in the exchange at game
-  // scale, then finish with the same attack at quarter speed.
+  // Inspect each guard up close at half speed, then at board speed.
   const shots=[
-    ['axe','close',2,meta.swordStart],
+    ['axe','close',2,0],
+    ['shield','close',2,0],
     ['axe','wide',1,0],
-    ['shield','close',1,0],
-    ['shield','arena',1,0],
-    ['shield','close',4,meta.swordStart]
+    ['shield','arena',1,0]
   ];
   const browser=await chromium.launch({args:['--disable-accelerated-2d-canvas']});
   try{

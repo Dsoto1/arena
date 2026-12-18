@@ -3,9 +3,9 @@
 async function arenaDuel(T) {
   const api=await newHuman(T),{scene}=api;
   const {axe,shield}=aulusArms(T,api,.107,.063);
-  aulusCuirass(T,api);
+  aulusCuirass(T,api,true);
   aulusBoots(T,api);
-  attire(T,api,shield,.063);
+  attire(T,api,shield,.063,true);
   finishBronze(T,{axe,shield});
   aulusPatina(api,true);
   const foe=await newRival(T);

@@ -1,5 +1,5 @@
 // The cloak is tailored to this pose. Coordinates are in the chest frame.
-function attire(T,api,shield,pad) {
+function attire(T,api,shield,pad,fighting=false) {
   const {B}=api,bones=B.rig.bones;
   const kit=dressTools(T);
   const {TAU,sin,cos,add,surface,gild,edge,leather,disc,patch,seam}=kit;
@@ -51,7 +51,7 @@ function attire(T,api,shield,pad) {
     r.copy(q.applyMatrix4(fromDisc));
     tucked++;
   }
-  function swag(pairs,folds) {
+  function swag(pairs,folds,name) {
     const guides=[0,1,2].map(i=>new T.CatmullRomCurve3(pairs.map(row=>new T.Vector3(...row[i]))));
     function at(u,v) {
       const [A,M,C]=guides.map(c=>c.getPoint(u));
@@ -69,12 +69,24 @@ function attire(T,api,shield,pad) {
       tuck(r);
       return [...r.toArray(),.4+.38*f-.065*v+.1*cos(18*u+v*5)];
     }
-    cloth(88,60,at);
+    cloth(88,60,at).name=name;
     seam(p,rim,.004,u=>at(u,0),85);
     seam(p,dark,.004,u=>at(u,1),85);
     seam(p,rim,.002,u=>at(u,.97),85);
   }
-  swag([
+  // In a fight, gather the left fold at the collar and pass it behind
+  // the shoulder. The portrait's long front drape would trap the forearm
+  // as the shield lifts. Both cuts share the fibula and back panel.
+  swag(fighting?[
+    [[-.15,.251,.182],[-.142,.223,.199],[-.15,.175,.182]],
+    [[.02,.27,.113],[.017,.226,.226],[.017,.156,.201]],
+    [[.087,.316,.073],[.125,.292,.174],[.132,.192,.159]],
+    [[.103,.327,-.011],[.185,.333,.072],[.262,.308,.088]],
+    [[.085,.324,-.088],[.197,.342,-.049],[.296,.293,-.087]],
+    [[.03,.311,-.127],[.227,.303,-.211],[.321,.058,-.183]],
+    [[-.07,.306,-.126],[.163,.202,-.317],[.13,-.044,-.304]],
+    [[-.146,.272,-.109],[-.066,.131,-.288],[-.134,-.032,-.279]]
+  ]:[
     [[-.15,.251,.182],[-.142,.223,.199],[-.15,.175,.182]],
     [[.02,.27,.113],[.017,.213,.268],[.017,.132,.214]],
     [[.087,.316,.073],[.18,.281,.232],[.19,.086,.259]],
@@ -83,7 +95,7 @@ function attire(T,api,shield,pad) {
     [[.03,.311,-.127],[.299,.291,-.237],[.319,-.025,-.136]],
     [[-.07,.306,-.126],[.163,.202,-.317],[.13,-.044,-.304]],
     [[-.146,.272,-.109],[-.066,.131,-.288],[-.134,-.032,-.279]]
-  ],3.8);
+  ],3.8,'Left mantle');
   swag([
     [[-.125,.241,.184],[-.146,.213,.19],[-.15,.197,.189]],
     [[-.074,.284,.089],[-.183,.291,.151],[-.234,.188,.14]],
@@ -91,7 +103,7 @@ function attire(T,api,shield,pad) {
     [[-.077,.308,-.079],[-.227,.309,-.117],[-.289,.148,-.127]],
     [[-.015,.304,-.13],[-.196,.245,-.234],[-.253,.02,-.219]],
     [[.051,.295,-.15],[-.119,.181,-.311],[.011,-.035,-.309]]
-  ],2.3);
+  ],2.3,'Right mantle');
   // One continuous gathered panel covers the returns of both shoulder pieces.
   cloth(98,46,(u,v)=>{
     const s=u*2-1,t=TAU*(v*3.22+.09*sin(10*u+6*v));

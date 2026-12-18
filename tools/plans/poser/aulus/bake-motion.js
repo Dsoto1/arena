@@ -23,7 +23,32 @@ async function describe(pg){
     return {...DUEL,trail,points:[duel.pose(DUEL.strike).cut.at,duel.pose(DUEL.guard).counter.at]};
   });
 }
-module.exports={setup,describe};
+// Optional comparison against the same attack, before changing the guards.
+// Reuse the camera and effects only when both projections and arcs match.
+function attachPrevious(output,source){
+  const file=path.join(output,'motion.json');
+  const meta=JSON.parse(fs.readFileSync(file,'utf8'));
+  const old=JSON.parse(fs.readFileSync(path.join(source,'motion.json'),'utf8'));
+  // The second camera can introduce roundoff in the subpixel anchor.
+  if(!Array.isArray(old.anchor)||old.anchor.length!==2||
+     !old.anchor.every((x,i)=>Number.isFinite(x)&&Math.abs(x-meta.anchor[i])<.001))
+    throw Error('Incompatible comparison: anchor');
+  for(const k of ['w','h','scale','length','fps','strike','guard','swordStart','points','trail']){
+    if(JSON.stringify(meta[k])!==JSON.stringify(old[k]))throw Error('Incompatible comparison: '+k);
+  }
+  if(!Array.isArray(old.fitted)||old.fitted.length!==meta.length)throw Error('Incomplete comparison');
+  const dest=path.join(output,'previous');
+  fs.mkdirSync(dest,{recursive:true});
+  for(const key of new Set(old.fitted)){
+    if(!/^a[0-9]+$/.test(key))throw Error('Invalid comparison key');
+    for(const side of ['shield','axe']){
+      const name=side+'-'+key+'.webp';
+      fs.copyFileSync(path.join(source,'frames',name),path.join(dest,name));
+    }
+  }
+  fs.writeFileSync(file,JSON.stringify({...meta,previous:old.fitted}));
+}
+module.exports={setup,describe,attachPrevious};
 
 // Match the two stock impact poses to the same beats. Sample the original
 // 120 ms cells on the 30 fps timeline, without interpolating the stock rig.
@@ -66,7 +91,7 @@ async function main(){
       return id;
     });
     // Start with the contact frames so a reviewer can inspect them early.
-    const ordered=[...new Set([fitted[0],fitted[meta.strike],fitted[meta.guard],...keys.keys()])];
+    const ordered=[...new Set([fitted[0],fitted[meta.strike],fitted[meta.guard],fitted[15],fitted[46],...keys.keys()])];
     const resume=process.argv.includes('--resume');
     const manifest=path.join(output,'motion.json');
     const cached=resume&&fs.existsSync(manifest)?JSON.parse(fs.readFileSync(manifest,'utf8')):null;
@@ -76,8 +101,8 @@ async function main(){
     if(cached)saveProjection(cached);
     let haveProjection=!!cached;
     await pg.evaluate(w=>{window.camera=duelCamera(THREE93,duel,w)},width);
-    for(const side of ['shield','axe']){
-      for(const key of ordered){
+    for(const key of ordered){
+      for(const side of ['shield','axe']){
         const target=path.join(frames,side+'-'+key+'.webp');
         if(resume&&haveProjection&&fs.existsSync(target)&&fs.statSync(target).size)continue;
         const {url,...view}=await pg.evaluate(({frame,stock,reverse})=>{
@@ -98,6 +123,7 @@ async function main(){
     await pg.close();
     const page=await require('./render').open(browser);
     write('stage.json',await require('./stage').stage(page,output));
+    if(process.env.AULUS_PREVIOUS_DUEL)attachPrevious(output,process.env.AULUS_PREVIOUS_DUEL);
     fs.copyFileSync(path.join(__dirname,'motion.html'),path.join(output,'index.html'));
   }finally{await browser.close()}
 }

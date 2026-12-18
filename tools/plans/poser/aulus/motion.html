@@ -2,8 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <meta name="theme-color" content="#071715">
-<title>Aulus · Gladius against Sol · Flavius Rule</title>
+<title>Aulus · Shield guard · Flavius Rule</title>
 <style>
 :root{color-scheme:dark;--gold:#e6bd7b;--ivory:#f7e8ce;--dim:#bfc2b5;--edge:#be9b623f;--fine:1px solid var(--edge)}
 *{box-sizing:border-box}
@@ -78,6 +79,7 @@ a:hover{color:#fff}
  .controls{gap:6px}
 }
 @media(max-width:410px){
+ #poses button{font-size:12px;padding:6px 7px}
  .controls button{padding:6px}.controls{font-size:12px}
  #clock{display:none}
  .watch{gap:3px}
@@ -93,15 +95,16 @@ a:hover{color:#fff}
  <svg viewBox="-21 -21 42 42" fill="none" stroke="currentColor" aria-hidden="true"><defs><path id="rays" d="M-2-9 0-20 2-9 M-1.5-9 0-15 1.5-9"/></defs>
  <circle r="9"/><circle r="6.5"/><g id="sun"></g></svg>
  Flavius Rule</div>
- <div class="mark">Studio &nbsp; / &nbsp; 04</div>
+ <div class="mark">Studio &nbsp; / &nbsp; 05</div>
 </header>
-<nav><h1>Aulus <span>Gladius against Sol</span></h1>
+<nav><h1>Aulus <span>Shield guard</span></h1>
  <div class="group" id="loop" role="group" aria-label="Loop">
  <button value="sword">Sword only</button><button value="duel">Full duel</button>
  </div>
  <div class="group" aria-label="Choreography" role="group" id="poses">
- <button value="fitted" aria-pressed="true">New cut</button>
- <button value="stock" aria-pressed="false">Game poses</button>
+ <button value="fitted" aria-pressed="true">Revised</button>
+ <button value="previous" aria-pressed="false" hidden>Before</button>
+ <button value="stock" aria-pressed="false">Game</button>
  </div>
 </nav>
 <div class="screen">
@@ -141,9 +144,9 @@ const $=s=>document.querySelector(s);
 $('#sun').innerHTML=Array.from({length:12},(_,i)=>'<use href="#rays" transform="rotate('+30*i+')"/>').join('');
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false}),statusLine=$('#status');
 const exportMode=new URLSearchParams(location.search).has('export');
-const options={poses:'fitted',angle:'axe',zoom:'close',speed:'0.5',loop:'sword'};
+const options={poses:'fitted',angle:'axe',zoom:'close',speed:'0.5',loop:'duel'};
 const boards={},plates=new Map();
-let meta,stage,frame=0,playing=false,busy=true,generation=0,previous=0,carry=0;
+let meta,stage,frame=0,playing=false,busy=true,complete=false,generation=0,previous=0,carry=0;
 let wantsPlay=!exportMode&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function read(url){
   return fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.json()});
@@ -159,12 +162,16 @@ function labels(){
   for(const [name,value] of Object.entries(options)){
     for(const b of $('#'+name).children)b.setAttribute('aria-pressed',b.value===value);
   }
-  $('#note').textContent=options.poses==='fitted'
-    ? 'The swordsman in blue cuts diagonally. Aulus in red raises Sol to catch the edge. Select an impact to pause or use the arrow keys to step through the action.'
-    : 'The same two models use the original slash and block poses. The attack and defense keys line up with the new cut for comparison.';
+  $('#note').textContent={
+    fitted:'Watch each elbow settle below the shoulder as the fist rises behind the shield. '+
+      (meta.previous?'Pause and select Before to compare the same frame.':'Select an impact to pause and use the arrow keys to step through the guard.'),
+    previous:'In the earlier guard, the elbow rides high and the fist hangs low. Select Revised to compare the same frame.',
+    stock:'The game’s original slash and block poses play on the same two models, timed to the two impacts.'
+  }[options.poses];
 }
 function play(on){
   wantsPlay=on;
+  if(on&&!busy&&!complete){load().catch(error);return}
   playing=on&&!busy;
   previous=0;carry=0;
   $('#play path').setAttribute('d',playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3 21 12 6 21Z');
@@ -253,10 +260,10 @@ function draw(){
     shadow.addColorStop(0,'#37190499');shadow.addColorStop(.6,'#37190454');shadow.addColorStop(1,'#37190400');
     ctx.fillStyle=shadow;ctx.fillRect(-.5,-.5,1,1);ctx.restore();
   }
-  if(options.poses==='fitted')sweep(frame,x,base,unit);
+  if(options.poses!=='stock')sweep(frame,x,base,unit);
   const scale=unit*4/meta.w;
   ctx.drawImage(sprite,x-meta.anchor[0]*scale,base-meta.anchor[1]*scale,meta.w*scale,meta.h*scale);
-  if(options.poses==='fitted'){
+  if(options.poses!=='stock'&&(playing||exportMode)){
     impact(frame,meta.strike,0,x,base,unit);
     impact(frame,meta.guard,1,x,base,unit);
   }
@@ -286,11 +293,15 @@ async function load(){
   busy=true;play(wantsPlay);labels();
   for(const plate of plates.values())plate.width=plate.height=0;
   plates.clear();
-  const sequence=meta[poses],keys=[...new Set([sequence[frame],...sequence.slice(startFrame())])];
+  const folder=poses==='previous'?'previous/':'frames/';
+  // A paused comparison only needs the selected frame. Decode
+  // the rest of this angle on play, or when rendering the whole film.
+  const sequence=meta[poses],all=wantsPlay||exportMode;
+  const keys=[...new Set([sequence[frame],...(all?sequence.slice(startFrame()):[])])];
   statusLine.textContent='Preparing '+(angle==='axe'?'Vesper':'Sol')+'…';
   let done=0;
   async function renderKey(key){
-    const im=await image('frames/'+angle+'-'+key+'.webp');
+    const im=await image(folder+angle+'-'+key+'.webp');
     if(generation!==id)return;
     plates.set(key,plateWithFade(im));
     if(key===sequence[frame])draw();
@@ -302,7 +313,7 @@ async function load(){
     while(next<keys.length&&generation===id)await renderKey(keys[next++]);
   }));
   if(generation!==id)return;
-  statusLine.textContent='';busy=false;draw();play(wantsPlay);
+  statusLine.textContent='';busy=false;complete=all;play(wantsPlay);
 }
 function startFrame(){return options.loop==='sword'?meta.swordStart:0}
 function range(){
@@ -318,7 +329,8 @@ function range(){
 function move(t){
   const start=startFrame(),n=meta.length-start;
   frame=start+((+t-start+n)%n);
-  draw();
+  if(!plates.has(meta[options.poses][frame]))load().catch(error);
+  else draw();
 }
 function seek(t){play(false);move(t)}
 function jump(beat){
@@ -326,7 +338,7 @@ function jump(beat){
   play(false);frame=meta[beat];
   const expand=frame<startFrame();
   if(expand){options.loop='duel';range();labels()}
-  if(expand||options.angle!==angle){options.angle=angle;load().catch(error)}
+  if(expand||options.angle!==angle||!plates.has(meta[options.poses][frame])){options.angle=angle;load().catch(error)}
   else draw();
 }
 function tick(time){
@@ -341,6 +353,8 @@ function tick(time){
 }
 async function init(){
   [meta,stage,boards.arena,boards.wide]=await Promise.all([read('motion.json'),read('stage.json'),image('arena.webp'),image('wide.webp')]);
+  $('#poses [value="previous"]').hidden=!meta.previous;
+  if(location.hash==='#stance'){wantsPlay=false;options.angle='shield'}
   if(exportMode||['#board','#strike','#duel'].includes(location.hash)){
     options.loop='duel';options.speed='1';
   }

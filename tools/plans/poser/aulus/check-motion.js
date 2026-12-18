@@ -73,7 +73,54 @@ module.exports=async function checkMotion(pg) {
       lastEdge=p;
     }
 
-    const stock={},fitted=[a,b].map(()=>({wrists:peak(),maxClash:-Infinity,maxFootDriftMm:0}));
+    // Bound the moving arm with two capsules. Sample the fold attached
+    // to the chest to catch a sleeve or elbow pushing through the cape.
+    const fold=a.api.B.rig.bones.ch.getObjectByName('Left mantle');
+    function checkMantle(S,E,W,t,arm){
+      const inv=fold.matrixWorld.clone().invert();
+      const [s,e,w]=[S,E,W].map(p=>p.clone().applyMatrix4(inv));
+      const upper=new T.Line3(s,e),fore=new T.Line3(e,w);
+      const vertices=fold.geometry.attributes.position,p=new T.Vector3(),q=new T.Vector3();
+      let gap=Infinity;
+      for(let j=0;j<vertices.count;j++){
+        p.fromBufferAttribute(vertices,j);
+        gap=Math.min(gap,upper.closestPointToPoint(p,true,q).distanceTo(p)-.10,
+          fore.closestPointToPoint(p,true,q).distanceTo(p)-.06);
+      }
+      requireAt(gap>0,t,'Shield arm through mantle');
+      arm.minMantleGapMm=Math.min(arm.minMantleGapMm??Infinity,mm(gap));
+    }
+
+    // These two round guards carry the fist above the elbow. A high
+    // scutum pole can pass the wrist and grip checks with the arm inverted.
+    const lastNormal=[];
+    function shieldArm(i,t,out){
+      const {api,shield}=duel.fighters[i], {sL,eL,wL}=api.B.rig.bones;
+      const world=bone=>bone.getWorldPosition(new T.Vector3());
+      const S=world(sL),E=world(eL),W=world(wL);
+      const fore=W.clone().sub(E).normalize(), n=axis(shield,0,0,1);
+      const drop=S.y-E.y, rise=W.y-E.y, bend=E.clone().sub(S).angleTo(fore)*180/Math.PI;
+      const turn=t?n.angleTo(lastNormal[i])*180/Math.PI:0;
+      lastNormal[i]=n;
+      const who=' on fighter '+i;
+      requireAt(drop>.02&&rise>.035,t,'High shield elbow or dropped fist'+who);
+      requireAt(bend>70&&bend<140,t,'Shield elbow bend'+who);
+      requireAt(turn<18,t,'Sudden shield turn'+who);
+      requireAt(Math.abs(fore.dot(n))<.01,t,'Forearm twisted off shield'+who);
+      // The rig92 strap is a 46 mm ring, 90 mm down the forearm.
+      const band=wL.children.find(m=>m.geometry?.type==='TorusGeometry'&&Math.abs(m.geometry.parameters.radius-.046)<1e-5);
+      requireAt(band&&world(band).distanceTo(E.clone().addScaledVector(fore,.09))<.003,t,'Shield strap slipped'+who);
+      checkSol(T,api,shield,i?0:.063);
+      const arm=out.shieldArm;
+      if(i===0)checkMantle(S,E,W,t,arm);
+      for(const [k,x] of Object.entries({dropMm:mm(drop),riseMm:mm(rise),bendDeg:+bend.toFixed(1)})){
+        const [lo,hi]=arm[k]||[x,x];
+        arm[k]=[Math.min(lo,x),Math.max(hi,x)];
+      }
+      arm.maxTurnDeg=Math.max(arm.maxTurnDeg,+turn.toFixed(1));
+    }
+
+    const stock={},fitted=[a,b].map(()=>({wrists:peak(),shieldArm:{maxTurnDeg:0},maxClash:-Infinity,maxFootDriftMm:0}));
     const contacts={};
     let first,lastEdge,minEdge=1,minLead=1;
     try{
@@ -98,6 +145,7 @@ module.exports=async function checkMotion(pg) {
         stats.forEach((s,i)=>{
           const out=fitted[i];
           wrists(out.wrists,s);
+          shieldArm(i,t,out);
           requireAt(out.wrists.flex<=15&&out.wrists.dev<=10,t,'Wrist limit on fighter '+i);
           requireAt(s.elbows&&s.clash<=.015,t,'Elbow or arm collision on fighter '+i);
           out.maxClash=Math.max(out.maxClash,s.clash);
@@ -111,7 +159,6 @@ module.exports=async function checkMotion(pg) {
         });
         checkMount(T,a.api,'R',a.axe,80);
         checkMount(T,b.api,'R',b.sword,15);
-        checkSol(T,a.api,a.shield,.063);
         const edge=checkAxe(T,a.api,a.axe,'R',false);
         minEdge=Math.min(minEdge,edge.alongArm);
         requireAt(minEdge>.96,t,'Blade misaligned with forearm');

@@ -4,7 +4,7 @@ A7-model is a visual test for the [poser roadmap](../NOTES.md). It uses the exis
 
 ## Arena sparring · A7-motion
 
-**A7-sword** revises the counterattack. The earlier thrust study remains on `wip/astra-motion`. Start a fresh output directory for the sword bake. Both studies use the same seat spacing and model scale.
+**A7-shield** changes how both fighters carry their round shields. Their elbows follow the moving shoulders and the fists rise across the backs of the shields. Aulus gathers his mantle behind the left shoulder in combat. The earlier sword cut is on `wip/astra-sword` at `9340719` and the thrust study is on `wip/astra-motion`. All three use the same seat spacing and model scale.
 
 Use the Studio rig and the fitted Vesper and Sol from A7-grip. This is a staged exchange for visual review. It does not load new art into games, change a combat rule, or rebake the roster.
 
@@ -13,20 +13,23 @@ From the repository root, with Chromium and Playwright installed, run the build 
 ```sh
 BUILD_REQUIRE_MIN=1 sh build.sh
 study=tools/plans/poser/aulus
-node "$study/bake-motion.js" "$study/out/sword"
-node "$study/film.js" "$study/out/sword"
-python3 -m http.server --bind 127.0.0.1 --directory "$study/out/sword" 8040
+node "$study/bake-motion.js" "$study/out/shield"
+node "$study/film.js" "$study/out/shield"
+python3 -m http.server --bind 127.0.0.1 --directory "$study/out/shield" 8040
 ```
 
-Open [the local player](http://127.0.0.1:8040/). The default view loops the sword cut at half speed from the side that shows the full arc. **Shield view** puts the gladius hand and shield face in front. **Full duel** includes Aulus's axe attack first. Select **Sword impact** or **Axe impact** to stop on a hit. Change sides to inspect the same moment, then step with the arrow keys. Direct links include `#shield`, `#block`, `#strike`, `#duel` and `#board`.
+Open [the local player](http://127.0.0.1:8040/). The full duel loops at half speed. **Sword only** isolates the counterattack. Select **Axe impact** or **Sword impact** to stop on a hit. Change sides to inspect the same moment, then step with the arrow keys. Append `#stance` to open a paused view of both elbows. Other links include `#shield`, `#block`, `#strike`, `#duel` and `#board`.
+
+For an optional **Before** button, first bake the earlier sword study in its own checkout at `9340719`. Set `AULUS_PREVIOUS_DUEL` to the absolute path of that earlier output directory when running the new bake. It verifies matching resolution, camera anchors, timing and blade arc before copying the earlier fitted frames. Pause and switch between **Before** and **Revised** to compare the same instant. When paused, a camera or pose change loads only the selected frame. Playback prepares the whole loop.
 
 Pass `--check` to the bake command to run just the numerical checks. Use a separate output directory for `--draft` (512 px). Only use `--resume` to finish an interrupted bake with identical inputs. Start a new directory after changing geometry, poses or resolution.
 
-- **New cut** runs the [independent pose tracks](duel.js) at 30 fps. Vesper strikes at frame 20. At frame 52 the swordsman's right shoulder turns into the diagonal cut as Aulus angles Sol upward. Both figures give on the following frame, then return to guard. A short translucent trail follows the actual blade positions during playback. Pause for a clean view.
-- **Game poses** uses the existing 120 ms slash and block keys from `AN100L.ROWS`. On these models at this spacing the original slash stopped about 286 mm short with the axe and 12 mm short with the sword. The study synchronizes the keys for comparison and does not simulate live row selection or damage.
+- **Revised** runs the [independent pose tracks](duel.js) at 30 fps. Vesper strikes at frame 20. At frame 52 the swordsman's right shoulder turns into the diagonal cut as Aulus angles Sol upward. Both figures give on the following frame, then return to guard. A short translucent trail follows the actual blade positions during playback. Pause for a clean view.
+- **Game** uses the existing 120 ms slash and block keys from `AN100L.ROWS`. On these models at this spacing the original slash stopped about 286 mm short with the axe and 12 mm short with the sword. The study synchronizes the keys for comparison and does not simulate live row selection or damage.
 - [Stage capture](stage.js) creates a disposable seeded Democritus game, moves the two seats and nearby objects, and records two cell anchors in the board renderer. It then hides the two pieces for the background capture. Two 30° views of the sparring pair render together in one depth buffer per view. The player layers them onto the recorded board. **1×** and **2.4×** use the captured game zooms scaled to fit the screen. **Close** magnifies the scene for inspection.
-- [Numerical checks](check-motion.js) sample all 72 poses. See `checks.json` for wrist angles, blade direction, ankle drift, arm clearance and contact. In the last five approach frames the edge must lead the motion across the blade. At impact the edge must face into Sol. The check also casts rays along both corners of the leading edge at intervals of at most 4 mm along the blade. The closest sampled point was 482 mm from the hilt center and entered the raised detail by 0.4 mm. The 570 mm tip and crossguard both cleared the face.
-- Clearance checks use a 5 mm tolerance and cannot rule out every intersection between samples or with clothing and armor. The cloak follows the chest without cloth physics.
+- [Numerical checks](check-motion.js) sample all 72 poses. See `checks.json` for wrist angles, blade direction, ankle drift, arm clearance and contact. In the last five approach frames the edge must lead the motion across the blade. At impact the edge must face into Sol. The check also casts rays along both corners of the leading edge at intervals of at most 4 mm along the blade. The closest sampled point was 383 mm from the hilt center and entered the raised detail by 0.6 mm.
+- Each fitted shield arm is checked for a bent elbow below its shoulder, a raised wrist, a steady shield angle, grip contact and a centered strap. These limits apply to this exchange with round shields. A tall shield can require a different guard. The mantle check compares fabric vertices against two simplified volumes around the upper arm and forearm.
+- Impact checks allow 5 mm of error. Sampling can miss intersections between frames or with other garments. The cape follows the chest without cloth physics.
 
 Use the player to review readability and timing. A playable version would need independent per-fighter sheets, action timing tied to match events, and validation at every facing. Rendering the high-detail pair live on each device is outside this study. Keep generated media out of Git.
 
