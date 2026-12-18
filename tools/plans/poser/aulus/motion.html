@@ -204,10 +204,10 @@ function draw(){
   // Keep the 1× and 2.4× boards at the same display scale. On narrow
   // screens, leave room on both sides and headroom for the backswing.
   const fit=Math.max(Math.min(factor,w/740,h/600),w/stage.arena.w,h/stage.arena.h);
-  const z=close?Math.max(Math.min(w*.475,h*.59)/plate.tw,w/plate.w,h/plate.h):fit;
+  const z=close?Math.max(Math.min(w*.475,h*.574)/plate.tw,w/plate.w,h/plate.h):fit;
   const tw=z*plate.tw,unit=tw*meta.scale;
   const x=w*.5,mid=(plate.left[0]+plate.right[0])/2;
-  const y=close?Math.min(h*.76,h*.52+tw*.42):h*(b==='wide'?.60:.68);
+  const y=close?Math.min(h*.78,h*.52+tw*.45):h*(b==='wide'?.60:Math.max(.68,1.36*tw/h));
   const top=Math.max(h-plate.h*z,Math.min(0,y-plate.left[1]*z));
   const base=top+plate.left[1]*z;
   ctx.imageSmoothingQuality=exportMode?'high':'medium';
@@ -239,8 +239,9 @@ function plateWithFade(im){
   const g=c.getContext('2d');
   g.drawImage(im,0,0,c.width,c.height);
   const alpha=g.createLinearGradient(0,0,c.width,0);
-  alpha.addColorStop(0,'transparent');alpha.addColorStop(.085,'black');
-  alpha.addColorStop(.915,'black');alpha.addColorStop(1,'transparent');
+  const edge=options.poses==='stock'?.028:.085;
+  alpha.addColorStop(0,'transparent');alpha.addColorStop(edge,'black');
+  alpha.addColorStop(1-edge,'black');alpha.addColorStop(1,'transparent');
   g.globalCompositeOperation='destination-in';g.fillStyle=alpha;g.fillRect(0,0,c.width,c.height);
   return c;
 }
