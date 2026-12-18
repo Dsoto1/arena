@@ -1,5 +1,26 @@
 # Arena handoff
 
+## A9 · 18 December 2026 UTC · WebKit zoom and fighter equipment
+
+The owner wants Claude to take a larger share of the remaining work. **Claude leads integration, remaining performance work, device QA and visual review.** Use the shared queue on `origin/wip/astra-oversight`, claim each follow-up and report results there. No AWS, beta, live, gameplay, saved data or authored equipment art changed in this pass. Keep the v1.17a save candidate separate.
+
+Fetch `wip/astra-safari-gear`, built on A8 tip `a361ab8`. After A8's three feature commits (fbda88a, ed72f46, c71fd83) review and cherry-pick with `-x` in order. Regenerate HTML against the lead source list. Leave queue, baton and session commits on their own branches. Carry the decision below to the lead log.
+
+1. [bd18846](https://github.com/Dsoto1/arena/commit/bd1884616251c9d0ce2dd54d05a6368d8e4bbc57) skips the changing-scale pan recorder on WebKit and limits redraw work. Only quiet, fully covered local movement views can reuse the previous complete board. Exposing an edge, combat or aiming uses the live layers. `flavius_webkit445off=1` before load isolates this feature.
+2. [30ed7cd](https://github.com/Dsoto1/arena/commit/30ed7cdbd3cebe7c081011ac9652f7345fc46230) keeps Aulus and Cassius across changes of equipment. Serve `assets/fighters/hands1` alongside v1 and wild1. Use the same cache ceiling. A missing alternate guard, missing limb, personal sculpt or remote appearance still has a native path. Classic stays the default. See [board art](../art/arena/README.md#changing-hands) for asset reproduction, costs and limits.
+
+### Local evidence
+
+- WebKit on Linux with the A8 comparison in the same 1366 × 880 practice tab and an offline render running. In two in/out runs each, median frame intervals went from 321/439 ms to 88/105 ms. 24 of 38 paints reused a covered view. Input stopped recording pan images. One pass still had a 1.89 s p95 when new areas came into view. These are timings from a shared host. They are not Mac or phone measurements.
+- Final build, same 40-wheel sequence, both fighters Enhanced and no concurrent bake. With 445 off/on/on/off, median frame intervals were 186/61/45/185 ms, p95 793/809/163/429 ms. Median JS draws were 83/8/6/84 ms. Both enabled runs skipped 36 pan recordings and reused 24 views. Pinch, button, return to home, visible center samples, equipment and game-state assertions passed. Occasional long frames remain.
+- Strict build, diff check, deploy branch tests, original atlas importer check, 138 strips × 8 faces, hand transforms and 66 alternate pages checked. The pack is about 8 MB on disk. Two extra idle images total about 121 KiB on the wire, the action pages load on demand. Chromium smart runs passed tv111c, tv111s, tfitArt, tzoom444 and tfitDuel. Local file navigation was blocked here, so practice ran through the project's HTTP option. Tested two, four and eight fighters plus eleven NPCs, both empty hands, trades, reversed equipment, shields and previous save recovery. In practice via the real move and throw controls, Aulus retained his profile, empty right hand and Thracian shield after Cassius absorbed two damage. No full integration suite on this branch.
+
+### Claude's next pass
+
+1. **Safari first.** Run `PW_BROWSER=webkit WEBKIT_REPORT=1 node tools/tests/tzoom444.js flavius-arena.html` after a strict build. Compare the switch above on iOS and macOS if available. Check fast reversals into uncovered stands, pinch followed by a tap, trackpad wheel, rotation and highlights at high device pixel ratios, particularly above 3 MP where the temporary copy is intentionally skipped. Record intervals and visible artifacts. Target remaining stalls on newly exposed edges before adding detail or expanding caches.
+2. **Visual review.** Try each practice seat with bases and Enhanced, including a throw, pick-up, offhand weapon, last shield use, gear exchange, quality switch and resume. Check all eight directions, particularly long weapons crossing arms. Changed hands use one shared Enhanced body set and projected gear with per-hand depth, keeping each fighter's own motions and costume. A new non-practice player object without a recognizable kit may be unidentifiable. Preserve the owner's equipment drawing and game rules.
+3. Run the combined smart regression on the lead branch, verify the actual CI result, record integration hashes and keep the owner's release gate. No permission to publish from this handoff.
+
 ## A8 · 18 December 2026 UTC · Arena controls, Manager and board performance
 
 The owner approved integrating the reviewed player board, polishing combat and Manager and prioritizing board performance, especially zoom flicker. This is a review branch. No merge, beta, live deploy or save migration. [Queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) · [Process](../../docs/PROCESS.md).
