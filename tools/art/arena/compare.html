@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><base href="../../../"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>The arena cast · Flavius Rule</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#392a22,#1a1514 68%);min-height:100vh;color:#f7e6c9;font:15px/1.45 system-ui,sans-serif}main{max-width:1070px;margin:auto;padding:24px 28px}header,section,nav,footer,.step{display:flex;align-items:center;gap:10px;justify-content:space-between}header{margin-bottom:20px}
+h1,h2{font:normal 36px/1.2 Georgia,serif;margin:3px 0}h2{font-size:28px}
+small,b{font-size:11px;text-transform:uppercase;letter-spacing:2.5px;font-weight:650;color:#d5ab6c}
+button,a{color:#f2ddb6;background:#30251f;cursor:pointer;border:1px solid #735744;padding:10px 16px;border-radius:5px;font:inherit;text-decoration:none}
+button:hover,button:focus-visible,a:hover{border-color:#f3c782;background:#4e3928}
+button[aria-pressed=true],a{color:#2a190e;background:#f6d398;border-color:#ffe5b6}
+#roster{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-bottom:20px}
+#roster button{padding:6px 1px;font-size:13px;min-width:0}
+#roster canvas{display:block;width:100%;margin:auto}
+.film{background:#e2ccaa;box-shadow:0 12px 40px #0004;border:1px solid #d4b581;border-radius:6px;overflow:hidden}
+figure{margin:0;text-align:center;position:relative;width:50%;background:radial-gradient(ellipse,#f9ebd0,#d1b693 110%)}
+figure+figure{border-left:1px solid #ad8b61}
+figcaption{position:absolute;top:5%;width:100%;text-align:center;font-size:12px;text-transform:uppercase;color:#765437;font-weight:700;letter-spacing:2.4px}
+canvas{display:block;width:100%;height:auto}
+.film,nav{gap:0}
+nav{margin-bottom:12px}nav div{display:flex;gap:6px;align-items:center}
+nav span{color:#d5bc95;margin-left:4px}
+footer{margin-top:16px;flex-wrap:wrap}
+p{color:#c2ae99;font-size:13px;margin:14px 0}
+#angle,#frame{min-width:60px;font-variant-numeric:tabular-nums;text-align:center}button{touch-action:manipulation}
+#play{min-width:86px}#turnL,#turnR,#prev,#next{font-size:20px;line-height:21px}
+@media(max-width:820px){main{padding:14px}#roster{grid-template-columns:repeat(6,1fr)}#roster canvas{max-width:60px}#roster button{font-size:12px}h1{font-size:29px}a{font-size:14px}button,a{padding:9px}nav{align-items:flex-start;flex-direction:column;gap:8px}h2{font-size:23px}figcaption{font-size:10px;letter-spacing:1.1px}footer{gap:7px}#frame,#angle{min-width:48px}.step{gap:5px}#play{min-width:64px}nav div{gap:4px}nav button{font-size:13px}small{letter-spacing:1.6px}header{margin-bottom:12px}b{display:none}#roster{margin-bottom:12px}}
+@media(max-width:420px){#roster{grid-template-columns:repeat(4,1fr)}#roster button{padding:2px}#roster canvas{max-width:50px}nav button{padding:9px 7px}main{padding:10px}h1{font-size:25px}}
+</style></head><body><main>
+<header><div><small>Flavius Rule &nbsp; / &nbsp; Arena</small><h1>The arena cast</h1></div><a href="flavius-arena.html">Open Arena &nbsp; →</a></header>
+<div id="roster" role="group" aria-label="Choose a character"></div>
+<nav><div><h2 id="name"></h2><span id="kind"></span></div><div id="moves" role="group" aria-label="Choose an animation"></div></nav>
+<section class="film" aria-label="Art comparison"><figure><figcaption>Classic</figcaption><canvas id="old" width="900" height="680"></canvas></figure><figure><figcaption>Enhanced</figcaption><canvas id="fresh" width="900" height="680"></canvas></figure></section>
+<footer><div class="step"><b>Facing</b><button id="turnL" aria-label="Turn left">↶</button><span id="angle"></span><button id="turnR" aria-label="Turn right">↷</button></div>
+<div class="step"><b>Frame</b><button id="prev" aria-label="Previous frame">‹</button><span id="frame"></span><button id="next" aria-label="Next frame">›</button><button id="play">Play</button></div></footer>
+<p id="note">Both views use the board sprites at the same scale. Choose a move, then play it or step through the frames. Select Add two bears in the duel to include Ursa and Brutum.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+const roster={Leo:'Lion',Leaena:'Lioness',Ursa:'Bear',Brutum:'Bear',Valencia:'Wolf',Moechus:'Wolf',Glykon:'Snake',Arenosus:'Snake',Zora:'Golden eagle',Tholo:'',Commodus:'Champion'};
+const moves={Idle:['idle',1],Walk:['walk',6],Strike:['attack',5],Hit:['hit',3],Fall:['die',5]};
+const dir='assets/fighters/wild1/';
+let key='leo',move='Idle',face=1,frame=0,timer,old,newer,ticket=0,playing=false;
+const cache=new Map();
+function load(url){
+ if(!cache.has(url)){const i=new Image();i.src=url;cache.set(url,i.decode().then(()=>i));if(cache.size>15)cache.delete(cache.keys().next().value)}
+ return cache.get(url)
+}
+function draw(can,im,cell,scale,base){
+ const [x,y,w,h,ax,ay,px]=cell,ctx=can.getContext('2d'),s=scale/px;
+ ctx.clearRect(0,0,can.width,can.height);ctx.imageSmoothingQuality='high';
+ ctx.drawImage(im,x,y,w,h,can.width/2-ax*s,base-ay*s,w*s,h*s);
+}
+function stop(){clearTimeout(timer);playing=false;$('play').textContent='Play'}
+function highlight(id,t){for(const b of $(id).children)b.setAttribute('aria-pressed',b.textContent===t)}
+function err(e){stop();$('note').textContent='Artwork could not load. Refresh this page to retry.';console.error(e)}
+async function render(){
+ clearTimeout(timer);const my=++ticket;
+ const name=key[0].toUpperCase()+key.slice(1);$('name').textContent=name;$('kind').textContent=roster[name];highlight('roster',name);highlight('moves',move);
+ const [prefix,n]=moves[move],act=move!=='Idle'&&move!=='Walk',m=old[key];
+ $('frame').textContent=(frame+1)+' / '+n;$('angle').textContent=(face+1)+' / 8';
+ $('play').disabled=n===1;$('play').style.opacity=n===1 ? .45 : 1;
+ const [w,h,ax,ay]=act?m.aw:m.iw,rows=act?m.ar:m.ir;
+ const cells=Array.from({length:n},(_,i)=>{
+   const pose=prefix+i;
+   return [[face*w,rows.indexOf(pose)*h,w,h,ax,ay+2.94*m.px,m.px],newer.cells[key][pose][face].slice(1)];
+ });
+ const all=cells.flat(),left=Math.max(...all.map(c=>Math.max(c[4],c[2]-c[4])/c[6])),above=Math.max(...all.map(c=>c[5]/c[6])),below=Math.max(...all.map(c=>(c[3]-c[5])/c[6]));
+ const scale=Math.min(423/left,547/(above+below)),base=370+scale*(above-below)/2;
+ const [a,b]=await Promise.all([load('assets/beast100x2_'+key+(act?'_act':'')+'.webp'),load(dir+newer.cells[key][prefix+frame][face][0]+'.webp')]);
+ if(my!==ticket)return;
+ draw($('old'),a,cells[frame][0],scale,base);draw($('fresh'),b,cells[frame][1],scale,base);
+ if(playing)timer=setTimeout(()=>{frame=(frame+1)%n;render().catch(err)},frame===n-1&&move!=='Walk'?800:170)
+}
+function choose(){frame=0;stop();render().catch(err)}
+// Use the shipped classic 2× metadata so old and new have the same scale.
+Promise.all([
+ fetch('src/board/410-v108x2.js').then(r=>r.text()).then(src=>
+   JSON.parse(src.split('const BEAST100X2_META=')[1].split(';')[0])),
+ fetch(dir+'index.json').then(r=>r.json())
+]).then(data=>{
+ [old,newer]=data;
+ for(const name of Object.keys(roster)){
+   const k=name.toLowerCase(),button=document.createElement('button'),can=document.createElement('canvas');
+   can.width=184;can.height=150;
+   button.append(can,name);$('roster').append(button);
+   const [p,...c]=newer.cells[k].idle0[1];
+   load(dir+p+'.webp').then(i=>{const s=Math.min(160/(2*Math.max(c[4],c[2]-c[4])),140/c[3]);draw(can,i,c,s*c[6],75+s*(c[5]-c[3]/2))}).catch(err);
+   button.onclick=()=>{key=k;choose()};
+ }
+ for(const label in moves){
+   const button=document.createElement('button');button.textContent=label;
+   button.onclick=()=>{move=label;choose()};$('moves').append(button);
+ }
+ for(const [k,d] of [['L',-1],['R',1]])$('turn'+k).onclick=()=>{face=(face+d+8)%8;render().catch(err)};
+ for(const [k,d] of [['prev',-1],['next',1]])$(k).onclick=()=>{stop();const n=moves[move][1];frame=(frame+d+n)%n;render().catch(err)};
+ $('play').onclick=()=>{if(playing)return stop();playing=true;$('play').textContent='Pause';render().catch(err)};
+ choose();
+}).catch(err)
+</script></body></html>

@@ -66,3 +66,32 @@ function main(arg) {
 }
 
 main(process.argv[2]);
+
+// The NPC bake is independent. Check that a partial rerender, renamed
+// page or stray image cannot silently enter the hosted build.
+if (process.argv[2] === '--check') {
+  const folder = path.resolve(target, '../wild1');
+  const index = read(folder, 'index.json');
+  const {cells, pages} = JSON.parse(index);
+  let bytes = index.length;
+  const files = new Set(fs.readdirSync(folder));
+  files.delete('index.json');
+  const roster = 'leo leaena ursa brutum valencia moechus glykon arenosus zora tholo commodus'.split(' ');
+  if (Object.keys(cells).length !== roster.length) throw Error('Unexpected NPC roster');
+  for (const key of roster) {
+    const poses = cells[key];
+    if (!poses || Object.keys(poses).length !== 20) throw Error('Missing poses for ' + key);
+    for (const clip of ['rest', 'walk', 'act']) {
+      for (let face = 0; face < (clip === 'rest' ? 1 : 8); face++) {
+        const id = key + '-' + clip + (clip === 'rest' ? '' : '-' + face);
+        const page = pages[id];
+        if (page?.file !== id + '.webp' || !files.delete(page.file)) throw Error('Missing NPC file ' + id);
+        const image = read(folder, page.file);
+        checkImage(image, page);
+        bytes += image.length;
+      }
+    }
+  }
+  if (files.size || Object.keys(pages).length !== 17 * roster.length) throw Error('Unexpected NPC files');
+  console.log(roster.length + ' NPCs verified, ' + bytes + ' bytes in ' + folder);
+}

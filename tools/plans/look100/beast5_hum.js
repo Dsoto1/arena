@@ -167,6 +167,153 @@ const CONF = {
   commodus: { look: { skin: '#e0b48e', hair: '#5a3b20', hs: 'crop', bs: 'full', cloth: '#ece6da' }, gear: { belt: { t: 'balteus' }, arm: { R: { lower: { t: 'manica', c: '#cfd2d8' } } }, leg: { L: { lower: { t: 'ocrea', c: '#cfd2d8' } }, R: { lower: { t: 'ocrea', c: '#cfd2d8' } } }, wR: { t: 'sword' } }, sc: [1.21, 1.21, 1.21], tunic: '#ece6da',
     cloth: { color: '#b88a48', rows: 10, cols: 9, len: 0.78, halfW: 0.16, topY: 0.25, flare: 0.1, th: 0.011, fur: 1, folds: 3, k: 0.7 }, kit: commodusKit },
 };
+/* Optional arena sheets. All fittings are solid geometry. The offline
+   rasterizer sees the posed meshes, without the WebGL toon or ink shaders. */
+function arenaKit(B, key) {
+  const heavy = key === 'tholo', bones = B.rig.bones, K = B.kit;
+  const original = bones.wR.children.find(m => m.userData.w4);
+  if (!original) throw Error('Missing right-hand weapon socket');
+  const pieces = [], materials = [];
+  const finish = (color, metalness = 0, roughness = 0.73) => {
+    const m = new THREE.MeshStandardMaterial({ color, metalness, roughness });
+    materials.push(m); return m;
+  };
+  const bronze = finish('#b8752f', .6, .37), gild = finish('#f5ca72', .63, .32);
+  const steel = finish('#b8c8d4', .58, .35), iron = finish('#485363', .48, .48);
+  const hide = finish('#47261a'), oak = finish('#914723'), grain = finish('#bb7136');
+  const plum = finish('#791d2d'), bone = finish('#e4ce98');
+  const piece = (parent, shape, material, pos) => {
+    const mesh = new THREE.Mesh(shape, material); mesh.position.copy(pos);
+    parent.add(mesh); pieces.push(mesh); return mesh;
+  };
+  const ball = (parent, pos, size, material) => {
+    const g = new THREE.SphereGeometry(1, 12, 8);
+    return piece(parent, g.scale(...size), material, pos);
+  };
+  const band = (parent, a, b, ra, rb, mat, sides = 16) => {
+    const d = b.clone().sub(a);
+    const m = piece(parent, new THREE.CylinderGeometry(rb, ra, d.length(), sides), mat, a.clone().lerp(b, .5));
+    m.quaternion.setFromUnitVectors(V([0, 1, 0]), d.normalize()); return m;
+  };
+  const at = (k, p) => V(p).sub(V(K.P(k)));
+  // Share rig92's exact fist origin and angle. The old 'club' token uses
+  // the practice sword. Tholo now carries a banded hardwood cudgel.
+  const weapon = new THREE.Group();
+  weapon.position.copy(original.position); weapon.quaternion.copy(original.quaternion);
+  const hidden = [original, original.userData.ink].filter(Boolean).map(m => [m, m.visible]);
+  for (const [m] of hidden) m.visible = false;
+  bones.wR.add(weapon);
+  const rod = (y, end, r, r2, m) => band(weapon, V([0, y, 0]), V([0, end, 0]), r, r2, m);
+  rod(-.108, .115, .017, .016, hide);
+  for (let i = -3; i <= 3; i++) rod(i * .024, i * .024 + .006, .018, .018, bronze);
+  ball(weapon, V([0, -.107, 0]), [.038, .033, .038], heavy ? bronze : gild);
+  if (heavy) {
+    rod(.084, .36, .022, .054, oak);
+    rod(.36, .565, .054, .082, oak);
+    ball(weapon, V([0, .564, 0]), [.082, .055, .082], oak);
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, x = Math.cos(a), z = Math.sin(a);
+      band(weapon, V([x * .03, .16, z * .03]), V([x * .079, .57, z * .079]), .004, .008, grain, 6);
+      ball(weapon, V([x * .073, .485, z * .073]), [.013, .013, .013], gild);
+    }
+    for (const [y, r] of [[.1, .026], [.36, .061], [.465, .076], [.55, .086]]) {
+      rod(y, y + .034, r, r + .003, iron);
+      rod(y + .004, y + .012, r + .002, r + .003, bronze);
+    }
+  } else {
+    ball(weapon, V([0, .081, 0]), [.074, .038, .038], hide);
+    piece(weapon, new THREE.BoxGeometry(.15, .018, .066), gild, V([0, .098, 0]));
+    ball(weapon, V([0, .084, .036]), [.019, .016, .007], plum);
+    // Diamond cross section with a polished cutting edge on either side.
+    const blade = (y, end, r, r2, mat) => {
+      const m = band(weapon, V([0, y, 0]), V([0, end, 0]), r, r2, mat, 4);
+      m.scale.z = .29;
+    };
+    blade(.105, .37, .041, .034, steel);
+    blade(.37, .52, .034, .039, steel);
+    blade(.52, .659, .039, .0006, steel);
+    for (const side of [-1, 1]) {
+      band(weapon, V([0, .11, .011 * side]), V([0, .485, .01 * side]), .006, .0035, iron, 6);
+      band(weapon, V([.041 * side, .108, 0]), V([.034 * side, .37, 0]), .0028, .002, bone, 6);
+    }
+  }
+  // Bronze bindings follow the elbow. The wrist remains free to turn.
+  for (const side of ['R', 'L']) {
+    const e = 'e' + side, wrist = at(e, K.P('w' + side)), point = t => wrist.clone().multiplyScalar(t);
+    band(bones[e], point(.43), point(.91), .067, .046, heavy ? hide : iron);
+    for (const t of [.43, .56, .84]) {
+      const r = .091 - t * .044;
+      band(bones[e], point(t), point(t + .063), r, r - .003, t === .56 ? bronze : gild);
+    }
+  }
+  const chest = p => at('ch', p);
+  const studs = (parent, c, n, radius, count) => {
+    const q = new THREE.Quaternion().setFromUnitVectors(V([0, 0, 1]), n.clone().normalize());
+    for (let i = 0; i < count; i++) {
+      const a = i * Math.PI * 2 / count;
+      const p = V([radius * Math.sin(a), radius * Math.cos(a), .015]).applyQuaternion(q).add(c);
+      ball(parent, p, [.009, .009, .009], gild);
+    }
+  };
+  if (heavy) {
+    for (const s of [-1, 1]) {
+      studs(bones.ch, chest([s * .15, 1.535, -.03]), V([s * .42, .8, .45]), .073, 8);
+      // Olive leaves angle back from the temple, exposing his grey crown.
+      for (let j = 0; j < 8; j++) {
+        const a = .26 + j * .32, pos = V(K.HO).addScaledVector(V([s * .098 * Math.sin(a), .155, .104 * Math.cos(a)]), K.hs);
+        const leaf = ball(bones.he, at('he', pos.toArray()), [.014, .018, .037], j % 2 ? bronze : gild);
+        leaf.rotation.set(-.53, s * (a - Math.PI / 2), 0);
+      }
+    }
+  } else {
+    // Overlapping steel hoops around the ribs, with the closure riveted
+    // down the centre. Shoulder plates follow the upper arm separately.
+    for (let i = 0; i < 6; i++) {
+      const y = 1.08 + i * .052, b = i < 3 ? 'sp' : 'ch';
+      const hoop = piece(bones[b], new THREE.CylinderGeometry(.181 + i * .011, .177 + i * .011, .05, 28),
+        i % 2 ? steel : iron, at(b, [0, y, -.007]));
+      hoop.scale.z = .76;
+      for (const sx of [-1, 1]) ball(bones[b], at(b, [sx * .032, y, (.18 + i * .011) * .76 - .009]), [.012, .012, .009], gild);
+    }
+    for (const sx of [-1, 1]) {
+      const side = sx < 0 ? 'R' : 'L', shoulder = 's' + side, axis = at(shoulder, K.P('e' + side));
+      for (let i = 0; i < 3; i++) {
+        const a = axis.clone().multiplyScalar(i * .135), b = axis.clone().multiplyScalar(i * .135 + .132);
+        band(bones[shoulder], a, b, .109 - i * .008, .117 - i * .008, i === 2 ? bronze : iron);
+        band(bones[shoulder], a, a.clone().lerp(b, .26), .113 - i * .008, .115 - i * .008, gild);
+      }
+      ball(bones[shoulder], V([0, 0, 0]), [.109, .094, .109], steel);
+    }
+  }
+  const sash = piece(bones.pe, new THREE.CylinderGeometry(.183, .19, .089, 28), heavy ? hide : plum, at('pe', [0, 1.014, 0]));
+  sash.scale.z = .79;
+  ball(bones.pe, at('pe', [0, 1.014, .15]), [.061, .053, .018], bronze);
+  ball(bones.pe, at('pe', [0, 1.014, .168]), [.034, .034, .013], gild);
+  return () => {
+    for (const [m, visible] of hidden) m.visible = visible;
+    bones.wR.remove(weapon);
+    for (const m of pieces) { m.parent.remove(m); m.geometry.dispose(); }
+    for (const m of materials) m.dispose();
+  };
+}
+
+function arenaPose(key, action, i, s) {
+  if (!['walk', 'idle', 'attack'].includes(action)) return s;
+  const heavy = key === 'tholo', step = action === 'walk' ? Math.cos(i * Math.PI / 3) : 0;
+  // Right hand carries the club upright. The sword sits forward of the
+  // shoulder. Both free hands are guards rather than phantom shield grips.
+  const guard = heavy ? [-355, 1270 + step * 36, 282 + step * 58] : [-300, 1150 + step * 28, 421 + step * 54];
+  const drive = heavy ? [[-394, 1330, 44], [-316, 1740, -88], [-232, 1510, 505], [83, 930, 541]] :
+    [[-417, 1200, 92], [-505, 1470, 239], [-162, 1320, 627], [114, 1150, 525]];
+  const strike = action === 'attack' && i < 4;
+  const right = strike ? drive[i] : guard;
+  const left = strike ? [[180, 1250, 365], [210, 1260, 370], [296, 1130, 65], [348, 1020, 38]][i] :
+    [196, 1220 - step * 25, 362 - step * 48];
+  const j = { ...s.j, wR: [strike ? [-6, -8, 6, 10][i] : -5, 0, 0] };
+  if (strike && i === 3) Object.assign(j, { pe: [7, 8, 0], sp: [9, 11, 0], ch: [6, 8, 0], he: [-12, -18, 0] });
+  return { ...s, j, h: { L: left, R: right }, hp: { L: [1, -1, -.52], R: strike && i === 1 ? [1, .1, -.68] : [1, -1, -.47] } };
+}
+
 window.LOOK100.humanoid3 = async function (key, o = {}) {
   const B = X.B, TOK = X.TOK, H = CONF[key]; TOK.apply({ look: H.look, gear: H.gear }); const K = B.kit, GI = K.GI; const extra = [];
   if (H.tunic) { const m = K.maskedMat(); m.color.set(H.tunic); m.userData.ownMat = 1;
@@ -180,6 +327,22 @@ window.LOOK100.humanoid3 = async function (key, o = {}) {
   const rows = [X.GLAD_ROWS[0], X.GLAD_ROWS[1], X.GLAD_ROWS[2], X.GLAD_ROWS[4], X.FALL_ROWS[0]];
   let fr = rows.flatMap(([k, fs]) => fs.map((s, i) => ({ k: k === 'fall' ? 'die' : k, i, s }))); if (o.only) fr = fr.filter(x => o.only.includes(x.k + x.i));
   let clothMs = 0;
+  if (o.consume) {
+    const release = arenaKit(B, key);
+    try {
+      for (const {k,i,s} of fr) {
+        X.setFrame(arenaPose(key,k,i,s));
+        cloth.update(k,i);
+        await o.consume(k+i,B.group,{base:[25.4,25.4],rim:key==='tholo'?'#43322a':'#522225'});
+      }
+    } finally {
+      release();
+      B.group.scale.set(1,1,1);
+      cloth.kill(); for (const m of extra) K.kill(m);
+      X.setFrame({p:[0,0,0],j:{},f:{}});
+    }
+    return;
+  }
   const S = await X.renderFrames(fr, { set: (x) => { X.setFrame(x.s); const t = performance.now(); cloth.update(x.k, x.i); clothMs += performance.now() - t; }, box: 6.4, ty: 0.85, yaws: o.yaws, l106: o.l106 || null, pxmm: 3.143 * (o.pxk || 1), outlinePx: 0.85 * (o.pxk || 1) });   /* v1.08b: o.pxk 2 = the 2× sheets (tools/art/anim100b/make.js x2) */
   B.group.scale.set(1, 1, 1); cloth.kill(); for (const m of extra) K.kill(m); X.setFrame({ p: [0, 0, 0], j: {}, f: {} });
   const rowsN = fr.map(x => x.k + x.i); const w = X.enc(S.canvas, 'image/webp', 0.8);
