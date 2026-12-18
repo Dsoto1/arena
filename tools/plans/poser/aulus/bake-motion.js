@@ -76,6 +76,8 @@ async function main(){
     write('checks.json',report);
     if(process.argv.includes('--check'))return;
     const meta=await describe(pg);
+    // Derive the two review stops from the measured poses.
+    meta.recoil={strike:report.response.axe.lowFrame,guard:report.response.sword.lowFrame};
     const width=process.argv.includes('--draft')?512:960;
     const timeline=Array.from({length:meta.length},(_,t)=>t);
     const keys=new Map();
@@ -90,8 +92,8 @@ async function main(){
       keys.set(id,{frame:t,stock:row});
       return id;
     });
-    // Start with the contact frames so a reviewer can inspect them early.
-    const ordered=[...new Set([fitted[0],fitted[meta.strike],fitted[meta.guard],fitted[15],fitted[46],...keys.keys()])];
+    // Inspect contact and the deepest bracing poses before the full sequence.
+    const ordered=[...new Set([fitted[0],fitted[meta.strike],fitted[meta.guard],fitted[meta.recoil.strike],fitted[meta.recoil.guard],fitted[meta.strike+2],fitted[meta.guard+2],...keys.keys()])];
     const resume=process.argv.includes('--resume');
     const manifest=path.join(output,'motion.json');
     const cached=resume&&fs.existsSync(manifest)?JSON.parse(fs.readFileSync(manifest,'utf8')):null;

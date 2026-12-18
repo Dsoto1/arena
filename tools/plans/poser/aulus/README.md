@@ -4,7 +4,7 @@ A7-model is a visual test for the [poser roadmap](../NOTES.md). It uses the exis
 
 ## Arena sparring · A7-motion
 
-**A7-shield** changes how both fighters carry their round shields. Their elbows follow the moving shoulders and the fists rise across the backs of the shields. Aulus gathers his mantle behind the left shoulder in combat. The earlier sword cut is on `wip/astra-sword` at `9340719` and the thrust study is on `wip/astra-motion`. All three use the same seat spacing and model scale.
+**A7-impact** keeps the round guards and the two contact poses from [A7-shield](https://github.com/Dsoto1/arena/tree/fcb6ba3/tools/plans/poser/aulus). The attackers now drive their shoulders forward past the strike as their weapons rebound. The defenders yield at the shoulder, shift their weight back, bend at the knees and rise at different rates. Earlier studies are on `wip/astra-sword` for the cut and `wip/astra-motion` for the thrust.
 
 Use the Studio rig and the fitted Vesper and Sol from A7-grip. This is a staged exchange for visual review. It does not load new art into games, change a combat rule, or rebake the roster.
 
@@ -13,18 +13,19 @@ From the repository root, with Chromium and Playwright installed, run the build 
 ```sh
 BUILD_REQUIRE_MIN=1 sh build.sh
 study=tools/plans/poser/aulus
-node "$study/bake-motion.js" "$study/out/shield"
-node "$study/film.js" "$study/out/shield"
-python3 -m http.server --bind 127.0.0.1 --directory "$study/out/shield" 8040
+node "$study/bake-motion.js" "$study/out/impact"
+node "$study/film.js" "$study/out/impact"
+python3 -m http.server --bind 127.0.0.1 --directory "$study/out/impact" 8040
 ```
 
-Open [the local player](http://127.0.0.1:8040/). The full duel loops at half speed. **Sword only** isolates the counterattack. Select **Axe impact** or **Sword impact** to stop on a hit. Change sides to inspect the same moment, then step with the arrow keys. Append `#stance` to open a paused view of both elbows. Other links include `#shield`, `#block`, `#strike`, `#duel` and `#board`.
+Open [the local player](http://127.0.0.1:8040/). It starts at normal speed on the 2.4× board. **Sword only** isolates the counterattack. Select **Axe hit** or **Sword hit** to pause at contact. **Axe recoil** and **Sword recoil** jump to the lowest hip positions in the new sequence. Change cameras or switch to **Close** for inspection. Use the arrow keys to step through recovery. Direct links include `#axe-recoil`, `#sword-recoil`, `#strike`, `#block`, `#stance`, `#shield` and `#board` for normal board scale.
 
-For an optional **Before** button, first bake the earlier sword study in its own checkout at `9340719`. Set `AULUS_PREVIOUS_DUEL` to the absolute path of that earlier output directory when running the new bake. It verifies matching resolution, camera anchors, timing and blade arc before copying the earlier fitted frames. Pause and switch between **Before** and **Revised** to compare the same instant. When paused, a camera or pose change loads only the selected frame. Playback prepares the whole loop.
+For an optional **Before** button, first bake the shield study in its own checkout at `fcb6ba3`. Set `AULUS_PREVIOUS_DUEL` to the absolute path of that earlier output directory when running the new bake. It verifies matching resolution, camera anchors, timing and blade arc before copying the earlier fitted frames. Pause and switch between **Before** and **Revised** to compare the same instant. When paused, a camera or pose change loads only the selected frame. Playback prepares the whole loop.
 
 Pass `--check` to the bake command to run just the numerical checks. Use a separate output directory for `--draft` (512 px). Only use `--resume` to finish an interrupted bake with identical inputs. Start a new directory after changing geometry, poses or resolution.
 
 - **Revised** runs the [independent pose tracks](duel.js) at 30 fps. Vesper strikes at frame 20. At frame 52 the swordsman's right shoulder turns into the diagonal cut as Aulus angles Sol upward. Both figures give on the following frame, then return to guard. A short translucent trail follows the actual blade positions during playback. Pause for a clean view.
+- `checks.json` records each `response` from the posed joints. The blue fighter sinks 94 mm and shifts 139 mm away from Vesper over five frames (167 ms). Aulus sinks 96 mm and shifts 104 mm away from the gladius over four frames (133 ms). These distances are in the character rig before miniature scaling. The checks require shoulder follow-through, a yielding guard, weapon separation and a return toward standing. The player uses those same measured frames for both sides of the comparison.
 - **Game** uses the existing 120 ms slash and block keys from `AN100L.ROWS`. On these models at this spacing the original slash stopped about 286 mm short with the axe and 12 mm short with the sword. The study synchronizes the keys for comparison and does not simulate live row selection or damage.
 - [Stage capture](stage.js) creates a disposable seeded Democritus game, moves the two seats and nearby objects, and records two cell anchors in the board renderer. It then hides the two pieces for the background capture. Two 30° views of the sparring pair render together in one depth buffer per view. The player layers them onto the recorded board. **1×** and **2.4×** use the captured game zooms scaled to fit the screen. **Close** magnifies the scene for inspection.
 - [Numerical checks](check-motion.js) sample all 72 poses. See `checks.json` for wrist angles, blade direction, ankle drift, arm clearance and contact. In the last five approach frames the edge must lead the motion across the blade. At impact the edge must face into Sol. The check also casts rays along both corners of the leading edge at intervals of at most 4 mm along the blade. The closest sampled point was 383 mm from the hilt center and entered the raised detail by 0.6 mm.

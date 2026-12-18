@@ -8,12 +8,12 @@ const {chromium}=require('playwright');
 async function film(out){
   const manifest=path.join(out,'motion.json');
   const meta=JSON.parse(fs.readFileSync(manifest,'utf8'));
-  // Inspect each guard up close at half speed, then at board speed.
+  // Watch both attacks at game speed, then inspect the weight transfer.
   const shots=[
+    ['axe','arena',1,0],
+    ['shield','wide',1,0],
     ['axe','close',2,0],
-    ['shield','close',2,0],
-    ['axe','wide',1,0],
-    ['shield','arena',1,0]
+    ['shield','close',2,0]
   ];
   const browser=await chromium.launch({args:['--disable-accelerated-2d-canvas']});
   try{

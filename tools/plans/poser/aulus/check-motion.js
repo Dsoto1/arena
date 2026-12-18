@@ -120,6 +120,34 @@ module.exports=async function checkMotion(pg) {
       arm.maxTurnDeg=Math.max(arm.maxTurnDeg,+turn.toFixed(1));
     }
 
+    // Measure the solved pose along the line between the bases. A heavy
+    // hit needs follow-through in the attacking shoulder and a later low
+    // point in the defender's hips, even after the weapon starts to lift.
+    const motion=[];
+    const joint=(fighter,k)=>fighter.api.B.rig.bones[k].getWorldPosition(new T.Vector3());
+    function weigh(beat,attacker){
+      const defender=1-attacker,sign=attacker?-1:1;
+      const start=motion[beat],pivot=start[defender].hip;
+      const samples=motion.slice(beat,beat+13).map(pair=>{
+        const {hip,brace}=pair[defender];
+        return {
+          gap:pair[attacker].gap,
+          drive:sign*(pair[attacker].strike.x-start[attacker].strike.x),
+          yield:sign*(brace.x-start[defender].brace.x),
+          shift:sign*(hip.x-pivot.x),drop:pivot.y-hip.y
+        };
+      });
+      const low=samples.reduce((best,s,i)=>s.drop>samples[best].drop?i:best,0);
+      const bottom=samples[low];
+      requireAt(samples[1].gap<.015&&samples[2].gap>.025,beat,'Lost contact or stuck at impact');
+      requireAt(samples[2].drive>.04&&samples[6].drive<samples[2].drive,beat,'Missing follow-through or rebound');
+      requireAt(low>=3&&low<=6&&bottom.drop>.07&&bottom.shift>.075,beat,'Guard failed to absorb impact');
+      requireAt(samples[2].yield>samples[2].shift+.01,beat,'Shoulder and hips moved as a rigid unit');
+      requireAt(samples[12].drop<bottom.drop*.4,beat+12,'Guard failed to recover');
+      return {lowFrame:beat+low,delayMs:Math.round(1000*low/fps),dropMm:mm(bottom.drop),
+        retreatMm:mm(bottom.shift),shoulderMm:mm(bottom.yield),followThroughMm:mm(samples[2].drive)};
+    }
+
     const stock={},fitted=[a,b].map(()=>({wrists:peak(),shieldArm:{maxTurnDeg:0},maxClash:-Infinity,maxFootDriftMm:0}));
     const contacts={};
     let first,lastEdge,minEdge=1,minLead=1;
@@ -141,6 +169,8 @@ module.exports=async function checkMotion(pg) {
       stock.counter={shieldClearanceMm:mm(duel.pose(0,[['block',1],['slash',2]]).counter.distance)};
       for(let t=0;t<length;t++){
         const {stats,cut,counter}=duel.pose(t);
+        motion.push(duel.fighters.map((f,i)=>({hip:joint(f,'pe'),brace:joint(f,'sL'),
+          strike:joint(f,'sR'),gap:(i?counter:cut).distance})));
         if(t===0)first=stats;
         stats.forEach((s,i)=>{
           const out=fitted[i];
@@ -175,7 +205,10 @@ module.exports=async function checkMotion(pg) {
         }
       }
       requireAt(contacts.axe&&contacts.block,length,'Missing contact frame');
-      return {frames:length,fps,stock,fitted,contacts,minEdgeAlongArm:+minEdge.toFixed(5)};
+      const response={axe:weigh(strike,0),sword:weigh(guard,1)};
+      requireAt(response.axe.retreatMm>response.sword.retreatMm+25&&
+        response.axe.delayMs>response.sword.delayMs,strike,'Axe and sword need distinct reactions');
+      return {frames:length,fps,stock,fitted,contacts,response,minEdgeAlongArm:+minEdge.toFixed(5)};
     }finally{duel.pose(0)}
   });
 };
