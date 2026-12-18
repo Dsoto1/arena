@@ -1,5 +1,36 @@
 # Arena handoff
 
+## A8 · 18 December 2026 UTC · Arena controls, Manager and board performance
+
+The owner approved integrating the reviewed player board, polishing combat and Manager and prioritizing board performance, especially zoom flicker. This is a review branch. No merge, beta, live deploy or save migration. [Queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) · [Process](../../docs/PROCESS.md).
+
+**Integration order for Claude** — fetch `wip/astra-match-ui`. Its base is A7-panel tip `d354507`. The starting history includes the v1.17a save candidate and A7-board. Keep the owner's save beta separate. When A7-board is accepted, apply `b9a76b8`, `a24728d` and `7a49a85` as described below if still needed. Skip the A7-panel preview harness. After those dependencies, cherry-pick with `-x` in this order.
+
+1. [fbda88a](https://github.com/Dsoto1/arena/commit/fbda88a89d6eda55eec40db01d42ac08b02ebaa5) adds 440–443, the hand-drawn player board frame and token feedback, combat dock, Manager lineup and links to the selected fighter, gear and bout. Keeps original art, equipment decisions, phone swipe row, commands, costs and rules. Includes `tludus442`.
+2. [ed72f46](https://github.com/Dsoto1/arena/commit/ed72f46b7f6a16cf1ea4ad53b28c3673cd8007a0) adds camera 444, the desktop fit change, input, canvas and layer reuse, [cache notes](../../docs/render-caches.md) and `tzoom444`. No additional render loop or stored options. Diagnostic switches before load are `flavius_ui443off=1` and `flavius_zoom444off=1`. The latter selects the previous camera and drawing paths.
+3. [c71fd83](https://github.com/Dsoto1/arena/commit/c71fd838b1db5317a22951307e243eed974dff51) keeps a motion draw in the same mode through every layer even if its wall time exceeds the camera hold. Includes a zero-duration test for slow frames.
+
+**Final camera comparison** — `ZOOM_REPORT=1` with `tzoom444` in one headless Chromium tab on a shared Linux runner, paused Aulus practice, Enhanced art, 1366 × 880. Alternated previous, new, new, previous. Each pass issued 40 wheel steps through 1–2.4× and back twice with a cold zoom tile cache. Values in ms for the two runs of each path.
+
+| Measure | Previous | A8 |
+| --- | --- | --- |
+| Median ordinary draw | 10.6 / 7.1 | 6 / 7.7 |
+| Median zoom draw | 46.7 / 52.2 | 7.5 / 7 |
+| 95th percentile zoom draw | 293.2 / 511.8 | 21.7 / 12.5 |
+| Median animation frame interval during zoom | 107.9 / 88.5 | 50.6 / 46.1 |
+| Static light layer builds per pass | 38 / 38 | 0 / 0 |
+
+Zooming formerly repainted stone and wear above 2×. The new pass reused the base tile layer for 36 draws per run. The eight-move pinch and release made zero synchronous paints, previously nine. The native Zoom button regained control. Ten sampled views showed no empty centers, the first 0.006 increment shifted the origin 0.8 px and the settled view returned to its initial geometry. These timings exclude final sharpening and cannot predict device frame rates. The separate untimed motion check covers the return to rest.
+
+**Scoped verification.** Required minified build and syntax check, deployment helper test, selector review and regression plan (453 total). On the integrated UI, the first Chromium batch passed `tv98c tv104e tv100l2 tv105a tv94m tv73 tv99g tv100h`. The new `tludus442` passed normal desktop, 390 px high contrast, return navigation and an empty week. The practice page used temporary storage and Enhanced art. A separate seeded Manager run followed Caecilia Corvus from the weekly lineup to her roster, armory and expanded Match Week bout, confirmed the journey, simulated the preceding contests and entered her four-fighter match at armor distribution. The existing away-trip confirmation still costs coin. The links do not bypass it. Preview setup and memory-only storage stay out of the game build.
+
+- `tnode101` passed 15 recorded matches in both rules and screen modes, all 13 printed event simulations and bundle checks during development. Game rules, save schemas and original art were untouched.
+- `tv115z` caught a stale automatic scale after clearing manual zoom at 2.4×. Reset the automatic camera to neutral while CAM owns the projection and transfer the current scale only on a deliberate button press. The rerun with `tzoom444` passed both tests without retries. The desktop hint now clears the bottom edge by 15 px at 1440 × 900 and 16 px at 1366 × 880.
+- On Linux WebKit the functional test passed but the first pass showed several multi-second draws. A paint could outlive the 160 ms hold and start baking layers mid-frame. With `c71fd83` the same test passed in Chromium and WebKit including the zero-hold check. WebKit went from 8 to 36 flat projections and from 5 static light builds to zero during those 40 steps. Observed WebKit median zoom draw 160 → 93 ms, maximum 3583 → 829 ms under variable shared load. It still had long stalls (median frame interval 240 ms). Linux software rendering does not establish Mac or iPhone results. Keep the earlier `tv101z` WebKit concern open.
+- The temporary preview launches practice immediately. A slow boot once left the menu over the first frame, so the preview now dismisses it when practice owns the screen. A real pointer move and right-hand throw then targeted Cassius. The game showed Absorbed 2 and the correct empty hand. The [existing profile rule](../art/arena/README.md) switches Aulus to Classic once the kit changes. Plan an unarmed variant if the owner wants continuous Enhanced art. Do not display an axe he has thrown.
+
+**Next** — Owner reviews the practice and Manager flows. Claude should check rapid reversals and post-gesture sharpness on Mac Safari and a phone, compare a packed night arena and a larger Manager league, and verify localized names, contrast and swipe commands. The timings here cover a small practice match only. Regenerate the minified page, run combined regression on integration and keep the full release run and owner beta gates. No release recommendation from the scoped checks alone.
+
 ## A7-panel · 18 December 2026 UTC · player board review
 
 [Shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) · [review tools](player-board/README.md) · [975406e](https://github.com/Dsoto1/arena/commit/975406ec16107c4a5b354129b6a4c9bca72c4775) on `wip/astra-panel`, based on `wip/astra-board` at `2ed42ee`.
