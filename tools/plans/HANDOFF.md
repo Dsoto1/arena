@@ -1,5 +1,17 @@
 # Arena handoff
 
+## A7-panel · 18 December 2026 UTC · player board review
+
+[Shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) · [review tools](player-board/README.md) · [975406e](https://github.com/Dsoto1/arena/commit/975406ec16107c4a5b354129b6a4c9bca72c4775) on `wip/astra-panel`, based on `wip/astra-board` at `2ed42ee`.
+
+**Owner direction.** The player board and movable armor come from the owner's tabletop game. The owner drew the avatar and equipment on an iPad. Preserve those originals, token alignment, frequent manual changes and the rules. The design study adds a frame, fighter colors, paired body locations, weapon cards and brief feedback on changes. The sample controls are illustrations. They do not confer actions during a match.
+
+**Review only.** The feature is confined to `tools/plans/player-board/`. The packer makes a local, separate practice build and two matching examples for each equipment state. No edits to the game sources, tracked game page, assets, saves or deploy helper. No release or beta. Keep the earlier A7-board handoff below as a separate item. Do not bring the review harness, storage overrides, generated examples or forced practice defaults into integration.
+
+**Evidence.** Required minified build, selector search, regression planning and offline deploy helper passed. The plan selected 451 tests. Ran three on the original game over HTTP in Chromium with two workers. `tv73`, `tv88g` and `tv100h` passed. Restored runner state. The review checker separately matched 16 equipment states, both original image files and armor transforms, tested pointer and keyboard highlighting, verified reduced motion and transient layer cleanup and checked both views at seven widths from 320 to 1024. The first check exposed missing seat markers on detached samples. The checker also counted a departing copy as equipped. Corrected both and tightened the portrait Fighter drawer after checking a 390 × 844 touch viewport. Live practice covered one real helmet placement and removal on Aulus, ordinary redraws and Cassius via the phone seat picker. No browser errors on the completed run.
+
+**Next.** Owner reviews Original and Revised and tries practice. If approved, Claude and Astra can plan the panel changes on top of the then-current game. Recheck all languages, high contrast, longer weapon names, multiple armor layers, hit tips, real touch devices and WebKit. Profile redraw cost in full matches before adopting the effects. This pass makes no frame rate or full-suite claim.
+
 ## A7-board · 18 December 2026 UTC · ready for owner review
 
 Read [AGENTS.md](../../AGENTS.md) and the [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) first. The owner approved the optional board renderer, performance work and NPC pass. This work sits on the v1.17a candidate at `828fc2b` and stays separate from its release. No beta, live deployment or save format change.
