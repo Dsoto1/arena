@@ -108,7 +108,9 @@ var Zoom444=(()=>{
     try{
       ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
       if(ctx.filter!=='none')ctx.filter='none';
-      ctx.drawImage(cache.cv,t.a*(OX-z*u.ox),t.d*(OY-z*u.oy),z*cv.width,z*cv.height);
+      const x=t.a*(OX-z*u.ox),y=t.d*(OY-z*u.oy);
+      if(WK445?.moving())WK445.put(cache.cv,x,y,z);
+      else ctx.drawImage(cache.cv,x,y,z*cv.width,z*cv.height);
     }finally{ctx.restore()}
     if(cache.st){ctx.fillStyle=cache.st.fs;ctx.strokeStyle=cache.st.ss;ctx.lineWidth=cache.st.lw}
     tilePath(N-1,N-1);Z99.tw=TW;stats.flat++;return true;

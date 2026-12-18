@@ -57,7 +57,7 @@ if(typeof ar92Ref==='function'){const base=ar92Ref;ar92Ref=function(){
 /* a cached holder {cv,key} drawn scaled by s with its top-left at (dx,dy) device px (identity transform): through 260's ImageBitmap pieces when they
    are cut (a big canvas drawn scaled every frame was the cost: 4-10× an unscaled blit), each piece on whole pixels so no hairline opens */
 function z100PutS(h,dx,dy,s){const P=typeof z99Bits==='function'?z99Bits(h):null;
-  if(!P){ctx.drawImage(h.cv,dx,dy,h.cv.width*s,h.cv.height*s);return}
+  if(!P){if(WK445?.moving())return WK445.put(h.cv,dx,dy,s);ctx.drawImage(h.cv,dx,dy,h.cv.width*s,h.cv.height*s);return}
   for(const p of P){const x0=Math.round(dx+s*p.x),y0=Math.round(dy+s*p.y),x1=Math.round(dx+s*(p.x+p.bm.width)),y1=Math.round(dy+s*(p.y+p.bm.height));
     if(x1<=0||y1<=0||x0>=cv.width||y0>=cv.height||x1<=x0||y1<=y0)continue;ctx.drawImage(p.bm,x0,y0,x1-x0,y1-y0)}}
 function z100Scaled(L){return L&&L.cv&&L.tw&&L.ox!=null&&Math.abs(L.tw-TW)>1e-6}

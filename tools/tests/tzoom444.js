@@ -12,6 +12,7 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
   const errs=[];
   p.on('pageerror',e=>errs.push(e.message));
   await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
+  if(process.env.WEBKIT_REPORT)await p.addInitScript(()=>localStorage.setItem('flavius_v107safariforce','1'));
   await T.boot(p,{seed:444});
   /* Enhanced fighters need HTTP, and pixel readback needs same-origin art. */
   await p.goto(await require('../perf95/serve')(page),{timeout:120000});
@@ -56,7 +57,7 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
   assert(!panel.still.includes(230)&&!panel.still.includes(205));
   await p.evaluate(()=>{
     SPEED='pause';
-    window.probe444=async on=>{
+    window.probe444=async ({on,webkit})=>{
       const frame=()=>new Promise(requestAnimationFrame);
       const time=()=>performance.now();
       const quiet=async()=>{
@@ -75,13 +76,15 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
         return [a[Math.floor(a.length/2)],a[Math.floor(.95*a.length)],a[a.length-1]].map(n=>+n.toFixed(2));
       };
       Zoom444.on=on;
+      WK445.on=webkit;
+      const counts=()=>[V111C.st.zDraws,WK445.stats.cuts,WK445.stats.shadows,WK445.stats.blits];
       CAM.z=null;S.zoomIn=false;DUEL.on=false;DUEL.t0=-2000;DUEL.from=DUEL.z=1;
       draw();await quiet();const before=sig();
       const ordinary=[];
       for(let i=0;i<16;i++){await frame();const t=time();draw();ordinary.push(time()-t)}
       /* Cold manual zoom, before the optional second-slot bake is ready. */
       Z99.key=null;Z100.tw99=0;
-      const old=count(),calls=[],cadence=[],long=[];
+      const initial=counts(),old=count(),calls=[],cadence=[],long=[];
       let t0=time(),orig=draw;
       draw=function(){const t=time();try{return orig.apply(this,arguments)}finally{const ms=time()-t;calls.push(ms);if(ms>80)long.push([+AR91.z.toFixed(2),Math.round(ms),Z100.force])}};
       try{
@@ -89,6 +92,7 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
           wheel(dy);await frame();const t=time();cadence.push(t-t0);t0=t;
         }
       }finally{draw=orig}
+      const wk=counts().map((n,i)=>n-initial[i]);
       const delta=count().map((n,i)=>n-old[i]);
       await quiet();
       const back=CAM.z==null&&!S.zoomIn&&Math.abs(TW-Z100.u.tw)<.01;
@@ -103,14 +107,19 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
       await quiet();
       const button=CAM.z==null&&!S.zoomIn;
       const colors=ctx.getImageData(Math.floor(cv.width/2),Math.floor(cv.height/2),1,1).data;
-      return {on,ordinary:summary(ordinary),draw:summary(calls),frame:summary(cadence),delta,long,back,sync,pinch,button,
+      return {on,webkit,wk,ordinary:summary(ordinary),draw:summary(calls),frame:summary(cadence),delta,long,back,sync,pinch,button,
         stable:before===sig(),opaque:colors[3]===255,errors:LAYERS93.orderErr,stats:Zoom444.stats};
     };
   });
-  const report=!!process.env.ZOOM_REPORT;
-  for(const on of (report?[false,true,true,false]:[true])){
-    const r=await p.evaluate(on=>probe444(on),on);
+  const safari=!!process.env.WEBKIT_REPORT,report=safari||!!process.env.ZOOM_REPORT;
+  for(const enabled of (report?[false,true,true,false]:[true])){
+    const on=safari||enabled;
+    const r=await p.evaluate(options=>probe444(options),{on,webkit:!safari||enabled});
     console.log('Zoom',JSON.stringify(r));
+    if(safari&&enabled){
+      assert(r.wk[0]===0,'no WebKit pan recordings while changing scale');
+      assert(r.wk[1]>0,'uses cropped blits');
+    }
     if(on){
       assert(r.back&&r.button&&r.stable&&r.opaque&&!r.errors);
       assert.equal(r.sync,0);
@@ -121,7 +130,7 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
   /* Untimed pixel checks. Readback can change the browser's canvas backend,
      so sample only after all timing passes, including the legacy path. */
   const motion=await p.evaluate(async()=>{
-    Zoom444.on=true;
+    Zoom444.on=WK445.on=true;
     const frame=()=>new Promise(requestAnimationFrame);
     const settle=async()=>{
       const t=performance.now();
