@@ -22,6 +22,7 @@ const only=process.env.SCREEN?SCREENS.filter(s=>s.name.startsWith(process.env.SC
    no new screen is started after BUDGET seconds (default 250), the report says which were skipped. */
 const passes=process.env.ONLY447?[false]:[true,false],t00=Date.now(),BUDGET=+(process.env.BUDGET||250)*1000;
 (async()=>{
+  console.log('REPORT zoomprobe447 · '+engine);
   const browser=await chromium.launch();
   const url=await require('../perf95/serve')(page);
   try{

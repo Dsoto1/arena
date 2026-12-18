@@ -83,7 +83,7 @@ jobs:
             s=$(date +%s); setsid -w timeout -k 20 -s TERM 400 node tools/tests/$t.js flavius-arena.html >"$l" 2>&1; e=$?
             if [ "$e" = 124 ] || [ "$e" = 137 ]; then echo "HUNG $t: killed at its 400 s bound (exit $e)"; fi
             pkill -KILL -f "tools/tests/$t.js" 2>/dev/null; pkill -KILL -f 'WebKitWebProcess|WPEWebProcess|MiniBrowser' 2>/dev/null; d=$(( $(date +%s) - s ))
-            if [ "$e" = 0 ] && ! grep -q 'ERRS \[[^]]' "$l"; then pass=$((pass+1)); echo "== $t == PASS ${d}s"; tail -3 "$l"
+            if [ "$e" = 0 ] && ! grep -q 'ERRS \[[^]]' "$l"; then pass=$((pass+1)); echo "== $t == PASS ${d}s"; if grep -q "^REPORT" "$l"; then cat "$l"; else tail -3 "$l"; fi   # a report script (first line REPORT) is printed whole
             else fail=$((fail+1)); rc=1; echo "== $t == FAIL exit=$e ${d}s"; tail -40 "$l"; fi
           done
           echo "WEBKIT SUMMARY pass $pass · fail $fail"
