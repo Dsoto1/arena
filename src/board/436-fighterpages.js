@@ -66,6 +66,33 @@ const FighterPages=(()=>{
     return files;
   }
 
+  // One shared body page set for changed hands. Include these idles and
+  // all in-flight decodes in the same tier's hard byte limit as v1.
+  function withHands(name,tier,bodies,sockets){
+    validate('enhanced',bodies,FIGHTERS);
+    const pages={...tier.pages},cells={};
+    for(const [key,page] of Object.entries(bodies.pages))pages['bare-'+key]={...page,bare:true};
+    let pinned=0,largest=0;
+    for(const [key,page] of Object.entries(pages)){
+      const bytes=4*page.w*page.h;
+      if(key.endsWith('-idle'))pinned+=bytes;else largest=Math.max(largest,bytes);
+    }
+    if(pinned+largest>limits[name]*1024*1024)throw Error('Combined actor pages exceed '+name+' cache');
+    for(const {id,clips} of FIGHTERS){
+      const frames=cells[id]={};
+      for(const frame of new Set(Object.values(clips).flat())){
+        const pose=sockets[id]?.[frame];
+        for(const key of ['R','L','shield']){
+          const m=pose?.[key];
+          if(!Array.isArray(m)||m.length!==12||!m.every(n=>Number.isFinite(n)&&Math.abs(n)<5))
+            throw Error('Invalid hand mount '+id+' '+frame);
+        }
+        frames[frame]=bodies.cells[id][frame].map(([key,...rect])=>['bare-'+key,...rect]);
+      }
+    }
+    return {...tier,pages,hands:{cells,sockets}};
+  }
+
   // Explicitly release decoded pages on eviction. Reserve space before
   // starting a decode, including in-flight pages in the same byte budget.
   function cache(name,tier,decode){
@@ -163,6 +190,6 @@ const FighterPages=(()=>{
       evictions,errors,requests});
     return {get,request,dispose,stats,tier};
   }
-  return {validate,limits,wildLimit,cache,pageName,profiles:FIGHTERS};
+  return {validate,withHands,limits,wildLimit,cache,pageName,profiles:FIGHTERS};
 })();
 if(typeof module!=='undefined'&&module.exports && typeof window==='undefined')module.exports=FighterPages;

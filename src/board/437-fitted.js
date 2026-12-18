@@ -23,13 +23,30 @@ const Fitted437=(()=>{
     return Object.hasOwn(limits,name)?name:'classic';
   }
 
-  // Require a matching printed weapon and shield. Never replace an authored
-  // sculpt or an online appearance. A broken shield returns to native art.
+  // A kit can introduce a profile, never change an established identity.
+  // The original event loadout also covers enabling detail after a trade.
+  // Keep presentation data off the player, save, and network snapshots.
+  const identities=new WeakMap();
+  const kit=(right,left)=>profiles.find(f=>right===f.weapon&&left===f.shield);
+  const stock=(p,f)=>p.wR?.key===f.weapon&&p.wL?.key===f.shield;
   function profileFor(p){
     if(!p?.alive||p.exited||p._onlTok||p._onlSc||p._onlLook||an100Lost(p).length)return null;
     const C=CLASSES[p.cls];
     if(!C||C.sculpt||C.tok||C.look?.sculpt||C.custom&&t93ForCls(p.cls))return null;
-    return profiles.find(f=>p.wR?.key===f.weapon&&p.wL?.key===f.shield);
+    if(identities.has(p))return identities.get(p);
+    let f=profiles.find(a=>p.cls==='cc_'+a.id+'Study');
+    const initial=AN100.gear?.get(p)?.sig;
+    if(!f&&initial){
+      const [,r,l]=JSON.parse(initial);
+      f=kit(r,l);
+    }
+    if(!f)f=kit(p.wR?.key,p.wL?.key);
+    if(f)identities.set(p,f);
+    return f;
+  }
+  function pageFor(p,clip,face){
+    const actor=actorFor(p),id=actor.role;
+    return (stock(p,actor.profile)?'':'bare-')+FighterPages.pageName(id,clip,face);
   }
   const asset=(folder,file)=>new URL(assetURL('fighters/'+folder+'/'+file),document.baseURI);
   async function decode(folder,info,signal){
@@ -72,24 +89,35 @@ const Fitted437=(()=>{
   }
 
   async function load(name,roster,signal){
-    const response=await fetch(asset('v1',name+'.json'),{signal});
-    if(!response.ok)throw Error('Missing fitted art');
-    const tier=await response.json();
+    const read=async(folder,file)=>{
+      const r=await fetch(asset(folder,file+'.json'),{signal});
+      if(!r.ok)throw Error('Missing fitted art '+file);
+      return r.json();
+    };
+    let [tier,extra]=await Promise.all([read('v1',name),
+      Promise.all([read('hands1','enhanced'),read('hands1','sockets')]).catch(()=>null)]);
     if(signal.aborted)return;
     FighterPages.validate(name,tier,profiles);
-    const next=FighterPages.cache(name,tier,decode.bind(null,'v1'));
+    try{
+      if(extra)tier=FighterPages.withHands(name,tier,...extra);
+      else failures++;
+    }catch{failures++}
+    const next=FighterPages.cache(name,tier,(info,abort)=>decode(info.bare?'hands1':'v1',info,abort));
     const cancel=()=>next.dispose();
     signal.addEventListener('abort',cancel,{once:true});
     try{
       const ready={};
       await Promise.all(roster.map(async profile=>{
         const role=profile.id,table=tier.cells[role],idle=table[0][0];
-        const image=await next.request(idle[0]);
+        const body=tier.hands?.cells[role];
+        const [image,guard]=await Promise.all([next.request(idle[0]),
+          body&&next.request(body[0][0][0]).catch(()=>null)]);
         if(!image||signal.aborted)return;
         const {move}=cellInfo(idle,image),frames={};
         for(const [clip,keys] of Object.entries(profile.clips))frames[clip]=keys.map(k=>table[k]);
         move.meta.rows.walk=frames.walk.map(()=>move.meta.rows.idle[0]);
-        ready[role]={role,profile,frames,move,key:'fitted:'+role,contact:profile.contact,
+        ready[role]={role,profile,frames,move,body:guard?body:null,
+          sockets:guard?tier.hands.sockets[role]:null,key:'fitted:'+role,contact:profile.contact,
           act:{meta:{rows:{}},bm:{}}};
       }));
       if(signal.aborted)return;
@@ -147,22 +175,23 @@ const Fitted437=(()=>{
   }
   function plan(p,q,destination){
     if(!pages||!an100Motion()||!p||!actorFor(p)||an100Still(p))return;
-    const a=actorFor(p).role;
-    if(destination)want(FighterPages.pageName(a,'walk',facing(p,destination)),true);
+    if(destination)want(pageFor(p,'walk',facing(p,destination)),true);
     const from=destination||p;
     if(!q||Math.max(Math.abs(from.r-q.r),Math.abs(from.c-q.c))>1)return;
     const b=actorFor(q)?.role,forward=facing(from,q),back=facing(q,from);
-    want(FighterPages.pageName(a,'attack',forward));
-    if(b)want(FighterPages.pageName(b,'block',back));
-    want(FighterPages.pageName(a,'stance',forward));
-    if(b)want(FighterPages.pageName(b,'stance',back));
+    want(pageFor(p,'attack',forward));
+    if(b)want(pageFor(q,'block',back));
+    want(pageFor(p,'stance',forward));
+    if(b)want(pageFor(q,'stance',back));
   }
 
   function actorFor(p){
     if(!actors||game!==S||!p?.alive||p.exited||!an100On())return null;
     const shot=playing(p);
     const profile=shot?(p===shot.p?shot.attacker:shot.defender):profileFor(p);
-    return profile?actors[profile.id]:null;
+    const actor=profile&&actors[profile.id];
+    // A missing auxiliary file must never show an item that has been lost.
+    return actor&&(actor.body||stock(p,profile))?actor:null;
   }
 
   function playing(p) {
@@ -199,7 +228,8 @@ const Fitted437=(()=>{
     const actor = actorFor(p);
     const q = target?.ref;
     if (!actor || !q || !an100Motion() || an100Still(p) ||
-        src?.thr || src?.w?.key !== actor.profile.weapon)
+        src?.thr || !src?.w || src.arm==='L' ||
+        !/^(slash|sweep|thrust|attack)$/.test(row))
       return slash.apply(this, arguments);
 
     plan(p,q);
@@ -222,9 +252,10 @@ const Fitted437=(()=>{
   // it from the hand. Armor can soak the entire blow without a block.
   const defenses=new WeakMap(),damage=hurt;
   hurt=function(victim,loc,amount,source){
-    if(actors&&game===S&&victim?.wL?.shield&&actorFor(victim)){
-      const shield=victim.wL,shot=shots.get(victim);
-      defenses.set(victim,{shield,uses:shield.usesLeft,
+    if(actors&&game===S&&victim&&actorFor(victim)){
+      const shot=shots.get(victim);
+      const shields=[victim.wL,victim.wR].filter(w=>w?.shield).map(w=>[w,w.usesLeft]);
+      defenses.set(victim,{shields,
         shot:shot?.p===source?.p&&shot?.q===victim&&shot?.outcome==='pending'?shot:null});
     }
     return damage.apply(this,arguments);
@@ -234,7 +265,8 @@ const Fitted437=(()=>{
     const q=an100P(e.target),defense=defenses.get(q);
     if(!defense)return;
     defenses.delete(q);
-    const {shield,uses,shot}=defense,raised=shield.usesLeft<uses;
+    const {shields,shot}=defense;
+    const shield=shields.find(([w,n])=>w.usesLeft<n)?.[0],raised=!!shield;
     const outcome=e.amount<=0?'miss':raised&&shield.absorb>=e.amount?'block':'hit';
     // Also disambiguate a glancing hit from a real shield block when
     // the attacker uses the original renderer (including an NPC).
@@ -285,7 +317,7 @@ const Fitted437=(()=>{
     const route = {first:key(path[0]),last:key(path[path.length-1]),tiles:path.map(key)};
     // Warm the actual travel direction for manual commands as well.
     const first={r:Math.floor(route.first/N),c:route.first%N};
-    want(FighterPages.pageName(actorFor(p).role,'walk',facing(p,first)),true);
+    want(pageFor(p,'walk',facing(p,first)),true);
     paths.set(p,route);
     const finish = () => {
       if (paths.get(p)!==route) return;
@@ -397,6 +429,15 @@ const Fitted437=(()=>{
     return {set:'move',name,i:Math.max(0,Math.min(n-1,i)),next:0,flash,outcome};
   };
 
+  function gear(src,p,socket,face,x,y,opt,front){
+    ctx.save();
+    try{
+      if(opt?.dim)ctx.globalAlpha=opt.dim;
+      if(opt?.filter)ctx.filter=opt.filter;
+      if(p.wR)Hand446.paint(ctx,socket,face,p.wR.key,'R',src.role,x,y,TW,front);
+      if(p.wL)Hand446.paint(ctx,socket,face,p.wL.key,'L',src.role,x,y,TW,front);
+    }finally{ctx.restore()}
+  }
   const cell = an100Cell;
   an100Cell = function(src, P, face, x, y, opt) {
     if (!src.frames) return cell.apply(this, arguments);
@@ -404,14 +445,21 @@ const Fitted437=(()=>{
     // Walk along the native path. On planting the feet, turn toward the
     // opponent in board space. face82 writes only to this temporary point.
     if (P.name !== 'walk' && !P.moving) face = P.face ?? opponentFace(p) ?? face;
-    const rect=src.frames[P.name]?.[P.i]?.[face]||src.frames.idle[0][face],image=pages.get(rect[0]);
+    const changed=p&&src.body&&!stock(p,src.profile);
+    const key=src.profile.clips[P.name]?.[P.i]??0;
+    const rect=changed?src.body[key][face]:src.frames[P.name]?.[P.i]?.[face]||src.frames.idle[0][face];
+    const image=pages.get(rect[0]);
     draws++;
     if(!image){misses++;want(rect[0],true)}
-    const idle=src.frames.idle[0][face];
+    const idle=changed?src.body[0][face]:src.frames.idle[0][face];
     const sheet=image?cellInfo(rect,image):cellInfo(idle,pages.get(idle[0]));
+    // Use the socket of the image actually shown, even on a cache miss.
+    const socket=changed&&src.sockets[image?key:0];
+    if(socket)gear(src,p,socket,face,x,y,opt,false);
     const top = cell(sheet,{set:'move',name:'idle',i:0},sheet.offset,x,y,
       P.flash == null ? opt : {...opt,flash:P.flash});
-    drawn.set(p,{role:src.role,name:image?P.name:'idle',i:image?P.i:0,face,contact:src.contact,
+    if(socket)gear(src,p,socket,face,x,y,opt,true);
+    drawn.set(p,{role:src.role,changed:!!changed,name:image?P.name:'idle',i:image?P.i:0,face,contact:src.contact,
       outcome:P.outcome,t:paintTime ?? an100Now()});
     return top;
   };
