@@ -1,5 +1,32 @@
 # Arena handoff
 
+## A7-board · 18 December 2026 UTC · ready for owner review
+
+Read [AGENTS.md](../../AGENTS.md) and the [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) first. The owner approved the optional board renderer, performance work and NPC pass. This work sits on the v1.17a candidate at `828fc2b` and stays separate from its release. No beta, live deployment or save format change.
+
+**Claude integration order** for `wip/astra-board` after review
+
+1. [b9a76b8](https://github.com/Dsoto1/arena/commit/b9a76b811221834c1968d349606721a94597ab36) adds the fighter pages, importer and image cache.
+2. [a24728d](https://github.com/Dsoto1/arena/commit/a24728dc595086d0ef3607723e9f3e7d3891e32f) adds the NPC rigs, baked images and comparison tool.
+3. [7a49a85](https://github.com/Dsoto1/arena/commit/7a49a857bcb07d5b22a0c64582c03f5111c765e6) connects these to Arena, Settings and Play Now. It includes both new tests, seven translations, the minified game and [art and performance notes](../art/arena/README.md).
+
+Do not merge the earlier A7 study branches as a prerequisite. Keep the three changes together. Rebuild the generated HTML from the combined source on integration. Recheck the seed, autosave and previous-match protections if 224 or 337 changes on the lead branch. The temporary practice classes exist only for that session. Keep the previous save candidate's beta scope intact.
+
+**Review path** on a served checkout
+
+- Settings → Graphics → Pieces → Fighter detail → Enhanced with token bases enabled. Select Play Now → Aulus vs Cassius. Add two bears is optional. Pick either seat and use ordinary commands. Classic remains the default. Local file mode and the share retain the original art.
+- View `tools/art/arena/compare.html` on the same local server to compare the 11 NPCs in eight directions. Step through a strike and inspect contact at normal and high zoom. The body diagram is unchanged. Only two matching hand combinations have new gladiator figures. The new visuals leave rolls, NPC decisions and movement rules with the existing game.
+
+**Local evidence**
+
+- Required minified build, test registration, selector search, smart regression planning, offline deploy helper and standalone script check passed. The plan selected 451 tests. This was a scoped run. The runner metadata was restored.
+- `tfitDuel` passed both seats, CPU, optional bears, both exits, unchanged prior saves, seed cache and resuming after reload. `tfitArt` passed Classic with no new art requests, real fitted draws, forced HTTP 503 on a quality switch, missing equipment, bases off, return to Classic and shield decisions. Its separate two, four and eight figure views repeated the two kits alongside all eleven NPCs and kept the same eight fighter pages. The browser checks used Chromium over HTTP.
+- `tv101f`, `tv100bs`, `tv107p`, `tv100pn`, `tv94d` and `tv115s` passed. The first run hit blocked local file navigation, missing sparse test helpers and navigation timeouts under load. Repeating with the helpers present and a local HTTP server resolved these. `tv115s` passed on the isolated retry.
+- `tv102f` passed mid-CPU and mid-human reloads with matching logs, the hot-seat save, finished-event cleanup, and explicit resume from a new tab. The new tab opened at the menu and retained Back to your match.
+- The opening with Aulus and two bears fetched 645,765 bytes of new artwork and reached 1,470,831 bytes through his first axe hit on Ursa. The two cache peaks sum to 14.6 MiB. A cold view can briefly hold on the standing pose. This is a page cost, not a whole-game memory or FPS result.
+
+**Next** · Owner to review the two kits and the cast. Claude to verify WebKit, low-memory phones and a longer mixed roster, then run the combined regression on integration. Preserve the opt-in setting pending a separate decision on defaults and release.
+
 ## 17 December 2026 · v1.17a candidate
 
 Start with [AGENTS.md](../../AGENTS.md) and the [authoritative queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). The owner approved A1.5 and A2. Astra is handling integration while Claude is idle. v1.17 remains the last release. No beta, live site, server or AWS resources were changed by this work.
