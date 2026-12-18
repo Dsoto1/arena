@@ -1,5 +1,13 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
+## 2026-12-18 · after the A0–A9 integration (lead branch, not released)
+- **No Apple hardware result exists** for 444/445/447 or the Enhanced fighters: every "WebKit" number is Linux WebKit on a shared runner (software raster). Needs an iPhone, iPad and Mac Safari pass on the beta.
+- **447 zoom-out reuse is partial on wide desktop views**: a step whose camera looks past the home picture's edge is painted live as before; the home picture costs one resting draw at gesture start. Retina-size canvases on Linux WebKit spend most of a frame outside draw().
+- **Enhanced identity after save/resume is untested**: practice (the only place Aulus and Cassius exist) never writes a resumable save; a non-practice fighter without a recognised kit draws Classic.
+- **Tests changed on purpose**: tv99z (rests the camera before the tile-cache comparison), tv101e G20 (a settle with nothing to slice is fine when 444 is on).
+- **Flaky here**: tv111c "camera holding: same pixels as live" still-cache hit count 0 when run beside another test (pixels equal; 3× pass alone); tv96m, tv102e flaky in run 50398533243.
+- **Version name**: the lead branch carries the v1.17a badge of the save candidate; the consolidated beta needs its own name before he plays it.
+
 One list of problems not yet fixed, accepted limitations, flaky tests and items waiting on Virgilante. Each line: date · where · status.
 Keep it current every release: a fixed item moves to docs/history.md with the release; a new report lands here the day it is seen.
 Planned FEATURES are not here (tools/plans/vX.YY/NOTES.md, tools/plans/backlog.md); his decisions are in docs/decisions.md.

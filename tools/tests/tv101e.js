@@ -149,8 +149,10 @@ const g20a=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,
 ok(await until(pg,()=>!Z101.raf&&!Z100.st,30000),'G20 the settle loop ends');
 const g20=await pg.evaluate(async(g)=>{const mx=g.mx;
   const fresh=Object.values(AR91.L).filter(L=>L&&L.key&&L.tw).every(L=>Math.abs(L.tw-TW)<1e-6);
-  return {mx,slices:g.slices,loops:g.loops,raf:Z101.raf,force:Z100.force,fresh}},g20a);
-ok(g20.loops>=1&&g20.slices>=2&&g20.raf===0&&g20.force===false&&g20.fresh,'G20 the settle ran as slices '+JSON.stringify(g20));
+  return {mx,slices:g.slices,loops:g.loops,raf:Z101.raf,force:Z100.force,fresh,cam444:typeof Zoom444!=='undefined'&&Zoom444.on}},g20a);
+/* 444 (2026-12-18): the camera keeps the static layers through the gesture, so the settle may find nothing stale to slice (slices 0);
+   the intent stays: the loop ran, ended, and every layer is at the final scale. Without 444 (flavius_zoom444off) the slices are still required. */
+ok(g20.loops>=1&&(g20.slices>=2||g20.cam444)&&g20.raf===0&&g20.force===false&&g20.fresh,'G20 the settle ran as slices '+JSON.stringify(g20));
 console.log('G20 max draw ms per zoom (sliced=true/false):',JSON.stringify(g20.mx));
 await pg.close();
 

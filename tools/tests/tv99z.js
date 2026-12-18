@@ -21,6 +21,8 @@ ok(await start(pg,7),'0 started');
 const p1=await pg.evaluate(async()=>{const keep=['rim','tiles'];const others=LAYERS93.defs.map(d=>d[0]).filter(n=>!keep.includes(n));others.forEach(n=>LAYERS93.dbg.add(n));
   CAM.z=1.8;S.zoomIn=true;const p=cur();const at=()=>{CAM.fr=p.r;CAM.fc=p.c};
   const grab=()=>{at();draw();return ctx.getImageData(0,0,cv.width,cv.height).data};
+  /* 444 (2026-12-18): for Z100.hold ms after a scale change the camera paints its motion projection; this check is about the board at REST */
+  grab();if(typeof zoom444Active==='function'){const t0=performance.now();while(zoom444Active()&&performance.now()-t0<3000)await new Promise(r=>setTimeout(r,50))}
   Z99.cache=false;const off=grab(),off2=grab();Z99.cache=true;grab();grab();const b0=Z99.stats.builds,h0=Z99.stats.hits;const on=grab();
   let n=0,max=0,noise=0,big=0,sum=0;for(let i=0;i<off.length;i++){if(off[i]!==off2[i])noise++;const d=Math.abs(off[i]-on[i]);sum+=d;if(d){n++;if(d>max)max=d;if(d>2)big++}}
   others.forEach(n=>LAYERS93.dbg.delete(n));return {n,max,noise,big,mean:+(sum/off.length).toFixed(3),total:off.length,hit:Z99.stats.hits>h0,rebuilt:Z99.stats.builds>b0,zoomed:z99Zoomed()}});
