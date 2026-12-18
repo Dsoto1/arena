@@ -122,6 +122,9 @@ RETIRED|={f for f in os.listdir(A) if f.startswith(('anim100x2_','beast100x2_'))
 # a getter on window.ASSET_DATA[file] that makes a Blob URL on first use — so assetURL and the 01-head language loader are untouched.
 TEXT={}
 for f in sorted(os.listdir(A)):
+    # Fitted fighter atlases are fetched by quality and facing on the site.
+    # The standalone keeps the existing stills and offline Studio figures.
+    if f == 'fighters': continue
     if f in RETIRED or (f.startswith(('anim100_','anim106')) and f.endswith('.webp')): continue  # v1.06a: the shadow sheets (anim106_*, phone anim106p_*) go with the figure sheets: the standalone keeps the pillar/chest/rubble casts + contact shadows
     p=os.path.join(A,f)
     if f.endswith('.js'):
