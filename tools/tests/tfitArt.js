@@ -5,9 +5,15 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
 const html=path.resolve(process.argv[2]||'flavius-arena.html');
 const assets=path.resolve(__dirname,'../../assets'),url='http://127.0.0.1:18270/';
 const pages=require('../../src/board/436-fighterpages');
+const bodies=require(path.join(assets,'fighters/hands1/enhanced.json'));
+const sockets=require(path.join(assets,'fighters/hands1/sockets.json'));
 for(const name of Object.keys(pages.limits)){
   const tier=require(path.join(assets,'fighters/v1/'+name+'.json'));
   assert.equal(pages.validate(name,tier,pages.profiles).size,66);
+  const combined=pages.withHands(name,tier,bodies,sockets);
+  assert.equal(Object.keys(combined.pages).length,132);
+  assert.equal(combined.hands.cells.aulus[0][0][0],'bare-aulus-idle');
+  assert.throws(()=>pages.withHands(name,tier,bodies,{...sockets,aulus:{}}),/Invalid hand mount/);
 }
 (async()=>{
  const browser=await chromium.launch();
@@ -70,9 +76,9 @@ for(const name of Object.keys(pages.limits)){
     SETTINGS.bases101=false;applySettings(false);
     const basesOff=src();
     SETTINGS.bases101=true;applySettings(false);
-    return [shown,!!changed,model,!!basesOff];
+    return [shown,changed,model,!!basesOff];
   });
-  assert.deepEqual(checked,['cassius',false,'cassius',false]);
+  assert.deepEqual(checked,['cassius','cassius','cassius',false]);
   await quality('classic');
   assert(await p.evaluate(()=>!Fitted437.stats().quality&&!Wild438.stats().quality&&
     !an100SrcFor(cur(),tokenForP(cur()))?.role));
@@ -82,6 +88,37 @@ for(const name of Object.keys(pages.limits)){
   // to outlast the swing. Armor alone must never count as a shield use.
   await quality('enhanced');
   await p.waitForFunction(()=>Fitted437.stats().quality==='enhanced');
+  // Exercise the real draw path. Empty hands paint nothing and the
+  // opponent's complete kit must not change who the figure represents.
+  const hands=await p.evaluate(()=>{
+    const original=Hand446.paint,seen=new Set(),results=[];
+    Hand446.paint=function(ctx,socket,face,key,hand,role,x,y,tw,front){
+      if(front)seen.add([role,hand,key].join('/'));
+      return original.apply(this,arguments);
+    };
+    try{
+      for(const [i,v] of S.players.entries()){
+        const [r,l]=[v.wR,v.wL],other=S.players[1-i];
+        try{
+          for(const [right,left] of [[null,null],[r,null],[null,l],[other.wR,other.wL],[l,r],[r,l]]){
+            v.wR=right;v.wL=left;seen.clear();draw();
+            const sample=Fitted437.sample(v);
+            results.push([sample?.role,sample?.changed,[...seen].sort()]);
+          }
+        }finally{v.wR=r;v.wL=l}
+      }
+    }finally{Hand446.paint=original;draw()}
+    return results;
+  });
+  const expected=[];
+  for(const [role,r,l,rr,ll] of [['cassius','gladius','achilles','axe','thracian'],['aulus','axe','thracian','gladius','achilles']]){
+    for(const [right,left] of [[null,null],[r,null],[null,l],[rr,ll],[l,r]])
+      expected.push([role,true,[left&&role+'/L/'+left,right&&role+'/R/'+right].filter(Boolean)]);
+    expected.push([role,false,[]]);
+  }
+  assert.deepEqual(hands,expected);
+  assert.deepEqual(await snapshot(),before);
+  console.log('PASS both roles, empty hands, either hand, traded kits, reversed grips and original kit restored');
   const defenses=await p.evaluate(async()=>{
     const [q,p]=S.players,pick=askW,results=[],speed=SPEED;
     SPEED='slow';
@@ -126,13 +163,14 @@ for(const name of Object.keys(pages.limits)){
       const a=Fitted437.stats(),w=Wild438.stats();
       runs.push({count,roles:S.players.map(v=>Fitted437.sample(v)?.role),npcs:
         new Set(S.npcs.map(v=>Wild438.sample(v)?.key).filter(Boolean)).size,
-        shared:a.pages,peak:w.peak,limit:w.limit,pending:w.pending});
+        shared:a.pages,humanPeak:a.peak,humanLimit:a.limit,peak:w.peak,limit:w.limit,pending:w.pending});
     }
     return runs;
   });
-  for(const {count,roles,npcs,peak,limit,pending} of crowd){
+  for(const {count,roles,npcs,humanPeak,humanLimit,peak,limit,pending} of crowd){
     assert.deepEqual(roles,Array.from({length:count},(_,i)=>i%2?'aulus':'cassius'));
     assert.equal(npcs,11);
+    assert(humanPeak<=humanLimit);
     assert(peak<=limit);
     assert.equal(pending,0);
   }

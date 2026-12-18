@@ -12,15 +12,16 @@ Classic is the default. The HTML share and local file mode retain the original f
 
 ## What the board draws
 
-- Matching right-hand axe and left-hand Thracian shield use the Aulus poses. Matching gladius and Shield of Achilles use Cassius. Either seat can use either kit. The same combinations can appear outside practice. These two fixed costumes represent the full kit. They do not reproduce individual changes of armor or dye.
-- A different hand combination, lost limb, personal sculpt, transmitted online look, or disabled bases uses the native path. The original board also draws the piece while the first image loads. The equipped shield's actual use count distinguishes saving the shield from blocking, including the last use. The hit event aligns contact after a choice.
+- The two practice roles identify Aulus and Cassius in either seat. Outside practice the starting axe and Thracian shield identify Aulus, the gladius and Shield of Achilles identify Cassius. The first matching pair can also introduce a fighter later. The renderer remembers the profile for that player object through disarms, throws, empty hands, trades, shield breaks and quality changes. A fresh non-practice save without any identifying kit may still need a match before the renderer knows who it is. Costumes retain the study's armor and colors.
+- The original paired images return with the signature loadout. For any other hands see [Changing hands](#changing-hands).
+- A lost limb, personal sculpt, transmitted online look, or disabled bases uses the native path. The original board also draws the piece while the first image loads. The equipped shield's actual use count distinguishes saving the shield from blocking, including the last use. The hit event aligns contact after a choice.
 - The native event controls movement, targeting, glides, damage and death. The new pages supply poses and eight viewing directions. The board keeps its original lighting pass and contact shadows. The NPC directional shadows use the existing silhouettes, so outlines can differ at high zoom. The separate equipment diagram and character portraits retain their original art.
 - Leo and Leaena, Ursa and Brutum, Valencia and Moechus, Glykon and Arenosus, Zora, Tholo and Commodus have 20 poses each. One standing pose, six walking frames, five attacks, three reactions and five falling frames give 1,760 views. The spider swarm remains an effect. Studio creatures keep their own art.
 - Fighter and NPC loaders share the existing board clock. The next move and adjacent combat pages can load while a turn proceeds. A cold or evicted pose may show the guard briefly. A missing first image keeps native art available. A failed quality change keeps the previous working set. An idle board needs no new animation loop.
 
 ## Costs
 
-All files are checked in and load from the existing relative asset root. The three fighter sets together occupy 53,910,360 bytes. The NPC set adds 8,342,161 bytes. A Classic match requests neither set. The hosted game requests a manifest and the relevant views as they are needed. It does not unpack the full roster. Standalone packaging skips this directory.
+All files are checked in and load from the existing relative asset root. The three original fighter sets together occupy 53,910,360 bytes. The shared hand variants add 8,072,114 bytes on disk. The NPC set adds 8,342,161 bytes. Classic requests none of these sets. The hosted game requests a manifest and the relevant views as they are needed. It does not unpack the full roster. Standalone packaging skips this directory.
 
 | Detail | Fighter cache | Additional shared NPC cache |
 | --- | ---: | ---: |
@@ -30,6 +31,22 @@ All files are checked in and load from the existing relative asset root. The thr
 | Ultra | 36 MiB | 14 MiB |
 
 Limits include decoded RGBA area and in-flight reservations per active cache. They exclude browser overhead, transient buffers, the existing board and its original art. A switch briefly retains the previous fighter cache while new guards decode. NPCs share one quality across the three fitted levels. Idle views stay resident. Other views are evicted in order of last use. Old bodies use a resident final pose or the existing lying still. Inspect `Fitted437.stats()` and `Wild438.stats()` in the browser for this match. A request count or memory bound is not a frame rate measurement.
+
+## Changing hands
+
+The original rig renders 69 different strips per fighter without the two hand props. Each strip has eight directions. A transform for each hand and the shield travels with the pose. Standard, Enhanced and Ultra share this single set at Enhanced resolution. Load the manifests and the idle images for eligible fighters with the original guard images. Request the relevant action and direction on demand. All pages share the existing memory and concurrency bounds. On a missing pose the idle grip matches the displayed idle image. If the alternate guard cannot load, use native art for changed hands.
+
+446 maps built-in items to vector silhouettes. Custom equipment can share a family shape. Long weapons may cross a forearm at extreme angles because depth is resolved per hand. Swapping gear keeps the fighter's own movement style. There are no separate swing clips for each weapon. No changes to the equipment diagram or save fields.
+
+To regenerate, point `study` at `tools/plans/poser/aulus` in the original study checkout at `35522d40f4bb61c9ef0827fd9330d970f79cf1c8`. Use the study's Playwright/Chromium setup, libwebp, Node and Python with Pillow. Keep the working strips outside the game.
+
+```sh
+g++ -std=c++17 -O3 -fopenmp "$study/match-raster.cpp" -lwebp -o "$scratch/raster"
+node tools/art/arena/bake-bodies.js "$study" "$scratch/raster" "$scratch/strips"
+node tools/art/arena/check-bodies.js "$study" "$scratch/strips"
+python3 tools/art/arena/pack-variants.py "$scratch/strips" "$scratch/hands1"
+diff -qr "$scratch/hands1" assets/fighters/hands1
+```
 
 ## Reproduce the art and verify the game
 
