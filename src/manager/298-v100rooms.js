@@ -102,7 +102,7 @@ function rm100Roster(R,w,pm){const pane=R.querySelector('#mgrPane');const wrap=p
     <div class="rm100pn">${slotN===3?'★ ':''}${esc(g.name)}${typeof chip85==='function'?chip85(g):''}</div><div class="rm100pl rm100sub"></div>
     <div class="rm100pl">${_T`Overall`} <b class="rm100g">${ov}</b>${gr?' · '+gr:''} · ${rm100Fd(g)} ${FB90_TXT()[fatBand90(f)][0]} ${f}</div>
     <div class="rm100pl">${_T`Morale ${g.morale||0} · Loyalty ${loy}`}</div>
-    <div class="rm100chips"><button type="button" class="rm100ch" data-mg="tab" data-id="armory" data-rm100ar="${g.id}">🛡 ${_T`Armory`}</button>${g.inj?`<button type="button" class="rm100ch" data-mg="tab" data-id="infirm" data-inf90go="${g.id}">⚕ ${_T`Ward`}</button>`:''}</div></div></div></section>`;
+    <div class="rm100chips">${Ludus442.bouts(g)}<button type="button" class="rm100ch" data-mg="tab" data-id="armory" data-rm100ar="${g.id}">🛡 ${_T`Armory`}</button>${g.inj?`<button type="button" class="rm100ch" data-mg="tab" data-id="infirm" data-inf90go="${g.id}">⚕ ${_T`Ward`}</button>`:''}</div></div></div></section>`;
   const STK=[['spd','🏃'],['str','💪'],['int','🧠'],['lck','🍀'],['cha','🎭']];
   const ratP=`<section class="rm100p rm100rat"><div class="rm100ph">${_T`Ratings · signed, so numbers`}</div><div class="rm100ov"><span>⚖</span><span>${_T`Overall`}</span><span class="rm100bar"><i style="width:${Math.min(100,ov)}%"></i></span><span class="rm100v">${ov}</span></div><div class="rm100rg"></div></section>`;
   const tags=(typeof persTags73==='function'?persTags73(g):[]).slice(0,2);const wn=typeof wants88==='function'?wants88(g):[];

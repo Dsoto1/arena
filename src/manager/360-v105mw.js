@@ -169,7 +169,7 @@ function mw105Shape(T,w){const n=w.night,m=me();const C=T.content;const Q=s=>C.q
     art.appendChild(head);art.insertAdjacentHTML('beforeend',`<button type="button" class="mw105tg" data-mw105t="${i}" aria-expanded="${open}" aria-label="${open?_T('Close this bout'):_T('Open this bout')}"><span aria-hidden="true">▾</span></button>`);
     const bd=document.createElement('div');bd.className='mw105bd';
     if(b.done){bd.innerHTML=mw105ResHTML(w,b);const v=bd.querySelector('.mw105vd');for(const r of vd)v.appendChild(r);if(!vd.length)v.remove();c.hidden=true;bd.appendChild(c)}
-    else{mw105Card(c,w,b,i,myIn);bd.appendChild(c)}
+    else{mw105Card(c,w,b,i,myIn);if(myIn)bd.insertAdjacentHTML('beforeend',Ludus442.fromBout(ids,mine));bd.appendChild(c)}
     if(!open)bd.hidden=true;art.appendChild(bd);list.appendChild(art)}
   /* folded / moved */
   const pb=Q('#pendbox');if(pb&&!pb.querySelector('.lrow'))pb.remove();

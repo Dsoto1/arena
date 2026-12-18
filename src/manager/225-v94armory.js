@@ -320,6 +320,7 @@ function arm94HTML(){const pm=me(),w=W_();if(!pm||!w)return '';arm94Ensure(w);co
       <div class="ar94av" data-ar94z="body" title="${_T`Drop armor here`}">${av}</div>
       <div class="ar94info"><div class="ar94nm">${esc(g.name)} <small>${esc((CLASSES[g.cls]||{}).name||'')} · ${effOvr(g)}</small></div>
         ${loan?`<p class="rc-sub">${sx(g,_T`🤝 On loan — he fights in his own house's gear.`,_T`🤝 On loan — she fights in her own house's gear.`)}</p>`:''}
+        ${Ludus442.fromGear(g)}
         <div class="ar94worn">${worn||`<small class="rc-sub">${_T`No armor — drag a piece from the shelf.`}</small>`}</div>
         <div class="ar94sat" data-ar94z="off"><small>${_T`🧪 Satchel · ${E.o.length}/${ARM94.carry} — carried into the bout, unused ones come home`}</small><div>${sat}</div></div>
         ${warn?`<p class="ar94warn">${warn}</p>`:''}
