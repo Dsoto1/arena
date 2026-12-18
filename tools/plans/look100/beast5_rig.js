@@ -163,17 +163,32 @@ export const SPECIES = {
     neck: [2.4, 2.8], head: [2.8, 1.8, 3.4], muz: [10, 1.6], ears: null, tail: [26, 2.6, 0.3], scutes: 1, croc: 1,
     col: { fur: '#7a8456', u: '#d2c896', muz: '#7a8456', nose: '#2a3018', dark: '#141a0c', claw: '#d8d0b0', tooth: '#efe8d0' } },
 };
-/* variants = a recolour (sampled from his minis8: the lit 85th-percentile colour of the figure) */
+/* Variant coats also select a different shoulder line, head and brush. */
 export const VARIANTS = {
-  leo: ['lion'], leaena: ['lioness'], ursa: ['bear'], brutum: ['bear', { fur: '#96785a', u: '#7c6248', muz: '#bca27c' }],
-  valencia: ['wolf'], moechus: ['wolf', { fur: '#8c8884', u: '#b8b4ae', muz: '#aca8a2' }] /* v1.06 G5 (398): was fur #5c5856 — rendered near-black (a flat silhouette on the board) */,
+  leo: ['lion', { mane: '#74402b', maneL: '#ce8b44', muz: '#f5ddb2' }],
+  leaena: ['lioness', { fur: '#d4b37f', muz: '#fff0cb' }],
+  ursa: ['bear', { fur: '#b48b60', muz: '#e0bb8c' }],
+  brutum: ['bear', { heavy: true, fur: '#806353', u: '#99765c', muz: '#ceaa80' }],
+  valencia: ['wolf', { fur: '#c48b57', muz: '#fae5bc' }],
+  moechus: ['wolf', { winter: true, fur: '#989da1', u: '#ced1ce', muz: '#f1ebe1' }],
   boar: ['boar'], croc: ['croc'],
 };
 function quad(S, f, COL) {
   JL = []; const P = [], C = COL;
+  const predator = S.cat || S.hump || S.ruff;
+  /* Shape the upper body independently from the base footprint. */
+  if (predator) S = { ...S,
+    head: mul(S.head, S.cat ? 1.18 : C.heavy ? 1.17 : 1.1),
+    chest: mul(S.chest, C.heavy ? 1.1 : C.winter ? 1.08 : 1),
+    belly: mul(S.belly, S.hump ? (C.heavy ? 0.99 : 0.92) : 0.85),
+    neck: [S.neck[0] * (S.mane ? 1.2 : 1.09), S.neck[1]],
+    paw: mul(S.paw, 1.08) };
   const M = (c, p, extra) => Object.assign({ c, p }, extra || {});
   const FUR = M(C.fur, S.croc ? 'scale' : 'fur', { u: C.u, dry: S.croc ? 0.45 : 0.6 }), DARK = M(C.dark, null, { dry: 0.3 }), NOSE = M(C.nose, null, { dry: 0.8 }), CLAW = M(C.claw, null, { dry: 0.4 });
   const SHAG = M(C.fur, 'mane', { u: C.u, dry: 0.95 });
+  const bib = M(C.muz || C.u, 'fur', { dry: 0.5 });
+  const guard = M(S.hump ? (C.heavy ? '#5f493e' : '#815338') :
+    S.ruff ? (C.winter ? '#515963' : '#844932') : '#a76936', 'fur', { dry: 0.55 });
   const pitch = (f.pitch || 0) * D2R, roll = (f.roll || 0) * D2R, yawB = (f.yaw || 0) * D2R;
   const R = mm(Ry(yawB), mm(Rz(roll), Rx(-pitch)));
   const root = [f.x || 0, (f.y != null ? f.y : S.y) + (f.dy || 0), f.z || 0];
@@ -186,11 +201,16 @@ function quad(S, f, COL) {
   P.push(ell(T([0, (S.hump ? 1.2 : 0.4), L * 0.62]), mul(S.chest, br), R, L * 0.35, FUR));
   P.push(ell(T([0, arch - 0.6, 0]), [S.belly[0] * br, S.belly[1] * br, S.belly[2]], R, L * 0.4, FUR));
   P.push(ell(T([0, 0.2, -L * 0.62]), S.hips, R, L * 0.35, FUR));
-  if (S.hump) P.push(ell(T([0, S.chest[1] * 0.78, L * 0.48]), [S.chest[0] * 0.62, S.chest[1] * 0.45, S.chest[2] * 0.55], R, 2.5, FUR));
+  if (S.hump) P.push(ell(T([0, S.chest[1] * 0.78, L * 0.48]), [S.chest[0] * 0.78, S.chest[1] * (C.heavy ? 0.62 : 0.45), S.chest[2] * 0.77], R, 2.5, guard));
+  if (S.ruff) {
+    /* Split the mantle into a dark saddle and a pale chest. */
+    P.push(ell(T([0, 2.25, 0.8]), [2.38, C.winter ? 2.9 : 2.38, 6.8], R, 1.1, guard));
+    P.push(cap(T([0, 0.75, 7.5]), T([0, -3.6, 5.4]), 2.32, 1.25, 0.6, bib));
+  }
   if (S.ridge) P.push(cap(T([0, S.chest[1] * 0.95, L * 0.75]), T([0, S.hips[1] * 0.8, -L * 0.4]), 1.0, 0.5, 1.4, M(C.dark, 'mane')));
   if (S.scutes) for (let i = -3; i <= 3; i++) for (const sx of [-1, 1]) P.push(sph(T([sx * 1.3, S.chest[1] * 0.92, i * L * 0.28]), 0.6, 0.3, FUR));
   /* shaggy coat: clumps along the back and flanks, flowing back and down */
-  if (S.shag) { const n = Math.round(130 * S.shag); clumps(P, n, T([0, S.chest[1] * 0.55, L * 0.1]), [S.chest[0] * 1.7, S.chest[1] * 0.95, L * 2.1], mv(R, [0, -0.5, -1]), [S.chest[0] * 0.13, S.chest[0] * 0.08, S.chest[0] * 0.34], SHAG, 0.2, 3);
+  if (S.shag && !S.hump) { const n = Math.round(130 * S.shag); clumps(P, n, T([0, S.chest[1] * 0.55, L * 0.1]), [S.chest[0] * 1.7, S.chest[1] * 0.95, L * 2.1], mv(R, [0, -0.5, -1]), [S.chest[0] * 0.13, S.chest[0] * 0.08, S.chest[0] * 0.34], SHAG, 0.2, 3);
     clumps(P, Math.round(n / 2), T([0, -S.belly[1] * 0.5, 0]), [S.belly[0] * 1.7, 1.6, L * 1.8], mv(R, [0, -1, -0.3]), [S.chest[0] * 0.12, S.chest[0] * 0.08, S.chest[0] * 0.3], SHAG, 0.2, 7); }
   /* head + neck */
   const hp = (f.head ? f.head[0] : 0) * D2R, hy = (f.head ? f.head[1] : 0) * D2R;
@@ -200,7 +220,7 @@ function quad(S, f, COL) {
   const NE = add(NB, mul(nrm(nd), S.neck[0]));
   P.push(cap(NB, NE, S.neck[1] * 1.15, S.neck[1], S.neck[1] * 0.9, FUR));
   J('neck', NB, 'chest', 'withers');
-  const hdPitch = hp - (S.croc ? 0.05 : 0.35) + (pitch * 0.4);
+  const hdPitch = hp - (predator ? 0.035 : S.croc ? 0.05 : 0.35) + pitch * (S.hump ? -0.25 : 0.4);
   const hd = nrm([Math.sin(hy) * Math.cos(hdPitch), Math.sin(hdPitch), Math.cos(hy) * Math.cos(hdPitch)]); const HF = frame(mv(Ry(yawB), hd), mv(mm(Ry(yawB), Rz(roll)), [0, 1, 0]));
   const HC = add(NE, mul(HF[2], S.head[2] * 0.25));
   const H = (p) => add(HC, add(add(mul(HF[0], p[0]), mul(HF[1], p[1])), mul(HF[2], p[2])));
@@ -209,7 +229,7 @@ function quad(S, f, COL) {
   /* the face: brow ridge, cheeks, a broad muzzle with whisker pads (cats), chin */
   P.push(ell(H([0, S.head[1] * 0.42, S.head[2] * 0.42]), [S.head[0] * 0.75, S.head[1] * 0.25, S.head[2] * 0.3], HF, 0.6, FUR));
   for (const sx of [-1, 1]) P.push(ell(H([sx * S.head[0] * 0.55, -S.head[1] * 0.2, S.head[2] * 0.3]), [S.head[0] * 0.4, S.head[1] * 0.38, S.head[2] * 0.42], HF, 0.7, FUR));
-  const jaw = (f.jaw || 0) * D2R; const MUZ = C.muz ? M(C.muz, 'fur', { u: C.u }) : FUR;
+  const jaw = (f.jaw || 0) * D2R * (predator && f.jaw > 20 ? 1.26 : 1); const MUZ = C.muz ? M(C.muz, 'fur', { u: C.u }) : FUR;
   const mz0 = H([0, -S.head[1] * 0.15, S.head[2] * 0.4]), mz1 = H([0, -S.head[1] * 0.25, S.head[2] * 0.4 + S.muz[0]]);
   P.push(cap(mz0, mz1, S.muz[1] * 1.1, S.muz[1] * (S.croc ? 0.75 : 0.85), 0.9, MUZ));
   if (S.cat) for (const sx of [-1, 1]) P.push(sph(add(lerp(mz0, mz1, 0.82), add(mul(HF[0], sx * S.muz[1] * 0.55), mul(HF[1], -S.muz[1] * 0.25))), S.muz[1] * 0.62, 0.4, MUZ));
@@ -218,11 +238,38 @@ function quad(S, f, COL) {
   P.push(cap(j0, j1, S.muz[1] * 0.7, S.muz[1] * 0.55, jaw > 0.05 ? 0.25 : 0.7, MUZ));
   if (jaw > 0.05) { P.push(cap(add(mz0, mul(HF[1], -S.muz[1] * 0.9)), add(j0, mul(jd, S.muz[0] * 0.5)), S.muz[1] * 0.45, S.muz[1] * 0.3, 0.2, M('#6a1816', null, { dry: 0.2 })));
     for (const t of [0.75, 0.95]) for (const sx of [-1, 1]) P.push(cap(add(lerp(mz0, mz1, t), add(mul(HF[0], sx * S.muz[1] * 0.45), mul(HF[1], -S.muz[1] * 0.7))), add(lerp(mz0, mz1, t), add(mul(HF[0], sx * S.muz[1] * 0.45), mul(HF[1], -S.muz[1] * 1.3))), 0.3, 0.08, 0, M(C.tooth || '#f2ead6', null, { dry: 0.3 }))); }
-  P.push(ell(add(mz1, mul(HF[1], S.muz[1] * 0.55)), [S.muz[1] * 0.55, S.muz[1] * 0.35, S.muz[1] * 0.35], HF, 0.3, NOSE));
   J('jaw', j1, 'head', 'head');
+  if (predator) {
+    /* Sculpt marks on the outside of the skull. A sub-voxel eye inside the
+       head disappears during the field union, especially on an oblique view. */
+    const [w, h, d] = S.head, r = S.muz[1], at = (x, y, z) => H([x*w, y*h, z*d]);
+    const snout = (x, y, z) => add(mz1, mv(HF, [x*r, y*r, z*r]));
+    P.push(ell(snout(0, 0.49, 0.66), [r*0.76, r*0.52, r*0.52], HF, 0.1, NOSE));
+    if (jaw > 0.35) {
+      P.push(cap(lerp(mz0, j0, 0.42), lerp(mz1, j1, 0.48), r*0.94, r*0.78, 0.12, M('#4b1616')));
+      P.push(cap(lerp(j0,j1,0.5), j1, r*0.63, r*0.57, 0.1, M('#bf5751')));
+    }
+    for (const s of [-1,1]) {
+      P.push(cap(at(s*0.27,0.45,0.8), at(s*0.79,0.53,0.47), w*0.19, w*0.23, 0.24, guard));
+      P.push(cap(at(s*0.47,0.26,0.84), at(s*0.82,0.33,0.56), w*0.21, w*0.12, 0.08, DARK));
+      P.push(ell(at(s*0.57,0.28,0.86), [w*0.19,h*0.15,d*0.15], HF, 0.05, DARK));
+      P.push(cap(at(s*0.76,0.02,0.62), at(s*0.87,-0.28,0.24), w*0.24, w*0.25, 0.25, S.hump ? guard : bib));
+      if (S.ruff) {
+        P.push(cap(at(s*0.58,0.64,0),at(s*0.82,C.winter ? 1.46 : 1.73,-0.27),w*0.44,0.17,0.18,guard));
+        P.push(cap(at(s*0.62,0.87,0.26),at(s*0.78,1.32,0.04),w*0.25,0.1,0.1,bib));
+        P.push(cap(at(s*0.73,0.03,0.17),at(s*(C.winter ? 1.55 : 1.32),-0.38,-0.54),w*0.48,0.16,0.2,bib));
+      } else {
+        P.push(ell(at(s*0.71,0.8,-0.1),[w*0.35,h*0.4,d*0.2],HF,0.3,guard));
+        P.push(ell(at(s*0.69,0.84,0.06),[w*0.22,h*0.24,d*0.1],HF,0.1,DARK));
+      }
+      if (jaw > 0.35) P.push(cap(snout(s*0.54,-0.46,0.16),snout(s*0.55,-1.58,-0.14),r*0.29,r*0.09,0.05,CLAW));
+    }
+  } else {
+  P.push(ell(add(mz1, mul(HF[1], S.muz[1] * 0.55)), [S.muz[1] * 0.55, S.muz[1] * 0.35, S.muz[1] * 0.35], HF, 0.3, NOSE));
   for (const sx of [-1, 1]) P.push(sph(H([sx * S.head[0] * 0.46, S.head[1] * 0.22, S.head[2] * 0.64]), Math.max(0.35, S.head[0] * 0.12), 0.1, DARK));
   if (S.ears === 'round' || S.ears === 'bear') for (const sx of [-1, 1]) P.push(ell(H([sx * S.head[0] * 0.62, S.head[1] * 0.85, -S.head[2] * 0.1]), [S.head[0] * 0.28, S.head[1] * 0.3, S.head[2] * 0.14], HF, 0.4, FUR));
   if (S.ears === 'pointy') for (const sx of [-1, 1]) P.push(cap(H([sx * S.head[0] * 0.5, S.head[1] * 0.6, -S.head[2] * 0.1]), H([sx * S.head[0] * 0.65, S.head[1] * 1.55, -S.head[2] * 0.15]), S.head[0] * 0.3, 0.12, 0.3, FUR));
+  }
   /* the lion's mane: locks radiating round the neck and the head's back, falling down over the chest */
   if (S.mane) { const MN = M(C.mane, 'mane', { dry: 0.85 }), ML = M(C.maneL || C.mane, 'mane', { dry: 0.9 }); const ax = nrm(sub(NE, NB));
     /* round 3: the neck rings (3, was 5) stay behind the head ... */
@@ -231,12 +278,12 @@ function quad(S, f, COL) {
         const rr = (S.head[0] * 1.2 + ring * 0.3); const p0 = add(c0, mul(side, rr * 0.6)); const Lk = 4.0 + 1.8 * hsh(i, ring, 9) + (Math.sin(a) < 0 ? 2.2 : 0);
         P.push(ell(add(p0, mul(out, Lk * 0.55)), [1.9, 1.4, Lk * 0.66], frame(out, Math.abs(out[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0]), 0.45, MN)); } }
     /* ... and two rings of BIG locks frame the face (his 3a): radiating in the face plane, fanned back, longer under the chin; the inner ring lighter */
-    const FC = add(HC, mul(HF[2], S.head[2] * 0.08));
+    const FC = add(HC, mul(HF[2], -S.head[2] * 0.12));
     for (let ring = 0; ring < 2; ring++) { const n = 15 + ring * 5;
       for (let i = 0; i < n; i++) { const a = (i + ring * 0.5) / n * Math.PI * 2; const side = nrm(add(mul(HF[0], Math.cos(a)), mul(HF[1], Math.sin(a))));
-        const out = nrm(add(side, mul(HF[2], -0.3 - ring * 0.3))); const rr = S.head[0] * (0.98 + ring * 0.42);
+        const out = nrm(add(side, mul(HF[2], -0.85 - ring * 0.4))); const rr = S.head[0] * (0.9 + ring * 0.28);
         const p0 = add(add(FC, mul(side, rr)), mul(HF[2], -ring * 1.3)); const Lk = (4.0 + 1.8 * hsh(i, ring, 7)) * (Math.sin(a) < -0.3 ? 1.4 : 1) * (ring ? 1.15 : 1);
-        P.push(ell(add(p0, mul(out, Lk * 0.45)), [2.2 - ring * 0.1, 1.55, Lk * 0.6], frame(out, Math.abs(out[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0]), 0.5, ring ? MN : ML)); } }
+        P.push(cap(p0, add(p0, mul(out, Lk * 1.12)), 2.14, 0.36, 0.45, ring ? MN : ML)); } }
     for (let i = 0; i < 5; i++) { const sx = (i - 2) * 0.5; const p0 = add(FC, add(mul(HF[1], S.head[1] * 1.05), mul(HF[0], sx * S.head[0] * 0.5))); const out = nrm(add(HF[1], mul(HF[2], -0.6)));
       P.push(ell(add(p0, mul(out, 1.6)), [1.6, 1.2, 2.6], frame(out, [0, 0, 1]), 0.5, ML)); }
     clumps(P, 26, add(NB, [0, -S.chest[1] * 0.35, 0]), [S.chest[0] * 1.3, S.chest[1] * 0.9, 4], mv(R, [0, -1, 0.35]), [2.0, 1.4, 4.0], MN, 0.45, 5); }
@@ -248,25 +295,52 @@ function quad(S, f, COL) {
   const legs = [['LF', 1, 1], ['RF', -1, 1], ['LH', 1, -1], ['RH', -1, -1]];
   for (const [k, sx, fr] of legs) {
     const front = fr > 0, Ls = front ? S.legF : S.legH, Rr = front ? S.rF : S.rH;
-    const top = T([sx * (front ? S.fx : S.hx), front ? -S.chest[1] * 0.1 : 0.2, fr * L * 0.78]);
+    const digitigrade = S.cat || S.ruff;
+    const top = digitigrade
+      ? T([sx * (front ? S.fx : S.hx), S.y * (front ? 0.025 : 0.04), L * (front ? 0.89 : -0.78)])
+      : T([sx * (front ? S.fx : S.hx), front ? -S.chest[1] * 0.1 : 0.2, fr * L * 0.78]);
     const off = (f.feet && f.feet[k]) || [0, 0, 0];
     const spread = S.sprawl ? (front ? S.fx * 2.1 : S.hx * 2.2) : (front ? S.fx : S.hx) * 0.9;
     let foot, local = false;
     if (f.feetL && f.feetL[k]) { const q = f.feetL[k]; foot = T([sx * q[0], q[1], q[2]]); local = true; }
     else if (f.feetLocal) { foot = T([sx * spread + (f.feetLocal[k] ? f.feetLocal[k][0] * sx : 0), f.feetLocal[k] ? f.feetLocal[k][1] : -S.y, fr * L * 0.8 + (f.feetLocal[k] ? f.feetLocal[k][2] : 0)]); local = true; }
     else { const r0 = T([sx * spread, 0, fr * L * 0.8]); foot = [r0[0] + (off[3] || 0) * sx, off[1] || 0, r0[2] + (off[0] || 0)]; }
+    if (digitigrade && f.n.startsWith('idle')) foot[2] += fr * sx * L * 0.13;
     const up = local ? mv(R, [0, 1, 0]) : [0, 1, 0]; const fwd = local ? mv(R, [0, 0, 1]) : mv(Ry(yawB), [0, 0, 1]);
     const lowP = S.plant ? add(foot, add(mul(up, Ls[2] * 0.6), mul(fwd, front ? -S.paw[2] * 0.35 : -S.paw[2] * 0.75)))
       : add(foot, add(mul(up, Ls[2]), mul(fwd, front ? -Ls[2] * 0.08 : -Ls[2] * 0.45)));
     const pole = S.sprawl ? mv(R, [sx * 1, 0.6, 0]) : mv(R, front ? [0, -0.1, -1] : [0, -0.1, 1]);
-    const [knee, low] = ik2(top, lowP, Ls[0], Ls[1], pole);
+    /* The raised wrist and hock take up part of the standing leg's length.
+       Let the airborne paw follow the joint when a pounce exceeds its reach. */
+    const reach = digitigrade ? (front ? 0.815 : 0.75) : 1;
+    const [knee, low] = ik2(top, lowP, Ls[0] * reach, Ls[1] * reach, pole);
+    if (S.cat && (f.n === 'attack2' || f.n === 'attack3')) foot = add(foot, sub(low, lowP));
     J(k + '_top', top, 'chest', front ? 'withers' : 'pelvis'); J(k + '_knee', knee, 'limb', k + '_top'); J(k + '_low', low, 'limb', k + '_knee'); J(k + '_foot', add(foot, mul(fwd, S.paw[2] * 0.5)), 'foot', k + '_low');
     /* muscle masses: shoulder blade / haunch on top, forearm or gaskin below */
+    if (predator && front) {
+      const shoulder = T([sx * S.chest[0] * 0.72, S.chest[1] * 0.56, L * 0.42]);
+      P.push(cap(shoulder, top, Rr[0]*0.73, Rr[0]*1.12, 1.05, S.hump ? guard : FUR));
+      if (S.hump) for (let i = 0; i < 4; i++) {
+        P.push(cap(T([sx*6.8, 4-i*1.9, 5.8]), T([sx*8.3, 0.5-i*1.85, 0.8-i*0.35]), 1.95, 0.32, 0.55, i%2 ? guard : SHAG));
+      }
+    }
     P.push(ell(lerp(top, knee, front ? 0.25 : 0.35), [Rr[0] * (front ? 1.15 : 1.35), Rr[0] * (front ? 1.5 : 1.6), Rr[0] * (front ? 1.2 : 1.45)], R, 1.2, FUR));
     if (front) P.push(ell(add(top, mv(R, [0, Rr[0] * 0.9, -Rr[0] * 0.3])), [Rr[0] * 0.7, Rr[0] * 1.1, Rr[0] * 0.9], R, 1.0, FUR));
     P.push(cap(top, knee, Rr[0], Rr[1] * 1.2, 1.0, FUR)); P.push(ell(lerp(knee, low, 0.3), [Rr[1] * 1.15, Rr[1] * 1.15, Rr[1] * 1.15], frame(sub(low, knee)), 0.6, FUR));
     P.push(cap(knee, low, Rr[1] * 1.1, Rr[2], 0.6, FUR)); P.push(cap(low, add(foot, mul(up, S.paw[1] * 0.6)), Rr[2], Rr[2] * 0.95, 0.4, FUR));
     const PF = frame(fwd, up);
+    if (predator) {
+      const [w,h,d] = S.paw;
+      const paw = (x,y,z) => add(foot, mv(PF,[x*w,y*h,z*d]));
+      const sole = S.ruff ? bib : S.hump ? guard : FUR;
+      P.push(ell(paw(0,0.88,S.plant ? 0 : 0.2),[w,h,d*0.87],PF,0.45,sole));
+      for (const x of [-0.75,-0.25,0.25,0.75]) {
+        const z = (S.plant ? 0.81 : 1.03)-Math.abs(x)*0.24;
+        P.push(ell(paw(x,0.59,z), [w*0.36,h*0.68,d*0.46],PF,0.11,sole));
+        if (S.hump || jaw > 0.35) P.push(cap(paw(x,0.63,z+0.3),paw(x,0.09,z+0.69),w*0.15,0.08,0.04,CLAW));
+      }
+      continue;
+    }
     P.push(ell(add(foot, add(mul(up, S.paw[1] * 0.75), mul(PF[2], S.paw[2] * (S.plant ? 0.15 : 0.35)))), S.paw, PF, 0.5, FUR));
     if (S.shag && front) clumps(P, 6, lerp(top, knee, 0.7), [Rr[0] * 1.4, 1.5, Rr[0] * 1.2], mv(R, [0, -1, -0.4]), [0.9, 0.6, 1.6], SHAG, 0.3, 11 + sx);
     if (!S.croc) for (let c = -1; c <= 1; c++) { P.push(sph(add(foot, add(mul(PF[0], c * S.paw[0] * 0.45), add(mul(PF[2], S.paw[2] * (S.plant ? 0.75 : 0.95)), mul(up, S.paw[1] * 0.55)))), S.paw[0] * 0.3, 0.25, FUR));
@@ -274,7 +348,7 @@ function quad(S, f, COL) {
   }
   /* tail (purple joints) */
   if (S.tail) { const [Lt, r0, r1] = S.tail; const N = S.croc ? 10 : 8; let p = T([0, S.hips[1] * (S.croc ? 0.1 : 0.4), -L * 0.62 - S.hips[2] * 0.7]); J('tail0', p, 'tail', 'pelvis');
-    let a = ((f.tail ? f.tail[0] : 0) + (S.croc ? -6 : S.brush ? -35 : -55)) * D2R, sw = (f.tail ? f.tail[1] : 0) * D2R;
+    let a = ((f.tail ? f.tail[0] : 0) + (S.croc ? -6 : S.brush ? -52 : -55)) * D2R, sw = (f.tail ? f.tail[1] : 0) * D2R;
     for (let i = 0; i < N; i++) { const t = i / N; const dir = mv(R, [Math.sin(sw * (0.3 + t)) * Math.cos(a), Math.sin(a), -Math.cos(sw * (0.3 + t)) * Math.cos(a)]); const q = add(p, mul(nrm(dir), Lt / N));
       if (S.croc && q[1] < 0.9) q[1] = 0.9 + (q[1] - 0.9) * 0.1;
       const ra = r0 + (r1 - r0) * t, rb = r0 + (r1 - r0) * (t + 1 / N); P.push(cap(p, q, S.brush ? ra * (1 + 0.6 * Math.sin(t * Math.PI)) : ra, S.brush ? rb * (1 + 0.6 * Math.sin((t + 1 / N) * Math.PI)) : rb, 0.4, S.brush ? M(C.fur, 'mane', { u: C.u }) : FUR, { t }));
@@ -298,7 +372,7 @@ export function quadFrames(sp) {
       { dy: -Y * 0.4, z: -L * 0.3, pitch: 8, head: [-6, 0], tail: [30, 0, 0], feet: { LH: [5, 0], RH: [5, 0], LF: [1, 0], RF: [1, 0] } },
       { dy: Y * 0.7, z: L * 0.9, pitch: 24, head: [8, 0], jaw: 28, tail: [5, 0, -4], feet: { LF: [L * 1.2, Y * 0.8], RF: [L * 1.3, Y * 0.9], LH: [-L * 0.2, Y * 0.3], RH: [-L * 0.1, Y * 0.35] } },
       { dy: Y * 0.35, z: L * 1.6, pitch: -12, head: [-12, 0], jaw: 36, tail: [10, 0, -2], feet: { LF: [L * 2.0, Y * 0.25], RF: [L * 2.1, Y * 0.3], LH: [L * 0.9, Y * 0.35], RH: [L * 0.8, Y * 0.4] } },
-      { dy: -Y * 0.08, z: L * 1.0, pitch: -3, head: [-4, 0], jaw: 10, feet: { LF: [L * 1.1, 0], RF: [L * 1.15, 0], LH: [L * 0.9, 0], RH: [L * 0.85, 0] } }],
+      { dy: -Y * 0.08, z: L * 1.0, pitch: -3, head: [-4, 0], jaw: 10, feet: { LF: [L * 0.55, 0], RF: [L * 0.62, 0], LH: [L * 0.9, 0], RH: [L * 0.85, 0] } }],
     bear: [{ pitch: 22, dy: Y * 0.15, head: [10, 0], feet: { LF: [L * 0.2, Y * 0.35], RF: [L * 0.2, Y * 0.3], LH: [L * 0.25, 0], RH: [L * 0.25, 0] } },
       /* reared: the front paws held up and forward in the body's own frame (round 1 hid them inside the chest) */
       { pitch: 58, dy: Y * 0.35, z: -L * 0.3, head: [24, 0], jaw: 34, feet: { LH: [L * 0.5, 0], RH: [L * 0.5, 0] }, feetL: { LF: [6.5, -1, L * 0.78 + 12], RF: [6.0, 1, L * 0.78 + 13] } },
@@ -315,7 +389,7 @@ export function quadFrames(sp) {
     croc: [{ head: [12, 0], jaw: 40, feet: {} }, { z: L * 0.5, head: [8, 0], jaw: 48, tail: [0, -20, 0], feet: { LF: [L * 0.5, 0], RF: [L * 0.6, 0] } }, { z: L * 0.7, head: [-2, 16], jaw: 0, tail: [0, 30, 0], feet: { LF: [L * 0.6, 0], RF: [L * 0.6, 0] } },
       { z: L * 0.6, roll: 35, head: [0, -10], jaw: 0, tail: [0, -30, 0], feetLocal: { LF: [0, -3.4, 0], RF: [0, -3.4, 0], LH: [0, -3.4, 0], RH: [0, -3.4, 0] } }, { z: L * 0.2, head: [2, 0], feet: {} }],
   };
-  const atk = ATK[sp] || ATK.wolf; atk.forEach((a, i) => F.push(Object.assign({ n: 'attack' + i }, a)));
+  const atk = S.cat ? ATK.lion : ATK[sp]; atk.forEach((a, i) => F.push(Object.assign({ n: 'attack' + i }, a)));
   F.push({ n: 'hit0', z: -L * 0.15, pitch: 7, head: [22, -10], jaw: 16, tail: [20, 0, 0] }, { n: 'hit1', dy: -Y * 0.08, roll: 8, head: [-12, 8], jaw: 6, tail: [-10, 0, 0], feet: { LF: [-1, 0], RF: [-1.5, 0] } }, { n: 'hit2', head: [0, 0], feet: {} });
   /* die: stagger, buckle, belly-down, rolling, on the side (legs out) */
   const fold = { LF: [S.croc ? 0 : -1.5, -Y + S.legF[2] * 0.4, 1], RF: [S.croc ? 0 : -1.5, -Y + S.legF[2] * 0.4, 1], LH: [S.croc ? 0 : -1, -Y + S.legH[2] * 0.4, -1], RH: [S.croc ? 0 : -1, -Y + S.legH[2] * 0.4, -1] };
@@ -332,32 +406,63 @@ export function quadFrames(sp) {
 /* ======================= SNAKE (spline chain) ======================= */
 export const SNAKES = { glykon: { c: '#b4a27a', b: '#5a4a34', u: '#e2d6b4', p: 'band', nb: 18 }, arenosus: { c: '#b8a486', b: '#7a644a', u: '#e6dcc4', p: 'diam' } };
 function snakeFrame(f, col) {
-  /* round 3 (his note: round 2 "far too thick"): body radius 0.95 mm (was 2.1), a LOOSE S-coil over the base (1.7 turns of a widening
-     spiral, nothing stacked), the neck raised as an S, a small head — like his Glykon / Arenosus minis */
-  const P = []; const N = 44, r = 0.68, HK = 0.6; const pts = [];   /* round 4 (his 5): thinner again, r 0.68 (round 3: 0.95) */
-  const rise = (f.rise != null ? f.rise : 0.25) + 0.05, ext = f.ext || 0, wave = (f.wave || 0) * 0.8, ph = f.ph || 0, flat = f.flat || 0, Hh = (f.h != null ? f.h : 9) * 0.95;
-  for (let i = 0; i <= N; i++) { const s = i / N; let x, y, z;
-    if (s < 1 - rise) { const u = s / (1 - rise); const a = (f.turn || 0) + u * Math.PI * (1.7 - flat * 0.7); const R = (6.9 - u * 3.6) * (1 + flat * 0.35); x = Math.cos(a) * R + Math.sin(u * 9 + ph) * wave; z = Math.sin(a) * R - 1 + Math.cos(u * 9 + ph) * wave * 0.5; y = r * 0.95; }
-    else { const u = (s - (1 - rise)) / rise; const a0 = (f.turn || 0) + Math.PI * (1.7 - flat * 0.7); const R0 = 3.3 * (1 + flat * 0.35); const bx = Math.cos(a0) * R0, bz = Math.sin(a0) * R0 - 1;
-      x = bx * (1 - u) + Math.sin(u * 4 + ph) * (1.2 + wave) * u; z = bz * (1 - u) + u * (1.5 + ext * 8); y = r * 0.95 + Hh * Math.sin(u * Math.PI / 2) * (1 - flat); }
-    pts.push([x, y, z]); }
-  JL = []; { let prev = null; for (let i = 0; i <= N; i += 4) { const s = i / N; const n = 'c' + i; J(n, pts[i], s < 0.16 ? 'tail' : 'spine', prev); prev = n; } }
-  const rad = (s) => (s < 0.15 ? 0.3 + 0.7 * s / 0.15 : s > 0.92 ? 1 - (s - 0.92) * 2.5 : 1) * r;
-  for (let i = 0; i < N; i++) { const s = i / N; P.push(cap(pts[i], pts[i + 1], rad(s), rad(s + 1 / N), 0.3, { c: col.c, b: col.b, u: col.u, p: col.p, nb: col.nb, dry: 0.5 }, { t: s })); }
-  /* head (x0.62 of round 2): wedge-shaped, a little wider than the neck */
-  const hd = nrm(sub(pts[N], pts[N - 3])); const HF = frame(add(hd, [0, -0.15 - (f.headDown || 0), 0]));
-  const HC = add(pts[N], mul(HF[2], 1.6 * HK)); const H = (p) => add(HC, add(add(mul(HF[0], p[0] * HK), mul(HF[1], p[1] * HK)), mul(HF[2], p[2] * HK)));
-  P.push(ell(HC, [2.1 * HK, 1.3 * HK, 2.9 * HK], HF, 0.5, { c: col.c, p: 'none', u: col.u, dry: 0.6 }));
-  J('head', HC, 'head', 'c' + (Math.floor(N / 4) * 4));
-  const jaw = (f.jaw || 0) * D2R; if (jaw > 0.05) { const jd = nrm(add(mul(HF[2], Math.cos(jaw)), mul(HF[1], -Math.sin(jaw)))); const j0 = H([0, -0.6, -1.4]); P.push(cap(j0, add(j0, mul(jd, 3.6 * HK)), 1.0 * HK, 0.6 * HK, 0.15, { c: col.u, p: 'none' }));
-    P.push(sph(H([0, -0.9, 0.6]), 0.9 * HK, 0.1, { c: '#8a2420', dry: 0.2 })); for (const sx of [-1, 1]) P.push(cap(H([sx * 0.6, -0.9, 2.2]), H([sx * 0.6, -2.1, 2.0]), 0.2 * HK, 0.05, 0, { c: '#f4eedc' })); }
-  for (const sx of [-1, 1]) P.push(sph(H([sx * 1.25, 0.45, 1.0]), 0.4 * HK, 0.05, { c: '#120c08', dry: 0.9 }));
-  if (f.tongue) { const t0 = H([0, -0.4, 2.8]); P.push(cap(t0, add(t0, mul(HF[2], 1.8)), 0.14, 0.1, 0.05, { c: '#c0281e' })); }
+  // Keep the slender 0.68 mm body and low, unstacked coil. Glykon turns
+  // clockwise with a high neck. Arenosus tracks lower in a longer oval.
+  const sand = col.p === 'diam', side = sand ? -1 : 1, P = [], pts = [], N = 60, r = 0.68;
+  const flat = f.flat || 0, wave = (f.wave || 0) * 0.8, ph = f.ph || 0, ext = f.ext || 0;
+  const height = (f.h ?? 9) * (sand ? 0.87 : 0.98) * (1 - flat);
+  const turns = (sand ? 1.74 : 1.96) - flat * 0.7, turn = (f.turn || 0) - 0.32;
+  const pelvis = Math.round(N * (0.95 - (f.rise ?? 0.25)));
+  const ground = u => {
+    const a = turn + (u - 1) * Math.PI * turns, R = (7.55 - u * 4.35) * (1 + flat * 0.28);
+    const ripple = Math.sin(9 * u + ph);
+    return [side * (Math.cos(a) * R * (sand ? 1.12 : 0.93) + ripple * (0.65 + wave)),
+      r * 0.97, Math.sin(a) * R * (sand ? 0.78 : 1) - 1 + Math.cos(9 * u + ph) * wave * 0.5];
+  };
+  const base = ground(1), load = Math.max(0, -ext), out = Math.max(0, ext);
+  for (let i = 0; i <= pelvis; i++) pts.push(ground(i / pelvis));
+  // The first bend stays over the coil as the forebody uncoils into the strike.
+  for (let i = pelvis + 1; i <= N; i++) {
+    const t = (i - pelvis) / (N - pelvis), a = Math.sin(Math.PI * t), b = Math.sin(2 * Math.PI * t);
+    const x = side * (b * (sand ? 1.9 : 1.42) + Math.sin(t * 4 + ph) * wave) * (1 - out * 0.65);
+    const z = 2.4 + ext * 8 + (sand ? 0.65 : 0);
+    pts.push([base[0] * (1 - t) + x - side * t,
+      r + height * Math.sin(t * Math.PI / 2) + flat * 0.5 * t,
+      base[2] * (1 - t) + z * t + b * (1.35 - out * 0.8) - a * (1.1 + load)]);
+  }
+  JL = []; let prev = null;
+  for (let i = 0; i <= N; i += 4) { J('c' + i, pts[i], i < N * 0.16 ? 'tail' : 'spine', prev); prev = 'c' + i; }
+  const rad = s => r * (s < 0.21 ? 0.24 + 0.76 * s / 0.21 : s > 0.9 ? 1 - (s - 0.9) * 2.5 : 1);
+  const skin = { c: sand ? '#d69a53' : '#caaf66', b: sand ? '#693d22' : '#39291f', u: col.u, p: col.p, nb: 15, dry: 0.45 };
+  for (let i = 0; i < N; i++) P.push(cap(pts[i], pts[i + 1], rad(i / N), rad((i + 1) / N), 0.22, skin, { t: i / N }));
+  // Eyes sit proud of the brow, with a dark stripe to the corner of the jaw.
+  const hd = nrm(sub(pts[N], pts[N - 3]));
+  // On collapse the jaw rests on the base instead of pitching through it.
+  const groundBlend = cl((flat - 0.25) * 2.5, 0, 1);
+  const HF = frame([hd[0] * 0.55, (hd[1] * 0.35 - 0.15 - (f.headDown || 0)) * (1 - groundBlend), 1]);
+  const HC = add(pts[N], mul(HF[2], 0.86)), H = p => add(HC, mv(HF, p));
+  const crown = { c: skin.c, u: skin.u, p: 'scale', dry: 0.45 }, dark = { c: skin.b, dry: 0.1 };
+  P.push(ell(HC, [sand ? 1.39 : 1.24, 0.79, 1.49], HF, 0.34, crown));
+  P.push(ell(H([0, 0.03, 1.02]), [0.9, 0.53, 0.93], HF, 0.22, crown));
+  J('head', HC, 'head', prev);
+  const jaw = (f.jaw || 0) * D2R * (1 - groundBlend), hinge = H([0, -0.44, -0.68]), lower = mm(HF, Rx(jaw));
+  P.push(ell(add(hinge, mul(lower[2], 1.15)), [0.88, 0.33, 1.33], lower, 0.12, { c: col.u }));
+  if (jaw > 0.12) P.push(ell(add(hinge, mul(lower[2], 0.84)), [0.67, 0.6, 0.8], lower, 0.1, { c: '#9f352d' }));
+  for (const sx of [-1, 1]) {
+    P.push(cap(H([sx * 1.22, 0.12, -0.56]), H([sx * 0.92, 0.19, 0.96]), 0.25, 0.18, 0.08, dark));
+    P.push(sph(H([sx * 0.94, 0.43, 0.69]), 0.31, 0.03, { c: '#120c08', dry: 0.05 }));
+    if (jaw > 0.36) P.push(cap(H([sx * 0.51, -0.24, 1.49]), H([sx * 0.43, -1.15, 1.34]), 0.18, 0.05, 0, { c: '#fff2cc' }));
+  }
+  if (f.tongue) {
+    const red = { c: '#be3221' };
+    P.push(cap(H([0, -0.28, 1.5]), H([0, -0.28, 3]), 0.16, 0.12, 0, red));
+    for (const sx of [-1, 1]) P.push(cap(H([0, -0.28, 3]), H([sx * 0.4, -0.33, 3.67]), 0.12, 0.07, 0, red));
+  }
   return P;
 }
 export function snakeFrames() { return [
   { n: 'idle0', ph: 0 }, { n: 'idle1', ph: 0.4, tongue: 1 }, { n: 'idle2', ph: 0.8, h: 9.6 }, { n: 'idle3', ph: 0.4, tongue: 1, h: 9.3 },
-  ...[0, 1, 2, 3, 4, 5].map(t => ({ n: 'walk' + t, ph: t / 6 * Math.PI * 2, wave: 1.4, h: 6, rise: 0.2, turn: t * 0.08 })),
+  ...[0, 1, 2, 3, 4, 5].map(t => ({ n: 'walk' + t, ph: t / 6 * Math.PI * 2, wave: 1.4, h: 6, rise: 0.2, turn: Math.sin(t / 6 * Math.PI * 2) * 0.16 })),
   { n: 'attack0', rise: 0.32, h: 11, ext: -0.25, jaw: 10 }, { n: 'attack1', rise: 0.32, h: 12, ext: -0.4, jaw: 40, headDown: -0.2 }, { n: 'attack2', rise: 0.38, h: 7, ext: 0.9, jaw: 55, headDown: 0.25 },
   { n: 'attack3', rise: 0.38, h: 5, ext: 1.1, jaw: 0, headDown: 0.4 }, { n: 'attack4', rise: 0.28, h: 9, ext: 0.1 },
   { n: 'hit0', wave: 2.2, ph: 1, h: 7, ext: -0.3 }, { n: 'hit1', wave: 1.8, ph: 2, h: 5, jaw: 20 }, { n: 'hit2', h: 8 },
@@ -366,7 +471,11 @@ export function snakeFrames() { return [
 
 /* ======================= ZORA, the golden eagle ======================= */
 function eagleFrame(f) {
-  JL = []; const P = []; const BR = { c: '#a8865c', p: 'feath', u: '#86684a', dry: 0.75 }, GOLD = { c: '#d4b47a', p: 'feath', dry: 0.7 }, BEAK = { c: '#e0b040', dry: 0.5 }, TAL = { c: '#e6c040', dry: 0.4 }, DK = { c: '#141008', dry: 0.9 }, TIP = { c: '#5e4632', p: 'feath', dry: 0.7 };
+  JL = []; const P = [];
+  const BR = { c: '#804829', p: 'feath', u: '#522f22', dry: 0.5 }, GOLD = { c: '#dea353', p: 'feath', dry: 0.65 };
+  const BEAK = { c: '#ffc13d', dry: 0.4 }, TAL = { c: '#e4a32c', dry: 0.5 }, DK = { c: '#160f0c', dry: 0.18 };
+  const TIP = { c: '#34241e', p: 'feath', dry: 0.38 }, RUSSET = { c: '#ad6935', p: 'feath', dry: 0.55 };
+  const BAR = { c: '#c29362', p: 'feath', dry: 0.5 }, QUILL = { c: '#50362b', p: 'feath', dry: 0.44 };
   const lift = f.lift || 0, pitch = (f.pitch || 0) * D2R, roll = (f.roll || 0) * D2R; const R = mm(Rz(roll), Rx(-pitch));
   /* round 3 (his 6a): perched on a rock like his mini; die frames slide off it (f.g 0 -> 1 = on the base) */
   /* round 4 (his 4): perched on a BROKEN CHUNK OF PILLAR — a fluted drum (core + 16 flute fillets whose heights break off unevenly),
@@ -374,12 +483,22 @@ function eagleFrame(f) {
   const PH = 6.6, PER = PH * (1 - (f.g || 0)); const root = [0, PER + 7.9 + lift, (f.z || 0) + (f.g || 0) * 4.2];   /* the fall carries her clear of the wider drum */ const T = (p) => add(mv(R, p), root);
   { const DC = [0, 0, 0.6], DR = 4.5; const ST = { c: '#aaa497', p: 'stone', u: '#7d776c', u2: '#e6dcc4', cx: DC[0], cz: DC[2], nf: 16, brk: PH - 4.2, dry: 0.85 };
     const topAt = (a) => PH + 0.2 - 3.4 * Math.max(0, Math.sin(a - 0.9)) - 1.0 * Math.abs(Math.sin(a * 2.5 + 1.1));   /* the break: high where she stands (front), falling away to one side */
-    P.push(cap([DC[0], 0.4, DC[2]], [DC[0], PH - 4.0, DC[2]], DR - 0.35, DR - 0.45, 0.05, ST));
+    // The flutes and broken stone sit on a flat-bottomed drum. Rounded
+    // capsule ends here would extend below the plinth and hide the breaks.
+    const drum = (radius, top, bevel) => ({
+      m: ST, k: 0.08, box: [[-radius, 0, DC[2] - radius], [radius, top, DC[2] + radius]],
+      f: (x, y, z) => {
+        const side = Math.hypot(x, z - DC[2]) - radius + bevel;
+        const end = Math.abs(y - top * 0.5) - top * 0.5 + bevel;
+        return Math.min(Math.max(side, end), 0) + Math.hypot(Math.max(0, side), Math.max(0, end)) - bevel;
+      }
+    });
+    P.push(drum(DR - 0.45, PH - 3.75, 0.28));
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; const x = DC[0] + Math.sin(a) * (DR - 0.42), z = DC[2] + Math.cos(a) * (DR - 0.42); const top = topAt(a);
-      P.push(cap([x, 0.45, z], [x, top - 0.6, z], 0.7, 0.7, 0.1, ST)); }
+      P.push(cap([x, 0.8, z], [x, top - 0.6, z], 0.7, 0.7, 0.1, ST)); }
     for (const [x, y, z, rx, ry, rz, ya] of [[0.2, PH - 0.9, 1.3, 2.9, 1.0, 2.4, 0.3], [-1.6, PH - 1.6, -0.6, 2.3, 1.1, 2.1, -0.5], [1.7, PH - 3.4, -1.9, 2.0, 0.9, 1.8, 0.9]])
       P.push(ell([DC[0] + x, y, DC[2] + z], [rx, ry, rz], Ry(ya), 0.35, ST));   /* the broken top: rough slabs */
-    P.push(cap([DC[0], 0.35, DC[2]], [DC[0], 0.9, DC[2]], DR + 0.15, DR + 0.15, 0.2, ST));   /* the drum's lower torus band */
+    P.push(drum(DR + 0.45, 1.22, 0.4));   /* the drum's lower torus band */
     P.push(ell([DC[0] + 6.4, 0.8, DC[2] - 3.0], [1.7, 0.8, 1.2], Ry(0.7), 0.3, ST)); P.push(ell([DC[0] - 5.8, 0.5, DC[2] + 3.4], [1.0, 0.5, 0.8], Ry(-0.4), 0.25, ST)); }
   P.push(ell(T([0, 0, 0]), [3.4, 3.7, 5.4], mm(R, Rx(-0.25)), 1.4, BR));
   P.push(ell(T([0, 1.9, 2.6]), [2.6, 2.6, 2.6], R, 1.2, BR));
@@ -388,8 +507,21 @@ function eagleFrame(f) {
   const HC = T([0, 4.6, 3.6]); const H = (p) => add(HC, add(add(mul(HF[0], p[0]), mul(HF[1], p[1])), mul(HF[2], p[2])));
   P.push(ell(HC, [1.9, 2.0, 2.3], HF, 0.9, GOLD));
   J('pelvis', T([0, -0.5, -2.5]), 'spine'); J('mid', T([0, 0.4, 0]), 'spine', 'pelvis'); J('chest', T([0, 1.9, 2.6]), 'chest', 'mid'); J('head', HC, 'head', 'chest');
-  P.push(cap(H([0, 0.3, 1.6]), H([0, -0.4, 3.4]), 0.9, 0.45, 0.4, BEAK)); P.push(cap(H([0, -0.4, 3.4]), H([0, -1.3, 3.2]), 0.42, 0.15, 0.2, BEAK));
-  for (const sx of [-1, 1]) P.push(sph(H([sx * 1.15, 0.45, 1.2]), 0.42, 0.05, DK));
+  // Golden hackles around a darker cheek and a strong supraorbital ridge.
+  for (const sx of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const a = [sx * (1.15 - i * 0.5), 0.76 + i * 0.23, -1.04];
+      const b = [sx * (2.15 - i * 0.94), -1.38 + i * 0.38, -2.9 - i * 0.38];
+      P.push(cap(H(a), H(b), 0.77, 0.14, 0.24, i === 1 ? RUSSET : GOLD));
+    }
+    P.push(cap(H([sx * 1.68, -0.12, -0.15]), H([sx * 1.02, 0.09, 1.92]), 0.67, 0.38, 0.2, TIP));
+    P.push(sph(H([sx * 1.55, 0.33, 1.31]), 0.48, 0.08, DK));
+    P.push(cap(H([sx * 1.64, 0.98, 0.25]), H([sx * 1.18, 0.73, 1.98]), 0.46, 0.19, 0.16, GOLD));
+    P.push(cap(T([sx * 1.44, 2.98, 3.69]), T([sx * 1.76, 1.12, 4.31]), 0.55, 0.14, 0.14, RUSSET));
+  }
+  P.push(cap(H([0, 0.33, 1.55]), H([0, 0.04, 3.27]), 1.01, 0.59, 0.24, BEAK));
+  P.push(cap(H([0, 0.02, 3.28]), H([0, -0.89, 3.86]), 0.58, 0.33, 0.18, TIP));
+  P.push(cap(H([0, -0.86, 3.86]), H([0, -1.52, 3.48]), 0.34, 0.08, 0.14, TIP));
   /* wings: shoulder → elbow → wrist → tip, with feather plates; spread 0 (folded along the back) .. 1, flap = raise angle */
   const sp = f.spread || 0, fl = (f.flap || 0) * D2R;
   for (const sx of [-1, 1]) {
@@ -398,19 +530,52 @@ function eagleFrame(f) {
     /* round 5: the fall frames tipped a wing tip under the base — raise the wing about the shoulder until its tip (+ the feather plates' depth) clears the base top */
     for (let it = 0; it < 20 && S0[1] + wd[1] * span + back[1] * 4 - 1.6 < 0.4; it++) wd = nrm(add(wd, [0, 0.12, 0]));
     let n = nrm(cross(wd, back)); if (dot(n, mv(R, [0, 1, 0])) < 0) n = mul(n, -1);
-    P.push(cap(S0, add(S0, mul(wd, span * 0.45)), 1.5, 1.0, 0.8, BR));
-    J('wS' + sx, S0, 'chest', 'chest'); J('wE' + sx, add(S0, mul(wd, span * 0.35)), 'limb', 'wS' + sx); J('wW' + sx, add(S0, mul(wd, span * 0.68)), 'limb', 'wE' + sx); J('wT' + sx, add(add(S0, mul(wd, span)), mul(back, 3)), 'foot', 'wW' + sx);
-    for (let i = 0; i <= 8; i++) { const t = i / 8; const c0 = add(S0, mul(wd, span * (0.05 + t * 0.95)));
-      const prim = t > 0.6; const cd = nrm(prim ? add(mul(back, 1), mul(wd, (t - 0.5) * 1.6)) : back); const chord = prim ? 7.0 - (t - 0.6) * 3 : 6.4 + (1 - sp) * 1.5;
-      const F2 = frame(cd, n); P.push(ell(add(c0, mul(cd, chord * 0.45)), [2.1, 0.4, chord * 0.58], F2, 0.35, prim ? TIP : BR)); }
+    // A swept elbow, forward wrist and three overlapping feather tracts.
+    const wing = (t, aft, up) => {
+      const v = add(S0, add(mul(wd, span * t), add(mul(back, aft), mul(n, up))));
+      v[1] = Math.max(1.9, v[1]);  // clearance for the rolling fall
+      return v;
+    };
+    const E = wing(0.29, 1.55, 0.9), W = wing(0.62, -0.28, 0.46);
+    P.push(cap(S0, E, 1.62, 1.37, 0.62, BR), cap(E, W, 1.28, 0.73, 0.42, BR));
+    J('wS' + sx, S0, 'chest', 'chest'); J('wE' + sx, E, 'limb', 'wS' + sx);
+    J('wW' + sx, W, 'limb', 'wE' + sx); J('wT' + sx, wing(1.17, 2.2, -0.22), 'foot', 'wW' + sx);
+    const feather = (a, b, width, thick, mat) => {
+      const axis = sub(b, a);
+      P.push(ell(lerp(a, b, 0.49), [width, thick, len(axis) * 0.53], frame(axis, n), 0.095, mat));
+    };
+    // Soft rounded secondaries fill the inner wing. Long, darker primaries
+    // sweep apart towards the tips, narrowing the gaps as the wrist folds.
+    for (let i = 0; i <= 6; i++) {
+      const t = i / 6, root = t < 0.5 ? lerp(S0, E, t * 2) : lerp(E, W, 2 * t - 1);
+      feather(root, wing(t * 0.66, 6.55 + 0.82 * Math.sin(t * Math.PI), -0.4), 1.28, 0.49, i % 2 ? QUILL : BR);
+      feather(add(root, mul(n, 0.59)), wing(t * 0.68, 4.62, 0.32), 1.06, 0.53, i % 2 ? RUSSET : BAR);
+      feather(add(root, mul(n, 0.81)), wing(t * 0.65, 3.22, 1.05), 1.1, 0.51, i % 2 ? BR : RUSSET);
+    }
+    for (let i = 0; i < 7; i++) {
+      const t = i / 6, fan = Math.sin(Math.PI * t);
+      const root = lerp(E, W, 0.62 + t * 0.38);
+      const tip = wing(0.71 + sp * (t * 0.46 + fan * 0.101), 6.97 - t * 6 + 0.91 * fan, -0.69 + t * 1.16);
+      feather(root, tip, i < 2 ? 1.19 : 0.92, 0.44, i % 2 ? QUILL : TIP);
+      feather(add(root, mul(n, 0.46)), add(lerp(root, tip, 0.53), mul(n, 0.38)), 0.9, 0.41, i % 2 ? BR : RUSSET);
+    }
   }
   /* tail fan */
   const tb = T([0, -0.6, -4.8]); J('tail', add(tb, mv(R, [0, -0.8, -4.5])), 'tail', 'pelvis'); for (let i = -2; i <= 2; i++) { const d = mv(R, nrm([i * 0.22, -0.35 + (f.tailUp || 0), -1])); P.push(ell(add(tb, mul(d, 2.6)), [1.0, 0.3, 2.8], frame(d), 0.3, i % 2 ? TIP : BR)); }
   /* legs + talons (perched on the base when lift is 0; reaching forward in the strike) */
   const reach = f.talons || 0;
   for (const sx of [-1, 1]) { const hip = T([sx * 1.4, -2.2, 0.4]); const foot = lift > 0.5 ? add(hip, mv(R, [sx * 0.3, -4.2 + reach * 1.5, 0.8 + reach * 4.5])) : [sx * 1.5 + root[0] * 0, PER + 0.3, root[2] + 0.8];
-    P.push(cap(hip, foot, 0.9, 0.55, 0.4, GOLD)); J('leg' + sx, hip, 'limb', 'pelvis'); J('ft' + sx, foot, 'foot', 'leg' + sx); for (const a of [-0.6, 0, 0.6]) { const d = mv(Ry(a), [0, 0, 1]); P.push(cap(foot, add(foot, add(mul(d, 1.6), [0, -0.25, 0])), 0.35, 0.18, 0.15, TAL)); P.push(cap(add(foot, mul(d, 1.6)), add(foot, add(mul(d, 2.0), [0, -0.6, 0])), 0.16, 0.08, 0, DK)); }
-    P.push(cap(foot, add(foot, [0, -0.2, -1.3]), 0.3, 0.15, 0.1, TAL)); }
+    const ankle = lerp(hip, foot, 0.68);
+    P.push(cap(hip, ankle, 1.42, 0.84, 0.44, BR), cap(ankle, foot, 0.69, 0.51, 0.2, TAL));
+    J('leg' + sx, hip, 'limb', 'pelvis'); J('ft' + sx, foot, 'foot', 'leg' + sx);
+    for (const a of [-0.64, 0, 0.64]) {
+      const d = mv(Ry(a), [0, 0, 1 + reach * 0.31]);
+      const toe = add(foot, add(mul(d, 1.68), [0, -0.22, 0]));
+      P.push(cap(foot, toe, 0.39, 0.25, 0.15, TAL));
+      P.push(cap(toe, add(toe, add(mul(d, 0.42), [0, -0.47 - reach * 0.37, 0])), 0.23, 0.065, 0.05, DK));
+    }
+    P.push(cap(foot, add(foot, [0, -0.2, -1.3]), 0.32, 0.18, 0.1, TAL));
+  }
   return P;
 }
 export function eagleFrames() { return [   /* round 3: perched with the wings spread LOW (his mini), flight = short hops off the perch */
@@ -537,6 +702,18 @@ window.BEAST300 = {
     if (opt.only) frames = frames.filter(f => opt.only.includes(f.n));
     if (opt.h) h = opt.h;
     if (opt.diag) frames = frames.filter(f => f.n === 'idle0');
+    // The optional board pack uses its own lighting and ground contact.
+    if (opt.consume) {
+      const scale = (B.sc || 1) * (SIZE102[key] || 1) * (SIZE103[key] || 1);
+      for (const frame of frames) {
+        const {geo} = meshOf(build(frame),h);
+        const mesh = new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82}));
+        mesh.scale.set(scale * (SLIM103[key] || 1),scale,scale);
+        await opt.consume(frame.n,mesh,B);
+        geo.dispose(); mesh.material.dispose();
+      }
+      return;
+    }
     const r = await sheet(build, frames, { split: opt.diag || opt.only ? null : B.split, base: B.base, rim: B.rim, box: B.box, ty: B.ty, h, sc: (B.sc || 1) * (SIZE102[key] || 1) * (SIZE103[key] || 1), sx: SLIM103[key] || 1, pxmm: (opt.diag ? 6 / (B.sc || 1) * 1.2 : (B.base ? DRAWN(B.base) : PXMM)) * (opt.pxk || 1), ink: 0.85 * (opt.pxk || 1), l106: opt.l106 || null });   /* v1.08b: opt.pxk 2 = the 2× sheets (anim100b/make.js x2) */
     window.BSHEET = window.BSHEET || {}; BSHEET[key] = r;
     const parts = r.parts.map(p => { const e = enc(p.canvas); return { name: p.name, meta: p.meta, rows: p.rows, kb: +(e.bytes / 1024).toFixed(1), webp: e.url, decodedMB: +(p.meta[0] * p.meta[1] * 4 * 8 * p.rows.length / 1048576).toFixed(2) }; });
