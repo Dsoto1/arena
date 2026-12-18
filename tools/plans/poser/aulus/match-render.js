@@ -3,10 +3,6 @@
 (() => {
   'use strict';
   const shots = new WeakMap(), drawn = new WeakMap();
-  const weapons = {axe:'axe', sword:'gladius'};
-  const shields = {axe:'thracian', sword:'achilles'};
-  const clips = ['idle','walk','attack','block','hit'];
-  const transitions = ['launch','plant','stop','stance'];
   const motion = new WeakMap(), prepared = new WeakMap();
   let actors, paintTime;
 
@@ -29,21 +25,23 @@
     const response = await fetch(url);
     if (!response.ok) throw Error('Match pieces unavailable (' + response.status + ')');
     const manifest = await response.json(), ready = {}, queue = [], strips = new Map();
-    for (const role of Object.keys(weapons)) {
+    for (const profile of FIGHTERS) {
+      const role=profile.id;
       const actor = manifest[role], frames = {};
-      for (const name of role === 'axe' ? [...clips,...transitions] : clips) {
-        if (!actor?.[name]?.length) throw Error('Missing ' + role + ' ' + name);
+      for (const [name,keys] of Object.entries(profile.clips)) {
+        if (actor?.[name]?.length!==keys.length) throw Error('Missing ' + role + ' ' + name);
         frames[name] = [];
         actor[name].forEach((frame,i) => queue.push(async () => {
           // Recovery and wind-up reuse idle. Share even in-flight decodes.
+          if (frame.file!==role+'-'+keys[i]+'.webp') throw Error('Wrong strip for '+role+' '+name);
           if (!strips.has(frame.file)) strips.set(frame.file,decode(frame,url));
           frames[name][i] = await strips.get(frame.file);
         }));
       }
       const {contact,attack,block} = actor;
-      if (!Number.isInteger(contact) || contact < 1 || contact >= attack.length-1 ||
+      if (contact!==profile.contact || contact < 1 || contact >= attack.length-1 ||
           attack.length !== block.length) throw Error('Invalid ' + role + ' contact');
-      ready[role] = {role, key:'match:' + role, frames, contact, act:{meta:{rows:{}},bm:{}}};
+      ready[role] = {role, profile, key:'match:' + role, frames, contact, act:{meta:{rows:{}},bm:{}}};
     }
     const total=queue.length;
     let completed=0;
@@ -70,7 +68,7 @@
     // Let the game draw changed equipment or missing limbs. A shield
     // broken by this blow remains visible through the strike itself.
     if (playing(p)) return actor;
-    return !an100Lost(p).length && p.wR?.key === weapons[actor.role] && p.wL?.key === shields[actor.role] ? actor : null;
+    return !an100Lost(p).length && p.wR?.key === actor.profile.weapon && p.wL?.key === actor.profile.shield ? actor : null;
   }
 
   function playing(p) {
@@ -98,23 +96,20 @@
     const actor = actorFor(p);
     const q = target?.kind === 'player' && target.ref;
     if (!actor || !actorFor(q) || !an100Motion() || an100Still(p) ||
-        src.thr || src.w?.key !== weapons[actor.role])
+        src.thr || src.w?.key !== actor.profile.weapon)
       return slash.apply(this, arguments);
 
     const start = an100Now();
     const duration = SPEED === 'fast' ? 480 : SPEED === 'normal' ? 760 : 900;
     // Give the point of contact enough time to read before recoil.
     const hold = duration * .13;
-    // Both pieces reach frame six together, including when the axeman
-    // has more follow-through samples than his opponent.
+    // Both pieces meet on the same contact beat.
     const impact = start + (duration-hold)/2;
     const shot = {p,q,start,impact,hold,end:start+duration,outcome:'pending'};
     shots.set(p,shot);
     shots.set(q,shot);
-    // The heavier overhead swing needs a longer reset than a parry.
     motion.delete(q);
-    if (actor.frames.stance)
-      motion.set(p,{name:'stance',start:shot.end,duration:duration*1.38});
+    motion.set(p,{name:'stance',start:shot.end,duration:duration*actor.profile.recovery.attack});
     an100Kick(true);
     return slash.apply(this, arguments);
   };
@@ -127,8 +122,9 @@
     if (!shot || q !== shot.q || an100P(e.by) !== shot.p) return;
     shot.outcome = e.amount <= 0 ? 'miss' :
       e.before?.hp != null && e.before.hp === e.after?.hp ? 'block' : 'hit';
-    if (shot.outcome!=='miss' && actorFor(q)?.frames.stance) {
-      const duration=(shot.end-shot.start)*(shot.outcome==='hit'?1.55:1.14);
+    const defender=actorFor(q);
+    if (shot.outcome!=='miss' && defender) {
+      const duration=(shot.end-shot.start)*defender.profile.recovery[shot.outcome];
       motion.set(q,{name:'stance',start:shot.end,duration});
     }
     an100Kick(true);
@@ -142,7 +138,7 @@
   // The scripted opening can anticipate its first step. No player
   // command is delayed waiting for a wind-up.
   function prepare(p,ms) {
-    if (!actorFor(p)?.frames.launch || !an100Motion()) return;
+    if (!actorFor(p) || !an100Motion()) return;
     const start=an100Now();
     prepared.set(p,start+ms+350);
     motion.set(p,{name:'launch',start,duration:ms});
@@ -154,10 +150,10 @@
   // or plant the feet before the last step. Preserve the native promise.
   const paths = new WeakMap(), move = movePlayer;
   movePlayer = function(p,path) {
-    if (!path?.length || !actorFor(p)?.frames.launch || !an100Motion())
+    if (!path?.length || !actorFor(p) || !an100Motion())
       return move.apply(this,arguments);
     const key = step => typeof step==='number' ? step : step.k;
-    const route = {first:key(path[0]),last:key(path[path.length-1])};
+    const route = {first:key(path[0]),last:key(path[path.length-1]),tiles:path.map(key)};
     paths.set(p,route);
     const finish = () => {
       if (paths.get(p)!==route) return;
@@ -175,19 +171,33 @@
   };
 
   function transition(p,src,current,now) {
-    if (!src.frames.stance) return current;
     const route=paths.get(p),tile=p.r*N+p.c;
     if (current.name==='walk') {
       // Use the end of the latest glide, not a timer per tile. Subsequent
       // steps replace this record before the boots can settle mid-route.
       const st=an100St(p);
-      motion.set(p,{name:'land',start:st.gt0+st.gd,duration:st.gd*1.42,i:current.i});
-      // With human input we learn the path on the first glide. Fold a
-      // short push-off into it without pausing or predicting the command.
-      if (route?.first===tile && st.gt0>(prepared.get(p)??-Infinity) && st.gd>=180) {
-        const t=Math.max(0,now-st.gt0)/(st.gd*.42);
-        if (t<1) return {set:'move',name:'launch',i:1+Math.floor(t*(src.frames.launch.length-1)),moving:true,next:0};
+      const last=motion.get(p);
+      // The turn promise can resolve just before the final glide ends.
+      const path=route || (last?.glide===st.gt0 && last.path);
+      const first=path?.first===tile;
+      const progress=Math.max(0,Math.min(1,(now-st.gt0)/st.gd));
+      const launch=first && st.gt0>(prepared.get(p)??-Infinity) && st.gd>=180;
+      // End on the boot that starts the planted turn. On an odd-length
+      // route fit one more, shorter step across the same glide times.
+      if(path && path.tiles.length%2){
+        const step=path.tiles.indexOf(tile),n=path.tiles.length;
+        const part=launch ? Math.max(0,(progress-.42)/.58) : progress;
+        const len=src.frames.walk.length;
+        if(step!==-1){
+          const frames=len*Math.ceil(n/2);
+          const index=Math.min(frames-1,Math.floor((step+part)*frames/n));
+          current={...current,i:index%len};
+        }
       }
+      motion.set(p,{name:'land',start:st.gt0+st.gd,duration:st.gd*1.42,i:current.i,glide:st.gt0,path});
+      // Fold a human command's push-off into the first glide.
+      if(launch && progress<.42)
+        return {set:'move',name:'launch',i:1+Math.floor(progress/.42*(src.frames.launch.length-1)),moving:true,next:0};
       return current;
     }
     const m=motion.get(p);

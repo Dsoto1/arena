@@ -1,4 +1,4 @@
-// Transitions for the review's axeman. Millimetres and degrees. The
+// Shared weight shifts and footwork. Millimetres and degrees. The
 // movement of a boot is authored in the tile frame, before the pivot.
 const strideLeft=[167,212,7],strideRight=[-182,-250,-35];
 function strideFoot(foot,deg){
@@ -9,7 +9,7 @@ function strideFoot(foot,deg){
 
 // Keep the head on the target while the hips change direction. Rigid
 // weapon sockets, elbow poles, and the shield straps stay on the rig.
-function strideGuard(api,body,hand,shield,L,R){
+function strideGuard(api,kit,body,hand,shield,L,R){
   const [x,y,z,pitch,yaw,bank,look=0]=body;
   const [rx,ry,rz,tip]=hand;
   const spec={p:[x,y,z],j:{
@@ -20,25 +20,27 @@ function strideGuard(api,body,hand,shield,L,R){
   // rig92 serializes the root to whole mm and degrees before the final solve.
   spec.p=spec.p.map(Math.round);
   spec.j.pe=spec.j.pe.map(Math.round);
-  matchSupport(api,spec,[0,1,tip],shield,L,R);
+  matchSupport(api,spec,[kit.ready[8],kit.ready[9],tip],shield,L,R);
 }
 
-function matchLaunch(api,t){
+function matchLaunch(api,t,profile){
+  const kit=strideStyle(profile),rest=kit.ready;
   // Shift over the rear leg, lift the lead boot, then roll off the back toe.
   const pose=keys=>duelSample(keys,t);
-  const push=pose([[0,[0,-94,0,7,-12,0]],[.38,[-46,-156,-52,13,-19,-3]],
+  const push=pose([[0,[...rest.slice(0,5),0]],[.38,[-46,-156,-52,13,-19,-3]],
     [.74,[-28,-125,-9,17,-12,-2]],[1,[0,-86,12,11,-6,0]]]);
-  const hand=pose([[0,guard.slice(5,8).concat(-.35)],[.4,[-416,1150,281,-.46]],
-    [.78,[-394,1190,359,-.47]],[1,[-370,1240,395,-.44]]]);
-  const shield=pose([[0,restA],[.5,[35,35,37,8,20]],[1,[44,38,48,3,16]]]);
+  const hand=pose([[0,[...rest.slice(5,8),rest[10]]],[.4,kit.push[0]],
+    [.78,kit.push[1]],[1,kit.push[2]]]);
+  const shield=pose([[0,kit.shield],[.5,[35,35,37,8,20]],[1,[44,38,48,3,16]]]);
   const L=pose([[0,[...strideLeft,0,0]],[.34,[...strideLeft,0,0]],
     [.72,[133,221,6,-7,47]],[1,[111,236,6,-8,0]]]);
   const R=pose([[0,[...strideRight,0,0]],[.56,[...strideRight,0,0]],
     [1,[-111,-235,-8,14,0]]]);
-  strideGuard(api,push,hand,shield,L,R);
+  strideGuard(api,kit,push,hand,shield,L,R);
 }
 
-function matchPlant(api,t,arc){
+function matchPlant(api,t,arc,profile){
+  const kit=strideStyle(profile),rest=kit.ready;
   // Land on the leading heel while the back boot holds. Pivot around
   // that new contact as the back boot picks up and widens the stance.
   const pose=keys=>duelSample(keys,t);
@@ -53,24 +55,25 @@ function matchPlant(api,t,arc){
     [.25,[18,-157,72,19,2,4,arc*.55]],
     [.48,[55,-185,84,16,-5,5,arc*.24]],
     [.75,[8,-142,24,10,-16,1,0]],[.9,[-8,-88,-6,6,-14,-1,0]],
-    [1,[0,-94,0,7,-12,0,0]]]);
-  const hand=pose([[0,[-388,1250,376,-.411]],[.32,[-362,1120,414,-.18]],
-    [.62,[-327,1174,366,-.24]],[.88,[-377,1288,303,-.41]],[1,[-370,1260,330,-.35]]]);
+    [1,[...rest.slice(0,5),0,0]]]);
+  const hand=pose([[0,kit.brake[0]],[.32,kit.brake[1]],
+    [.62,kit.brake[2]],[.88,kit.brake[3]],[1,[...rest.slice(5,8),rest[10]]]]);
   const shield=pose([[0,[43,39,47,5,16]],[.32,[33,28,32,12,23]],
-    [.68,[36,33,38,10,21]],[1,restA]]);
-  strideGuard(api,body,hand,shield,strideFoot(L,-theta),strideFoot(R,-theta));
+    [.68,[36,33,38,10,21]],[1,kit.shield]]);
+  strideGuard(api,kit,body,hand,shield,strideFoot(L,-theta),strideFoot(R,-theta));
   return theta;
 }
 
-function matchStance(api,t){
+function matchStance(api,t,profile){
+  const kit=strideStyle(profile),rest=kit.ready;
   // A finite settling motion after exertion. The shoulders recover
   // before the shield lowers. Both boots hold until the next command.
   const pose=keys=>duelSample(keys,t);
-  const body=pose([[0,[0,-94,0,7,-12,0]],[.25,[-22,-110,-39,5,-20,-3]],
-    [.54,[-9,-128,-22,10,-15,-1]],[.81,[12,-102,17,10,-10,1]],[1,[0,-94,0,7,-12,0]]]);
-  const hand=pose([[0,[-370,1260,330,-.35]],[.28,[-411,1282,257,-.53]],
-    [.6,[-390,1184,289,-.24]],[.86,[-359,1262,353,-.29]],[1,[-370,1260,330,-.35]]]);
-  const shield=pose([[0,restA],[.34,[35,33,37,9,22]],
-    [.66,[42,39,44,4,17]],[1,restA]]);
-  strideGuard(api,body,hand,shield,strideLeft,strideRight);
+  const body=pose([[0,[...rest.slice(0,5),0]],[.25,[-22,rest[1]-16,-39,5,-20,-3]],
+    [.54,[-9,rest[1]-34,-22,10,-15,-1]],[.81,[12,rest[1]-8,17,10,-10,1]],[1,[...rest.slice(0,5),0]]]);
+  const hand=pose([[0,[...rest.slice(5,8),rest[10]]],[.28,kit.settle[0]],
+    [.6,kit.settle[1]],[.86,kit.settle[2]],[1,[...rest.slice(5,8),rest[10]]]]);
+  const shield=pose([[0,kit.shield],[.34,[35,33,37,9,22]],
+    [.66,[42,39,44,4,17]],[1,kit.shield]]);
+  strideGuard(api,kit,body,hand,shield,strideLeft,strideRight);
 }

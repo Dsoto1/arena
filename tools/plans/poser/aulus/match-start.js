@@ -4,6 +4,7 @@
   const query=new URLSearchParams(location.search);
   const film=query.has('film'), watch=!query.has('play');
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const order=AULUS_MATCH.status().order.map(id=>FIGHTERS.find(f=>f.id===id));
   const ui=document.createElement('div');
   ui.id='duelReview';
   ui.innerHTML=`<style>
@@ -23,12 +24,13 @@
       background:#e6c47e;padding:5px 10px;min-height:26px;border:0;border-radius:3px;cursor:pointer}
     #duelReview button:hover{background:#f8dc9b}
     #duelReview #matchClose{color:#dec794;background:transparent;padding:2px 6px;font-size:15px}
-    #duelReview #matchClose[hidden]{display:none}
+    #duelReview button[hidden]{display:none}
     @media(max-width:750px){#duelReview #matchLabel{display:none}
       #duelReview.live #matchControls{padding:3px;gap:1px}}
   </style>
-  <main><b>Flavius Rule Arena</b><h1>Aulus &amp; Cassius</h1><span role="status">Preparing the duel in Roma…</span></main>
-  <div id="matchControls"><span id="matchLabel">Opening duel</span><button id="matchManual">Take over</button>
+  <main><b>Flavius Rule Arena</b><h1>${order[0].name} &amp; ${order[1].name}</h1><span role="status">Preparing the duel in Roma…</span></main>
+  <div id="matchControls"><span id="matchLabel">${order[0].name} opens</span><button id="matchManual">Take over</button>
+  <button id="matchSwap" hidden>${order[1].name} first</button>
   <button id="matchClose" hidden aria-label="Hide review controls">×</button></div>`;
   document.body.append(ui);
   const label=ui.querySelector('#matchLabel'),action=ui.querySelector('#matchManual');
@@ -47,7 +49,11 @@
     ui.classList.remove('watching');
     label.textContent='Local play · Unsaved';
     action.textContent='Replay';
-    action.onclick=()=>location.assign(location.pathname);
+    const replay=f=>location.assign(location.pathname+'?lead='+f.id);
+    action.onclick=()=>replay(order[0]);
+    const swap=ui.querySelector('#matchSwap');
+    swap.hidden=false;
+    swap.onclick=()=>replay(order[1]);
     close.hidden=false;
     close.onclick=()=>{
       observer.disconnect();

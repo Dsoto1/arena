@@ -1,43 +1,43 @@
 // Standalone match review only. Install after the game scripts, call start once after FLAVIUS_READY.
 (() => {
   'use strict';
-  const classes = ['cc_aulusStudy', 'cc_cassiusStudy'];
+  const byClass = new Map(FIGHTERS.map(p=>[p.cls,p]));
+  const lead = new URLSearchParams(location.search).get('lead') || 'cassius';
+  const first = FIGHTERS.find(p=>p.id===lead) || FIGHTERS[1];
+  const roster = [first,FIGHTERS.find(p=>p!==first)];
+  const classes = roster.map(p=>p.cls);
   const seed = 793;
   const log = [];
   let game, watch = false, phase = 'idle', done = false;
 
   function fighter(p) {
-    return ['axe', 'sword'][classes.indexOf(p?.cls)] || '';
+    return byClass.get(p?.cls)?.id || '';
   }
 
   // One in-memory Studio event and two legal, distinct loadouts. The central
   // pillars are out of the way before startEvent validates and places seats.
   function setup() {
-    const seats = ['Aulus', 'Cassius'].map((name, i) => {
+    const seats = roster.map(({name,cls,title,color,weapon,shield,beard,armor}) => {
       const c = charFromClass({}, 'soldier');
       Object.assign(c, {
-        id:classes[i].slice(3), name, nickname:'', city:'Roma', color:i?'#4f7fc4':'#c0433a',
-        R:i?'gladius':'axe', L:i?'achilles':'thracian', abil:'none', weak:'none', items:[], coin:0, keys:0,
-        portrait:{skin:SKINS[2], hair:HAIRS[1], helm:HELMS[0][0], fem:false, beard:!i, long:false, scar:false, paint:false}
+        id:cls.slice(3), name, nickname:'', city:'Roma', color,
+        R:weapon, L:shield, abil:'none', weak:'none', items:[], coin:0, keys:0,
+        portrait:{skin:SKINS[2], hair:HAIRS[1], helm:HELMS[0][0], fem:false, beard, long:false, scar:false, paint:false}
       });
-      if (i === 0) {
-        c.arm.head = null;
-        c.arm.legL = 'greaves';
-        c.arm.chest = 'lorica';
-      } else {
-        c.arm.chest = 'pectorale';
-      }
+      Object.assign(c.arm,armor);
       if (charCost(c) > CHAR_BUDGET) throw Error(name + ' exceeds the Studio loadout budget');
-      CLASSES[classes[i]] = {...charClass(c), name:i?'Swordsman':'Axeman'};
-      return {cls:classes[i], name, cpu:false};
+      CLASSES[cls] = {...charClass(c), name:title};
+      return {cls, name, cpu:false};
     });
     const layout = classicLayout();
-    layout.starts = [[7,2], [6,7]];
+    // Start a legal move from the same contact square. Paired greaves
+    // give Aulus an extra tile under the native movement rules.
+    layout.starts = [[7,first.armor.legL==='greaves'?2:3], [6,7]];
     layout.pillars = layout.pillars.filter(({r,c}) => r<4 || r>8 || c<4 || c>8);
     layout.npcs = [];
     layout.chest = null;
     const design = {
-      id:'aulusStudy', name:'Aulus and Cassius', min:2, max:2, loc:6, mode:'ffa', layout,
+      id:'aulusStudy', name:roster.map(p=>p.name).join(' and '), min:2, max:2, loc:6, mode:'ffa', layout,
       classes, loadout:'class', eaglePot:false,
       rounds:[{n:'Duel', zone:1, pvp:1, cf:1, end:'alive1', endN:1}]
     };
@@ -47,7 +47,7 @@
     return {ev:'ce_aulusStudy', loc:6, seed, seats, order:[0,1], opts:{spect:0}};
   }
 
-  const status = () => ({phase, watch, step:log.length, done, seed, log:log.slice()});
+  const status = () => ({phase, watch, step:log.length, done, seed, order:roster.map(p=>p.id), log:log.slice()});
   function note(next, details = {}) {
     phase = next;
     log.push({phase, actor:game?.players[game.cur]?.name, turn:game?.turnNo, time:Math.round(performance.now()), ...details});
@@ -100,13 +100,16 @@
     note('arrive', {r:cur().r, c:cur().c});
     await sleep(630);
     for (let i = 0; i < 4 && active(); ++i) {
-      const rival = game.players[(i+1)%2];
+      const rival = game.players.find(p=>p!==cur());
       const line = game.logLines.length;
+      const total = pool => Object.values(pool).reduce((sum,n)=>sum+n,0);
+      const hp=total(rival.hp), ap=total(rival.ap);
       note('attack', {weapon:cur().wR.key});
       if (!await tile(rival.r, rival.c, 'atkR')) return;
       await window.AULUS_RENDER?.settle();
       if (!active()) return;
-      note('resolve', {result:game.logLines.slice(line).map(x => x.text)});
+      note('resolve', {target:rival.name,hpLost:hp-total(rival.hp),apLost:ap-total(rival.ap),
+        result:game.logLines.slice(line).map(x => x.text)});
       await sleep(520);
       if (!active()) return;
       await endTurn();

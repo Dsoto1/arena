@@ -41,7 +41,7 @@ async function main() {
   try {
     const page = await open(browser);
     const files=['figure','arms','lighting','head','grip-check'];
-    if(human) files.push('build-human','stance','visage','cuirass','boots','attire');
+    if(human) files.push('fighters','build-human','stance','visage','cuirass','boots','attire');
     for(const file of files.map(n=>n+'.js'))
       await page.addScriptTag({path:path.join(__dirname,file)});
     const data = await page.evaluate(async ({quick,human}) => {

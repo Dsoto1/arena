@@ -1,37 +1,25 @@
-// Sparring partner. Same rig and scale as Aulus, fitted to the stock
-// gladius and round shield. All decorative work stays in the joint frames.
-const SWORD_GRIP=60;
-async function newRival(T) {
-  const rig=window.TOK93LIB(T);
-  const api=await rig.createToken({res:.005,body:{frame:'athlete',face2:1,grip:{R:'hilt',L:'bar'},
-    handle:{R:{radius:14.5,tilt:SWORD_GRIP},L:{radius:11,tilt:90}}}});
-  const {B}=api, {wR,wL,he}=B.rig.bones;
-  const look={skin:'#a86642',hair:'#23170e',hs:'bald',bs:'none',cloth:'#184474'};
-  const gear={wR:{t:'sword',k:'gladius'},wL:{t:'round',k:'achilles'}};
-  api.apply({look,gear:{}});
-  B.group.traverse(m=>{if(m.isMesh&&m!==B.body)m.visible=false});
-  api.apply({look,gear,pose:api.standFor(gear)});
-  B.group.traverse(m=>{if(m.name.endsWith('_ink'))m.visible=false});
-  B.kit.setHarness(false);
-  B.body.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.79});
-  const sword=wR.children.find(m=>m.userData.w4?.k==='gladius');
+// Gladius and round shield finish on the shared rig. All decorative
+// work stays in the joint frames. The tilt must also match the fist.
+const SWORD_GRIP=FIGHTERS.find(p=>p.style==='sword').grip.tilt;
+function dressSwordsman(T,api,profile) {
+  const {B}=api,{wR,wL,he}=B.rig.bones;
+  const sword=wR.children.find(m=>m.userData.w4?.k===profile.weapon);
   const shield=wL.children.find(m=>m.userData.g102&&m.geometry.type==='CylinderGeometry'&&m.geometry.parameters.radiusTop===.34);
   if(!sword||!shield)throw Error('Missing sparring partner mounts');
   // The stock sword is mounted 15 degrees from the knuckles. Turn
   // about the local blade normal at the fist to match the sculpt above.
-  sword.rotateZ((SWORD_GRIP-15)*Math.PI/180);
+  sword.rotateZ((profile.grip.tilt-15)*Math.PI/180);
   sword.userData.g102.q.copy(sword.quaternion); // restored on every rig92 pose
   sword.name='Rival gladius';
   shield.name='Rival shield';
   sword.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.25,side:T.DoubleSide});
   const kit=dressTools(T);
   shield.material=kit.surface(0x184477,.48,.28);
-  aulusCuirass(T,api);
-  aulusBoots(T,api);
   stoneBase(T,api,kit,true);
   rivalKit(T,B,kit,shield,sword);
   rivalHelm(T,he,kit);
-  return {api,sword,shield};
+  cassiusMantle(T,api,kit);
+  return {sword,shield};
 }
 
 // Conserve draw calls by batching relief and colored trim in the same

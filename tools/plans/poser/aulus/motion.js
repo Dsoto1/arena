@@ -1,17 +1,29 @@
+// A costume finishes the mounted weapon and shield, head and fabric.
+// Body construction, lower armor, boot contacts and pose lifecycle are shared.
+function dressAxeman(T,api,profile) {
+  const gear=aulusArms(T,api,.107,profile.pad);
+  attire(T,api,gear.shield,profile.pad,true);
+  finishBronze(T,gear);
+  aulusPatina(api,true);
+  return gear;
+}
+async function buildFighter(T,profile) {
+  const api=await newHuman(T,profile);
+  aulusCuirass(T,api,profile.style==='axe');
+  aulusBoots(T,api);
+  const dress={axe:dressAxeman,sword:dressSwordsman}[profile.style];
+  const gear=dress(T,api,profile);
+  api.B.setOutline(0);
+  return {profile,api,...gear,weapon:gear[profile.style]};
+}
+
 // Render the two posed models in one depth buffer. Each plinth is 0.8 of
 // a tile, at the same 30 degree elevation as the game's isometric camera.
 async function arenaDuel(T) {
-  const api=await newHuman(T),{scene}=api;
-  const {axe,shield}=aulusArms(T,api,.107,.063);
-  aulusCuirass(T,api,true);
-  aulusBoots(T,api);
-  attire(T,api,shield,.063,true);
-  finishBronze(T,{axe,shield});
-  aulusPatina(api,true);
-  const foe=await newRival(T);
-  const fighters=[{api,axe,shield},foe];
+  const fighters=[];
+  for(const profile of FIGHTERS)fighters[profile.slot]=await buildFighter(T,profile);
+  const [{api,axe,shield},foe]=fighters,{scene}=api;
   scene.add(foe.api.turn);
-  for(const {api} of fighters)api.B.setOutline(0);
   const v=(...a)=>new T.Vector3(...a);
   const round=n=>+n.toFixed(4),xyz=p=>p.toArray().map(round);
   // Signed clearance from the face of a finite disc in its local frame.

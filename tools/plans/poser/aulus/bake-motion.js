@@ -5,7 +5,7 @@ async function setup(pg){
   for(const f of ['assets/three93.js','assets/tok93.js'])await pg.addScriptTag({path:path.join(root,f)});
   const game=fs.readFileSync(path.join(root,'src/board/311-v100anim.js'),'utf8');
   await pg.addScriptTag({content:game.slice(game.indexOf('const AN100L='),game.indexOf('/* ANIM100_LIB:END'))});
-  for(const f of ['figure','build-human','stance','visage','arms','cuirass','boots','lighting','attire','grip-check','rival','duel','motion'])
+  for(const f of ['figure','fighters','build-human','stance','visage','arms','cuirass','boots','lighting','attire','grip-check','rival','duel','motion'])
     await pg.addScriptTag({path:path.join(__dirname,f+'.js')});
   await pg.evaluate(async()=>{window.duel=await arenaDuel(THREE93)});
 }

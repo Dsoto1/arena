@@ -159,3 +159,61 @@ function finishBronze(T,{axe,shield}) {
     m.material.roughness=.59;
   }
 }
+
+// Cassius wears a short, square-cut sagum. The compact pleats leave room
+// for his sword elbow. As on Aulus the piping belongs to the moving panel.
+function cassiusMantle(T,api,kit){
+  const {TAU,sin,cos,patch,seam,surface,ball,gild}=kit;
+  const ch=api.B.rig.bones.ch;
+  const wool=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide});
+  const binding=surface(0x5883ae,.66),silver=surface(0xb9cee0,.43,.25);
+  const shade=new T.Color(0x0a1b42),light=new T.Color(0x2365a6);
+  const start=ch.children.length;
+  const fall=(u,v)=>{
+    const s=2*u-1,t=TAU*(6*u+.095*sin(u*11+3*v)+.14*v*s);
+    const fold=cos(t)+.18*cos(2*t+.54);
+    const x=s*(.152+.269*v)+.012*v*sin(t)+.027*v*v;
+    const y=.247-.043*s*s-v*(.887-.101*s*s)+.013*v*sin(t+.4);
+    const z=-.219-.146*v-.062*sin(Math.PI*v)+.039*s**4+(.012+.029*v)*fold;
+    return [x,y,z,.48-.31*fold+.08*sin(7*u-5*v)];
+  };
+  const w=144,h=52,colors=[];
+  const panel=patch(ch,wool,w,h,fall);
+  panel.name='Sagum';
+  for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
+    const t=fall(i/w,j/h)[3],c=shade.clone().lerp(light,t);
+    // A repeated lozenge on the woven band between the two silver lines.
+    if(j>=h-4){
+      const d=Math.abs(j-h+2)/2+Math.abs(i%12-6)/6;
+      c.lerp(d<.74?silver.color:binding.color,d<.74?.63:.22);
+    }
+    colors.push(c.r,c.g,c.b);
+  }
+  panel.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  for(const u of [0,1])seam(ch,binding,.006,v=>fall(u,v),48);
+  seam(ch,silver,.006,u=>fall(u,.914),144);
+  seam(ch,binding,.006,u=>fall(u,.965),144);
+  seam(ch,silver,.006,u=>fall(u,1),144);
+  for(const mesh of ch.children.slice(start))mesh.userData.cape=true;
+
+  // Turn the wool over the collar under a pair of enamelled clasps.
+  const blue=surface(0x19477d,.86);
+  for(const side of [-1,1]){
+    const path=new T.CatmullRomCurve3([
+      [.109,.211,-.228],[.111,.292,-.143],[.117,.326,-.006],
+      [.106,.288,.115],[.088,.204,.184]
+    ].map(([x,y,z])=>new T.Vector3(x*side,y,z)));
+    function tab(u,v){
+      const p=path.getPoint(v);
+      p.x+=side*(u-.5)*(.057+.017*cos(Math.PI*v));
+      p.y+=.01*sin(4*Math.PI*u)-.012*u;
+      return p.toArray();
+    }
+    patch(ch,blue,16,36,tab);
+    seam(ch,binding,.004,v=>tab(.08,v),40);
+    const x=.088*side;
+    ball(ch,silver,x,.201,.184,.036,.036,.012);
+    ball(ch,gild,x,.201,.194,.027,.027,.009);
+    ball(ch,blue,x,.201,.20,.018,.018,.01);
+  }
+}

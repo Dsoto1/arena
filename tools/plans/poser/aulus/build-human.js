@@ -1,24 +1,26 @@
-// Build a clean Studio instance. Neither a stock body nor stock armor may
-// satisfy this profile's cache key. The wider handle sits in the right fist.
-async function newHuman(T) {
+// Both fitted costumes share one Studio skeleton, skin and socket setup.
+// Never mutate a cached stock token. A stale body would have the wrong fist.
+async function newHuman(T,profile=FIGHTERS[0]) {
   const rig=window.TOK93LIB(T);
-  const opts={res:.0045,body:{frame:'athlete',face2:1,grip:{R:'hilt',L:'bar'},
-    handle:{R:{radius:23.5,tilt:80},L:{radius:11,tilt:90}}}};
+  const opts={res:profile.res,body:{frame:'athlete',face2:1,grip:{R:'hilt',L:'bar'},
+    handle:{R:{...profile.grip},L:{radius:11,tilt:90}}}};
   const api=await rig.createToken(opts);
   const {B}=api;
   if(api.baked || api.bodyBaked) throw Error('Stale figure');
-  const look={skin:'#bd8059',hair:'#291811',hs:'bald',bs:'none',cloth:'#65140e'};
+  const look={hs:'bald',bs:'none',...profile.look};
   api.apply({look,gear:{}});
-  // Remove only the modeller's default outfit. The same weighted mesh remains
-  // visible in both the training and equipped renders.
-  B.group.traverse(m=>{ if(m.isMesh&&m!==B.body) m.visible=false; });
-  const gear={wR:{t:'axe',k:'axe'},wL:{t:'round',k:'achilles'}};
-  api.apply({look,gear});
-  B.group.traverse(m=>{if(m.name.endsWith('_ink'))m.visible=false;});
+  B.group.traverse(m=>{if(m.isMesh&&m!==B.body)m.visible=false});
+  // The stock round blank supports both shield reliefs. Gameplay uses
+  // profile.shield and keeps its own durability and rules.
+  const gear={wR:{t:profile.style,k:profile.weapon},wL:{t:'round',k:'achilles'}};
+  api.apply({look,gear,pose:api.standFor(gear)});
+  B.group.traverse(m=>{if(m.name.endsWith('_ink'))m.visible=false});
   B.kit.setHarness(false);
   B.body.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.79});
-  aulusStance(api);
-  aulusVisage(T,api);
+  if(profile.beard){
+    aulusStance(api);
+    aulusVisage(T,api);
+  }
   return api;
 }
 

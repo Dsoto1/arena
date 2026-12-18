@@ -6,10 +6,16 @@ const dest=path.resolve(process.argv[3]||path.join(__dirname,'out/match/site'));
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const manifest=JSON.parse(fs.readFileSync(path.join(source,'manifest.json')));
 const files=new Set();
-for(const role of ['axe','sword']) for(const clip of Object.keys(manifest[role]).filter(k=>k!=='contact')){
-  for(const {file} of manifest[role][clip]){
-    if(!/^(axe|sword)-[whlpsg]?\d+\.webp$/.test(file))throw Error('Invalid strip name');
-    files.add(file);
+for(const {id,clips,contact} of require('./fighters')){
+  const actor=manifest[id];
+  if(actor?.contact!==contact)throw Error('Missing contact for '+id);
+  for(const [clip,keys] of Object.entries(clips)){
+    if(actor[clip]?.length!==keys.length)throw Error('Missing poses for '+id+' '+clip);
+    for(const [i,key] of keys.entries()){
+      const file=id+'-'+key+'.webp';
+      if(actor[clip][i]?.file!==file)throw Error('Expected '+file+' in '+clip);
+      files.add(file);
+    }
   }
 }
 const head=`<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; form-action 'none'">
@@ -39,7 +45,7 @@ const main=fs.readFileSync(path.join(root,'flavius-arena.html'),'utf8')
   .replace('<title>Flavius Rule Arena</title>','<title>Aulus &amp; Cassius · Flavius Rule Arena</title>');
 if(!main.includes('<head>')||!main.includes('FLAVIUS_READY'))throw Error('Build Arena first');
 const app=main.replace('<head>',()=>'<head>'+head).replace(/<\/body>\s*<\/html>\s*$/i,'');
-const scripts=['match-play','match-render','match-start'].map(n=>'<script>\n'+read(n+'.js')+'\n</script>');
+const scripts=['fighters','match-play','match-render','match-start'].map(n=>'<script>\n'+read(n+'.js')+'\n</script>');
 const pieces=path.join(dest,'pieces');
 fs.mkdirSync(pieces,{recursive:true});
 for(const f of files)fs.copyFileSync(path.join(source,f),path.join(pieces,f));
