@@ -4,6 +4,8 @@ A7-model is a visual test for the [poser roadmap](../NOTES.md). It uses the exis
 
 ## Arena sparring · A7-motion
 
+**A7-sword** revises the counterattack. The earlier thrust study remains on `wip/astra-motion`. Start a fresh output directory for the sword bake. Both studies use the same seat spacing and model scale.
+
 Use the Studio rig and the fitted Vesper and Sol from A7-grip. This is a staged exchange for visual review. It does not load new art into games, change a combat rule, or rebake the roster.
 
 From the repository root, with Chromium and Playwright installed, run the build and render. The optional final encoder step needs ffmpeg with libx264.
@@ -11,17 +13,20 @@ From the repository root, with Chromium and Playwright installed, run the build 
 ```sh
 BUILD_REQUIRE_MIN=1 sh build.sh
 study=tools/plans/poser/aulus
-node "$study/bake-motion.js" "$study/out/combat"
-node "$study/film.js" "$study/out/combat"
-python3 -m http.server --bind 127.0.0.1 --directory "$study/out/combat" 8040
+node "$study/bake-motion.js" "$study/out/sword"
+node "$study/film.js" "$study/out/sword"
+python3 -m http.server --bind 127.0.0.1 --directory "$study/out/sword" 8040
 ```
 
-Open [the local player](http://127.0.0.1:8040/). Choose **Vesper · Strike** or **Sol · Block** to stop on the impact and see that arm in front. Switch sides to inspect the same moment from behind. The player supports the arrow keys, slow motion and scrubbing. Append `#strike`, `#block` or `#board` for a direct view. Pass `--check` to the bake command to run just the numerical checks. Use a separate output directory for `--draft` (512 px). Only use `--resume` to finish an interrupted bake with identical inputs. Clear the output or choose a new directory after changing any geometry, poses or resolution.
+Open [the local player](http://127.0.0.1:8040/). The default view loops the sword cut at half speed on the sword side. **Full duel** includes Aulus's axe attack first. Select **Sword impact** or **Axe impact** to stop on a hit. Change sides to inspect the same moment, then step with the arrow keys. Direct links include `#block`, `#strike`, `#duel` and `#board`.
 
-- **Fitted** runs the [two independent pose tracks](duel.js) at 30 fps. Both characters use the same rig and scale. The axe strikes the blue shield at frame 20 (0.67 s). The gladius meets Sol at frame 52 (1.73 s). The player places the sparks at the sampled weapon vertex. The two camera views share the same world coordinates, so a change of view preserves handedness.
-- **Game poses** applies the existing 120 ms slash, thrust and block keys from `AN100L.ROWS` to these models. The player synchronizes attack and block keys for comparison. This does not reproduce a live match clock, random row selection or damage calculation. At this seat spacing, the original slash stopped 286 mm short of the shield and the gladius stopped 222 mm short. The sweep is measured separately. The original sweep reached 70.7° of wrist flexion on this model. The original slash reached 55.1° of deviation.
+Pass `--check` to the bake command to run just the numerical checks. Use a separate output directory for `--draft` (512 px). Only use `--resume` to finish an interrupted bake with identical inputs. Start a new directory after changing geometry, poses or resolution.
+
+- **New cut** runs the [independent pose tracks](duel.js) at 30 fps. Vesper strikes at frame 20. At frame 52 the swordsman's right shoulder turns into the diagonal cut as Aulus angles Sol upward. Both figures give on the following frame, then return to guard. A short translucent trail follows the actual blade positions during playback. Pause for a clean view.
+- **Game poses** uses the existing 120 ms slash and block keys from `AN100L.ROWS`. On these models at this spacing the original slash stopped about 286 mm short with the axe and 12 mm short with the sword. The study synchronizes the keys for comparison and does not simulate live row selection or damage.
 - [Stage capture](stage.js) creates a disposable seeded Democritus game, moves the two seats and nearby objects, and records two cell anchors in the board renderer. It then hides the two pieces for the background capture. Two 30° views of the sparring pair render together in one depth buffer per view. The player layers them onto the recorded board. **1×** and **2.4×** use the captured game zooms scaled to fit the screen. **Close** magnifies the scene for inspection.
-- [Numerical checks](check-motion.js) sample all 72 fitted poses before rendering. See `checks.json` for wrist angles, blade direction, ankle drift, arm clearance and impact distances. The test checks the sampled weapon vertex against a finite disc and casts a ray at the modeled surface. The axe had 2.4 mm of clearance at the sample. The gladius entered the raised detail by 0.4 mm. Both distances are below a pixel on the 960 px plate. This is a discrete visual tolerance. The check cannot rule out intersections at other vertices, between frames, or with clothing and armor. The cloak follows the chest without cloth physics.
+- [Numerical checks](check-motion.js) sample all 72 poses. See `checks.json` for wrist angles, blade direction, ankle drift, arm clearance and contact. In the last five approach frames the edge must lead the motion across the blade. At impact the edge must face into Sol. The check also casts rays along both corners of the leading edge at intervals of at most 4 mm along the blade. The closest sampled point was 482 mm from the hilt center and entered the raised detail by 0.4 mm. The 570 mm tip and crossguard both cleared the face.
+- Clearance checks use a 5 mm tolerance and cannot rule out every intersection between samples or with clothing and armor. The cloak follows the chest without cloth physics.
 
 Use the player to review readability and timing. A playable version would need independent per-fighter sheets, action timing tied to match events, and validation at every facing. Rendering the high-detail pair live on each device is outside this study. Keep generated media out of Git.
 

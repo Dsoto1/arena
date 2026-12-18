@@ -9,7 +9,21 @@ async function setup(pg){
     await pg.addScriptTag({path:path.join(__dirname,f+'.js')});
   await pg.evaluate(async()=>{window.duel=await arenaDuel(THREE93)});
 }
-module.exports={setup};
+// Sample the blade itself, including between frames. The short trail ends
+// at the point of contact and uses the same world points in both cameras.
+async function describe(pg){
+  return pg.evaluate(()=>{
+    const sword=duel.fighters[1].sword;
+    const sample=y=>sword.localToWorld(new THREE93.Vector3(0,y,0)).toArray().map(x=>+x.toFixed(5));
+    const trail=[];
+    for(let quarter=-20;quarter<=0;quarter++){
+      duel.pose(DUEL.guard+quarter/4);
+      trail.push([sample(.19),sample(.565)]);
+    }
+    return {...DUEL,trail,points:[duel.pose(DUEL.strike).cut.at,duel.pose(DUEL.guard).counter.at]};
+  });
+}
+module.exports={setup,describe};
 
 // Match the two stock impact poses to the same beats. Sample the original
 // 120 ms cells on the 30 fps timeline, without interpolating the stock rig.
@@ -18,7 +32,7 @@ function original(t,{fps,strike,guard}){
     const k=2+Math.floor((t-beat)*1000/fps/120);
     if(k<0||k>3)continue;
     const defence=k===0?['idle',0]:['block',k-1];
-    return beat===strike?[['slash',k],defence]:[defence,['thrust',k]];
+    return beat===strike?[['slash',k],defence]:[defence,['slash',k]];
   }
   return [['idle',0],['idle',0]];
 }
@@ -36,12 +50,12 @@ async function main(){
     const report=await require('./check-motion')(pg);
     write('checks.json',report);
     if(process.argv.includes('--check'))return;
-    const meta=await pg.evaluate(()=>({...DUEL,points:[duel.pose(DUEL.strike).cut.at,duel.pose(DUEL.guard).thrust.at]}));
+    const meta=await describe(pg);
     const width=process.argv.includes('--draft')?512:960;
     const timeline=Array.from({length:meta.length},(_,t)=>t);
     const keys=new Map();
     const fitted=timeline.map(t=>{
-      const i=t<=6||t>=69||t>=35&&t<=39?0:t;
+      const i=t<=6||t>=69||t>=35&&t<=38?0:t;
       keys.set('a'+i,{frame:i});
       return 'a'+i;
     });
@@ -55,13 +69,17 @@ async function main(){
     const ordered=[...new Set([fitted[0],fitted[meta.strike],fitted[meta.guard],...keys.keys()])];
     const resume=process.argv.includes('--resume');
     const manifest=path.join(output,'motion.json');
-    if(resume&&fs.existsSync(manifest)&&JSON.parse(fs.readFileSync(manifest,'utf8')).w!==width)
+    const cached=resume&&fs.existsSync(manifest)?JSON.parse(fs.readFileSync(manifest,'utf8')):null;
+    if(cached&&cached.w!==width)
       throw Error('Resume requires the same resolution');
+    const saveProjection=({w,h,anchor})=>write('motion.json',{...meta,w,h,anchor,fitted,stock});
+    if(cached)saveProjection(cached);
+    let haveProjection=!!cached;
     await pg.evaluate(w=>{window.camera=duelCamera(THREE93,duel,w)},width);
-    for(const side of ['axe','shield']){
+    for(const side of ['shield','axe']){
       for(const key of ordered){
         const target=path.join(frames,side+'-'+key+'.webp');
-        if(resume&&fs.existsSync(target)&&fs.statSync(target).size)continue;
+        if(resume&&haveProjection&&fs.existsSync(target)&&fs.statSync(target).size)continue;
         const {url,...view}=await pg.evaluate(({frame,stock,reverse})=>{
           duel.pose(frame,stock);
           return camera.view(reverse);
@@ -69,7 +87,10 @@ async function main(){
         if(!url.startsWith('data:image/webp;'))throw Error('WebP render failed');
         fs.writeFileSync(target+'.tmp',Buffer.from(url.split(',')[1],'base64'));
         fs.renameSync(target+'.tmp',target);
-        write('motion.json',{...meta,...view,fitted,stock});
+        if(!haveProjection){
+          saveProjection(view);
+          haveProjection=true;
+        }
         console.log(new Date().toISOString(),side,key);
       }
     }

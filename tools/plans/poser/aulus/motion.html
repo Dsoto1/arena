@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071715">
-<title>Aulus · Arena sparring · Flavius Rule</title>
+<title>Aulus · Gladius against Sol · Flavius Rule</title>
 <style>
 :root{color-scheme:dark;--gold:#e6bd7b;--ivory:#f7e8ce;--dim:#bfc2b5;--edge:#be9b623f;--fine:1px solid var(--edge)}
 *{box-sizing:border-box}
@@ -16,6 +16,13 @@ header{border-bottom:var(--fine);padding:14px 0 12px}
 .brand svg{width:35px}
 .mark{font-size:11px;letter-spacing:.18em}
 nav{padding:14px 0}
+#loop{margin-left:auto}
+@media(max-width:850px){h1 span{display:none}}
+@media(max-width:610px){
+ nav{flex-wrap:wrap;gap:8px}
+ #loop{order:1;width:100%}
+ #loop button{flex:1}
+}
 h1{font:normal clamp(33px,3.5vw,47px)/1.15 Georgia,serif;letter-spacing:.025em;margin:0}
 h1 span{font:italic 52%/1 Georgia,serif;letter-spacing:0;color:#d4c6ac;margin-left:12px;white-space:nowrap}
 button,a{touch-action:manipulation}
@@ -86,16 +93,19 @@ a:hover{color:#fff}
  <svg viewBox="-21 -21 42 42" fill="none" stroke="currentColor" aria-hidden="true"><defs><path id="rays" d="M-2-9 0-20 2-9 M-1.5-9 0-15 1.5-9"/></defs>
  <circle r="9"/><circle r="6.5"/><g id="sun"></g></svg>
  Flavius Rule</div>
- <div class="mark">Studio &nbsp; / &nbsp; 03</div>
+ <div class="mark">Studio &nbsp; / &nbsp; 04</div>
 </header>
-<nav><h1>Aulus <span>Arena sparring</span></h1>
+<nav><h1>Aulus <span>Gladius against Sol</span></h1>
+ <div class="group" id="loop" role="group" aria-label="Loop">
+ <button value="sword">Sword only</button><button value="duel">Full duel</button>
+ </div>
  <div class="group" aria-label="Choreography" role="group" id="poses">
- <button value="fitted" aria-pressed="true">Fitted</button>
+ <button value="fitted" aria-pressed="true">New cut</button>
  <button value="stock" aria-pressed="false">Game poses</button>
  </div>
 </nav>
 <div class="screen">
- <canvas aria-label="Aulus in red strikes with his right-hand axe, then catches a sword thrust on his left shield."></canvas>
+ <canvas aria-label="Aulus in red strikes with his right-hand axe, then catches a diagonal gladius cut on his left shield."></canvas>
  <div id="status" role="status">Setting the board…</div>
 </div>
 <div class="watch">
@@ -112,11 +122,11 @@ a:hover{color:#fff}
 </div>
 <div class="controls">
  <div class="group" id="angle" role="group" aria-label="Camera">
- <button value="axe">Axe side</button><button value="shield">Shield side</button>
+ <button value="axe">Axe side</button><button value="shield">Sword side</button>
  </div>
  <div class="choose">
- <button id="strikeBtn" title="Pause at the axe strike">Vesper · Strike</button>
- <button id="guard" title="Pause at the shield block">Sol · Block</button>
+ <button id="strikeBtn" title="Pause at the axe strike">Axe impact</button>
+ <button id="guard" title="Pause at the shield block">Sword impact</button>
  </div>
  <div class="group" id="zoom" role="group" aria-label="Zoom">
  <button value="close">Close</button><button value="arena">2.4×</button><button value="wide">1×</button>
@@ -131,7 +141,7 @@ const $=s=>document.querySelector(s);
 $('#sun').innerHTML=Array.from({length:12},(_,i)=>'<use href="#rays" transform="rotate('+30*i+')"/>').join('');
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false}),statusLine=$('#status');
 const exportMode=new URLSearchParams(location.search).has('export');
-const options={poses:'fitted',angle:'axe',zoom:'close',speed:'1'};
+const options={poses:'fitted',angle:'shield',zoom:'close',speed:'0.5',loop:'sword'};
 const boards={},plates=new Map();
 let meta,stage,frame=0,playing=false,busy=true,generation=0,previous=0,carry=0;
 let wantsPlay=!exportMode&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,8 +160,8 @@ function labels(){
     for(const b of $('#'+name).children)b.setAttribute('aria-pressed',b.value===value);
   }
   $('#note').textContent=options.poses==='fitted'
-    ? 'Aulus wears red. This 30 fps study uses the Studio rig on a staged Arena board. Select a strike or block to pause at impact.'
-    : 'Original slash, thrust and block poses on the same two models. The timing lines up the attack and defense keys for comparison.';
+    ? 'The swordsman in blue cuts diagonally. Aulus in red raises Sol to catch the edge. Select an impact to pause or use the arrow keys to step through the action.'
+    : 'The same two models use the original slash and block poses. The attack and defense keys line up with the new cut for comparison.';
 }
 function play(on){
   wantsPlay=on;
@@ -159,6 +169,7 @@ function play(on){
   previous=0;carry=0;
   $('#play path').setAttribute('d',playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3 21 12 6 21Z');
   $('#play').setAttribute('aria-label',playing?'Pause':'Play');
+  if(!busy)draw();
 }
 function resize(){
   if(exportMode){canvas.width=1280;canvas.height=720}
@@ -194,6 +205,30 @@ function impact(now,beat,index,x,y,unit){
   }
   ctx.restore();
 }
+// A short, translucent sweep during the five fast frames. Follow the
+// sampled blade arc behind the figures. Hold the paused poses clean.
+function sweep(time,x,y,unit){
+  const stroke=meta.trail,end=stroke.length-1+(time-meta.guard)*4;
+  if(end<4||end>=stroke.length||(!playing&&!exportMode))return;
+  const dir=options.angle==='axe'?1:-1;
+  function project([a,b,c]){
+    return [x+dir*a*unit,y-((b+3.2*1.85/32.5)*Math.sqrt(3)/2-dir*c*.5)*unit];
+  }
+  ctx.save();
+  ctx.globalCompositeOperation='screen';
+  for(let i=0;i<4;i++){
+    const [p,q]=stroke[end-i-1].map(project),[r,s]=stroke[end-i].map(project);
+    const g=ctx.createLinearGradient(...r,...s);
+    g.addColorStop(0,'transparent');g.addColorStop(.75,'#e0edf9');g.addColorStop(1,'#fffffb');
+    ctx.globalAlpha=(4-i)*.055;
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.lineTo(...s);ctx.lineTo(...r);ctx.fill();
+    ctx.strokeStyle='#fffaf0';ctx.lineWidth=Math.max(1,.009*unit);
+    ctx.globalAlpha=(4-i)*.14;
+    ctx.beginPath();ctx.moveTo(...q);ctx.lineTo(...s);ctx.stroke();
+  }
+  ctx.restore();
+}
 function draw(){
   if(!meta)return;
   const key=meta[options.poses][frame],sprite=plates.get(key);
@@ -218,6 +253,7 @@ function draw(){
     shadow.addColorStop(0,'#37190499');shadow.addColorStop(.6,'#37190454');shadow.addColorStop(1,'#37190400');
     ctx.fillStyle=shadow;ctx.fillRect(-.5,-.5,1,1);ctx.restore();
   }
+  if(options.poses==='fitted')sweep(frame,x,base,unit);
   const scale=unit*4/meta.w;
   ctx.drawImage(sprite,x-meta.anchor[0]*scale,base-meta.anchor[1]*scale,meta.w*scale,meta.h*scale);
   if(options.poses==='fitted'){
@@ -227,7 +263,7 @@ function draw(){
   const shade=ctx.createRadialGradient(w*.5,h*.48,h*.25,w*.5,h*.48,Math.hypot(w,h)*.52);
   shade.addColorStop(0,'#1d120800');shade.addColorStop(.7,'#22150416');shade.addColorStop(1,'#150e0466');
   ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
-  $('#clock').value=(frame/meta.fps).toFixed(2)+'s';
+  $('#clock').value=((frame-startFrame())/meta.fps).toFixed(2)+'s';
   $('#seek').value=frame;
 }
 // Soften the outer limits of the cast shadows, clear of both bases.
@@ -250,7 +286,7 @@ async function load(){
   busy=true;play(wantsPlay);labels();
   for(const plate of plates.values())plate.width=plate.height=0;
   plates.clear();
-  const sequence=meta[poses],keys=[...new Set([sequence[frame],...sequence])];
+  const sequence=meta[poses],keys=[...new Set([sequence[frame],...sequence.slice(startFrame())])];
   statusLine.textContent='Preparing '+(angle==='axe'?'Vesper':'Sol')+'…';
   let done=0;
   async function renderKey(key){
@@ -268,15 +304,29 @@ async function load(){
   if(generation!==id)return;
   statusLine.textContent='';busy=false;draw();play(wantsPlay);
 }
+function startFrame(){return options.loop==='sword'?meta.swordStart:0}
+function range(){
+  const start=startFrame();
+  $('#seek').min=start;
+  $('#seek').max=meta.length-1;
+  document.querySelectorAll('.track i').forEach((el,i)=>{
+    const t=((i?meta.guard:meta.strike)-start)/(meta.length-1-start);
+    el.hidden=t<0;
+    el.style.left='calc('+(100*t)+'% + '+(8-t*16)+'px)';
+  });
+}
 function move(t){
-  frame=(+t+meta.length)%meta.length;
+  const start=startFrame(),n=meta.length-start;
+  frame=start+((+t-start+n)%n);
   draw();
 }
 function seek(t){play(false);move(t)}
 function jump(beat){
   const angle=beat==='guard'?'shield':'axe';
   play(false);frame=meta[beat];
-  if(options.angle!==angle){options.angle=angle;load().catch(error)}
+  const expand=frame<startFrame();
+  if(expand){options.loop='duel';range();labels()}
+  if(expand||options.angle!==angle){options.angle=angle;load().catch(error)}
   else draw();
 }
 function tick(time){
@@ -291,16 +341,16 @@ function tick(time){
 }
 async function init(){
   [meta,stage,boards.arena,boards.wide]=await Promise.all([read('motion.json'),read('stage.json'),image('arena.webp'),image('wide.webp')]);
+  if(exportMode||['#board','#strike','#duel'].includes(location.hash)){
+    options.loop='duel';options.speed='1';
+  }
+  frame=startFrame();
   if(location.hash==='#board')options.zoom='wide';
   if(location.hash==='#strike'||location.hash==='#block'){
     const guard=location.hash==='#block';
     wantsPlay=false;frame=guard?meta.guard:meta.strike;options.angle=guard?'shield':'axe';
   }
-  $('#seek').max=meta.length-1;
-  document.querySelectorAll('.track i').forEach((el,i)=>{
-    const t=(i?meta.guard:meta.strike)/(meta.length-1);
-    el.style.left='calc('+(100*t)+'% + '+(8-t*16)+'px)';
-  });
+  range();
   $('#play').onclick=canvas.onclick=()=>play(!wantsPlay);
   $('#next').onclick=()=>seek(frame+1);
   $('#back').onclick=()=>seek(frame-1);
@@ -311,7 +361,9 @@ async function init(){
     for(const b of $('#'+name).children)b.onclick=()=>{
       if(options[name]===b.value)return;
       options[name]=b.value;labels();
-      if(name==='angle'||name==='poses')load().catch(error);
+      if(name==='loop'){
+        range();frame=startFrame();load().catch(error);
+      }else if(name==='angle'||name==='poses')load().catch(error);
       else draw();
     };
   }

@@ -8,7 +8,15 @@ const {chromium}=require('playwright');
 async function film(out){
   const manifest=path.join(out,'motion.json');
   const meta=JSON.parse(fs.readFileSync(manifest,'utf8'));
-  const shots=[['axe','arena',1],['axe','wide',1],['axe','close',2],['shield','close',2]];
+  // Open on the cut at half speed. Show it in the exchange at game
+  // scale, then finish with the same attack at quarter speed.
+  const shots=[
+    ['shield','close',2,meta.swordStart],
+    ['shield','wide',1,0],
+    ['axe','close',1,0],
+    ['shield','arena',1,0],
+    ['shield','close',4,meta.swordStart]
+  ];
   const browser=await chromium.launch({args:['--disable-accelerated-2d-canvas']});
   try{
     const page=await browser.newPage();
@@ -26,8 +34,8 @@ async function film(out){
       '-an','-c:v','libx264','-threads','3','-preset','fast','-crf','16','-pix_fmt','yuv420p',
       '-movflags','+faststart',path.join(out,'Aulus.mp4')],{stdio:['pipe','ignore','inherit']});
     async function* frames(){
-      for(const [angle,zoom,repeat] of shots){
-        for(let t=0;t<meta.length;t++){
+      for(const [angle,zoom,repeat,start] of shots){
+        for(let t=start;t<meta.length;t++){
           const url=await page.evaluate(args=>window.captureFrame(...args),[t,angle,zoom]);
           const jpeg=Buffer.from(url.split(',')[1],'base64');
           for(let i=0;i<repeat;i++)yield jpeg;

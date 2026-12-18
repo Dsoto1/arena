@@ -49,7 +49,7 @@ async function arenaDuel(T) {
       turn.position.x=(i?1:-1)*.5/DUEL.scale;
       turn.updateMatrixWorld(true);
     });
-    return {frame,stats,cut:contact(axe,foe.shield,.015),thrust:contact(foe.sword,shield,.063+.015)};
+    return {frame,stats,cut:contact(axe,foe.shield,.015),counter:contact(foe.sword,shield,.063+.015)};
   }
   return {pose,scene,fighters};
 }
