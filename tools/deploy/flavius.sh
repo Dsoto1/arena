@@ -42,7 +42,7 @@
 # Your alert e-mail is asked once and kept in ~/.flavius.conf (never in this file).
 set -euo pipefail
 # this script's own version: a release only swaps in its copy when that copy is NEWER (a rollback never brings back an old script)
-FSH_VER=23
+FSH_VER=24
 # Keep beta and update on the team's integration branch even when audit notes or a work in progress were pushed more recently.
 INTEGRATION_BRANCH="claude/flavius-game-improvements-yg8qx0"
 BUCKET="flaviusrule.com"
@@ -276,7 +276,7 @@ page_text()( # page_text <url> [required HTTP status] — emit the decompressed 
   t=$(mktemp "$HOME/.flavius-pt-XXXX") || { echo "   page_text: no temp file in $HOME (disk full? bash flavius.sh clean)" >&2; return 1; }
   trap 'rm -f -- "$t"' EXIT
   for i in 1 2 3; do
-    rc=0; code=$(curl -s -m 90 -H 'Accept-Encoding: br, gzip' -w '%{http_code}' "$1" -o "$t") || rc=$?
+    rc=0; code=$(curl -s -m 90 -L --max-redirs 3 -H 'Accept-Encoding: br, gzip' -w '%{http_code}' "$1" -o "$t") || rc=$?
     if [ "$rc" = 0 ] && [ -s "$t" ] && [ "$code" = "${2:-$code}" ] && [ "${code:0:1}" != 4 ] && [ "${code:0:1}" != 5 ]; then
       node -e 'const z=require("zlib"),b=require("fs").readFileSync(process.argv[1]);let r=b;try{r=z.brotliDecompressSync(b)}catch(e){try{r=z.gunzipSync(b)}catch(f){}}process.stdout.write(r)' "$t" && return 0
       echo "   page_text: could not decode the answer (try $i)" >&2
@@ -482,11 +482,19 @@ cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
   dom=$(aws cloudfront get-distribution --id "$(dist_id)" --query Distribution.DomainName --output text) || die "Could not get the beta address."
   case "$dom" in ""|None|null) die "Missing beta address.";; esac
   say "Checking the beta page and version.json against $br"
-  actual=$(page_text "https://$dom/play-beta/index.html?x=$RANDOM" 200 | sha256sum) || die "Could not fetch the beta page."
+  # v24: the distribution may answer 301 (a redirect rule that lives in CloudFront, not in this repo). Ask where the
+  # page really is, check THAT address, and say so: a beta on the live game's own address would share its saves.
+  local base="https://$dom/play-beta" purl dir
+  purl=$(curl -s -m 60 -L --max-redirs 3 -r 0-0 -w '%{url_effective}' "$base/index.html" -o /dev/null) || purl=""
+  case "$purl" in https://*) ;; *) purl="$base/index.html";; esac
+  dir=${purl%/*}
+  if [ "$purl" != "$base/index.html" ]; then printf '\033[1;33m   the beta address redirects: %s → %s\033[0m\n' "$base/index.html" "$purl"
+    case "$purl" in "$SITE"/*) printf '\033[1;33m   that is the live game'"'"'s own address: the beta SHARES the live game'"'"'s saves there\033[0m\n';; esac; fi
+  actual=$(page_text "$purl?x=$RANDOM" 200 | sha256sum) || die "Could not fetch the beta page."
   [ "$actual" = "$page_hash" ] || die "The beta page does not match $br."
-  actual=$(page_text "https://$dom/play-beta/version.json?x=$RANDOM" 200 | sha256sum) || die "Could not fetch beta version.json."
+  actual=$(page_text "$dir/version.json?x=$RANDOM" 200 | sha256sum) || die "Could not fetch beta version.json."
   [ "$actual" = "$manifest_hash" ] || die "Beta version.json does not match $br."
-  say "Beta ready:  https://$dom/play-beta/index.html"
+  say "Beta ready:  $purl"
   echo "  · its own saves (a different address): to try your careers there, Saves → Backups → Export on the live game, Import on the beta"
   echo "  · Online sign-in only works on flaviusrule.com — test online on the live game"
   echo "  · when it is good, tell Claude: the release branch is made, then  bash flavius.sh release"; }
