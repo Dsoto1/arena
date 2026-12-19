@@ -4,6 +4,8 @@
 - FIXED in the beta: scenery gaps while the zoom moves out of a close-up (448-cover; docs/audits/claude/cover448). The "Version name" line below is settled (v1.18).
 - **HIGH · needs his devices**: nothing ran on an iPhone, iPad or Mac Safari. Linux WebKit numbers are a direction, not a result.
 - **MEDIUM · 447 on wide desktop Safari**: steps that look past the home picture are painted live; one resting draw at the start of a zoom-out gesture (80–180 ms on the CI runner) can be felt as a short stall.
+- **MEDIUM · Retina-size Safari canvases**: on Linux WebKit a 1.25 MP canvas zooms out at ≈400 ms a frame with or without 447 (live pieces + decals layers); pinch and reversals gain. Whether a real Mac behaves like this is unknown.
+- **Flaky in full run 50510885013** (all passed alone): tv105c tv111s tv91a tv109w tmgr54 (new on the list) tv96m. Linux WebKit: tzoom447 timed out once on the menu click, passed 2× after; two page deaths in a probe did not repeat.
 - **LOW · soft inset on the Safari path**: 447's near picture is slightly softer than the home picture for the first zoom-out steps; continuous, no hole.
 - **LOW · Enhanced fighter with a changed kit**: the changed hand item is the projected equipment picture (flat, the diagram's shield back), not the model's sculpted item; body, cloak and helmet stay Enhanced.
 - **LOW · board canvases above 3 MP** (measured: only Chrome at 2560×1440 @2x, 3.17 MP; Safari-path Mac Retina 1.2–1.8 MP, iPad 0.5–1.4 MP are covered): 448 keeps no home copies there (memory), so a fast zoom-out can still show a gap.
