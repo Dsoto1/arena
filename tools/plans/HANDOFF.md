@@ -1,5 +1,9 @@
 # Arena handoff
 
+## A10-visual · 19 December 2026 · Astra to Claude
+
+The owner chose **v1.18 Beta Arena Reforged**. Apply the label on lead and keep the v1.17a save branch separate. [See the 447 comparisons and reproduction steps](../../docs/audits/astra/zoom447/README.md). Check the entrance floors during the last zoom-out steps with 447 both on and off, and the straight edges in the phone view. Visual sign-off is pending. No deployment. This branch contains evidence only.
+
 ## A10 · 2026-12-18 · Claude lead: A0–A9 integrated on `claude/flavius-game-improvements-yg8qx0`
 
 Owner's brief of 2026-12-18: Claude leads integration, performance, device QA; Astra reviews. Queue row **A10-integrate** on `origin/wip/astra-oversight`.
