@@ -42,7 +42,7 @@
 # Your alert e-mail is asked once and kept in ~/.flavius.conf (never in this file).
 set -euo pipefail
 # this script's own version: a release only swaps in its copy when that copy is NEWER (a rollback never brings back an old script)
-FSH_VER=22
+FSH_VER=23
 # Keep beta and update on the team's integration branch even when audit notes or a work in progress were pushed more recently.
 INTEGRATION_BRANCH="claude/flavius-game-improvements-yg8qx0"
 BUCKET="flaviusrule.com"
@@ -269,20 +269,21 @@ Y(){ printf '  \033[1;33m●\033[0m %-16s %s\n' "$1" "$2"; YN=$((YN+1)); }   # w
 R(){ printf '  \033[1;31m●\033[0m %-16s %s\n' "$1" "$2"; RN=$((RN+1)); }   # needs attention now
 K(){ printf '  \033[2m○ %-16s %s\033[0m\n' "$1" "$2"; }   # v1.15: skipped (not a fault, not counted)
 page_text()( # page_text <url> [required HTTP status] — emit the decompressed bytes only after a complete transfer
-  local t code
-  t=$(mktemp "$HOME/.flavius-pt-XXXX") || return 1
+  # v23: never let curl decode. CloudShell's curl has no Brotli and its exit code for the precompressed page differs
+  # by build (61 or 23), which made a good beta upload end in "Could not fetch the beta page". Fetch the raw bytes,
+  # decode in node (Brotli, gzip or plain), try 3 times, and say why on stderr.
+  local t code rc i
+  t=$(mktemp "$HOME/.flavius-pt-XXXX") || { echo "   page_text: no temp file in $HOME (disk full? bash flavius.sh clean)" >&2; return 1; }
   trap 'rm -f -- "$t"' EXIT
-  if code=$(curl -fs -m 60 --compressed -w '%{http_code}' "$1" -o "$t"); then
-    [ -s "$t" ] && [ "$code" = "${2:-$code}" ] || return 1
-    cat "$t"
-  else
-    # Older CloudShell curl builds cannot decode the precompressed Brotli page.
-    # Retry raw bytes only on unsupported encoding (61), never on a failed transfer.
-    [ "$?" = 61 ] || return 1
-    code=$(curl -fs -m 60 -H 'Accept-Encoding: br, gzip' -w '%{http_code}' "$1" -o "$t") || return 1
-    [ -s "$t" ] && [ "$code" = "${2:-$code}" ] || return 1
-    node -e 'const z=require("zlib"),b=require("fs").readFileSync(process.argv[1]);let r;try{r=z.brotliDecompressSync(b)}catch(e){r=z.gunzipSync(b)}process.stdout.write(r)' "$t"
-  fi
+  for i in 1 2 3; do
+    rc=0; code=$(curl -s -m 90 -H 'Accept-Encoding: br, gzip' -w '%{http_code}' "$1" -o "$t") || rc=$?
+    if [ "$rc" = 0 ] && [ -s "$t" ] && [ "$code" = "${2:-$code}" ] && [ "${code:0:1}" != 4 ] && [ "${code:0:1}" != 5 ]; then
+      node -e 'const z=require("zlib"),b=require("fs").readFileSync(process.argv[1]);let r=b;try{r=z.brotliDecompressSync(b)}catch(e){try{r=z.gunzipSync(b)}catch(f){}}process.stdout.write(r)' "$t" && return 0
+      echo "   page_text: could not decode the answer (try $i)" >&2
+    else echo "   page_text: curl exit $rc, HTTP ${code:-none} (try $i) ${1%%\?*}" >&2; fi
+    [ "$i" = 3 ] || sleep "${FLAVIUS_RETRY_WAIT:-5}"
+  done
+  return 1
 )
 # Run every probe even if one fails. Keep the relaxed shell options inside this
 # subshell so the caller still stops on failed uploads and on a red summary.

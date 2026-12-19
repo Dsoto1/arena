@@ -79,12 +79,14 @@ esac
 MOCK
 chmod +x git aws curl
 
+export FLAVIUS_RETRY_WAIT=0
 bash flavius.sh beta > log
 grep -q 'Beta checks skipped' log
 if grep -q 'Beta ready' log || [[ -e probes || -e writes ]]; then exit 1; fi
 DRY=0 BETA_CASE=brotli bash flavius.sh beta wip/preview > log
 grep -q 'Beta ready' log
-printf '%s\n' index index manifest | diff -u - probes
+# helper v23 never lets curl decode: one raw fetch, decoded in node
+printf '%s\n' index manifest | diff -u - probes
 cmp "$helper" flavius.sh
 
 # Stop each clone before checkout. A missing lead must fail without retrying another ref.
