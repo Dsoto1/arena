@@ -1,5 +1,18 @@
 # Arena handoff
 
+## A11 · 2026-12-19 · v1.18 Beta "Arena Reforged" prepared on `claude/flavius-game-improvements-yg8qx0` (NOT deployed)
+
+Owner's brief of 2026-12-19: name approved (**v1.18 Beta Arena Reforged**), fix the remaining flicker, finish performance and fighter QA, prepare the beta; HE runs the deploy. Astra's review: `origin/wip/astra-visual447:docs/audits/astra/zoom447/README.md` (`c52139d`).
+
+- **Flicker root cause + fix (`e76466c`, 448-cover, all browsers, kill switch `flavius_cover448off`)**: in motion 294 draws the last crisp stone layers scaled; above 1.5× they only reach 20 % past the screen, so zooming out left them short and the sky layer showed (blue-grey under the seats, missing entrance floors, vertical breaks; back when the camera rested). 448 keeps one whole-arena copy per layer and fills only the bare part. Proof during motion: docs/audits/claude/cover448/ (README + 4 pictures); test tcover448 (in-motion frame vs resting frame of the same camera; the kill-switch run must show the holes). Camera tracking a fighter never scaled the layers (track.jpg) — no gap there before or after.
+- **Name (`42f06fd`)**: badge and GAME_VER v1.18, What's new "Arena Reforged" above the kept 1.17a entry, 5 keys × 7 languages (part-165), version.json, site "New in v1.18", server stamp; `sh tools/release.sh 1.18` READY. No SAVE_MIGRATIONS needed: no world data changed shape since 1.17a.
+- **v1.17a save candidate untouched**: `wip/astra-v117a-integration` at `e6ae54f`, deployable alone with `bash flavius.sh beta wip/astra-v117a-integration`.
+- **Beta command (his, N. Virginia CloudShell)**: `bash flavius.sh beta` (helper v22 defaults to this branch; explicit: `bash flavius.sh beta claude/flavius-game-improvements-yg8qx0`). It syncs assets/ (incl. assets/fighters v1, hands1, wild1 — 457 files) and the page to play-beta/ only.
+- **Enhanced is opt-in** (Classic stays the default, saved preferences kept): Settings → Graphics → Fighter detail → Enhanced, then Play Now → Aulus vs Cassius. What's new says so.
+- Local on the v1.18 build: tcover448 tzoom447 tzoom444 tv117min tver51 tv99z tv101e tv111c tv117asave tfitDuel tfitArt tv91r tv92p tv66 — all pass, 0 flaky.
+- CI on `42f06fd`: see "CI A11" just below (filled when the runs end).
+- NOT done / limits: no Apple-device result; 447 on wide desktop Safari views still paints live past the home picture and pays one resting draw at gesture start; kit changes on an Enhanced fighter draw the changed hand items as projected equipment pictures (A9's design), so a swapped shield shows the diagram shield, not the model's own; identity after save/resume cannot be exercised (practice writes no save).
+
 ## A10 · 2026-12-18 · Claude lead: A0–A9 integrated on `claude/flavius-game-improvements-yg8qx0`
 
 Owner's brief of 2026-12-18: Claude leads integration, performance, device QA; Astra reviews. Queue row **A10-integrate** on `origin/wip/astra-oversight`.

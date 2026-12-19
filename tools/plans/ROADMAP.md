@@ -15,7 +15,7 @@ The owner approved Q1–Q9 on 2026-10-21 against v1.08b. The original assessment
 | v1.13 Living Ludus and v1.14 sharing | v1.13 introduced server verification of Ranked results. v1.14–v1.14b covered figures and deployment. Preserve Q6–Q9 as design guidance. Sharing still depends on versioned, validated definitions. |
 | Subsequent releases | v1.15–v1.15c revised Settings, small-house balance and zoom. v1.16–v1.16a improved testing, page delivery and Safari input. v1.17 shipped per-module minification and a WebKit figure cache fix. |
 
-See [release history](../../docs/history.md), [the v1.17 build decision](v117/NOTES.md) and [the separate v1.17a save scope](v117a/NOTES.md). The safe split was deferred to v1.18 planning. Keep the single-file download and preserve wrapper order.
+See [release history](../../docs/history.md), [the v1.17 build decision](v117/NOTES.md) and [the separate v1.17a save scope](v117a/NOTES.md). v1.18 is the consolidated beta **Arena Reforged** (owner, 2026-12-19: A0–A9, Safari zoom, the zoom flicker fix; not released). The safe build split, once planned as v1.18, moves to a later version. Keep the single-file download and preserve wrapper order.
 
 ---
 

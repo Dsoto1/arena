@@ -1,5 +1,13 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
+## 2026-12-19 · v1.18 Beta Arena Reforged (lead branch, beta not yet deployed)
+- FIXED in the beta: scenery gaps while the zoom moves out of a close-up (448-cover; docs/audits/claude/cover448). The "Version name" line below is settled (v1.18).
+- **HIGH · needs his devices**: nothing ran on an iPhone, iPad or Mac Safari. Linux WebKit numbers are a direction, not a result.
+- **MEDIUM · 447 on wide desktop Safari**: steps that look past the home picture are painted live; one resting draw at the start of a zoom-out gesture (80–180 ms on the CI runner) can be felt as a short stall.
+- **LOW · soft inset on the Safari path**: 447's near picture is slightly softer than the home picture for the first zoom-out steps; continuous, no hole.
+- **LOW · Enhanced fighter with a changed kit**: the changed hand item is the projected equipment picture (flat, the diagram's shield back), not the model's sculpted item; body, cloak and helmet stay Enhanced.
+- **LOW · board canvases above 3 MP** (measured: only Chrome at 2560×1440 @2x, 3.17 MP; Safari-path Mac Retina 1.2–1.8 MP, iPad 0.5–1.4 MP are covered): 448 keeps no home copies there (memory), so a fast zoom-out can still show a gap.
+
 ## 2026-12-18 · after the A0–A9 integration (lead branch, not released)
 - **No Apple hardware result exists** for 444/445/447 or the Enhanced fighters: every "WebKit" number is Linux WebKit on a shared runner (software raster). Needs an iPhone, iPad and Mac Safari pass on the beta.
 - **447 zoom-out reuse is partial on wide desktop views**: a step whose camera looks past the home picture's edge is painted live as before; the home picture costs one resting draw at gesture start. Retina-size canvases on Linux WebKit spend most of a frame outside draw().
