@@ -20,7 +20,7 @@ const SCREENS=[
 const only=process.env.SCREEN?SCREENS.filter(s=>s.name.startsWith(process.env.SCREEN)):[SCREENS[2],SCREENS[0],SCREENS[1]];
 /* before/after by default (447 off, then on, per screen); ONLY447=1 = the on pass alone. The WebKit job gives a test 400 s:
    no new screen is started after BUDGET seconds (default 250), the report says which were skipped. */
-const passes=process.env.ONLY447?[false]:[true,false],t00=Date.now(),BUDGET=+(process.env.BUDGET||250)*1000;
+const passes=process.env.ONLY447?[false]:process.env.OFF447?[true]:[true,false],t00=Date.now(),BUDGET=+(process.env.BUDGET||250)*1000;
 (async()=>{
   console.log('REPORT zoomprobe447 · '+engine);
   const browser=await chromium.launch();
@@ -32,7 +32,7 @@ const passes=process.env.ONLY447?[false]:[true,false],t00=Date.now(),BUDGET=+(pr
       const p=await cx.newPage();const errs=[];
       p.on('pageerror',e=>errs.push(e.message));
       await p.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-      await p.addInitScript(o=>{localStorage.setItem('flavius_v107safariforce','1');if(o)localStorage.setItem('flavius_wide447off','1')},off);
+      await p.addInitScript(([o,c])=>{localStorage.setItem('flavius_v107safariforce','1');if(o)localStorage.setItem('flavius_wide447off','1');if(c)localStorage.setItem('flavius_cover448off','1')},[off,!!process.env.COVEROFF]);
       await T.boot(p,{seed:444});
       try{
         await p.goto(url,{timeout:180000});
