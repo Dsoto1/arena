@@ -103,3 +103,9 @@ Wheel and pinch update the camera immediately. A pending paint belongs to one ma
 - Keys: 445's signature plus the canvas size; the same quiet conditions plus "not the duel zone"; canvases over 3 MP keep the live path. Dropped on render, event start, resize, pointerdown, keydown, blur, a signature change and when the camera rests; a gesture that continues afterwards takes new pictures.
 - Not covered: a camera that looks past the edge of the home picture (a fighter near a corner on a wide desktop view) — those steps stay live. The home picture costs one resting draw at the start of the gesture.
 - Compare with `flavius_wide447off=1` before loading; `node tools/ci/zoomprobe447.js flavius-arena.html` prints before/after per screen (`PW_BROWSER=webkit` on a WebKit host; in Chromium it is the Safari code path, not the engine).
+
+## A11 · Whole scenery while the zoom moves (448)
+
+- Cause of the entrance-floor / blue-gap / vertical-cut flicker (owner + Astra's zoom447 review, 2026-12-19): 294's "last crisp layers, scaled" has only 208's 20% margin above 1.5×, so a zoom-out from 2.4 leaves the four stone layers short of the screen from scale 0.68 down; `sky` (destination-over) fills the hole. Independent of 447.
+- 448 holds `Cover448.home[name]` = that layer painted at `Z100.u` (unzoomed) with a margin, keyed by the look part of 192/208's key (fields after the five geometry fields) + canvas size + `Z100.u`. `ar91Blit` (outermost wrapper) draws it first, clipped to the canvas minus the scaled layer's box, with the same composite op. Freed on event start.
+- Measure: `node tools/tests/tcover448.js flavius-arena.html` prints, per gesture step, the share of the picture that differs strongly from a resting frame of the same camera (desktop: 7.6% without → under 1% with; phone Safari path + 447: under 2%).
