@@ -23,9 +23,9 @@ Every number carries one of four labels:
    not grow.
 4. **Memory fits the existing limits (10 / 20 / 36 MiB humans, 14 MiB NPCs) if equipment is composed once per pose and cached**, not redrawn
    piece by piece every frame for every fighter. One new small cache (about 8 MiB) is needed for equipment and composites [P].
-5. **AWS cost is negligible below 10,000 monthly players and modest at 100,000**: expected about $0 / $0–1 / $0–14 / $20–140 a month for
-   100 / 1,000 / 10,000 / 100,000 players, the range depending on whether CloudFront's free allowance still has room (section 7). No new service is needed. One deploy change is needed later: fighter files must be
-   uploaded as "never changes" so returning players do not re-ask for them.
+5. **Cost is not a constraint.** At this project's scale the cast adds about nothing to the AWS bill and needs no new service (figures in
+   Appendix A). One deploy change is needed later: fighter files must be uploaded as "never changes" so returning players do not re-ask
+   for them (section 7).
 6. **The real risk is Safari frame time, not bytes or dollars.** In Chromium two Enhanced fighters cost the same to draw as two Classic ones
    (about 0.7–1.6 ms) [M]. On Linux WebKit the fighter layer alone took 60–80 ms in slow zoom frames with only two fighters [M, CI runner, not
    Apple hardware]. Nobody has a number from an iPhone, iPad or Mac. Eight composed fighters cannot be promised until that is measured.
@@ -196,7 +196,7 @@ fixed). As a second small page set it adds ≈15–25 % of body bytes [P]; it is
 | Classic sheets (anim100) | 29.4 MB | **Stay**: Classic remains the default and the fallback (file://, low-end, sculpts, tokens, online looks). |
 | NPCs (wild1) | 8.3 MB | Stay; unrelated. |
 
-Realistic consolidation: **8 MB soon, up to 45 MB if the owner retires Ultra.** Storage of unused files costs cents (section 7); what matters is
+Realistic consolidation: **8 MB soon, up to 45 MB if the owner retires Ultra.** Storage of unused files costs cents (Appendix A); what matters is
 that a player only downloads the pages a match shows.
 
 ### 4.8 The eight requested footprints
@@ -207,7 +207,7 @@ that a player only downloads the pages a match shows.
 | Initial application download | page 2.4 MB (Brotli) + art | **unchanged**: nothing of the cast loads before an Enhanced event starts |
 | First match, to playable | 0.17 MB (duel) | 2 fighters ≈1–2 MB · 4 ≈2–4 MB · 8 with different gear ≈3–6 MB (manifests ≈0.25, idle bodies ≤0.3, the rest is gear and heads) |
 | First match, whole | 1.5 MB after a walk and a strike | 6–10 MB expected, ≤22 MB if every body, action and direction is touched |
-| Subsequent matches | ≈0 when the HTTP cache holds | ≈0–1 MB (new gear, new directions); see the cache-header finding in 7.3 |
+| Subsequent matches | ≈0 when the HTTP cache holds | ≈0–1 MB (new gear, new directions); see the cache-header finding in 7.1 |
 | Decoded image memory | 2.7 MiB at rest, 12 MB peak (Astra) | bodies 9–13 MiB peak (section 6.2), inside the 20 MiB limit |
 | Temporary rendering memory | none for fighters | composites + equipment cache ≈8 MiB, new limit |
 | CPU / GPU | 1 `drawImage` a fighter | 1 `drawImage` an idle fighter; ≈13–15 for a fighter that is being composed (section 6.3) |
@@ -316,51 +316,13 @@ must assert that memory returns to baseline after 20 consecutive events. Risk: l
 
 ---
 
-## 7. AWS and financial projection
+## 7. Delivery and caching
 
-### 7.1 Architecture and prices used
+Cost is not a constraint on this work and is no longer part of the main assessment: at the scale of this project the Enhanced cast adds
+about nothing to the AWS bill, and no new service is needed. The projections the brief asked for are kept in **Appendix A** for reference.
+What matters for delivery is how the files are cached.
 
-The game is static files: one S3 bucket behind one CloudFront distribution; `flavius.sh` uploads; the server (Online) is not involved in
-art. **No billing data was read**: this session has no AWS access, and none was requested. Prices are public list prices as I know them and
-must be checked against the current AWS price list before budgeting: CloudFront data out ≈$0.085/GB (North America / Europe, first 10 TB),
-HTTPS requests ≈$0.01 per 10,000, with a standing free allowance of 1 TB and 10 million requests a month; S3 Standard ≈$0.023/GB-month; S3 →
-CloudFront transfer free; S3 GET ≈$0.0004 per 1,000 (edge cache misses only); 1,000 invalidation paths a month free, a wildcard counts as one.
-
-Not needed: any new AWS service, any server, any asset-generation infrastructure (bakes run offline on Astra's side, as today).
-CI: the repository is public, standard runners are free; a larger asset tree adds seconds to a checkout. $0.
-
-### 7.2 Per-player transfer for the Enhanced cast (incremental, compressed)
-
-| Case | Low | Expected | High |
-|---|---:|---:|---:|
-| New player, first sessions (a few events, default gear) | 3 MB | 10 MB | 25 MB |
-| Returning player, cache intact | 0 | 0.5 MB | 2 MB |
-| Player seeing many different events in a month | 8 MB | 20 MB | 42 MB (the whole library) |
-| Major art update (changed files only, versioned folder) | 5 MB | 20 MB | 60 MB |
-| **Planning figure per monthly active player** | **3 MB** | **12 MB** | **45 MB** |
-
-Enhanced is opt-in today (Classic is the default). If it stays opt-in, multiply everything by the share of players who switch it on.
-The table assumes **everyone** uses it.
-
-Requests: ≈100–400 page requests a player-month once cached correctly; without long cache headers every page is re-asked on each visit
-(a small "not modified" answer) — more requests, almost no bytes.
-
-### 7.3 Monthly incremental cost
-
-Two columns because the free allowance may already be used by the game itself: the game page is 2.4 MB compressed and a new player loads
-perhaps 15–30 MB of existing art [C]. At 100,000 players the base game alone would pass 1 TB.
-
-| Monthly players | Transfer, low / expected / high | Cost **if the free allowance has room** | Cost **at full marginal price** (allowance already used) | Requests | Storage |
-|---|---|---|---|---|---|
-| 100 | 0.3 / 1.2 / 4.5 GB | $0 / $0 / $0 | $0.03 / $0.10 / $0.40 | $0 | $0.01 |
-| 1,000 | 3 / 12 / 45 GB | $0 / $0 / $0 | $0.26 / $1.02 / $3.83 | $0–0.40 | $0.01 |
-| 10,000 | 30 / 120 / 450 GB | $0 / $0 / $0 | $2.55 / $10.20 / $38.25 | $0–4 | $0.01 |
-| 100,000 | 0.3 / 1.2 / 4.5 TB | $0 / $17 / $298 | $26 / $102 / $383 | $10–40 | $0.01 |
-
-Expected incremental total, transfer + requests: **≈$0, ≈$0–1, ≈$0–14, ≈$20–140 a month** (left figure: the free allowance has room; right: it is already used). Storage of the whole new library plus two older versions is under
-0.2 GB: about half a cent. Even the worst line (100,000 players re-downloading everything) is under $450 a month.
-
-### 7.4 Versioning, invalidation and one finding
+### 7.1 Versioning, invalidation and one finding
 
 - **Finding [M, `flavius.sh`]:** art is uploaded with `aws s3 sync` **without a cache header**, and every release clears `/play/assets/*`.
   For the page and small art that is fine. For a 40 MB fighter library it means returning players re-validate every page and a release can
@@ -368,7 +330,7 @@ Expected incremental total, transfer + requests: **≈$0, ≈$0–1, ≈$0–14,
 - **Requirement for the cast (later, not now):** fighter sets live in versioned folders (as `v1`, `hands1`, `wild1` already do), are uploaded
   with `Cache-Control: public, max-age=31536000, immutable`, are excluded from the release invalidation, and an art update publishes a **new
   folder name** listed in the manifest. Then a returning player costs zero bytes and zero requests, and a major update costs only the changed
-  pages. Invalidation cost stays $0 either way.
+  pages. Invalidation is free either way.
 - Rollback: because old folders stay on S3, `flavius.sh release <older>` keeps working without re-uploading art.
 
 ---
@@ -482,16 +444,15 @@ Suggested order of gates:
 | 4 | Armour looks wrong at joints or on far limbs | Medium | depth-layered bodies; per-direction verification sheets judged by Astra |
 | 5 | Bake time or manual steps make the art calendar long | Medium | measure on body 1; automate the bake before bodies 2–4 |
 | 6 | Custom items look flatter than fitted ones | Low–Medium | accepted and documented; same as today's changed-kit look |
-| 7 | Returning players re-download or re-validate art | Low | immutable cache headers + versioned folders (7.4) |
+| 7 | Returning players re-download or re-validate art | Low | immutable cache headers + versioned folders (7.1) |
 | 8 | Regression in Classic, saves, online lockstep | Low | rendering only: no saved field, no RNG, no network change; kill switch; existing tests + new ones |
-| 9 | AWS cost | Low | under $450 a month even in the worst modelled case |
 
 ---
 
 ## 11. Recommendation and decisions needed
 
 **Proceed — in gates, with D (shared baked bodies, modular equipment, per-pose cached composition), and with a budget of about 42 MB rather than 26.**
-The architecture is sustainable, the money is small, and the code base already contains the hard parts (shared page cache, sockets, kit-change
+The architecture is sustainable, cost is not a factor, and the code base already contains the hard parts (shared page cache, sockets, kit-change
 handling, identity that needs no save change). What is not yet known is whether Apple devices draw it fast enough, and that can be learned
 with a tenth of the art.
 
@@ -531,3 +492,53 @@ How the numbers were made (reproducible, read-only):
 - AWS: public list prices from memory, no account data.
 
 Nothing here authorises work. A12-cast stays Proposed until the owner decides.
+
+---
+
+## Appendix A. AWS cost projections (reference only — not a constraint)
+
+Kept because the brief asked for it. Read it as: **money does not limit the Enhanced cast.** The top-right figure of the table is a ceiling
+of a hypothetical — 100,000 monthly players who each download the entire library with nothing cached, while the free allowance is already
+used — not a forecast.
+
+### A.1 Architecture and prices used
+
+The game is static files: one S3 bucket behind one CloudFront distribution; `flavius.sh` uploads; the server (Online) is not involved in
+art. **No billing data was read**: this session has no AWS access, and none was requested. Prices are public list prices as I know them and
+must be checked against the current AWS price list before budgeting: CloudFront data out ≈$0.085/GB (North America / Europe, first 10 TB),
+HTTPS requests ≈$0.01 per 10,000, with a standing free allowance of 1 TB and 10 million requests a month; S3 Standard ≈$0.023/GB-month; S3 →
+CloudFront transfer free; S3 GET ≈$0.0004 per 1,000 (edge cache misses only); 1,000 invalidation paths a month free, a wildcard counts as one.
+
+Not needed: any new AWS service, any server, any asset-generation infrastructure (bakes run offline on Astra's side, as today).
+CI: the repository is public, standard runners are free; a larger asset tree adds seconds to a checkout. $0.
+
+### A.2 Per-player transfer for the Enhanced cast (incremental, compressed)
+
+| Case | Low | Expected | High |
+|---|---:|---:|---:|
+| New player, first sessions (a few events, default gear) | 3 MB | 10 MB | 25 MB |
+| Returning player, cache intact | 0 | 0.5 MB | 2 MB |
+| Player seeing many different events in a month | 8 MB | 20 MB | 42 MB (the whole library) |
+| Major art update (changed files only, versioned folder) | 5 MB | 20 MB | 60 MB |
+| **Planning figure per monthly active player** | **3 MB** | **12 MB** | **45 MB** |
+
+Enhanced is opt-in today (Classic is the default). If it stays opt-in, multiply everything by the share of players who switch it on.
+The table assumes **everyone** uses it.
+
+Requests: ≈100–400 page requests a player-month once cached correctly; without long cache headers every page is re-asked on each visit
+(a small "not modified" answer) — more requests, almost no bytes.
+
+### A.3 Monthly incremental cost
+
+Two columns because the free allowance may already be used by the game itself: the game page is 2.4 MB compressed and a new player loads
+perhaps 15–30 MB of existing art [C]. At 100,000 players the base game alone would pass 1 TB.
+
+| Monthly players | Transfer, low / expected / high | Cost **if the free allowance has room** | Cost **at full marginal price** (allowance already used) | Requests | Storage |
+|---|---|---|---|---|---|
+| 100 | 0.3 / 1.2 / 4.5 GB | $0 / $0 / $0 | $0.03 / $0.10 / $0.40 | $0 | $0.01 |
+| 1,000 | 3 / 12 / 45 GB | $0 / $0 / $0 | $0.26 / $1.02 / $3.83 | $0–0.40 | $0.01 |
+| 10,000 | 30 / 120 / 450 GB | $0 / $0 / $0 | $2.55 / $10.20 / $38.25 | $0–4 | $0.01 |
+| 100,000 | 0.3 / 1.2 / 4.5 TB | $0 / $17 / $298 | $26 / $102 / $383 | $10–40 | $0.01 |
+
+Expected incremental total, transfer + requests: **≈$0, ≈$0–1, ≈$0–14, ≈$20–140 a month** (left figure: the free allowance has room; right: it is already used). Storage of the whole new library plus two older versions is under
+0.2 GB: about half a cent. Even the worst line (100,000 players re-downloading everything) is under $450 a month.
