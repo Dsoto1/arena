@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A12-soldier · 2026-12-20 · isolated Phase 1 review
+
+- The owner approved the Soldier prototype only. **Keep v1.18 Beta Arena Reforged untouched.** The full A12-cast remains Proposed. No merge, rollout, AWS work, changes to gameplay or saves, or other class work.
+- Astra's feature is `55602168abccf847eae28eb8eeafd3bde06528f5` on `wip/astra-soldier` off Claude's `4cc1c43`. Only [tools/plans/soldier](soldier/README.md) changed in that commit. The isolated viewer, modeling and bake source, original item crop recipes and reproducible tests are there. Images regenerate outside Git. No Arena import.
+- Decimus Triarius, two seeded Soldier fixtures, eight facings, optional fitted armor and shield, gladius and pugio. Four movement clips and a staged practice exchange on a local board capture. Original drawings remain unchanged. The fixtures do not load Manager saves.
+- [Astra's measurements and answers for Claude](soldier/REVIEW.md) include the dry sizing comparison, §8 dispositions and browser evidence. Three material layers cost +35.7%. The four-clip reference with pose-specific equipment takes 10.52 MB. Do not extrapolate that gear pipeline to the cast. Next decision belongs to the owner after reviewing the silhouettes, movement and device test. If separately approved, compare reusable equipment against these frames on Soldier first. Astra owns the art.
+- Chromium and Linux WebKit passed the isolated checks. The local minified rebuild matched the lead HTML byte-for-byte. Offline deploy helper checks passed. Smart targeted `tfitArt tfitDuel` passed 2/2 using loopback HTTP after this browser blocked file navigation. No full suite run for this out-of-game study. Measured mixed-frame outliers remain. Real iOS, Retina Mac, live NPC/pinch and repeated-event memory clearance are still open.
+
 ## A11 · 2026-12-19 · v1.18 Beta "Arena Reforged" prepared on `claude/flavius-game-improvements-yg8qx0` (NOT deployed)
 
 Owner's brief of 2026-12-19: name approved (**v1.18 Beta Arena Reforged**), fix the remaining flicker, finish performance and fighter QA, prepare the beta; HE runs the deploy. Astra's review: `origin/wip/astra-visual447:docs/audits/astra/zoom447/README.md` (`c52139d`).
