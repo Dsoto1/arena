@@ -1,9 +1,9 @@
 // Isolated Soldier study. No game globals, storage, network writes or rules.
 'use strict';
 const $=id=>document.getElementById(id);
-const board=$('board'), ctx=board.getContext('2d'), stamp=document.createElement('canvas');
+const board=$('board'), ctx=board.getContext('2d'), stamp=document.createElement('canvas'),detailStamp=document.createElement('canvas');
 const MB=1024*1024, reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const debug={compositions:[],draws:[],requested:new Set(),bytes:0};
+const debug={starts:[],sourcePeak:0,liveMisses:0,compositions:[],draws:[],requested:new Set(),bytes:0};
 const defaults=()=>({weapon:'gladius',helmet:true,belt:true,wraps:true,tassets:true,greaves:false,shield:false});
 const kit=[defaults(),defaults(),defaults()];
 const UI={who:0,dir:1,close:false,move:'idle',pair:false};
@@ -32,14 +32,21 @@ const store=(limit,dispose)=>({
     this.entries.clear();this.used=0;
   }
 });
-const pages=store(20*MB,img=>img.removeAttribute('src'));
-const poses=store(8*MB,item=>{item.c.width=item.c.height=1});
+const pages=store(7*MB,c=>{c.width=c.height=1});
+const poses=store(6.875*MB,item=>{item.c.width=item.c.height=1});
 function sample(list,v){if(list.length>=1000)list.shift();list.push(v)}
 function percentile(list,f){
   const a=list.slice().sort((x,y)=>x-y);
   return a.length?a[Math.min(a.length-1,Math.floor(a.length*f))].toFixed(2):'—';
 }
 async function index(folder){
+  if(folder==='art'&&typeof DecompressionStream==='function'){
+    const packed=await fetch(folder+'/index.gz');
+    if(packed.ok){
+      const compressed=packed.body.pipeThrough(new DecompressionStream('gzip'));
+      return {...await new Response(compressed).json(),folder};
+    }
+  }
   const res=await fetch(folder+'/index.json');
   if(!res.ok)throw Error('Missing page table');
   return {...await res.json(),folder};
@@ -47,13 +54,19 @@ async function index(folder){
 function layer(part,unit){
   const {who,gear}=unit;
   switch(part){
-    case 'base':case 'skin':case 'tunic':return true;
+    case 'plinth':case 'base':case 'skin':case 'tunic':return true;
     case 'straps':return gear.belt;
     case 'gladius':case 'pugio':return gear.weapon===part;
     default:return part.startsWith('face')?part==='face'+who:gear[part];
   }
 }
 const keyOf=(set,id)=>set.folder+'/'+id;
+// Frames with the same complete export share both source and finished poses.
+// Canonical gear order avoids a cache miss when the user restores a kit.
+function poseKey(set,{who,dir,gear:g},f){
+  const bits=(+g.helmet)|g.belt<<1|g.wraps<<2|g.tassets<<3|g.greaves<<4|g.shield<<5;
+  return [set.folder,set.aliases?.[f]||f,dir,who,bits,g.weapon].join('/');
+}
 function collect(set,units){
   const needed=new Map();
   for(const unit of units)for(const f of set.clips[unit.action]){
@@ -63,65 +76,86 @@ function collect(set,units){
   }
   return needed;
 }
-// Serialise load batches, reserve space before decode and keep the last complete
-// scene visible. Changing direction never draws a partly assembled pose.
-let pending=Promise.resolve();
-async function prepare(set,units,ticket){
-  const need=collect(set,units);
+// Reserve one decode in addition to the retained canvases. Drawing the whole
+// sheet once avoids asking the browser to decode it again at every tiny crop.
+let pending=Promise.resolve(),loadingIndex;
+async function ensureIndex(set){
+  if(set.clips)return;
+  if(!loadingIndex)loadingIndex=index('art').then(data=>Object.assign(art,data))
+    .finally(()=>{loadingIndex=null});
+  await loadingIndex;
+}
+function prepare(set,units,ticket){
   const task=async()=>{
     if(sequence!==ticket)return;
-    const jobs=[];
+    await ensureIndex(set);
+    const need=collect(set,units);
     for(const [key,page] of need){
+      if(ticket!==sequence)return;
       if(pages.get(key))continue;
+      const bytes=4*page.w*page.h;
       const img=new Image();
-      pages.put(key,img,4*page.w*page.h,need);
+      const surface=document.createElement('canvas');
+      pages.put(key,surface,bytes,need);
+      debug.sourcePeak=Math.max(debug.sourcePeak,pages.used+bytes);
       img.src=set.folder+'/'+page.file;
       if(!debug.requested.has(key)){
         debug.requested.add(key);debug.bytes+=page.bytes;
       }
-      jobs.push(img.decode().then(()=>{
+      try{
+        await img.decode();
         if(img.naturalWidth!==page.w||img.naturalHeight!==page.h)throw Error('Wrong page size');
-      }));
+        surface.width=page.w;surface.height=page.h;
+        const g=surface.getContext('2d',{willReadFrequently:set===art});
+        g.drawImage(img,0,0);
+      }catch(error){
+        pages.entries.delete(key);pages.used-=bytes;
+        throw error;
+      }finally{img.removeAttribute('src')}
     }
-    await Promise.all(jobs);
   };
-  pending=pending.then(task);
-  return pending;
+  const result=pending.then(task);
+  pending=result.catch(()=>{});
+  return result;
 }
+
 // The source and mask share alpha. Multiplying offscreen never tints the
 // equipment, the base or a neighbouring packed cell.
-function paint(target,img,x,y,w,h,dx,dy,color){
+function paint(target,img,x,y,w,h,dx,dy,color,mask){
   if(!color){target.drawImage(img,x,y,w,h,dx,dy,w,h);return}
-  if(stamp.width<w||stamp.height<h){stamp.width=Math.max(stamp.width,w);stamp.height=Math.max(stamp.height,h)}
-  const g=stamp.getContext('2d',{willReadFrequently:true});
+  if(mask.width<w||mask.height<h){mask.width=Math.max(mask.width,w);mask.height=Math.max(mask.height,h)}
+  const g=mask.getContext('2d',{willReadFrequently:mask===stamp});
   g.clearRect(0,0,w,h);
   g.drawImage(img,x,y,w,h,0,0,w,h);
   g.globalCompositeOperation='multiply';g.fillStyle=color;g.fillRect(0,0,w,h);
   g.globalCompositeOperation='destination-in';g.drawImage(img,x,y,w,h,0,0,w,h);
   g.globalCompositeOperation='source-over';
-  target.drawImage(stamp,0,0,w,h,dx,dy,w,h);
+  target.drawImage(mask,0,0,w,h,dx,dy,w,h);
 }
-function compose(set,unit,frame){
+function compose(set,unit,frame,crop){
   const {dir,who,gear}=unit;
-  const key=JSON.stringify([set.folder,frame,dir,who,gear]);
+  const key=poseKey(set,unit,frame)+(crop?'/portrait':'');
   const cached=poses.get(key);
   if(cached)return cached;
+  if(animating)debug.liveMisses++;
   const t=performance.now();
   const items=Object.entries(set.cells[frame][dir]).filter(([k])=>layer(k,unit));
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   for(const [,[,,,w,h,x,y]] of items){
     x0=Math.min(x0,x);x1=Math.max(x1,x+w);y0=Math.min(y0,y);y1=Math.max(y1,y+h);
   }
+  if(crop)[x0,y0,x1,y1]=crop;
   const c=document.createElement('canvas');
   const pose={c,x:x0,y:y0,ppm:set.ppm*set.scale};
   poses.put(key,pose,4*(x1-x0)*(y1-y0));
   c.width=x1-x0;c.height=y1-y0;
-  const out=c.getContext('2d',{willReadFrequently:true});
+  const out=c.getContext('2d',{willReadFrequently:set===art});
   for(const [k,[id,x,y,w,h,dx,dy]] of items){
+    if(dx>=x1||dy>=y1||dx+w<=x0||dy+h<=y0)continue;
     const img=pages.get(keyOf(set,id));
     if(!img)throw Error('Missing source '+id);
     const tint=k==='skin'?[null,'#925f46','#fff3e6'][who]:k==='tunic'?[null,'#467f87','#98322b'][who]:null;
-    paint(out,img,x,y,w,h,Math.round(dx-x0),Math.round(dy-y0),tint);
+    paint(out,img,x,y,w,h,Math.round(dx-x0),Math.round(dy-y0),tint,set===detail?detailStamp:stamp);
   }
   sample(debug.compositions,performance.now()-t);
   return pose;
@@ -175,7 +209,9 @@ function heads(set){
     const [,,,w,h,x,y]=view['face'+who];
     const g=b.firstChild.getContext('2d'),k=106/h;
     g.clearRect(0,0,156,156);
-    const {c,x:left,y:top}=compose(set,{who,dir:0,gear:{...defaults(),helmet:false}},'0');
+    const half=Math.ceil(78/k)+3,cx=Math.floor(x+w/2);
+    const crop=[cx-half,y-10,cx+half,y+2*half];
+    const {c,x:left,y:top}=compose(set,{who,dir:0,gear:{...defaults(),helmet:false}},'0',crop);
     g.drawImage(c,78-(x-left+w/2)*k,6-(y-top)*k,c.width*k,c.height*k);
   });
 }
@@ -190,7 +226,7 @@ function layout(){
   const d=Math.min(devicePixelRatio||1,2,Math.sqrt(3000000/(r.width*r.height)));
   board.width=Math.round(r.width*d);board.height=Math.round(r.height*d);
   ctx.imageSmoothingQuality='medium';lastCamera=lastDraw='';
-  if(current)draw(current);
+  if(current&&current.ticket===sequence)draw(current);
 }
 function draw(state){
   const {set,units,index,travel,impact}=state,pair=units.length>1;
@@ -261,7 +297,7 @@ function animate(set,units,ticket){
     // A little dolly movement while walking, followed by a settled guard.
     const travel=walk&&!reduced.matches?(1-Math.cos(p*2*Math.PI))*116:0;
     const impact=!walk&&!reduced.matches?snap(1-(elapsed-372)/128,0,1)*Number(elapsed>=372):0;
-    current={set,units,index,travel,impact};
+    current={ticket,set,units,index,travel,impact};
     draw(current);
     if(p<1)requestAnimationFrame(tick);
     else play('idle');
@@ -282,33 +318,46 @@ async function play(move){
   UI.move=move;controls();
   const set=move==='idle'?detail:art;
   const units=party();
+  const start=performance.now();
   $('message').textContent='';
   const wait=setTimeout(()=>{if(ticket===sequence)$('message').textContent='Preparing poses…'},300);
   try{
-    await prepare(set,units,ticket);
+    if(!set.clips)await ensureIndex(set);
     if(ticket!==sequence)return;
+    // Touch every hit first. The complete two-person exchange fits in the
+    // cache, so only unrelated older entries can be evicted during warmup.
+    const work=units.map(u=>{
+      const frames=new Set(set.clips[u.action]);
+      return [...frames].filter(f=>!poses.get(poseKey(set,u,f)));
+    });
+    for(const [i,u] of units.entries()){
+      if(!work[i].length)continue;
+      // One fighter's sources at a time, even in a two-person exchange.
+      await prepare(set,[u],ticket);
+      if(ticket!==sequence)return;
+      let slice=performance.now();
+      for(const f of work[i]){
+        compose(set,u,f);
+        if(move!=='idle'&&performance.now()-slice>=4){
+          await new Promise(requestAnimationFrame);
+          if(ticket!==sequence)return;
+          slice=performance.now();
+        }
+      }
+    }
     $('message').textContent='';
     lastDraw='';
     if(move==='idle'){
-      current={set,units,index:0,travel:0,impact:0};
+      current={ticket,set,units,index:0,travel:0,impact:0};
       draw(current);
     }else{
-      // Warm exactly one action. Split the work so a rapid kit change or
-      // turn can supersede preparation without waiting for the full clip.
-      let start=performance.now();
-      for(let i=0;i<set.clips[move].length;i++){
-        for(const u of units)compose(set,u,set.clips[u.action][i]);
-        if(performance.now()-start>5){
-          await new Promise(requestAnimationFrame);
-          if(ticket!==sequence)return;
-          start=performance.now();
-        }
-      }
+      sample(debug.starts,performance.now()-start);
       animate(set,units,ticket);
     }
-  }catch(e){fail(e)}
+  }catch(e){if(ticket===sequence)fail(e)}
   finally{clearTimeout(wait)}
 }
+
 function turn(dir){
   if(UI.pair||!enabled)return;
   UI.dir=(UI.dir+dir+8)%8;
@@ -320,14 +369,18 @@ function metrics(){
   const quant=a=>percentile(a,.5)+' / '+percentile(a,.95)+' ms';
   $('numbers').innerHTML=row('Distinct page files',(debug.bytes/1e6).toFixed(2)+' MB')+
     row('Decoded pages · peak',mb(pages.peak))+row('Composites · peak',mb(poses.peak))+
-    row('New poses',debug.compositions.length)+row('Compose · median / p95',quant(debug.compositions))+
-    row('Draw · median / p95',quant(debug.draws));
+    row('Pages incl. decode · peak',mb(debug.sourcePeak))+
+    row('Poses built during motion',debug.liveMisses)+
+    row('New poses',debug.compositions.length)+
+    row('Compose · median / p95',quant(debug.compositions))+
+    row('Draw · median / p95',quant(debug.draws))+
+    (debug.starts.length?row('Last action ready in',debug.starts.at(-1).toFixed(1)+' ms'):'');
 }
 function bind(){
   $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
   $('reset').onclick=()=>{kit[UI.who]=defaults();play('idle')};
   $('spar').onclick=()=>{UI.pair=!UI.pair;play(UI.pair?'attack':'idle')};
-  $('closer').onclick=()=>{UI.close=!UI.close;controls();if(current)draw(current)};
+  $('closer').onclick=()=>{UI.close=!UI.close;controls();if(current?.ticket===sequence)draw(current)};
   $('reference').onclick=()=>{$('print').src='card.webp';$('paper').showModal()};
   $('run').onclick=measureSoldiers;
   $('bench').onclick=()=>{metrics();$('timing').showModal()};
@@ -351,7 +404,8 @@ async function boot(){
   if(new URLSearchParams(location.search).get('off')==='1'){
     $('message').textContent='Soldier preview disabled';return;
   }
-  [art,detail]=await Promise.all([index('art'),index('detail'),$('sand').decode()]);
+  [detail]=await Promise.all([index('detail'),$('sand').decode()]);
+  art={folder:'art',faces:detail.faces};
   renderMenu();bind();layout();
   await prepare(detail,[0,1,2].map(who=>({action:'idle',dir:0,who,gear:defaults()})),sequence);
   heads(detail);

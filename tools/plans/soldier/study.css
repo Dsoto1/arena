@@ -130,3 +130,9 @@ footer{font-size:9px;letter-spacing:.05em}
 #results:not(:empty){margin-top:10px;font-size:16px}
 #results .row{padding:5px 0}
 #results p{margin-top:7px}
+#timing small{color:var(--wine);font-size:11px;letter-spacing:.16em}
+#timing .row{font-size:16px;gap:6px;padding:5px 0}
+#timing strong{white-space:nowrap}
+#timing p{font-size:15px;margin:10px 0 0}
+#timing{overflow:auto;overscroll-behavior:contain}
+@media(max-width:400px){#timing{padding:18px 14px}#timing .row{font-size:15px}}

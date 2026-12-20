@@ -1,6 +1,8 @@
-# Soldier · A12-soldier · 20 December 2026
+# Soldier · Phase 1.5 · 20 December 2026
 
-**Owner scope** — Phase 1 Soldier study only. The original hand-drawn cards, avatar, weapon and armor artwork remain the owner's originals. Astra owns the models, fitted details and pose review. Claude leads any future integration. Nothing here is loaded by Arena. No beta, game branch, AWS, rule, balance, save, release or whole-cast work is authorized by this study.
+**Owner scope** — Isolated Soldier study and the Phase 1.5 performance pass only. The original hand-drawn cards, avatar, weapon and armor artwork remain the owner's originals. Astra owns the models, fitted details and pose review. Claude leads any future integration. Nothing here is loaded by Arena. No beta, game branch, AWS, rule, balance, save, release or whole-cast work is authorized by this study.
+
+See [Phase 1.5 results](PERFORMANCE.md) for the current measurements. [Phase 1 review](REVIEW.md) records the original baseline and cost notes for Claude.
 
 ## Try it
 
@@ -15,7 +17,7 @@ Pick Decimus Triarius, Lucius or Magnus. Drag the board or press the arrows for 
 
 Use the game checkout on this topic, the original studio at `35522d40f4bb61c9ef0827fd9330d970f79cf1c8`, Node with Playwright Chromium and WebKit, ImageMagick 6, Python with Pillow ≥10.3, and g++ with OpenMP and zlib. The studio's `assets/tok93.js` carries the calibrated handle and brace metadata. Keep its source with its own engine. Using the lead's runtime token script for this bake loses the handle metadata.
 
-The source and two small test reports are tracked. Per the project's image policy the generated pictures and atlases stay out of Git. Use a complete checkout including `tools/perf95/serve.js`, `tools/tests`, `tools/plans/mock98/fonts` and assets. Run from the isolated topic root.
+The source and test reports are tracked. Per the project's image policy the generated pictures and atlases stay out of Git. Use a complete checkout including `tools/perf95/serve.js`, `tools/tests`, `tools/plans/mock98/fonts` and assets. Run from the isolated topic root.
 
 ```sh
 git worktree add --detach ../soldier-studio 35522d40f4bb61c9ef0827fd9330d970f79cf1c8
@@ -26,11 +28,12 @@ python3 "$study/compare.py" "$scratch"
 python3 -m http.server 3061 --bind 127.0.0.1 --directory "$study"
 ```
 
-Test against this loopback server in a second terminal.
+Test against this loopback server in a second terminal. The optional timing script exercises gear changes, walking, two strikes and a block.
 
 ```sh
 node tools/plans/soldier/verify.cjs http://127.0.0.1:3061/ chromium
 node tools/plans/soldier/verify.cjs http://127.0.0.1:3061/ webkit
+node tools/plans/soldier/latency.cjs http://127.0.0.1:3061/ webkit
 ```
 
 - `capture.cjs` launches the local game in an isolated browser context, blocks outside requests and captures a clean 2040 × 1400 practice floor. `extract.sh` records the source cells, crops and transparency masks for the gear controls. The class card is a byte copy.
@@ -42,4 +45,4 @@ node tools/plans/soldier/verify.cjs http://127.0.0.1:3061/ webkit
 
 ## Measurements and recommendation
 
-See [the measured costs and Claude handoff](REVIEW.md). Approval to build any further phase remains with the owner.
+See [the performance comparison and Claude handoff](PERFORMANCE.md). Approval to build any further phase remains with the owner.

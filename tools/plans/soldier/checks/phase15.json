@@ -1,0 +1,570 @@
+{
+  "webkit": {
+    "phase1": [
+      {
+        "compose": {
+          "samples": 94,
+          "median": "1.00",
+          "p95": "12.00",
+          "max": "21.00"
+        },
+        "draw": {
+          "samples": 94,
+          "median": "0.00",
+          "p95": "9.00",
+          "max": "21.00"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 2
+          },
+          {
+            "n": 4,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 1
+          },
+          {
+            "n": 8,
+            "median": "0.00",
+            "p95": "0.00",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          4342560
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 20748304,
+        "posePeak": 8386824,
+        "sourcePeak": null,
+        "animationMisses": null,
+        "readyMs": null
+      },
+      {
+        "compose": {
+          "samples": 94,
+          "median": "1.00",
+          "p95": "16.00",
+          "max": "34.00"
+        },
+        "draw": {
+          "samples": 80,
+          "median": "0.00",
+          "p95": "11.00",
+          "max": "35.00"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 2
+          },
+          {
+            "n": 4,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          4342560
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 20748304,
+        "posePeak": 8387144,
+        "sourcePeak": null,
+        "animationMisses": null,
+        "readyMs": null
+      },
+      {
+        "compose": {
+          "samples": 94,
+          "median": "1.00",
+          "p95": "8.00",
+          "max": "34.00"
+        },
+        "draw": {
+          "samples": 88,
+          "median": "0.00",
+          "p95": "7.00",
+          "max": "34.00"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 4
+          },
+          {
+            "n": 4,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 2
+          },
+          {
+            "n": 8,
+            "median": "0.00",
+            "p95": "2.00",
+            "gaps": 1
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          4342560
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 20748304,
+        "posePeak": 8387144,
+        "sourcePeak": null,
+        "animationMisses": null,
+        "readyMs": null
+      }
+    ],
+    "fast": [
+      {
+        "compose": {
+          "samples": 89,
+          "median": "1.00",
+          "p95": "5.00",
+          "max": "23.00"
+        },
+        "draw": {
+          "samples": 78,
+          "median": "0.00",
+          "p95": "2.00",
+          "max": "4.00"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.00",
+            "p95": "2.00",
+            "gaps": 2
+          },
+          {
+            "n": 4,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.00",
+            "p95": "2.00",
+            "gaps": 1
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          1437280
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 7292328,
+        "posePeak": 7188784,
+        "sourcePeak": null,
+        "animationMisses": null,
+        "readyMs": null
+      },
+      {
+        "compose": {
+          "samples": 89,
+          "median": "1.00",
+          "p95": "6.00",
+          "max": "50.00"
+        },
+        "draw": {
+          "samples": 76,
+          "median": "0.00",
+          "p95": "1.00",
+          "max": "2.00"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 3
+          },
+          {
+            "n": 4,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          1437280
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 7292328,
+        "posePeak": 7188784,
+        "sourcePeak": 9658616,
+        "animationMisses": 0,
+        "readyMs": [
+          328,
+          538,
+          574
+        ]
+      },
+      {
+        "compose": {
+          "samples": 89,
+          "median": "2.00",
+          "p95": "4.00",
+          "max": "15.00"
+        },
+        "draw": {
+          "samples": 78,
+          "median": "0.00",
+          "p95": "1.00",
+          "max": "5.00"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 2
+          },
+          {
+            "n": 4,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.00",
+            "p95": "1.00",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          1437280
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 7292328,
+        "posePeak": 7188784,
+        "sourcePeak": 9658616,
+        "animationMisses": 0,
+        "readyMs": [
+          273,
+          481,
+          565
+        ]
+      }
+    ]
+  },
+  "chromium": {
+    "phase1": [
+      {
+        "compose": {
+          "samples": 94,
+          "median": "1.70",
+          "p95": "23.80",
+          "max": "40.70"
+        },
+        "draw": {
+          "samples": 149,
+          "median": "0.20",
+          "p95": "8.40",
+          "max": "61.10"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.10",
+            "p95": "0.20",
+            "gaps": 0
+          },
+          {
+            "n": 4,
+            "median": "0.10",
+            "p95": "0.20",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.10",
+            "p95": "0.30",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          4342560
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 20748304,
+        "posePeak": 8387144,
+        "sourcePeak": null,
+        "animationMisses": null,
+        "readyMs": null
+      },
+      {
+        "compose": {
+          "samples": 94,
+          "median": "1.70",
+          "p95": "21.30",
+          "max": "48.30"
+        },
+        "draw": {
+          "samples": 147,
+          "median": "0.20",
+          "p95": "5.90",
+          "max": "50.30"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.10",
+            "p95": "0.60",
+            "gaps": 0
+          },
+          {
+            "n": 4,
+            "median": "0.10",
+            "p95": "0.60",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.10",
+            "p95": "0.40",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          4342560
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 20748304,
+        "posePeak": 8387144,
+        "sourcePeak": null,
+        "animationMisses": null,
+        "readyMs": null
+      },
+      {
+        "compose": {
+          "samples": 94,
+          "median": "1.50",
+          "p95": "21.90",
+          "max": "42.20"
+        },
+        "draw": {
+          "samples": 149,
+          "median": "0.20",
+          "p95": "6.80",
+          "max": "41.10"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.10",
+            "p95": "0.50",
+            "gaps": 0
+          },
+          {
+            "n": 4,
+            "median": "0.10",
+            "p95": "0.40",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.10",
+            "p95": "0.50",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          4342560
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 20748304,
+        "posePeak": 8387144,
+        "sourcePeak": null,
+        "animationMisses": null,
+        "readyMs": null
+      }
+    ],
+    "fast": [
+      {
+        "compose": {
+          "samples": 89,
+          "median": "1.30",
+          "p95": "22.70",
+          "max": "54.70"
+        },
+        "draw": {
+          "samples": 136,
+          "median": "0.20",
+          "p95": "1.20",
+          "max": "4.60"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.10",
+            "p95": "0.20",
+            "gaps": 0
+          },
+          {
+            "n": 4,
+            "median": "0.10",
+            "p95": "0.90",
+            "gaps": 1
+          },
+          {
+            "n": 8,
+            "median": "0.10",
+            "p95": "0.30",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          1437280
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 7292328,
+        "posePeak": 7188784,
+        "sourcePeak": null,
+        "animationMisses": null,
+        "readyMs": null
+      },
+      {
+        "compose": {
+          "samples": 89,
+          "median": "1.40",
+          "p95": "24.20",
+          "max": "41.20"
+        },
+        "draw": {
+          "samples": 146,
+          "median": "0.20",
+          "p95": "1.50",
+          "max": "3.90"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.10",
+            "p95": "0.60",
+            "gaps": 0
+          },
+          {
+            "n": 4,
+            "median": "0.10",
+            "p95": "0.20",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.10",
+            "p95": "0.30",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          1437280
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 7292328,
+        "posePeak": 7188784,
+        "sourcePeak": 9658616,
+        "animationMisses": 0,
+        "readyMs": [
+          76.60000000149012,
+          466.5,
+          358.6000000014901
+        ]
+      },
+      {
+        "compose": {
+          "samples": 89,
+          "median": "1.50",
+          "p95": "33.20",
+          "max": "50.30"
+        },
+        "draw": {
+          "samples": 150,
+          "median": "0.20",
+          "p95": "1.00",
+          "max": "3.60"
+        },
+        "device": [
+          {
+            "n": 2,
+            "median": "0.10",
+            "p95": "0.80",
+            "gaps": 0
+          },
+          {
+            "n": 4,
+            "median": "0.10",
+            "p95": "0.40",
+            "gaps": 0
+          },
+          {
+            "n": 8,
+            "median": "0.10",
+            "p95": "0.60",
+            "gaps": 0
+          }
+        ],
+        "cold": [
+          170072,
+          4100272,
+          1437280
+        ],
+        "eightBytes": 1358640,
+        "pagePeak": 7292328,
+        "posePeak": 7188784,
+        "sourcePeak": 9658616,
+        "animationMisses": 0,
+        "readyMs": [
+          221.09999999962747,
+          471.09999999962747,
+          439.30000000074506
+        ]
+      }
+    ]
+  }
+}

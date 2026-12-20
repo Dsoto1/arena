@@ -20,6 +20,6 @@ node "$here/capture.cjs" "$tmp"
 convert "$tmp/near.png" -quality 88 "$here/sand.webp"
 g++ -std=c++17 -O3 -fopenmp "$here/raster.cpp" -lz -o "$tmp/raster"
 node "$here/bake.js" "$studio" "$tmp/raster" "$tmp/render"
-python3 "$here/pack.py" "$tmp/render" "$here/art" --scale .75
+python3 "$here/pack.py" "$tmp/render" "$here/art" --scale .75 --compact
 node "$here/bake.js" "$studio" "$tmp/raster" "$tmp/inspect" detail
 python3 "$here/pack.py" "$tmp/inspect" "$here/detail" --scale 1

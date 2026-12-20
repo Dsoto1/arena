@@ -10,6 +10,7 @@ import argparse
 from dataclasses import dataclass
 from io import BytesIO
 import json
+import gzip
 import math
 from pathlib import Path
 import re
@@ -167,7 +168,86 @@ def order(layers, votes):
     return layers[:3] + [layers[k] for k in parts]
 
 
-def pack(source, dest, scale):
+def split_plinth(poses):
+    """Factor out just the identical pixels of the base, boots and contact shadow."""
+    bases = [next(c for c in pose if c.layer == "base") for pose in poses]
+    x0 = min(c.dx for c in bases)
+    y0 = min(c.dy for c in bases)
+    w = int(max(c.dx + c.image.width for c in bases) - x0)
+    h = int(max(c.dy + c.image.height for c in bases) - y0)
+    aligned = []
+    for c in bases:
+        im = Image.new("RGBA", (w, h))
+        im.paste(c.image, (int(c.dx-x0), int(c.dy-y0)))
+        aligned.append(im)
+
+    changed = Image.new("L", (w, h))
+    for im in aligned[1:]:
+        for channel in ImageChops.difference(im, aligned[0]).split():
+            changed = ImageChops.lighter(changed, channel)
+    changed = changed.point([0] + [255]*255)
+    shared = aligned[0].copy()
+    shared.paste((0, 0, 0, 0), mask=changed)
+    if not shared.getbbox():
+        return
+    def trim(im):
+        box = im.getbbox()
+        if not box:
+            return Image.new("RGBA", (1, 1)), x0, y0
+        l, t, r, b = box
+        return (im.crop((l-PAD,t-PAD,r+PAD,b+PAD)), x0+l-PAD, y0+t-PAD)
+    fixed = trim(shared)
+    for pose, c, im in zip(poses, bases, aligned):
+        dynamic = Image.new("RGBA", (w,h))
+        dynamic.paste(im, mask=changed)
+        # Exact equality here is a build invariant. Encoding may change color,
+        # but both coverage and the sculpt are fixed before compression.
+        clear = Image.new("RGBA", im.size)
+        if Image.alpha_composite(Image.alpha_composite(clear, shared), dynamic).tobytes() != Image.alpha_composite(clear, im).tobytes():
+            raise ValueError("Plinth split changed a pixel")
+        c.image, c.dx, c.dy = trim(dynamic)
+        pose.append(Cell(c.frame, c.face, "plinth", *fixed))
+
+
+def reuse(groups, aliases):
+    """Group optional gear separately. Keep the original eight-view idle atlas."""
+    by_page = {}
+    for group, poses in groups.items():
+        if group.startswith("idle"):
+            by_page[group] = poses
+            continue
+        split_plinth(list(poses.values()))
+        seen = {}
+        for key, pose in poses.items():
+            for c in pose:
+                sig = (c.layer, c.image.size, c.image.tobytes())
+                if sig in seen:
+                    aliases.append((c, seen[sig]))
+                    continue
+                seen[sig] = c
+                suffix = "-kit" if c.layer in ("greaves", "shield", "pugio") else ""
+                by_page.setdefault(group+suffix, {}).setdefault(key, []).append(c)
+    return by_page
+
+
+def unique_poses(source, meta):
+    """Reuse held poses only when every raw layer and every occlusion vote matches."""
+    from hashlib import sha256
+    known, aliases = {}, {}
+    for clip in meta["clips"].values():
+        for k in clip:
+            f = str(k)
+            if f in aliases:
+                continue
+            paths = [source / f"{f}-{layer}.png" for layer in meta["layers"]]
+            paths.append(source / f"{f}-depth.txt")
+            key = tuple(sha256(p.read_bytes()).digest() for p in paths)
+            aliases[f] = known.setdefault(key, f)
+    return {k:v for k,v in aliases.items() if k!=v}
+
+
+
+def pack(source, dest, scale, compact=False):
     if source.resolve() == dest.resolve():
         raise ValueError("Keep the raw strips and packed output separate")
     meta = json.loads((source / "index.json").read_text())
@@ -185,7 +265,12 @@ def pack(source, dest, scale):
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", key):
             raise ValueError(f"Invalid strip key {key!r}")
 
-    frames, groups = collect(source, meta, side)
+    twins = unique_poses(source, meta) if compact else {}
+    input_data = dict(meta, clips={k:[f for f in v if str(f) not in twins] for k,v in clips.items()})
+    frames, groups = collect(source, input_data, side)
+    shared = []
+    if compact:
+        groups = reuse(groups, shared)
     cells = {k: [{} for _ in range(VIEWS)] for k in sorted(frames)}
     pages, files = {}, {}
     for group, poses in groups.items():
@@ -208,16 +293,26 @@ def pack(source, dest, scale):
             pages[page] = {"file": file, "w": w, "h": h, "bytes": len(files[file])}
     if not pages:
         raise ValueError("No visible sprites")
+    for dest_cell, source_cell in shared:
+        page, x, y, w, h, _, _ = cells[source_cell.frame][source_cell.face][source_cell.layer]
+        c = dest_cell
+        cells[c.frame][c.face][c.layer] = [page, x, y, w, h, c.dx, c.dy]
     # Preserve the painter's order even if the shelf layout changes.
     for frame, poses in cells.items():
         depth = (source / f"{frame}-depth.txt").read_text().splitlines()
         if len(depth) != VIEWS:
             raise ValueError("Expected eight depth tables")
         for i, pose in enumerate(poses):
-            labels = order(layers, list(map(int, depth[i].split())))
+            labels = ["plinth"] + order(layers, list(map(int, depth[i].split())))
             poses[i] = {k: pose[k] for k in labels if k in pose}
+    if twins:
+        meta["aliases"] = twins
+        for f, alias in twins.items():
+            cells[f] = cells[alias]
     meta.update(scale=side / size, pages=pages, cells=cells)
     files["index.json"] = json.dumps(meta, separators=(",", ":"), allow_nan=False).encode()
+    if compact:
+        files["index.gz"] = gzip.compress(files["index.json"], mtime=0)
     dest.mkdir(parents=True, exist_ok=True)
     for name in files:
         if (dest / name).is_symlink():
@@ -227,7 +322,7 @@ def pack(source, dest, scale):
     decoded = {k: 4 * p["w"] * p["h"] for k, p in pages.items()}
     idle = sum(v for k, v in decoded.items() if k.startswith("idle"))
     print(f"{len(cells)} frames × {VIEWS} directions, {len(pages)} pages at {meta['scale']:.4g}×")
-    print(f"{sum(map(len, files.values())):,} bytes including index, "
+    print(f"{sum(len(b) for k,b in files.items() if k != "index.gz"):,} bytes including index, "
           f"{idle / 2**20:.2f} MiB idle, {max(decoded.values()) / 2**20:.2f} MiB largest page")
 
 
@@ -236,5 +331,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("dest", type=Path)
     parser.add_argument("--scale", type=float, default=.75)
+    parser.add_argument("--compact", action="store_true")
     args = parser.parse_args()
-    pack(args.source, args.dest, args.scale)
+    pack(args.source, args.dest, args.scale, args.compact)

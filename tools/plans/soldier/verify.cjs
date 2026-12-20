@@ -1,11 +1,18 @@
 // Scoped viewer tests. Serve the generated study from a loopback-only static directory.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),{join}=require('node:path');
-const url=process.argv[2]||'http://127.0.0.1:3000/soldier/';
+const url=process.argv[2]||'http://127.0.0.1:3000/soldier-fast/';
 const engine=process.argv[3]||'chromium';
 assert.equal(new URL(url).hostname,'127.0.0.1');
 function validate(dir,n){
-  const {pages,cells,layers}=require('./'+dir+'/index.json');
+  const {pages,cells,layers,clips,aliases}=require('./'+dir+'/index.json');
+  if(aliases){
+    const raw=fs.readFileSync(join(__dirname,dir,'index.json'));
+    const packed=fs.readFileSync(join(__dirname,dir,'index.gz'));
+    assert.ok(require('node:zlib').gunzipSync(packed).equals(raw));
+    for(const [f,key] of Object.entries(aliases))assert.deepEqual(cells[f],cells[key]);
+    assert.deepEqual(Object.values(clips).map(frames=>frames.length),[1,8,15,15]);
+  }
   assert.equal(Object.keys(cells).length,n);
   for(const {file,w,h,bytes} of Object.values(pages)){
     assert.ok(Math.max(w,h)<=2048&&w*h*4<=3*1024**2);
@@ -14,8 +21,8 @@ function validate(dir,n){
   for(const views of Object.values(cells)){
     assert.equal(views.length,8);
     for(const view of views){
-      assert.deepEqual(Object.keys(view).slice(0,3),['base','skin','tunic']);
-      for(const item of layers){
+      assert.deepEqual(Object.keys(view).filter(k=>k!=='plinth').slice(0,3),['base','skin','tunic']);
+      for(const item of new Set([...layers,...Object.keys(view)])){
         const [id,x,y,w,h,dx,dy]=view[item];
         assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=pages[id].w&&y+h<=pages[id].h);
         assert.ok(isFinite(dx)&&isFinite(dy));
@@ -100,10 +107,13 @@ async function run(){
       for(let i=0;i<8;i++){
         const u=units[i];compose(art,{...u,gear:{...u.gear,helmet:!u.gear.helmet}},'0');
       }
-      return {ui,eightBytes:cost,idle:report(old),swaps:report(debug.compositions),eightDraw:report(timings),
+      return {ui,liveMisses:debug.liveMisses,sourcePeak:debug.sourcePeak,starts:debug.starts,eightBytes:cost,idle:report(old),swaps:report(debug.compositions),eightDraw:report(timings),
         pagePeak:pages.peak,posePeak:poses.peak,usedStorage:[localStorage.length,sessionStorage.length]};
     });
-    assert(result.pagePeak<=20*1024**2&&result.posePeak<=8*1024**2);
+    if(result.sourcePeak){
+      assert.equal(result.liveMisses,0);
+      assert(result.sourcePeak<=10*1024**2&&result.pagePeak<=7*1024**2&&result.posePeak<=6.875*1024**2);
+    }else assert(result.pagePeak<=20*1024**2&&result.posePeak<=8*1024**2);
     assert.deepEqual(result.usedStorage,[0,0]);assert.deepEqual(errors,[]);
     assert(requests.every(u=>u.startsWith(url)||u.startsWith('data:')));
     console.log(JSON.stringify({engine,version:browser.version(),cold,device,...result}));
