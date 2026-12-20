@@ -2,6 +2,8 @@
 
 ## 2026-12-19 · v1.18 Beta Arena Reforged (lead branch, beta not yet deployed)
 - FIXED in the beta: scenery gaps while the zoom moves out of a close-up (448-cover; docs/audits/claude/cover448). The "Version name" line below is settled (v1.18).
+- 2026-12-20 · his beta report (Mac Safari, page magnified): **a straight horizontal shade edge across the upper walls and floor** beside Flavius' banner (about 16 % down the board at home zoom). NOT new: pixel-identical in release/v1.17 and with 447/448 off (Chromium, Safari path, 1440×900@2). A shadow drawn with a screen-horizontal edge over iso walls — visual-direction item for Astra (queue A12-shade), not touched in the beta.
+- 2026-12-20 · the beta address answers 301 for /play-beta/index.html only because the distribution drops ".html" (same address, own saves) — helper v24 follows it.
 - **HIGH · needs his devices**: nothing ran on an iPhone, iPad or Mac Safari. Linux WebKit numbers are a direction, not a result.
 - **MEDIUM · 447 on wide desktop Safari**: steps that look past the home picture are painted live; one resting draw at the start of a zoom-out gesture (80–180 ms on the CI runner) can be felt as a short stall.
 - **MEDIUM · Retina-size Safari canvases**: on Linux WebKit a 1.25 MP canvas zooms out at ≈400 ms a frame with or without 447 (live pieces + decals layers); pinch and reversals gain. Whether a real Mac behaves like this is unknown.
