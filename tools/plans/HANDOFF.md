@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A12-soldier-perf · 2026-12-20 · Phase 1.5 tested separately
+
+Owner authorized the Soldier performance pass only. Keep v1.18 beta untouched. The remaining cast, a new beta and integration need separate owner approval.
+
+- Astra feature `4de2b6f57eb6b28a3962f8cdfd15b01c7bfae210` on `wip/astra-soldier-performance`, based on `229568b` (Soldier feature `5560216` off `4cc1c43`). Only `tools/plans/soldier` in the feature commit. See [performance report](soldier/PERFORMANCE.md), [rebuild](soldier/README.md) and test data in `soldier/checks`. No production assets or runtime imports.
+- Unchanged source shapes, timing and resolution. Three held poses share exports. Repeated base pixels and fitted pieces are shared within directional sheets. Separate optional kit, deferred compressed index and clip preparation. Reference motion transfer 10.52 → 8.49 MB with gzip index. Source pool peak 19.79 → 6.95 MiB, estimated 9.21 including transient decode. Pose pool peak 8.00 → 6.86 MiB.
+- Matched three-run median p95 in Linux WebKit, 12 → 5 ms composition and 9 → 1 ms mixed draw. Chromium draw 6.8 → 1.2 ms but composition 21.9 → 24.2 ms. First action waits, especially after rapid kit changes, still need work. No new poses were built during playback in the measured exchanges. Visual comparison passed 864 cases per engine with small lossy color differences. The separate app rebuild was byte-identical. Both targeted fighter tests and the offline deploy-helper check passed.
+- Next owner is the game owner for visual and physical device review. Claude may review sizing and cold-action bottlenecks. Keep the standalone study out of deployment. No permission to expand this to other classes or change rules, balance or saves.
+
 ## A12-soldier · 2026-12-20 · isolated Phase 1 review
 
 - The owner approved the Soldier prototype only. **Keep v1.18 Beta Arena Reforged untouched.** The full A12-cast remains Proposed. No merge, rollout, AWS work, changes to gameplay or saves, or other class work.
