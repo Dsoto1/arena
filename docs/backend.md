@@ -598,7 +598,8 @@ routes and new optional fields only (an older page simply never asks for them). 
     the commit's REAL content in a dry run: the real sparse clone (this repository stands in for GitHub), the real standalone build
     and zip, the real plan; aws and curl are fakes, nothing is uploaded. It prints every upload the release would make and the peak
     size of the helper's home. Measured 2026-12-24: v1.18 needs **583 MB with helper v24** and **432 MB with v25**; a v1.17-sized
-    release (the fall-back build) 379 MB and 295 MB. Helper v24 asked for 250 MB free, so a home with 250 to 600 MB free would have
+    release (the fall-back build) 379 MB and 295 MB. A real release writes about 13 MB more than the rehearsal: the server step,
+    which a dry run only prints, builds the Ranked rules (9 MB, kept in the checkout) and zips the server's code (3.5 MB). Helper v24 asked for 250 MB free, so a home with 250 to 600 MB free would have
     passed its check and then filled up mid-release. v25 asks for `NEED_RELEASE_MB` 520 before a release, `NEED_AFTER_FETCH_MB`
     200 after the fetch ("Nothing was deployed" when short) and `NEED_BETA_MB` 350 before a beta. REPLACES the 250 MB check.
     `tools/ci/deploy-branches.test.sh` fails when the art grows past what the constants cover; the deploy-scripts workflow runs
