@@ -60,9 +60,15 @@ function shade449Paint(g,night,far){const K=SHADE449K,G=SHADE449G,t0=performance
      hole = wound the other way: it cuts itself out of a rect or polygon around it */
   const add=(P,hole)=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p.x*q.y-q.x*p.y}
     ((a<0)!==!!hole?P.slice().reverse():P).forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath()};
-  /* PAINT COST: every shape is FILLED as a path with the gradient. The first build clipped each shape and filled a rectangle through
-     the clip stack, the off-sand clip set again for each of 15 fills: painted, that cost 2-3× the whole of 409's pass (the calls
-     themselves take 0.2 ms: a canvas records, the pixels are made later). Clips left: off the sand (once), below the lips, the opening. */
+  /* PAINT COST: every shape is FILLED as a path with the gradient, under ONE clip (off the sand, the one 409's own item has). The
+     first build clipped each shape and filled a rectangle through the clip stack, the off-sand clip set again for each of 15 fills:
+     painted, that cost 2-3× the whole of 409's pass (the calls themselves take 0.2 ms: a canvas records, the pixels are made later).
+     Shapes that used to be cut by a second clip (below the lips, the opening) are cut here in numbers instead: cutX / cutTop. */
+  /* a convex polygon cut to one side of a vertical line (s -1: left of X, 1: right of it), or to the rows above Y */
+  const cutX=(P,X,s)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=(a.x-X)*s>=0,ib=(b.x-X)*s>=0;
+    if(ia)o.push(a);if(ia!==ib)o.push({x:X,y:a.y+(b.y-a.y)*(X-a.x)/(b.x-a.x)})}return o};
+  const cutTop=(P,Y)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=a.y<=Y,ib=b.y<=Y;
+    if(ia)o.push(a);if(ia!==ib)o.push({x:a.x+(b.x-a.x)*(Y-a.y)/(b.y-a.y),y:Y})}return o};
   g.save();g.fillStyle=D;
   /* off the sand and its walls (409's clip), once for everything below */
   g.beginPath();g.rect(-BIG,-BIG,BIG*3,BIG*3);Ro.slice().reverse().forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.clip('evenodd');
@@ -73,21 +79,25 @@ function shade449Paint(g,night,far){const K=SHADE449K,G=SHADE449G,t0=performance
   const piers=[];
   if(!K.rows&&K.pier>0)for(const px of G.piers){const P=[shade449L(px-G.pierW,G.yFloor,G.vPier),shade449L(px+G.pierW,G.yFloor,G.vPier),
     shade449L(px+G.pierW,G.yCorn,G.vPier),shade449L(px-G.pierW,G.yCorn,G.vPier)];piers.push(P,P.map(mir))}
-  g.save();
-  if(!K.rows){const a=shade449L(G.e0-G.vLip-G.M+2*G.tower,G.yLip,G.vLip),b=shade449L(-(G.LH+G.vLip-G.cut),G.yLip,G.vLip);
+  /* the two sides down to the board's middle (the gradient is nothing below it) as ONE path: with the seats (rows) the whole of
+     both sides; else what lies below a lip or on the game's own far stands, each shape cut to its side and to the rows above the
+     middle, the pilaster fronts cut out of it (they stand on the wall, inside the lip's shape and clear of the stands) */
+  const sides=P=>[cutTop(cutX(P,xL,-1),mid.y),cutTop(cutX(P,xR,1),mid.y)].filter(q=>q.length>2);
+  g.beginPath();
+  if(K.rows){g.rect(-BIG,-BIG,xL+BIG,mid.y+BIG);g.rect(xR,-BIG,BIG*3,mid.y+BIG)}
+  else{const a=shade449L(G.e0-G.vLip-G.M+2*G.tower,G.yLip,G.vLip),b=shade449L(-(G.LH+G.vLip-G.cut),G.yLip,G.vLip);
     const Q=[a,b,{x:b.x,y:BIG},{x:a.x,y:BIG}];
-    g.beginPath();add(Q);add(Q.map(mir));add(ar91Ring(2.95+(typeof ar91Ex==='function'?ar91Ex():0)));g.clip()}
-  /* the two sides down to the board's middle (the gradient is nothing below it) as one path, the pilaster fronts cut out of it */
-  g.beginPath();g.rect(-BIG,-BIG,xL+BIG,mid.y+BIG);g.rect(xR,-BIG,BIG*3,mid.y+BIG);piers.forEach(P=>add(P,true));g.fill();
+    for(const P of [Q,Q.map(mir),ar91Ring(2.95+(typeof ar91Ex==='function'?ar91Ex():0))])sides(P).forEach(q=>add(q));
+    for(const P of piers)sides(P).forEach(q=>add(q,true))}
+  g.fill();
   if(piers.length&&K.pier<1){g.globalAlpha=1-K.pier;g.beginPath();piers.forEach(P=>add(P));g.fill();g.globalAlpha=1}
-  g.restore();
   /* ---- 2 · in the opening: the game's far benches only (409's own bench measures: tier t = 0.47 deep, raised t × 0.08 TW) ---- */
   const tiers=typeof ar91Tiers==='function'?ar91Tiers():3,rise=TW*0.08,B=[],tops=[];
   for(let si=0;si<8;si++){const q=secQuad(si,1.35,1.35+tiers*0.47).map(([r,c])=>pt(r,c));if((q[0].y+q[1].y+q[2].y+q[3].y)/4>=mid.y)continue;
     for(let t=0;t<tiers;t++){const d0=1.35+t*0.47,Q=secQuad(si,d0,d0+0.47).map(([r,c])=>{const p=pt(r,c);return {x:p.x,y:p.y-t*rise}});B.push(Q);
       if(t)B.push([Q[0],Q[1],{x:Q[1].x,y:Q[1].y+rise},{x:Q[0].x,y:Q[0].y+rise}]);   /* the riser under this tread */
       if(t===tiers-1)tops.push([Q[3],Q[2]])}}                                         /* the back edge of the top bench */
-  if(B.length){g.save();g.beginPath();g.rect(xL,-BIG,xR-xL,BIG*3);g.clip();g.beginPath();B.forEach(P=>add(P));g.fill();g.restore()}
+  if(B.length){g.beginPath();for(const P of B){const q=cutX(cutX(P,xL,1),xR,-1);if(q.length>2)add(q)}g.fill()}   /* cut to the opening */
   /* ---- 3 · the walkway meets the landing below each gallery end: the shade runs out into the landing, feathered ---- */
   const w=K.feather*TW,n=Math.max(1,K.steps|0),lineY=(A,Bp,x)=>A.y+(Bp.y-A.y)*(x-A.x)/((Bp.x-A.x)||1e-6);
   if(w>0)for(const side of [-1,1]){const x0=side<0?xL:xR;let T=null,best=1e9;
