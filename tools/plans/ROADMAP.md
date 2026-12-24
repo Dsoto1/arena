@@ -19,7 +19,7 @@ See [release history](../../docs/history.md), [the v1.17 build decision](v117/NO
 
 ## After v1.18 · proposed order
 
-Proposed by the lead on 24 December 2026, from the [project health review](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/c2-health/REPORT.md). **Nothing in this section is approved.** Each step needs the owner's go, its own beta and the full run of CLAUDE.md §6. Version names are placeholders for him to change. This list replaces the "open, in order" lists in handoff sections A10 and A11.
+Proposed by the lead on 24 December 2026, from the [project health review](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/c2-health/REPORT.md). **The owner approved this order on 24 December 2026** (his pick 5a, [answers](v118/NOTES.md)). The order is approved, not the releases: each step still needs his go, its own beta and the full run of CLAUDE.md §6. Version names are placeholders for him to change. This list replaces the "open, in order" lists in handoff sections A10 and A11.
 
 | Step | What | Starts when |
 |---|---|---|
@@ -28,7 +28,7 @@ Proposed by the lead on 24 December 2026, from the [project health review](https
 | v1.18a | Beta follow-ups: the shade edge beside Flavius' banner (A12-shade, Astra's direction), his beta notes, reliability fixes in tests. Small, days. | His go on the list |
 | v1.19 | Board performance on Safari, second pass: what C3 finds for zoom-out on Retina-size canvases, the stall at the start of a zoom-out, canvases above 3 MP and decoded memory. Each change behind a kill switch and checked on his devices. | C3 reviewed by the lead and Astra, then his go |
 | v1.20 | Enhanced fighters reach the game one class at a time, Soldier first, through the shipping manifest and caches. Classic stays the default. Generated Soldiers from Manager included. Ships alone (rule 9 below). | C4 reviewed, Astra's art sign-off, his approval of that phase |
-| Later | The remaining classes in batches, each its own release. The safe build split. The lobby invite link `#join=<room>` (approved 6 November 2026, not built). | One at a time, his pick |
+| Later | The lobby invite link `#join=<room>` (approved 6 November 2026, his pick 6a: after v1.19). The remaining classes in batches, each its own release. The safe build split. | One at a time, his pick |
 
 Board performance comes before any new fighter art reaches the game: it is his first priority, and more art makes a slow board slower.
 
@@ -39,9 +39,9 @@ Board performance comes before any new fighter art reaches the game: it is his f
 3. **Disk.** The art grew from 82 MB to 149 MB, so the release needs about 635 MB free in the 1 GB CloudShell home, while the helper's check asks for 250.
 4. **Online** cannot be reached from the beta address, so the first online session on the new page happens after release.
 
-Proposed, for his approval: the fall-back build on an isolated branch, a dry run of the release first (`DRY=1 bash flavius.sh release`), a helper change that raises the free-space check and stops copying the art, and a short online check right after release. Details: findings S4, I1, I2 and O2 of the health review.
+Approved by him on 24 December (picks 1a and 2a): the fall-back build on `wip/claude-fallback` and helper v25 on `wip/claude-helper25` (free-space check raised, the art no longer copied). Still to do on the day: a dry run of the release first (`DRY=1 bash flavius.sh release`) and a short online check right after it. Details: findings S4, I1, I2 and O2 of the health review.
 
-**Tooling track.** No game change and no beta, so it can run beside any step: write the regression state back after a full run even when documents were pushed meanwhile, make the weekly WebKit job mean something (it has been red every week on the same known tests), serve the page over http in tests (the test browser sometimes shows a page opened from a file an empty store after a reload, finding R6), repair the flakiest tests, move the CI actions to their current majors, archive the planning files that are fully built, and add helper v21–v24 and the rollback rule to docs/backend.md.
+**Tooling track** (approved 24 December, pick 3a, on `wip/claude-tests`). No game change and no beta, so it can run beside any step: write the regression state back after a full run even when documents were pushed meanwhile, make the weekly WebKit job mean something (it has been red every week on the same known tests), serve the page over http in tests (the test browser sometimes shows a page opened from a file an empty store after a reload, finding R6), repair the flakiest tests, move the CI actions to their current majors, archive the planning files that are fully built, and add helper v21–v24 and the rollback rule to docs/backend.md.
 
 ---
 
