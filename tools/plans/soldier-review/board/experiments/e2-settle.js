@@ -55,10 +55,14 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
   E2.area=.35;
   const tiny=document.createElement('canvas');tiny.width=tiny.height=1;const tg=tiny.getContext('2d',{willReadFrequently:true});
   let can=true;const done=c=>{if(!can||!c.width)return;try{tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}catch{can=false}};
+  /* 399's static shadow layer for the resting zoom gets a slice of its own: else the draw that swaps the layers in builds it (a third of that draw) */
+  const shade=R=>{R.shade=1;if(!E2.shadows||typeof l106Mode!=='function'||l106Mode()==='off')return;const keep=L106.layer;
+    try{zb101With(R.G,()=>{const md=l106Mode(),night=l106Night(),ds=l106DS(),key=l106Key(md,night,ds);if(E2.shadows.has(key))return;const v=l106Build(md,night,key,ds);if(v){v.tw=TW;v.sid=sid91();if(v.c)done(v.c);st.shades=(st.shades||0)+1}})}catch(e){console.error(e)}finally{L106.layer=keep}};
   const slice=now=>{
     const R=E2.run;if(!R)return;
     if(!S||S!==R.S||CUR_MODAL||document.hidden||zoom444Active()||!CAM.z||TW!==R.G.TW||OX!==R.G.OX||OY!==R.G.OY){stop();if(S&&!zoom444Active())z100Settle();return}
     if(R.at){const dt=now-R.at;st.frames=(st.frames||0)+1;st.maxFrame=Math.max(st.maxFrame||0,dt);E2.area=Math.max(.1,Math.min(1.5,E2.area*(dt>26?.5:dt<19?1.3:1)))}R.at=now;
+    if(!R.J.P.length){shade(R);Z101.raf=R.raf=requestAnimationFrame(finish);return}
     const J=R.J,t=performance.now();ZB101.G=R.G;ZB101.K=J.K;ZB101.ric=-1;ZB101.job=J;E2.left=E2.area;E2.inSlice=true;const touched=new Set();
     try{zb101With(R.G,()=>{if(J.K.ref)AR92.ref=J.K.ref;
       while(J.P.length&&E2.left>0&&performance.now()-t<E2.budget){const pc=J.P[0],y=pc.y??pc.yc??0,t1=performance.now();
@@ -68,7 +72,7 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
     /* finish the raster of this slice now (a one-pixel read): else all of it lands in the draw that swaps the layers in */
     for(const c of touched)done(c);
     const ms=performance.now()-t;st.slices++;st.maxSlice=Math.max(st.maxSlice,ms);
-    Z101.raf=R.raf=requestAnimationFrame(J.P.length?slice:finish); /* 321's own 'settle running' flag: everything that waits for a settle waits for this one */
+    Z101.raf=R.raf=requestAnimationFrame(slice); /* 321's own 'settle running' flag: everything that waits for a settle waits for this one */
   };
   const begin=()=>{
     const G=zb101Target();if(!G||!G.zoomed||!CAM.z)return false;

@@ -1,0 +1,67 @@
+# Tools for C3-perf (the board) and C4-cast (the Enhanced fighters)
+
+Measuring tools and experiments of `wip/opus-fighter-perf`. **Nothing here is part of the game.** No file is loaded by it, built into it or
+shipped. The reports are in [docs/audits/claude/perf-c3](../../../docs/audits/claude/perf-c3/README.md).
+
+## Before the first run
+
+- Chromium and Playwright are installed in the cloud container. Every tool takes the page as its first argument and opens it over loopback HTTP.
+- `PW_BROWSER=webkit` uses WebKit. Without a WebKit from Playwright, set `WK_EXE` to its `pw_run.sh` (next section).
+- **One browser at a time**, or the times are worthless. `matrix.sh` holds a lock; put other runs behind the same lock:
+  `flock <results dir>/browser.lock node …`. The game's own tests do not know that lock.
+- `EXP=e1-amph.js,e3-wide.js` loads experiments from `board/experiments/` after the game. Each has an off switch in its header.
+
+### WebKit 26.6 without Playwright's download server
+
+The container cannot reach Playwright's CDN. The official image can be read from `mcr.microsoft.com` (`playwright:v1.63.0-noble`). WebKit is in the
+layer `sha256:1b189482e65c68c496123723f1afe2a8ba010018cad8549e4dbdb99230111863` (110,524,265 bytes; check the digest). Unpack it into an empty
+folder and point `WK_EXE` at `ms-playwright/webkit-2359/pw_run.sh`. It needs these Ubuntu packages:
+
+```sh
+apt-get install -y libavif16 libenchant-2-2 libevent-2.1-7t64 libgstreamer-plugins-bad1.0-0 libgstreamer-gl1.0-0 libmanette-0.2-0 libwayland-server0 libgles2 libegl1 libegl-mesa0 libgl1-mesa-dri gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+```
+
+On GitHub `webkit.yml` brings its own WebKit (26.0). The files in `board/ci/` are made for it:
+
+```sh
+gh workflow run webkit.yml -R Dsoto1/arena --ref wip/opus-fighter-perf -f tests="../plans/soldier-review/board/ci/phone ../plans/soldier-review/board/ci/ipad"
+```
+
+## board/
+
+Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · `big` 2560×1440 @2 · `desktop` 1440×900 @1.
+
+| Question | Tool |
+|---|---|
+| How long do the frames take while zooming? | `frames.js`, all 72 combinations: `matrix.sh`, as a table: `table.cjs` |
+| What does each layer cost once its pixels are painted? | `raster.cjs` (with `PAN=2.4` for the gliding camera) |
+| Which views can no stored picture fill? | `coverage.cjs` |
+| How long until the picture is sharp again? | `settle.cjs` |
+| How smooth is the camera's way to the next fighter? | `pan.cjs` |
+| And a whole match of eight computer players? | `match.cjs`; the page around the board: `page-cost.cjs`, `page-who.cjs`, `panel-render.cjs` |
+| Which cache holds how much memory? | `memory.cjs`; over many matches: `events.cjs` |
+| How much is painted per draw, in any browser? | `work.cjs`; which function: `profile.cjs` |
+| What is the least this machine needs? | `floor.cjs`; when nothing happens: `idle.cjs` |
+| Does an experiment change a pixel? | `parity.cjs`, `layers.cjs`; while moving: `look.cjs`; the hairline: `seam.cjs` |
+| Do the game's tests pass with the experiments? | `page.sh` builds such a page; give it to a test in `tools/tests/` |
+| What will the owner's recording look like? | `device.cjs` rehearses it, `read-perf.cjs` reads the files |
+
+## fighter/ (Astra's Soldier study)
+
+They need the study built from `4de2b6f` (its README says how) and take its folder as the first argument.
+
+| Question | Tool |
+|---|---|
+| Where does the time go before the first moving frame? | `stages.cjs`, step by step: `hitch.cjs` |
+| Does memory climb over many actions? | `soak.cjs`, `leak.cjs` |
+| What does preparing poses in a worker change? | `experiments/ready.js` (`READY=…`); same pixels: `same-poses.cjs` |
+
+## gear/ (what the whole cast would weigh)
+
+| Question | Tool |
+|---|---|
+| How large is the library? | `budget.cjs`. Every assumption is a line you can change |
+| How many pictures does a rigid piece need? | `bake-gear.cjs`, then `reuse.py`; what is hidden behind a hand: `hidden.py` |
+| What does each layer weigh, in which format? | `parts.py`; how fast it decodes: `decode.cjs` |
+
+Run the Python files with `python3 -I`. Pictures they write are not committed.

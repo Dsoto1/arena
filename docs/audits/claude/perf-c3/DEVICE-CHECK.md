@@ -1,6 +1,7 @@
-# Device check: ten seconds of zooming on your iPhone, iPad and Mac
+# Device check: a few ten-second recordings on your iPhone, iPad and Mac
 
-For the owner. It uses the beta exactly as it is deployed: no new build, nothing to install. About five minutes a device.
+For the owner. It uses the beta exactly as it is deployed (and the live game once, in part D): no new build, nothing
+to install. About five minutes a device for parts A to C, and five more on the Mac for part D.
 
 **Why it matters.** No agent can run Safari on an Apple device. Our machines have no graphics chip, so they show which steps do too much work,
 but not how long that work takes on your hardware. These files are the first real numbers. They decide what v1.19 has to fix first.
@@ -9,10 +10,10 @@ but not how long that work takes on your hardware. These files are the first rea
 
 1. Close other tabs and apps. On iPhone and iPad, turn Low Power Mode off (it holds Safari at 30 frames a second).
 2. Open the beta in **Safari**, at the address you always use for it.
-3. **Settings → General → Performance → Show frame meter.** A small box with "fps" appears in a corner. If it covers something, tap it once
+3. **Settings → Graphics → Quality → Show frame meter.** A small box with "fps" appears in a corner. If it covers something, tap it once
    and use its ⇱ button to move it.
 
-## The recording, three times on each device
+## Parts A to C: zooming, three recordings on each device
 
 The box has a button **⏺ 10 s**. It records for ten seconds, then Safari offers to save a file named `flavius-perf-<date>.json`.
 On iPhone and iPad tap **Download**. The file lands in Files → Downloads.
@@ -25,6 +26,21 @@ On iPhone and iPad tap **Download**. The file lands in Files → Downloads.
 
 After each recording, look at the box: it shows one line such as `58 fps · slowest 41 ms · 0 long tasks`. If you saw a flicker, a blank patch
 or a jump, write down which recording it was and roughly when.
+
+## Part D: do the new panels slow a match down? (Mac; iPad too if you have the time)
+
+In our lab the redesigned panels of v1.18 cost a whole match more than half its frame rate in WebKit. Apple's Safari paints shadows with other
+code, so it may not mind at all. The live game still is v1.17, so you can compare the two directly. Keep the window the same size.
+
+1. **Live game:** Play Now → New event → Democritus → **8** gladiators → press **CPU** on every seat → type `4242` in **Dice seed** → Begin Event.
+   Speed Normal, the whole arena in view. Switch the frame meter on there too.
+2. When everybody is walking and fighting, press **⏺ 10 s**. This is recording **D1**.
+3. **Beta:** exactly the same. This is **D2**.
+
+The box shows the frames a second. **If the beta's number is clearly lower than the live game's, tell us right away**, even without the files.
+
+One more look, on the Mac only: open **Activity Monitor → Memory** and find the line that shows the beta's address. Write down its size at the main menu
+and again after the match. Our WebKit needs 2.5 GB at the menu, and we cannot tell whether Safari does too.
 
 ## Sending the files
 
@@ -41,3 +57,5 @@ identifies you: it holds frame times, the screen size, the browser and graphics 
 | Some frames over 50 ms, the time outside JavaScript | Copying and uploading pictures is the cost. E3 and E1 come first in v1.19. |
 | Some frames over 50 ms, the time inside `draw` | Repainting the scene is the cost. E2 and E3 come first in v1.19. |
 | The page reloads by itself | Memory. E5 comes first in v1.19. |
+| Part D: the beta much slower than the live game | The new panels. E7 comes first, already in v1.18a. |
+| Part D: both alike | The panels are fine in Safari. E7 is dropped. |

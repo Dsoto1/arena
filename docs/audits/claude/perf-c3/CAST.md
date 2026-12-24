@@ -1,6 +1,6 @@
 # C4-cast: Astra's Soldier, checked, and what the whole cast would take
 
-**Draft: the last measurements are still running.** Claude (Opus), 24 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`. Astra's files are unchanged. No art was
+Claude (Opus), 24 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`. Astra's files are unchanged. No art was
 made or altered. Every number is marked: **[M]** measured here · **[C]** calculated from measurements · **[A]** assumption.
 None of them comes from an iPhone, iPad or Mac (section 2).
 
@@ -74,7 +74,9 @@ first walk. In the game the index would load with the match, and the cost disapp
 | The first walk after a dozen kit changes takes 0.46 s in WebKit | Every change repaints several portraits. The script needs 60 ms, but WebKit then paints for 366 ms in one piece | Frame trace |
 | Chromium's page grows by 500 MiB in five rounds of play | The study unpacks sheets through `<img>`. Chromium keeps those pictures in a cache of its own that no counter sees. It gives them back only when memory runs short (639 → 179 MiB when told to). Not a leak, but a phone may close the page first | Process memory over five rounds, with and without `<img>` |
 
-@@WRF@@
+**One suspect is cleared.** The health report (C2) named the study's `willReadFrequently` flag as a likely cause of Chromium's slower building of
+poses. It is not. With and without the flag, five fresh browsers each **[M]**: first walk 60 and 60 ms, first strike 245 and 246, first block 262
+and 263, 95th percentile of all poses 6.5 and 6.9 ms, worst 31 and 34.
 
 ### Experiments, before and after
 
@@ -140,7 +142,23 @@ helmet or a head.
 
 ### The library
 
-@@BUDGET@@
+MB for **one** quality level at today's Enhanced density, WebP. "Low" and "high" are the ends of the assumptions, marked **A**.
+Change any of them in [`budget.cjs`](../../../../tools/plans/soldier-review/gear/budget.cjs) and run it again.
+
+| Line | low | expected | high | stands on |
+|---|---:|---:|---:|---|
+| Four bodies, 69 poses × 8 | 18.5 | 21.0 | 23.6 | measured on 32 poses, scaled to 69; low = every pose packed as tightly as Astra packs one action |
+| Class guards (idle + 11 stance frames) | 3.2 | 6.2 | 8.2 | A: 4 to 8 classes own a guard |
+| Heads | 0.4 | 0.4 | 3.0 | measured: 48 shared views; high = drawn per pose. Eight printed heads and 16 generated shapes from trait layers (A: 80 kB a set) |
+| Weapons and shields (26 + 3) | 1.3 | 3.1 | 6.1 | measured: 48 shared views (high 96) + the fingers and body parts that stand in front |
+| Helmets (9) | 0.6 | 0.6 | 1.2 | measured: 48 shared views (high 96); nothing ever stands in front |
+| Arm and leg pieces (14, both sides) | 1.3 | 1.7 | 3.4 | measured on one greave: 48 views (high 96); A: sleeves need two shells |
+| Chest pieces and belts (9) | 6.8 | 9.4 | 37.8 | soft pieces measured: per pose. A: six rigid plates share 96 views, 2 to 4 body shapes; high = everything per pose for four shapes |
+| Extra attack families | 0.0 | 8.0 | 15.4 | A: none / two / three families of 15 frames on four bodies |
+| Sockets, order, manifests | 0.3 | 0.5 | 0.8 | A12 figure, kept |
+| **Total MB, one level, WebP** | **32.3** | **50.9** | **99.5** | |
+| the same in AVIF 75 | 24.9 | 39.2 | 76.6 | measured ratio |
+| at the study's own sharpness (a tile of 202 px) | 50.4 | 79.4 | 155.2 | measured ratio 9525 / 6103 kB |
 
 What moves the total: **chest pieces** (how many body shapes each must be drawn for), **guards** (a stance of its own for each class) and
 **extra attack families**. Weapons, shields, helmets, heads and greaves together are 6 MB: no longer a concern.
@@ -152,7 +170,20 @@ What moves the total: **chest pieces** (how many body shapes each must be drawn 
 
 ### Which sharpness
 
-@@LEVELS@@
+How wide one tile is on the screen, in real pixels, against what each level is drawn for **[M]**:
+
+| | whole arena | 1.6× | 2.4×, the closest | |
+|---|---:|---:|---:|---|
+| Phone | 42 | 68 | 101 | Standard is enough at any zoom |
+| iPad | 78 | 126 | 187 | Enhanced up to 1.8×, stretched 1.3 times at the closest |
+| Mac 1440 | 84 | 135 | 202 | Enhanced up to 1.7×, stretched 1.4 times at the closest |
+| Mac 2560 | 102 | 164 | 245 | Enhanced up to 1.4×, stretched 1.7 times at the closest |
+| **Drawn for** | Standard 94 | Enhanced 141 | Ultra 188 | the study: 202 |
+
+- **On a phone more than Standard cannot be seen.** Enhanced costs a phone more than twice the pixels for nothing. A suggestion for the owner, not a
+  change: a phone set to Enhanced could load the Standard sheets.
+- The study is as sharp as a Mac can show at the closest zoom. It costs 1.56 times the download and twice the memory of Enhanced.
+- The three levels can stay as they are. One more level would not pay.
 
 ### Memory **[C]**
 
