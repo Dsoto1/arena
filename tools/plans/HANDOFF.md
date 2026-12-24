@@ -1,5 +1,41 @@
 # Arena handoff
 
+## C1 · 2026-12-24 · lead: project control re-established, documents only
+
+Owner's brief of 2026-12-24 ([decisions](../../docs/decisions.md), last two lines): one Claude **lead** session (this branch; roadmap, integration, regression, release, coordination), one Claude **specialist** session (rendering, performance, Enhanced fighters; `wip/opus-fighter-perf`), Astra (art, modeling, animation, UX, independent review), the owner approves. **The v1.18 beta is deployed and frozen.** Nothing in `src/`, `assets/`, the built page or `tools/deploy` changed in this session.
+
+- **State**: beta page = `42f06fd` (deployed by him with helper v24 on 2026-12-20). This branch moved by documents only since. `main` = `release/v1.17`.
+- **Queue** (`origin/wip/astra-oversight:docs/QUEUE.md`): rows **C1-lead**, **C2-health** (lead), **C3-perf**, **C4-cast** (specialist, claimed by it in `05ca0eee`), each with a "done when" list in the queue's section "C1–C4 assignments". The lead's rows A10-integrate, A10-wide, A10-review, A11-cover, A11-beta now read **Beta**.
+- **C2 health report**: `origin/wip/astra-oversight:docs/audits/claude/c2-health/REPORT.md`. Headlines: the build reproduces byte for byte; nothing in the beta build blocks its release; **a rollback is not a clean way back** (the v0.76 newer-version guard makes the older page refuse to save in any browser that ran the newer one, confirmed with both pages, finding S4); three more release-day items to rehearse (CloudShell disk, the rewritten server deploy script, online first exercised after release); the weekly WebKit job is permanently red and does not run the zoom tests; the test browser sometimes shows a page opened from a file an empty store after a reload, which failed the save-safety test locally without a game fault (R6); Astra's Soldier study is draw-only and save-safe but not integrable as built (five gaps). Short lines in [known issues](../../docs/known-issues.md).
+- **Local diagnostics of this session live outside the repository** (session scratch). Nothing of them is committed. The report's section 4 gives every command and count.
+- **Proposed order after v1.18**: [roadmap](ROADMAP.md), section "After v1.18 · proposed order". Nothing in it is approved.
+- **Since A11** (other sessions): Astra built Soldier Phase 1 (`5560216` on `wip/astra-soldier`) and Phase 1.5 (`4de2b6f` on `wip/astra-soldier-performance`), both private studies under `tools/plans/soldier/`, both approved by the owner on 2026-12-20 for those branches only. Their two decision lines existed only on those branches and are now in this branch's decision log. The specialist session opened `wip/opus-fighter-perf` on 2026-12-24 and by 15:37 UTC had pushed board probes and four experiments (E1–E4) under `tools/plans/soldier-review/board/` there: no game file touched, no findings posted to the queue yet.
+- **The lead reviews** the C3 and C4 reports when they are posted and folds what is accepted into the roadmap. Nothing from them is picked onto this branch without the owner's approval.
+
+**Branch inventory (2026-12-24).**
+
+| Branch | State | Note |
+|---|---|---|
+| `claude/flavius-game-improvements-yg8qx0` | Integration | The beta. Documents only while frozen |
+| `wip/astra-oversight` | Active | The queue and the audits. Its copies of roadmap, handoff, decisions and known issues are older than this branch's; the queue header links here |
+| `wip/opus-fighter-perf` | Active | Specialist, C3 and C4, investigation only |
+| `wip/astra-soldier`, `wip/astra-soldier-performance` | Tested, hold | Soldier study, not for integration as built |
+| `wip/astra-v117a-integration` | Kept | The separate save-safety candidate at `e6ae54f`, its own rollback path |
+| `wip/astra-v117a-saves`, `-infrastructure`, `-board`, `-match-ui`, `-safari-gear` | Integrated | Picked in A10, in the beta |
+| `wip/astra-performance` | **Keep** | Study only, but holds studio commit `35522d4` that the Soldier bake needs |
+| `wip/astra-aulus`, `-human`, `-grip`, `-motion`, `-sword`, `-shield`, `-impact`, `-match`, `-stride`, `-fighters`, `-panel`, `-visual447` | Study or review | Not carried, Astra's to keep or drop |
+| `wip/v117a-saves` | Dead | Draft folded into A1. Do not merge |
+| `wip/v115c-zoom`, `wip/strength-study`, `wip/deaths-study`, `wip/v115a-deaths`, `wip/v115b-strength` | Dead | Shipped or superseded in v1.15 |
+| `claude/cloud-credits-usage-vq4w63`, `claude/intelligent-galileo-ts0kef` | Dead | An old session branch; unrelated notes from October |
+
+Deleting a branch needs the owner. Nobody deletes another agent's branch.
+
+**Queue rows of other owners that look out of date** (for Astra to confirm, not edited by the lead): A1.5 still reads "Owner beta pending" and A2, A7-board, A8-ui, A8-perf, A9-webkit, A9-kit still read "Tested", while all of them are inside the v1.18 beta. The table heading still says "17 December 2026 · v1.17a awaits the owner's beta".
+
+**Waiting on the owner**: his device pass on the beta (iPhone, iPad, Mac Safari); the decisions in the C2 report's summary table (column "Needs approval"), first of them the fall-back build for release day (S4); A12-cast; A12-shade.
+
+**For Astra**: the v1.17a candidate's rollback notes should be checked against S4 (going from v1.17a back to v1.17 trips the same guard). The lead changed nothing on that branch.
+
 ## A11 · 2026-12-19 · v1.18 Beta "Arena Reforged" prepared on `claude/flavius-game-improvements-yg8qx0` (NOT deployed)
 
 Owner's brief of 2026-12-19: name approved (**v1.18 Beta Arena Reforged**), fix the remaining flicker, finish performance and fighter QA, prepare the beta; HE runs the deploy. Astra's review: `origin/wip/astra-visual447:docs/audits/astra/zoom447/README.md` (`c52139d`).

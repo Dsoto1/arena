@@ -32,9 +32,16 @@ Proposed by the lead on 24 December 2026, from the [project health review](https
 
 Board performance comes before any new fighter art reaches the game: it is his first priority, and more art makes a slow board slower.
 
-**Release rehearsal for v1.18.** Three things are new in this release and none can be tried on the beta. The release deploys the server for the first time since v1.14b, with a deploy script that was rewritten since and has only run against mocks. The art grew from 82 MB to 149 MB, so the release needs about 550 MB free in the 1 GB CloudShell home. Online play cannot be reached from the beta address, so the first online session on the new page happens after release. Proposed, for his approval: a dry run of the release first, a free-space check at the start of the helper, and a short online check right after release with the rollback command at hand.
+**Release rehearsal for v1.18.** Four things need handling before release day and none can be tried on the beta.
 
-**Tooling track.** No game change and no beta, so it can run beside any step: write the regression state back after a full run even when documents were pushed meanwhile, make the weekly WebKit job mean something (it has been red every week on the same known tests), repair the flakiest tests, move the CI actions to their current majors, archive the planning files that are fully built, and add helper v21–v24 to docs/backend.md.
+1. **The way back.** `bash flavius.sh release 1.17` is not a clean way back from a bad page: since v0.76 an older page refuses to save in any browser that has run a newer one (the newer-version guard in 109-v761), so returning players would play v1.17 without saving. Confirmed on 24 December with both pages. The guard stays. The way back is the older game released under a higher number, prepared and tested before release day.
+2. **The server step** runs as in every release, but with the deploy script that was rewritten on 18 December (A2) and has only run against mocks. No server source file changed.
+3. **Disk.** The art grew from 82 MB to 149 MB, so the release needs about 635 MB free in the 1 GB CloudShell home, while the helper's check asks for 250.
+4. **Online** cannot be reached from the beta address, so the first online session on the new page happens after release.
+
+Proposed, for his approval: the fall-back build on an isolated branch, a dry run of the release first (`DRY=1 bash flavius.sh release`), a helper change that raises the free-space check and stops copying the art, and a short online check right after release. Details: findings S4, I1, I2 and O2 of the health review.
+
+**Tooling track.** No game change and no beta, so it can run beside any step: write the regression state back after a full run even when documents were pushed meanwhile, make the weekly WebKit job mean something (it has been red every week on the same known tests), serve the page over http in tests (the test browser sometimes shows a page opened from a file an empty store after a reload, finding R6), repair the flakiest tests, move the CI actions to their current majors, archive the planning files that are fully built, and add helper v21–v24 and the rollback rule to docs/backend.md.
 
 ---
 
