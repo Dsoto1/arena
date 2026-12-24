@@ -1,0 +1,3 @@
+// closed.js once without 423's sharpening worker; closed-ship.js is the same as shipped. Alternate them in one webkit.yml run:
+//   tests = ../plans/soldier-review/board/ci/closed-nowk ../plans/soldier-review/board/ci/closed-ship …
+process.env.PLAN='nowk:retina';require('./closed.js');
