@@ -227,7 +227,7 @@ Savings are given as serial minutes saved per full run. Billed CI minutes ≈ se
    - Optional: a `flavius_test` localStorage flag that skips the 28 s menu intro (tmshow keeps it).
 4. **Shared boots** — ~5–8 min
    - 305 `goto`s at ~4 s each is ~20 min serial.
-   - Merge the old version tests that tools/plans/regprune.md lists as fully covered (tv62, tv51, tv65, tv58, tv61, tv50, tv52,
+   - Merge the old version tests that tools/plans/archive/regprune.md lists as fully covered (tv62, tv51, tv65, tv58, tv61, tv50, tv52,
      tv53; ~1.5 min) into their supersets.
    - Make multi-step tests reuse their page instead of a fresh `newPage` per step: tv88p 3 boots, tv84 3, tonl80r 3, tv81o 4.
    - tv87l could walk 5 languages by switching `flavius_lang` and reloading one page. That still pays a boot per language, but
