@@ -109,7 +109,11 @@ if(opener){await pg.evaluate(id=>document.getElementById(id).focus(),opener);awa
   for(let k=0;k<3&&await pg.evaluate(()=>typeof TT!=='undefined'&&TT.stack.length>0);k++){await pg.keyboard.press('Escape');await T.until(pg,'tooltip closed by Escape',()=>!TT.stack.length,null,3000)}
   await pg.keyboard.press('Escape');ok(await T.until(pg,'focus back on '+opener+' (modal hidden, a11y sync done)',id=>document.getElementById('modal').hidden&&!A93.syncT&&document.activeElement&&document.activeElement.id===id,opener,6000),'focus did not return to '+opener+' (now '+(await pg.evaluate(()=>document.activeElement&&(document.activeElement.id||document.activeElement.tagName)))+')')}
 /* 8 · icon-only buttons have names (menu bar, arena, dock) */
-const unnamed=await pg.evaluate(()=>{const w=t=>/[\p{L}\p{N}]/u.test(t||'');return [...document.querySelectorAll('header.bar button,main.layout button,#actions [data-act]')].filter(e=>e.getClientRects().length&&!(w(e.getAttribute('aria-label'))||w(e.textContent)||e.hasAttribute('aria-labelledby'))).map(e=>e.id||e.outerHTML.slice(0,80))});
+/* the action bar's disabled placeholders (248-v98bar b98Btn) get their name from the a11y MutationObserver on a 150 ms timer (220-v93a11y),
+   so a bar rebuilt just before this scan has no names yet: wait for the STATE "no visible button without a name" (bounded), then assert as before */
+const scanNames=()=>pg.evaluate(()=>{const w=t=>/[\p{L}\p{N}]/u.test(t||'');return [...document.querySelectorAll('header.bar button,main.layout button,#actions [data-act]')].filter(e=>e.getClientRects().length&&!(w(e.getAttribute('aria-label'))||w(e.textContent)||e.hasAttribute('aria-labelledby'))).map(e=>e.id||e.outerHTML.slice(0,80))});
+await T.until(pg,'every visible button named (a11y naming timer done)',()=>{const w=t=>/[\p{L}\p{N}]/u.test(t||'');return ![...document.querySelectorAll('header.bar button,main.layout button,#actions [data-act]')].some(e=>e.getClientRects().length&&!(w(e.getAttribute('aria-label'))||w(e.textContent)||e.hasAttribute('aria-labelledby')))},null,5000);
+const unnamed=await scanNames();
 ok(!unnamed.length,'buttons without a name: '+JSON.stringify(unnamed.slice(0,6)));
 const named=await pg.evaluate(()=>['mClose','mPeek','btnSettings','btnZoom'].map(id=>{const e=document.getElementById(id);return e?id+'='+(e.getAttribute('aria-label')||''):id+'=—'}));note.push('labels '+named.join(' · '));
 /* 9 · the Manager screen (sandbox lesson world) */

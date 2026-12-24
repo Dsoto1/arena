@@ -132,6 +132,16 @@ const page=url('file://'+require('path').resolve(process.argv[2]||'flavius-arena
   }));
 
   await test('restore',{},async pg=>{
+    /* The game seeds the empire's regulars up to 140 from a timer 3.5 s after load (src/manager/50-v48.js
+       seedEmpireCrowd), writing them one Store.put at a time. A restore or a before/after comparison of
+       flavius_crowd must not straddle that, so wait until the cache holds 140 and every one is stored. */
+    if(!await T.until(pg,'empire crowd seeded and stored',()=>{
+      if(typeof CROWD_CACHE==='undefined'||CROWD_CACHE.length<140)return false;
+      let rows;try{rows=JSON.parse(localStorage.getItem('flavius_crowd')||'[]')}catch(e){return false}
+      if(!Array.isArray(rows))return false;
+      const ids=new Set(rows.map(r=>r&&r.id));
+      return CROWD_CACHE.every(r=>ids.has(r.id));
+    },null,60000))throw new Error('crowd seeding never finished');
     const out=await pg.evaluate(async()=>{
       const result={},keys=['flavius_crowd','flavius_mgrCareers','flavius_testpref','flavius_lastpref'];
       await Store.put('crowd','same',{name:'Original'});

@@ -221,8 +221,8 @@ Two things a test must know about the http path (found by the first full run ove
 
 ## Flaky-test repairs of 2026-12-24 (what raced, and the rules they leave)
 
-Thirteen tests that failed on a first try in CI and passed alone had a located cause IN THE TEST. No game change, no assertion
-weakened, no retry added. The proof runs are in tools/plans/HANDOFF.md (section "THIS BRANCH").
+Fifteen tests that failed on a first try in CI and passed alone had a located cause IN THE TEST (thirteen from the record, two more
+found by the second full run over http). No game change, no assertion weakened, no retry added. The proof runs are in tools/plans/HANDOFF.md (section "THIS BRANCH").
 
 | Test | What raced | Repair |
 |---|---|---|
@@ -237,6 +237,8 @@ weakened, no retry added. The proof runs are in tools/plans/HANDOFF.md (section 
 | tv91a | The pump queues until the first note at or past now + 1 s, so the reading is legitimately up to 1 s + one note step (60/bpm/2) | The bound is read from the page's tempo |
 | tv107c | A walker's facing is set by the glide inside the city's draw; the test sampled after a fixed 60 ms | Wait for the frame that took the step |
 | tv111c, tv111s | A cached picture that missed 3 draws in 4 rests for 60-120 board draws, doubling (420 `rg111Hist`); the live play before the measured still board could leave the decals picture resting through the whole window | The rests are cleared at the start of the measured stretch (as SHOT does) |
+| tv117asave | 3.5 s after the page loads the game fills the regular spectators up to 140, one saved row at a time (50-v48 `seedEmpireCrowd`). The 'restore' case compared the saved crowd before and after, and a restore that runs across the seeding is refused by its own "data changed" guard (435) | The case waits until the 140 are in the cache and every one is stored |
+| tv93a | An icon-only button of a rebuilt action bar gets its spoken name from the accessibility module up to 150 ms later (220, a timer after the nodes are added); the test scanned once | The scan waits for "no visible button without a name", then asserts as before |
 
 Not located, unchanged: tonl83u, tonl80r (several windows vote within a 20 s timer; under load they fail differently each time), tv96m
 (0 failures in 20 local runs). No recent failure on record: tv91r, tv86, tv91n.
@@ -251,3 +253,4 @@ Rules for a new test, from these:
 - **A value written inside a draw** is sampled after that frame (a `requestAnimationFrame` loop on the state), not after a fixed wait.
 - **A cache-hit assertion** first clears the caches' rests (`until = 0`).
 - **Every `goto` and `reload`** carries the 90 s the suite uses; the 30 s default is too short on a loaded machine.
+- **The game's own timers after load** (the regulars seeded at 3.5 s, names given to new buttons after 150 ms): a before/after comparison of saved data, or a one-shot scan of the page, waits for that work to be over first.
