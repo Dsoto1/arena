@@ -1,0 +1,37 @@
+// What a live zoom step really costs, layer by layer, in an engine that has no profiler hook here (WebKit) as well as in Chromium.
+// A canvas records its commands and rasters them later, so a timer round one layer reads ~1 ms. Here one pixel is read back after every layer:
+// that finishes the raster of that layer, and the time lands where it belongs. The read itself is measured and printed ("empty read").
+// The sum is therefore the work of the step without any overlap between the page and the raster; frames.js has the real frame times.
+//   node raster.cjs <page> [screens] [runs]      PW_BROWSER=webkit · LS='flavius_wide447off=1;…' · DETAIL=classic · COUNT=8 (with the 11 NPCs)
+const L=require('./_lib.cjs');
+const {path,fs,SCREENS,engine}=L,E=process.env,page=path.resolve(process.argv[2]||'flavius-arena.html'),only=(process.argv[3]||'retina').split(','),RUNS=+(process.argv[4]||3);
+const ls=Object.fromEntries((E.LS||'').split(';').filter(Boolean).map(s=>s.split('=')));
+const HOOK=()=>{
+  const R=window.__R={rows:null,cur:null},read=()=>{ctx.getImageData(0,0,1,1)};
+  R.read=read;
+  const dl=drawLayers93;drawLayers93=function(layers){
+    if(!R.rows||!Array.isArray(layers))return dl.apply(this,arguments);
+    const cost={};read();
+    const w=layers.map(l=>l&&typeof l[1]==='function'?[l[0],function(){const t=performance.now();try{return l[1].apply(this,arguments)}finally{read();cost[l[0]]=(cost[l[0]]||0)+performance.now()-t}},...l.slice(2)]:l);
+    const t=performance.now();try{return dl.call(this,w)}finally{read();R.cur?.push({ms:performance.now()-t,cost,home:!CAM.z||TW<=Z100.u.tw*1.001,z:+(TW/Z100.u.tw).toFixed(2)})}};
+  const base=draw;let deep=0;draw=function(){if(deep||!R.rows)return base.apply(this,arguments);deep=1;R.cur=[];const t=performance.now(),m0=Wide447.stats.made,p0=Cover448.stats.painted;
+    try{return base.apply(this,arguments)}finally{read();deep=0;R.rows.push({ms:performance.now()-t,z:+(CAM.z||1).toFixed(2),passes:R.cur,made:Wide447.stats.made-m0,covers:Cover448.stats.painted-p0});R.cur=null}}};
+(async()=>{
+  const browser=await L.chromium.launch(),url=await L.serve(page);
+  try{for(const sk of only){
+    const {cx,p}=await L.open(browser,url,SCREENS[sk],{ls,safari:E.PATHX!=='own',init:[[L.GESTURES]]});await L.duel(p,{detail:E.DETAIL||'enhanced'});if(E.COUNT)await L.crowd(p,+E.COUNT,true);await p.evaluate(HOOK);
+    const r=await p.evaluate(async runs=>{const G=__G,out=[],R=__R;let empty=0;for(let i=0;i<20;i++){const t=performance.now();R.read();empty+=performance.now()-t}
+      for(let k=0;k<runs;k++){await G.home();await G.idle(1800);for(let i=0;i<10;i++){G.wheel(-100);await G.frame()}await G.quiet(6000);await G.idle(2200);
+        const run=[];for(let i=0;i<10;i++){R.rows=[];G.wheel(100);await G.frame();await G.frame();run.push(R.rows)}R.rows=null;out.push(run)}
+      return {out,empty:empty/20,cv:[cv.width,cv.height],px:TW*devicePixelRatio}},RUNS);
+    const med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0},f=v=>v.toFixed(1);
+    console.log(`\n== ${engine} ${browser.version()} · ${SCREENS[sk].name} · ${r.cv.join('x')} · ${E.DETAIL||'enhanced'}${E.COUNT?' · '+E.COUNT+' fighters + 11 NPCs':''}${E.LS?' · '+E.LS:''} · ${RUNS} runs · empty read ${f(r.empty)} ms`);
+    for(let i=0;i<10;i++){
+      const draws=r.out.map(run=>run[i]).filter(x=>x.length),all=draws.map(d=>d.reduce((t,x)=>t+x.ms,0)),pass=draws.flatMap(d=>d.flatMap(x=>x.passes));
+      if(!draws.length){console.log(`  step ${String(i+1).padStart(2)}  no draw`);continue}
+      const lay={};for(const q of pass)for(const k in q.cost)(lay[k]||(lay[k]=[])).push(q.cost[k]);
+      const top=Object.entries(lay).map(([k,v])=>[k,v.reduce((a,b)=>a+b,0)/draws.length]).filter(x=>x[1]>=1.5).sort((a,b)=>b[1]-a[1]).slice(0,9),x=draws[0][0];
+      console.log(`  step ${String(i+1).padStart(2)} to ${x.z}×  ${f(med(all)).padStart(6)} ms (worst ${f(Math.max(...all))}) · ${pass.length?(pass.length/draws.length).toFixed(0)+' full paint'+(x.passes.some(q=>q.home)&&x.z>1?' incl. 447\'s home picture':''):'covered, copies only'}${x.covers?' · '+x.covers+' cover copies painted':''}${top.length?' · '+top.map(([k,v])=>k+' '+f(v)).join(' · '):''}`)}
+    if(p.errors.length)console.log('  PAGE ERRORS',JSON.stringify(p.errors.slice(0,3)));
+    await cx.close()}}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

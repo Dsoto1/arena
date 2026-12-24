@@ -1,5 +1,5 @@
 // What does the board keep in canvases and ImageBitmaps, who made it, and what does one gesture allocate?
-//   node memory.cjs <page> [phone,ipad,retina,desktop] [out.json]     PW_BROWSER=webkit for WebKit
+//   node memory.cjs <page> [phone,ipad,retina,desktop,big] [out.json]     PW_BROWSER=webkit for WebKit · PATHX=own for Chromium's own path · EXP=… as in frames.js
 // Use the READABLE page (sh build.sh --readable → flavius-arena.src.html) to name the owning module.
 // Sizes are 4 × width × height of every canvas / ImageBitmap still referenced after a requested GC. They are the
 // pixels the page asks for, not process or GPU memory: a browser may add a second (GPU) copy or padding.
@@ -37,7 +37,7 @@ const SNAP=()=>{const rows=[];for(const e of __A.refs){const o=e.ref.deref();if(
   const total=rows=>+(rows.reduce((t,r)=>t+r.w*r.h,0)*4/1048576).toFixed(1);
   const browser=await L.chromium.launch(),url=await L.serve(page),report=[];
   try{for(const sc of only){
-    const {cx,p}=await L.open(browser,url,sc,{init:[[TRACK],[L.GESTURES]]});
+    const {cx,p}=await L.open(browser,url,sc,{safari:process.env.PATHX!=='own',init:[[TRACK],[L.GESTURES]]});
     await L.duel(p);
     const states={};
     const snap=async name=>{await p.requestGC();await p.waitForTimeout(150);await p.requestGC();const rows=await p.evaluate(SNAP);states[name]={MiB:total(rows),n:rows.length,by:group(rows)}};

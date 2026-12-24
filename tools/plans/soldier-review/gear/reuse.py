@@ -8,7 +8,8 @@ import numpy as np
 from PIL import Image,ImageDraw
 from concurrent.futures import ProcessPoolExecutor
 G,SOCK,OUT=sys.argv[1:4];PIECES=sys.argv[4:] or ['gladius','pugio','helmet','shield'];os.makedirs(OUT,exist_ok=True)
-SIZE,PPM,SCALE=480,149,.75;N=int(SIZE*SCALE);SOCKET={'gladius':'R','pugio':'R','helmet':'head','shield':'shield','belt':'waist','straps':'chest'}
+SIZE,PPM,SCALE=480,149,.75;N=int(SIZE*SCALE);SOCKET={'gladius':'R','pugio':'R','helmet':'head','shield':'shield','belt':'waist','straps':'chest','face0':'head','face1':'head','face2':'head','greaveL':('legs',0),'greaveR':('legs',1)}
+mat=lambda f,p:sock[f][SOCKET[p]] if isinstance(SOCKET[p],str) else sock[f][SOCKET[p][0]][SOCKET[p][1]]
 FIT=os.environ.get('FIT','1')=='1';SAND=np.array([203,179,143],np.float32);sock=json.load(open(SOCK));ALIAS={'11':'0','19':'18','20':'18'}
 FR=[f for f in sock if f not in ALIAS]
 def local(p,yaw):
@@ -22,7 +23,7 @@ def load(piece):
         strip=Image.open(f'{G}/{f}@{piece}-{piece}.png').convert('RGBA')
         for c in range(8):
             im=strip.crop((c*SIZE,0,(c+1)*SIZE,SIZE)).resize((N,N),Image.LANCZOS);b=im.getchannel('A').getbbox()
-            s,o,e=view(sock[f][SOCKET[piece]],c);cells.append((im.crop(b),b));S.append(s);O.append(o);E.append(e);names.append(f'{f}/{c}')
+            s,o,e=view(mat(f,piece),c);cells.append((im.crop(b),b));S.append(s);O.append(o);E.append(e);names.append(f'{f}/{c}')
     S,O,E=map(np.array,(S,O,E))
     # shape of the piece (second moments C, centre c) and the constant page offset, from the silhouettes: 3 numbers a view, 6 + 5 unknowns
     M,cen=[],[]
