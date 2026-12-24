@@ -21,7 +21,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
@@ -37,6 +37,8 @@ jobs:
         run: bash tools/ci/deploy-status.test.sh
       - name: verify an isolated Ranked replay package (offline)
         run: bash tools/ci/server-package.test.sh
+      - name: release rehearsal with this commit's real content (dry run; measures the disk the helper needs)
+        run: bash tools/ci/release-rehearsal.sh HEAD
       - name: retention checks and recovery rehearsal (offline)
         run: node tools/ci/recovery.test.js
       - name: regression reports and history safeguards (offline)

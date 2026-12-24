@@ -1,5 +1,14 @@
 # Arena handoff
 
+## THIS BRANCH (`wip/claude-helper25`, 2026-12-24): release helper v25, built and tested, NOT integrated
+- Owner's decision 2a of 24 December 2026. `tools/deploy/flavius.sh` FSH_VER 25: free-space checks from measured need, the art
+  uploaded from the checkout (no staging copy), a warning before a release older than the live game. Details and the measured
+  table: the last bullet of docs/backend.md.
+- Checks: `bash tools/ci/deploy-branches.test.sh`, `bash tools/ci/deploy-status.test.sh`, `bash tools/ci/server-package.test.sh`,
+  and the new real-content rehearsal `bash tools/ci/release-rehearsal.sh <commit>` (also a step of the deploy-scripts workflow).
+- The older-than-live warning is an addition beyond the two items the owner approved; it is flagged to him in the queue row C6-helper.
+- Integration needs the owner's approval. His CloudShell keeps helper v24 until `bash flavius.sh update` after integration.
+
 ## C1 · 2026-12-24 · lead: project control re-established, documents only
 
 Owner's brief of 2026-12-24 ([decisions](../../docs/decisions.md), last two lines): one Claude **lead** session (this branch; roadmap, integration, regression, release, coordination), one Claude **specialist** session (rendering, performance, Enhanced fighters; `wip/opus-fighter-perf`), Astra (art, modeling, animation, UX, independent review), the owner approves. **The v1.18 beta is deployed and frozen.** Nothing in `src/`, `assets/`, the built page or `tools/deploy` changed in this session.
