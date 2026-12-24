@@ -46,7 +46,9 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
   const finish=()=>{E2.run=null;Z101.raf=0;if(ZB101.ric===-1)ZB101.ric=0;const b=Z101.budget;Z101.budget=99;Z101.iter=0;Z100.force=true;try{draw()}finally{Z100.force=false;Z101.budget=Math.min(b,1)}};
   /* A band's cost cannot be read off the clock here: Chromium records canvas commands and WebKit hands them to its GPU process, so 500 rows
      "take" 1 ms and the raster lands in the frame after. The budget is therefore painted AREA (in screens), and it follows the real frame
-     interval: longer frames halve it, calm ones raise it. */
+     interval: longer frames halve it, calm ones raise it.
+     A slow machine (GitHub's, WebKit 26.0) needs about 45 ms for a slice of any size, so ever smaller slices only made the wait longer: 5 to 8 s
+     until sharp instead of 2 to 3. So what counts as a long frame grows with the wait: 26 ms at first, 60 after 0.4 s, 120 after 0.8 s. */
   const wide=pc=>pc.H0?.cv.width||pc.ch?.[pc.i]?.cv.width||cv.width,W8={under:1.2,top:.5,deco:.1,light:3};
   const cost=pc=>(pc.k==='ar'?W8[pc.name]:.6)*wide(pc)/(cv.width*cv.height);
   {const base=zb101Rows;zb101Rows=function(pc){
@@ -61,7 +63,7 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
   const slice=now=>{
     const R=E2.run;if(!R)return;
     if(!S||S!==R.S||CUR_MODAL||document.hidden||zoom444Active()||!CAM.z||TW!==R.G.TW||OX!==R.G.OX||OY!==R.G.OY){stop();if(S&&!zoom444Active())z100Settle();return}
-    if(R.at){const dt=now-R.at;st.frames=(st.frames||0)+1;st.maxFrame=Math.max(st.maxFrame||0,dt);E2.area=Math.max(.1,Math.min(1.5,E2.area*(dt>26?.5:dt<19?1.3:1)))}R.at=now;
+    if(R.at){const dt=now-R.at;st.frames=(st.frames||0)+1;st.maxFrame=Math.max(st.maxFrame||0,dt);const ago=now-R.t0,lim=ago<400?26:ago<800?60:120;E2.area=Math.max(.1,Math.min(1.5,E2.area*(dt>lim?.5:dt<lim*.73?1.3:1)))}R.at=now;
     if(!R.J.P.length){shade(R);Z101.raf=R.raf=requestAnimationFrame(finish);return}
     const J=R.J,t=performance.now();ZB101.G=R.G;ZB101.K=J.K;ZB101.ric=-1;ZB101.job=J;E2.left=E2.area;E2.inSlice=true;const touched=new Set();
     try{zb101With(R.G,()=>{if(J.K.ref)AR92.ref=J.K.ref;
@@ -79,7 +81,7 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
     const K=zb101Keys(G),J={sig:'free',G,K,P:zb101Plan(G,K),at:performance.now()};
     /* the button's 1.4x set is no use in a free zoom: its canvases go before the new ones come */
     for(const n of NAMES){const A=ZB101.alt[n];if(A&&A!==AR91.L[n]&&A.key!==K[n]){if(home(A)){free(E2.home[n]);E2.home[n]=A}else free(A);delete ZB101.alt[n]}}
-    st.bakes++;E2.area=.4;E2.run={S,G,J,raf:0};Z101.raf=E2.run.raf=requestAnimationFrame(slice);return true;
+    st.bakes++;E2.area=.4;E2.run={S,G,J,raf:0,t0:performance.now()};Z101.raf=E2.run.raf=requestAnimationFrame(slice);return true;
   };
   /* the timer of 294/321, with the baker behind it */
   {const base=z100Settle;let timer=0;z100Settle=function(){
