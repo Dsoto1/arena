@@ -27,7 +27,10 @@
      v1.08 darkening back on them, above the old row too, and then the lip is no edge).
    Only while the surround is drawn (419 on; not the ludus, the Light board or Lighting Off) — otherwise 409 paints as before.
    KILL SWITCH localStorage flavius_shade449off=1 (read at load) or SHADE449.set(false): 409's own pass, pixel for pixel.
-   If scene.js or 419's frame ever change, SHADE449G changes with them. Test tshade449. SHADE449.st = bakes, ms of the last one.
+   If scene.js or 419's frame ever change, SHADE449G changes with them. Test tshade449.
+   SHADE449.st = bakes, and ms = the time the last one took to ISSUE its canvas calls. A canvas only records calls; the painting
+   happens later and is NOT in that figure (it read 0.2 ms while the first build really cost 4-11 ms a bake). What a bake costs
+   with its painting: tools/ci/shadecost449.js (the layer read back before and after the pass, 449 on and off in one page).
    ===================================================================== */
 const SHADE449={on:true,st:{bakes:0,ms:0}};
 try{if(localStorage.getItem('flavius_shade449off')==='1')SHADE449.on=false}catch(e){}
