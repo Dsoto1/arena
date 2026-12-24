@@ -44,19 +44,38 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
   {const base=z100Moving;z100Moving=function(){return E2.run&&!Z100.force?(base.apply(this,arguments),true):base.apply(this,arguments)}}
   const stop=()=>{if(!E2.run)return;cancelAnimationFrame(E2.run.raf);E2.run=null;ZB101.job=null;if(ZB101.ric===-1)ZB101.ric=0;st.stops++};
   const finish=()=>{E2.run=null;if(ZB101.ric===-1)ZB101.ric=0;Z101.budget=99;Z101.iter=0;Z100.force=true;try{draw()}finally{Z100.force=false}};
-  const slice=()=>{
+  /* A band's cost cannot be read off the clock here: Chromium records canvas commands and WebKit hands them to its GPU process, so 500 rows
+     "take" 1 ms and the raster lands in the frame after. The budget is therefore painted AREA (in screens), and it follows the real frame
+     interval: longer frames halve it, calm ones raise it. */
+  const wide=pc=>pc.H0?.cv.width||pc.ch?.[pc.i]?.cv.width||cv.width,W8={under:1.2,top:.5,deco:.1,light:3};
+  const cost=pc=>(pc.k==='ar'?W8[pc.name]:.6)*wide(pc)/(cv.width*cv.height);
+  {const base=zb101Rows;zb101Rows=function(pc){
+    if(!E2.inSlice)return base.apply(this,arguments);
+    const c=cost(pc),rows=Math.max(4,Math.min(pc.H,Math.floor(E2.left/c)));E2.left-=rows*c;return rows}}
+  E2.area=.35;
+  const tiny=document.createElement('canvas');tiny.width=tiny.height=1;const tg=tiny.getContext('2d',{willReadFrequently:true});
+  const done=c=>{if(c.width){tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}};
+  const slice=now=>{
     const R=E2.run;if(!R)return;
     if(!S||S!==R.S||CUR_MODAL||document.hidden||zoom444Active()||!CAM.z||TW!==R.G.TW||OX!==R.G.OX||OY!==R.G.OY){stop();if(S&&!zoom444Active())z100Settle();return}
-    const t=performance.now();ZB101.G=R.G;ZB101.K=R.J.K;ZB101.ric=-1;ZB101.job=R.J;
-    zb101Work(R.J,t,E2.budget);ZB101.ric=-1;const ms=performance.now()-t;st.slices++;st.maxSlice=Math.max(st.maxSlice,ms);
-    if(R.J.P.length)R.raf=requestAnimationFrame(slice);else finish();
+    if(R.at){const dt=now-R.at;st.frames=(st.frames||0)+1;st.maxFrame=Math.max(st.maxFrame||0,dt);E2.area=Math.max(.1,Math.min(1.5,E2.area*(dt>26?.5:dt<19?1.3:1)))}R.at=now;
+    const J=R.J,t=performance.now();ZB101.G=R.G;ZB101.K=J.K;ZB101.ric=-1;ZB101.job=J;E2.left=E2.area;E2.inSlice=true;const touched=new Set();
+    try{zb101With(R.G,()=>{if(J.K.ref)AR92.ref=J.K.ref;
+      while(J.P.length&&E2.left>0&&performance.now()-t<E2.budget){const pc=J.P[0],y=pc.y??pc.yc??0,t1=performance.now();
+        const r=zb101Step(pc,E2.budget);const cv1=pc.H0?.cv||pc.ch?.[Math.min(pc.i,pc.ch.length-1)]?.cv;if(cv1)touched.add(cv1);if(pc.ch)for(const o of pc.ch.slice(0,pc.i))touched.add(o.cv);if(pc.k==='wear')E2.left=0;
+        if(ZB101.trace)ZB101.trace.push(pc.k+(pc.name?':'+pc.name:'')+':'+(pc.rows|0)+':'+(performance.now()-t1).toFixed(1));
+        if(r!=='more')J.P.shift()}})}finally{E2.inSlice=false}
+    /* finish the raster of this slice now (a one-pixel read): else all of it lands in the draw that swaps the layers in */
+    for(const c of touched)done(c);
+    const ms=performance.now()-t;st.slices++;st.maxSlice=Math.max(st.maxSlice,ms);
+    if(J.P.length)R.raf=requestAnimationFrame(slice);else R.raf=requestAnimationFrame(finish);
   };
   const begin=()=>{
     const G=zb101Target();if(!G||!G.zoomed||!CAM.z)return false;
     const K=zb101Keys(G),J={sig:'free',G,K,P:zb101Plan(G,K),at:performance.now()};
     /* the button's 1.4x set is no use in a free zoom: its canvases go before the new ones come */
     for(const n of NAMES){const A=ZB101.alt[n];if(A&&A!==AR91.L[n]&&A.key!==K[n]){if(home(A)){free(E2.home[n]);E2.home[n]=A}else free(A);delete ZB101.alt[n]}}
-    st.bakes++;E2.run={S,G,J,raf:0};E2.run.raf=requestAnimationFrame(slice);return true;
+    st.bakes++;E2.area=.4;E2.run={S,G,J,raf:0};E2.run.raf=requestAnimationFrame(slice);return true;
   };
   /* the timer of 294/321, with the baker behind it */
   {const base=z100Settle;let timer=0;z100Settle=function(){
