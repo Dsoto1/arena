@@ -33,7 +33,9 @@ const twins=await A.evaluate(()=>Object.values(mockLoad().lobbies).filter(L=>L.s
 /* C joins from the Lobby Browser */
 await click(C,'#onl [data-onl="tab"][data-v="lobby"]');await click(C,`#onl [data-onl="join"][data-v="${rA.id}"]`);const rC=await until(async()=>{const r=await room(C);return r&&r.players.length===3?r:null})||await room(C);await until(async()=>((await room(A))||{players:[]}).players.length===3);
 /* A (host) → Familia, 6 seats, 3 teams; C moved to Team B */
-await A.selectOption('#onl select[data-onlrs="ev"]','familia');await wait(500);await A.selectOption('#onl select[data-onlrs="seats"]','6');await wait(500);await A.selectOption('#onl select[data-onlrs="teams"]','3');await wait(500);
+/* each setting is a lobby.set run by onlDo, which DROPS a change made while the previous request is still running (ONL.busy): wait until the room shows the change and the window is free again, not a fixed 500 ms */
+const setRs=async(k,v,seen)=>{await A.selectOption(`#onl select[data-onlrs="${k}"]`,v);await until(async()=>{const r=await room(A);return seen(r)&&!await A.evaluate(()=>ONL.busy)?r:null})};
+await setRs('ev','familia',r=>r&&r.ev==='familia');await setRs('seats','6',r=>r&&r.seats===6);await setRs('teams','3',r=>r&&r.teams===3);
 const cid=await C.evaluate(()=>ONL.acct.id),bid=await B.evaluate(()=>ONL.acct.id),aid=await A.evaluate(()=>ONL.acct.id);
 await click(A,`#onl [data-onl="rteam"][data-v="${cid}|B"]`);const famOK=r=>r&&r.ev==='familia'&&r.seats===6&&r.teams===3&&(r.players.find(x=>/Gamma/.test(x[0]))||[])[1]==='B';const fam=await until(async()=>{const r=await room(C);return famOK(r)?r:null})||await room(C);await until(async()=>famOK(await room(B)));
 if(SHOT)await A.screenshot({path:SHOT+'/room.png'});
