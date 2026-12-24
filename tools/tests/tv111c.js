@@ -42,7 +42,9 @@ try{
     await pg.waitForTimeout(1500);
     /* ---- 1 · zoomed play, then a camera ease drawn frame by frame ---- */
     const r=await pg.evaluate(async()=>{const s0=v111cSnap();await new Promise(r=>setTimeout(r,4000));
-      const pd=window.p95Defer;window.p95Defer=()=>false;Z100.force=true;SPEED='pause';const p=cur();CAM.fr=p.r+1.5;CAM.fc=p.c-1;
+      const pd=window.p95Defer;window.p95Defer=()=>false;Z100.force=true;SPEED='pause';
+        /* the entries' 3-misses-in-4 rest counts BOARD DRAWS (rg111Hist, src/board/420-v111safari.js:169-171; rest 60 here, doubling) but the 4 s of live play before it is wall-clock: while the decals change under play, D can sit out the whole window in its rest and the paused draws below never reach it. Clear the rests (as SHOT does) so the still board that follows is what is measured. */
+        for(const k in S1Z_111C)S1Z_111C[k].until=0;const p=cur();CAM.fr=p.r+1.5;CAM.fc=p.c-1;
       try{for(let i=0;i<16;i++){draw();await new Promise(r=>requestAnimationFrame(r))}for(let i=0;i<6;i++){CAM.fr=p.r;CAM.fc=p.c;draw();await new Promise(r=>requestAnimationFrame(r))}}finally{window.p95Defer=pd;Z100.force=false;SPEED='normal'}
       const s1=v111cSnap(),h=k=>s1[k].hit-s0[k].hit;
       return {on:V111C.on,zOn:V111C.zOn,z:AR91.z,zDraws:s1.zDraws-s0.zDraws,M:h('zM'),R1:h('zR1'),R2:h('zR2'),D:h('zD'),moving:s1.movHit-s0.movHit,still:s1.exactHit-s0.exactHit,

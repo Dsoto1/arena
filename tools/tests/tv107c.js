@@ -28,7 +28,8 @@ ok(s1.glad>s0.glad&&s1.yard>s0.yard,'1 they draw from the city107 sheets '+JSON.
 const W1=await A.pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const n=CITY.npcs.find(x=>x.kind==='glad'&&!x.static);if(!n)return null;
   /* a step to the east: it faces that way and walks */
   n._dr=n.r;n._dc=n.c;n.path=[];const r=n.r,c=n.c;const free=[[0,1],[1,0],[0,-1],[-1,0]].find(([a,d])=>!cityBlocked(r+a,c+d));if(!free)return null;n.r+=free[0];n.c+=free[1];
-  await W8(60);const f=c107Face(n);return {fi:f.fi,moving:f.moving,want:(()=>{const a=Math.atan2(free[1]-free[0],free[1]+free[0])*180/Math.PI;return MINI_YAW.findIndex(y=>Math.abs(((a-y)%360+540)%360-180)<1)})()}});
+  /* c107Face reads the glide's start (n._fr/_fc), which only glide89 sets, inside the city's draw (src/city/172-v89city.js:548,573): wait for the frame that took this step (n._tr===n.r) and sample in it. A fixed 60 ms can pass with no frame on a loaded machine: _dr was set by hand so it reads moving, but the facing is still the newcomer default. */
+  for(let i=0;i<600&&!(n._tr===n.r&&n._tc===n.c);i++)await new Promise(r=>requestAnimationFrame(r));const f=c107Face(n);return {fi:f.fi,moving:f.moving,want:(()=>{const a=Math.atan2(free[1]-free[0],free[1]+free[0])*180/Math.PI;return MINI_YAW.findIndex(y=>Math.abs(((a-y)%360+540)%360-180)<1)})()}});
 ok(W1&&W1.moving&&W1.fi===W1.want,'1 a walker faces its step '+JSON.stringify(W1));
 /* the beasts led to the pens: only kinds with a 3D figure, drawn from the strips */
 const B1=await A.pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const seen=new Set();const b0=V107C.st.beast;

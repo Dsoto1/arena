@@ -58,7 +58,8 @@ await pg.evaluate(()=>{
     finally{log=lb;hurt=hb;if(P0)P0.cpu=cpu0}
     out.L=L;out.rng=RNG.s;
     out.sig=JSON.stringify([S.players.map(p=>[p.r,p.c,p.alive,p.hp,p.ap,p.mv,p.coin,Math.round(p.cf||0)]),S.npcs.map(n=>[n.t,n.r,n.c,n.hp,n.alive,n.aggro]),S.pillars.map(p=>[p.r,p.c,(p.pots||[]).length]),S.spikes,S.turnNo,S.phase]);
-    out.full=JSON.stringify(S,(k,v)=>typeof k==='string'&&(k[0]==='_'||k==='bubbles'||k==='blood')?undefined:v instanceof Set?[...v]:v instanceof Map?[...v]:v);
+    /* musicPick / musicPick85: audio-only theme choice, drawn with Math.random (src/batches/64-v54.js:208, src/audio/147-v85music.js:60) the first time audWant runs; written into S at a wall-clock-dependent moment and read by no rule */
+    out.full=JSON.stringify(S,(k,v)=>typeof k==='string'&&(k[0]==='_'||k==='bubbles'||k==='blood'||k==='musicPick'||k==='musicPick85')?undefined:v instanceof Set?[...v]:v instanceof Map?[...v]:v);
     out.hash=typeof onlHash==='function'?onlHash():null;return out}});
 
 /* ---- 1 + 2 Normal, ON ---- */
