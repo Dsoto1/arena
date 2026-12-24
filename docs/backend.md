@@ -401,6 +401,12 @@ Shared rules: the "v1.01" section at the end of `111-onlcore`; routes: the "v1.0
 - **Rollback**: `bash flavius.sh release 0.92` deploys that version's branch — its server (the hash differs, so it redeploys) and
   its page. Data stays: items written by the newer server (e.g. `RID#`) are ignored by the older one and expire on their own.
   A protocol bump cannot be rolled back while players hold the newer page — they would be refused until they reload.
+  **The page cannot be rolled back this way for returning players (corrected 2026-12-24, his 1a):** since v0.76 a browser that has run
+  a newer version refuses to SAVE on a page with a lower number (109-v761, `flavius_newestver`), and reloading brings the same page.
+  The recovery for a problem in the game page is the **fall-back build**: the older game released under a HIGHER number
+  (prepared on `wip/claude-fallback` as v1.18a; why, what was tested and how it is published: `tools/fallback/README.md` there).
+  `release <older>` stays right for the server and for browsers that never ran the newer page. This REPLACES "rollback = release
+  <older>" as the recovery for a page problem. Helper v25 warns before a release numbered below the live game.
 - Zips (`flavius-server-N.zip` + game zip) remain the fallback when GitHub is unavailable (`bash flavius.sh server …`).
 - **The Ranked check** (v1.01 verifier, v1.12 enforce): `VERIFY_MODE=log` on a server deploy settles by agreement again at once (`off` also stops the
   replays) — see "v1.12 Ranked check". A rollback to a release before v1.12 has no gate (held matches settle by agreement).

@@ -21,6 +21,6 @@ The owner decides scope, rule changes, beta acceptance and release. One Claude s
 Proposed → Approved → Claimed → Built → Tested → Integrated → Beta → Released → Verified. Tested means recorded scoped checks on a work branch. Integrated requires a lead commit. Beta requires a deployed test build. Released requires the authorized live release. Verified requires a separate check against that version. Record a blocker with a named next action at any step.
 
 - `claude/flavius-game-improvements-yg8qx0` is integration. If the lead rotates, change the ref in AGENTS.md, here and in the helper and its test together. Raise FSH_VER.
-- `wip/astra-oversight` holds the queue and review. `main` tracks released code. Preserve `release/v*` for rollback.
+- `wip/astra-oversight` holds the queue and review. `main` tracks released code. Preserve `release/v*` for rollback (a page rollback needs the fall-back build: docs/backend.md "Rollback").
 - The helper defaults beta and self-update to integration and stops if it is unavailable. An explicit topic beta cannot update the helper. The owner's CloudShell has run v24 since 20 December 2026. Release selection stays on numbered release branches.
 - **While a beta is frozen** integration takes documents only, with `[skip ci]`. Game files, `assets/`, the built page and `tools/deploy` wait for the owner. A full CI run writes its regression state back only when the branch has not moved since the tested commit, so hold other pushes until its last job ends.
