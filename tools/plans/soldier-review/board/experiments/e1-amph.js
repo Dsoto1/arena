@@ -5,7 +5,7 @@
    Same pictures (the steps are 419's own, in its order).
    Memory: + the half-size composite (4.1 MiB) while zoomed, + the full one (16 MiB) while back home on a phone or iPad.
    Off: localStorage flavius_e1off=1 */
-{let off=false;try{off=localStorage.getItem('flavius_e1off')==='1'}catch{}
+(()=>{let off=false;try{off=localStorage.getItem('flavius_e1off')==='1'}catch{}
 if(!off&&typeof AMPH111!=='undefined'&&AMPH111.on&&AMPH111.under){
   const F=['comp','key','ec','ek','fc','fk'],slot={},E1=window.E1={on:true,swaps:0,slot};
   const at=()=>AMPH111.key?+AMPH111.key.split('|').at(-1):0,want=()=>TW*(window.devicePixelRatio||1)<80?.5:1;
@@ -22,7 +22,7 @@ if(!off&&typeof AMPH111!=='undefined'&&AMPH111.on&&AMPH111.under){
   {const base=ar91Blit;ar91Blit=function(L){if((L===AR91.L.under||L===AR91.L.deco)&&!zoom444Active())use();return base.apply(this,arguments)}}
   /* ---- the close-up's composite, ahead of the first zoom ---- */
   const tiny=document.createElement('canvas');tiny.width=tiny.height=1;const tg=tiny.getContext('2d',{willReadFrequently:true});
-  const done=c=>{tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)};
+  let can=true;const done=c=>{if(!can)return;try{tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}catch{can=false}}; /* a page opened from disk taints the canvas */
   function* make(k){
     const M=AMPH111.meta,t=amphTints(),I=AMPH111.img,W=Math.round(M.w*k),H=Math.round(M.h*k),mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return [c,c.getContext('2d')]};
     const [c,g]=mk(),[a,q]=mk();g.globalCompositeOperation='lighter';
@@ -45,4 +45,4 @@ if(!off&&typeof AMPH111!=='undefined'&&AMPH111.on&&AMPH111.under){
     timer=setTimeout(tick,job?24:300)};
   {const base=draw;draw=function(){const r=base.apply(this,arguments);if(!timer&&other()&&!slot[1]&&at()&&at()!==1)timer=setTimeout(tick,300);return r}}
   BUS.on('event.start',()=>{for(const k in slot)delete slot[k];job=null});
-}}
+}})(); /* a function scope: a helper declared in a bare block would replace a game function of the same name */

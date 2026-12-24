@@ -3,7 +3,7 @@
    or two pixels under the layer's edge. That is right for stone, wrong for the light layer: it is blended over the sand, so those pixels are
    shaded twice. 447 stores the line in its home picture.
    Here the light layer and its copy meet on one whole pixel. Off: localStorage flavius_e4off=1 */
-{let off=false;try{off=localStorage.getItem('flavius_e4off')==='1'}catch{}
+(()=>{let off=false;try{off=localStorage.getItem('flavius_e4off')==='1'}catch{}
 if(!off&&typeof Cover448!=='undefined'&&Cover448.on){const E4=window.E4={on:true,cuts:0};
   const base=ar91Blit;ar91Blit=function(L,op){
     if(!E4.on||!op||L!==AR91.L.light||!z100Scaled(L))return base.apply(this,arguments);
@@ -16,4 +16,4 @@ if(!off&&typeof Cover448!=='undefined'&&Cover448.on){const E4=window.E4={on:true
     /* its copy, exactly outside */
     if(h?.cv?.width&&Z100.u?.tw){const k=TW/h.tw,hx=d*(OX-k*h.uox)-k*h.px,hy=d*(OY-k*h.uoy)-k*h.py;
       ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(a,b,c-a,e-b);ctx.clip('evenodd');ctx.globalCompositeOperation=op;WK445.put(h.cv,hx,hy,k);ctx.restore()}
-  }}}
+  }}})(); /* a function scope: a helper declared in a bare block would replace a game function of the same name */

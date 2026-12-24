@@ -7,7 +7,7 @@
    Same layers, same paint functions; a band differs from one paint by 330's known edge anti-aliasing.
    Memory: the 1.4x set of the zoom button is let go when a free zoom rests (it comes back while idle at home).
    Off: localStorage flavius_e2off=1 */
-{let off=false;try{off=localStorage.getItem('flavius_e2off')==='1'}catch{}
+(()=>{let off=false;try{off=localStorage.getItem('flavius_e2off')==='1'}catch{}
 if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
   const NAMES=['under','deco','top','light'],E2=window.E2={on:true,budget:9,run:null,home:{},wear:null,stats:{bakes:0,slices:0,maxSlice:0,stops:0,homeHits:0}};
   const st=E2.stats,home=h=>!!(h&&h.key&&h.cv&&h.cv.width&&h.tw&&Z100.u&&Math.abs(h.tw-Z100.u.tw)<1e-6);
@@ -42,8 +42,8 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
     L106.layer=null;const r=base.apply(this,arguments);kept.set(key,r);while(kept.size>2)kept.delete(kept.keys().next().value);return r}}
   /* while the bake runs, any other draw keeps the scaled picture */
   {const base=z100Moving;z100Moving=function(){return E2.run&&!Z100.force?(base.apply(this,arguments),true):base.apply(this,arguments)}}
-  const stop=()=>{if(!E2.run)return;cancelAnimationFrame(E2.run.raf);E2.run=null;ZB101.job=null;if(ZB101.ric===-1)ZB101.ric=0;st.stops++};
-  const finish=()=>{E2.run=null;if(ZB101.ric===-1)ZB101.ric=0;Z101.budget=99;Z101.iter=0;Z100.force=true;try{draw()}finally{Z100.force=false}};
+  const stop=()=>{if(!E2.run)return;cancelAnimationFrame(E2.run.raf);if(Z101.raf===E2.run.raf)Z101.raf=0;E2.run=null;ZB101.job=null;if(ZB101.ric===-1)ZB101.ric=0;st.stops++};
+  const finish=()=>{E2.run=null;Z101.raf=0;if(ZB101.ric===-1)ZB101.ric=0;const b=Z101.budget;Z101.budget=99;Z101.iter=0;Z100.force=true;try{draw()}finally{Z100.force=false;Z101.budget=Math.min(b,1)}};
   /* A band's cost cannot be read off the clock here: Chromium records canvas commands and WebKit hands them to its GPU process, so 500 rows
      "take" 1 ms and the raster lands in the frame after. The budget is therefore painted AREA (in screens), and it follows the real frame
      interval: longer frames halve it, calm ones raise it. */
@@ -54,7 +54,7 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
     const c=cost(pc),rows=Math.max(4,Math.min(pc.H,Math.floor(E2.left/c)));E2.left-=rows*c;return rows}}
   E2.area=.35;
   const tiny=document.createElement('canvas');tiny.width=tiny.height=1;const tg=tiny.getContext('2d',{willReadFrequently:true});
-  const done=c=>{if(c.width){tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}};
+  let can=true;const done=c=>{if(!can||!c.width)return;try{tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}catch{can=false}};
   const slice=now=>{
     const R=E2.run;if(!R)return;
     if(!S||S!==R.S||CUR_MODAL||document.hidden||zoom444Active()||!CAM.z||TW!==R.G.TW||OX!==R.G.OX||OY!==R.G.OY){stop();if(S&&!zoom444Active())z100Settle();return}
@@ -68,14 +68,14 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
     /* finish the raster of this slice now (a one-pixel read): else all of it lands in the draw that swaps the layers in */
     for(const c of touched)done(c);
     const ms=performance.now()-t;st.slices++;st.maxSlice=Math.max(st.maxSlice,ms);
-    if(J.P.length)R.raf=requestAnimationFrame(slice);else R.raf=requestAnimationFrame(finish);
+    Z101.raf=R.raf=requestAnimationFrame(J.P.length?slice:finish); /* 321's own 'settle running' flag: everything that waits for a settle waits for this one */
   };
   const begin=()=>{
     const G=zb101Target();if(!G||!G.zoomed||!CAM.z)return false;
     const K=zb101Keys(G),J={sig:'free',G,K,P:zb101Plan(G,K),at:performance.now()};
     /* the button's 1.4x set is no use in a free zoom: its canvases go before the new ones come */
     for(const n of NAMES){const A=ZB101.alt[n];if(A&&A!==AR91.L[n]&&A.key!==K[n]){if(home(A)){free(E2.home[n]);E2.home[n]=A}else free(A);delete ZB101.alt[n]}}
-    st.bakes++;E2.area=.4;E2.run={S,G,J,raf:0};E2.run.raf=requestAnimationFrame(slice);return true;
+    st.bakes++;E2.area=.4;E2.run={S,G,J,raf:0};Z101.raf=E2.run.raf=requestAnimationFrame(slice);return true;
   };
   /* the timer of 294/321, with the baker behind it */
   {const base=z100Settle;let timer=0;z100Settle=function(){
@@ -86,4 +86,4 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
     Z100.st=setTimeout(()=>{Z100.st=0;let ok=false;try{ok=begin()}catch(e){console.error(e);stop()}if(!ok)base()},Z100.hold)}}
   {const base=Zoom444.manual;Zoom444.manual=function(){stop();return base.apply(this,arguments)}}
   BUS.on('event.start',()=>{stop();for(const n in E2.home){free(E2.home[n]);delete E2.home[n]}E2.wear=null;E2.shadows?.clear()});
-}}
+}})(); /* a function scope: a helper declared in a bare block would replace a game function of the same name */

@@ -11,7 +11,7 @@
    A step is one to three cropped blits. No step repaints the scene. Replaces 447 and 445's copy; day arenas with stands only, else the
    game's own path. Two canvases are kept and reused: no canvas is made per gesture.
    Memory: border 2.1 screens + home 1 + near 1.   Off: localStorage flavius_e3off=1 */
-{let off=false;try{off=localStorage.getItem('flavius_e3off')==='1'}catch{}
+(()=>{let off=false;try{off=localStorage.getItem('flavius_e3off')==='1'}catch{}
 if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
   const M={l:.28,r:.28,t:.13,b:.21},NAMES=['under','deco','top','light'],E3=window.E3={on:true,M,stats:{steps:0,live:0,strips:0,near:0,homeFree:0,homeDrawn:0,borders:0,stages:0,maxStage:0}};
   const st=E3.stats,want={},dpr=()=>window.devicePixelRatio||1;
@@ -20,7 +20,7 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
   /* Browsers record canvas commands and rasterise them at the first use. Work done while idle would then be paid in the first step after
      all: read one pixel through a tiny canvas, and it is finished now. */
   const tiny=document.createElement('canvas');tiny.width=tiny.height=1;const tg=tiny.getContext('2d',{willReadFrequently:true});
-  const finish=c=>{if(!c?.width)return;tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)};E3.finish=finish;
+  let can=true;const finish=c=>{if(!can||!c?.width)return;try{tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}catch{can=false}};E3.finish=finish;
   const eligible=()=>E3.on&&S&&!S.over&&!S.busy&&!S.ed94&&!S.onl&&!S.sim&&!S.tutorial&&!S.snap&&!S.clean&&!CUR_MODAL&&!document.hidden&&
     S.phase==='action'&&S.mode==='move'&&humanTurn()&&!CAM.raf&&!DUEL.raf&&!FX.length&&!FXL.length&&!HITFX.length&&!PUSH100.raf&&!LAYERS93.dbg.size&&
     !(typeof duelZoneOn==='function'&&duelZoneOn())&&cv.width>0;
@@ -133,9 +133,9 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     if(!E3.on||!S||S.over)return;if(!calm()){if(eligible())ask();return}
     const t=performance.now();
     if(needHome()&&!needBorder()){
-      const z=CAM.z,zi=S.zoomIn,f=Z100.force;making=1;home=null;
+      const z=CAM.z,zi=S.zoomIn,f=Z100.force,bud=Z101.budget;making=1;home=null;
       try{CAM.z=null;S.zoomIn=false;Z100.force=true;Z101.budget=99;paint();if(seen&&isHome(seen)){const p={...seen,px:0,py:0,key:signature()};p.image=copy();unbox(p);finish(p.image);home=p;st.homeDrawn++}}
-      finally{CAM.z=z;S.zoomIn=zi;Z100.force=true;Z101.budget=99;try{paint()}finally{Z100.force=f;making=0}}
+      finally{CAM.z=z;S.zoomIn=zi;Z100.force=true;Z101.budget=99;try{paint()}finally{Z100.force=f;Z101.budget=Math.min(bud,1);making=0}}
       seen={game:S,tw:TW,ox:OX,oy:OY,w:cv.width,h:cv.height};
     }else if(needBorder()||job){if(!job||job.key!==look())job={key:look(),it:stages()};if(job.it.next().done)job=null}else return;
     const ms=performance.now()-t;st.stages++;st.maxStage=Math.max(st.maxStage,ms);(st.ms||(st.ms=[])).push(Math.round(ms));ask()}
@@ -143,4 +143,4 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
   E3.pictures=()=>({near,home,border});
   BUS.on('event.start',drop);
   for(const n of ['resize'])addEventListener(n,()=>{near=home=null},true);
-}}
+}})(); /* a function scope: a helper declared in a bare block would replace a game function of the same name */
