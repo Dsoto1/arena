@@ -1,5 +1,21 @@
 # Arena handoff
 
+## C5–C8 · 2026-12-24 · lead: the owner's eight picks ("Approve all picks"), built on four separate branches
+
+The eight decisions and his answer are in [decisions](../../docs/decisions.md) (2026-12-24). **Nothing below is on this branch, in the beta or deployed.** Each branch has its own baton and its own hand-off section at the top of its `tools/plans/HANDOFF.md`. Integrating any of them needs the owner.
+
+| Pick | Branch · head | What it is | Proof | Open |
+|---|---|---|---|---|
+| 1a way back on release day | `wip/claude-fallback` · `4463b013` | The v1.17 game stamped **1.18a** (a higher number, so browsers that ran v1.18 keep saving), notes in its `tools/fallback/README.md`; the rollback notes in docs/backend.md corrected on this branch | Full CI run 51631471228: pass 442 · fail 0 · flaky 6 | The card's wording is his to approve. The number 1.18a collides with the roadmap's planned v1.18a release: one of the two gets another number. Publishing it redeploys the server from the v1.17 tree (no server source changed since v1.17) |
+| 2a release helper v25 | `wip/claude-helper25` · `5ef5ab39` | `flavius.sh` FSH_VER 25: free-space stop raised to 520 MB, the art uploaded without the extra copy, a typed confirmation before a release older than the live one; `tools/ci/release-rehearsal.sh` (a release with real content against a local stand-in for the cloud) | deploy-scripts run 51636295514: the rehearsal's home peaks at 431–432 MB with v25 (583 MB with v24) for a v1.18 release | The typed confirmation is an addition beyond his two approved items: his to keep or drop. Until v25 is integrated a v1.18 release needs about 650 MB free in CloudShell (`bash flavius.sh clean` first) |
+| 3a test tooling | `wip/claude-tests` · see its hand-off | (1) two WebKit lists: must-pass (9, with the three zoom tests) and known runner limits (4, reported, never failing the job); a storage probe for CI; the state write-back that survives document commits. (2) `REGHTTP=1`: the tests open the page over http instead of from the file, opt-out list `tools/ci/http-off.txt` | WebKit run 51634388952 green (must-pass 8 pass · 1 flaky · 0 fail). Full run with http: see the branch's hand-off | The flakiest tests' repair (tests only) follows the full run |
+| 4a shade edge | `wip/claude-shade` · `e39aad44` | `src/board/449-shade.js`: the far shade follows the masonry (cause: 409's depth pass starts on one screen row). Kill switch `flavius_shade449off`. Review note with pictures: its `docs/audits/claude/shade449/README.md` | Test `tshade449` + 26 touched tests green locally; CI runs on the branch: see its hand-off | Astra's review of three art choices (pilaster break, feather, seats above the lip). For v1.18a, after his approval |
+| 5a, 6a order | this branch, [roadmap](ROADMAP.md) | v1.18 release after a rehearsal → v1.18a → v1.19 board performance second pass → v1.20 Enhanced Soldier with Classic default → later; the invite link after v1.19 | | |
+| 7a Infamis board not in backups | this branch | Deliberate, closed in [known issues](../../docs/known-issues.md) [S1] | | |
+| 8a housekeeping | this branch | `tools/plans/archive/` holds the built planning files verbatim; `tools/plans/backlog.md` is the short live list (10 lines there each carry one question for him); the eight dead branches deleted (table below) | | |
+
+**The specialist's reports** (C3 performance, C4 cast budget on `wip/opus-fighter-perf`) were still drafts when this was written (rows "Claimed"). The lead read the draft: nothing reviewed formally, nothing folded into the roadmap yet. Its `docs/audits/claude/perf-c3/DEVICE-CHECK.md` is a five-minute recording per device the owner can make on the deployed beta as it is (the frame meter's "⏺ 10 s" button exists in the beta build).
+
 ## C1 · 2026-12-24 · lead: project control re-established, documents only
 
 Owner's brief of 2026-12-24 ([decisions](../../docs/decisions.md), last two lines): one Claude **lead** session (this branch; roadmap, integration, regression, release, coordination), one Claude **specialist** session (rendering, performance, Enhanced fighters; `wip/opus-fighter-perf`), Astra (art, modeling, animation, UX, independent review), the owner approves. **The v1.18 beta is deployed and frozen.** Nothing in `src/`, `assets/`, the built page or `tools/deploy` changed in this session.
@@ -24,11 +40,12 @@ Owner's brief of 2026-12-24 ([decisions](../../docs/decisions.md), last two line
 | `wip/astra-v117a-saves`, `-infrastructure`, `-board`, `-match-ui`, `-safari-gear` | Integrated | Picked in A10, in the beta |
 | `wip/astra-performance` | **Keep** | Study only, but holds studio commit `35522d4` that the Soldier bake needs |
 | `wip/astra-aulus`, `-human`, `-grip`, `-motion`, `-sword`, `-shield`, `-impact`, `-match`, `-stride`, `-fighters`, `-panel`, `-visual447` | Study or review | Not carried, Astra's to keep or drop |
-| `wip/v117a-saves` | Dead | Draft folded into A1. Do not merge |
-| `wip/v115c-zoom`, `wip/strength-study`, `wip/deaths-study`, `wip/v115a-deaths`, `wip/v115b-strength` | Dead | Shipped or superseded in v1.15 |
-| `claude/cloud-credits-usage-vq4w63`, `claude/intelligent-galileo-ts0kef` | Dead | An old session branch; unrelated notes from October |
+| `wip/claude-fallback`, `wip/claude-helper25`, `wip/claude-tests`, `wip/claude-shade` | Built, hold | The lead's four work branches of 2026-12-24 (his picks 1a–4a): see the section above. Nothing of them is on this branch |
+| `wip/v117a-saves` | **Deleted 2026-12-24** | Draft folded into A1. Head was `4f99752d5d7b55ff6a605ff6887624969842dbca` (1 commit not on this branch: that draft) |
+| `wip/v115c-zoom`, `wip/strength-study`, `wip/deaths-study`, `wip/v115a-deaths`, `wip/v115b-strength` | **Deleted 2026-12-24** | Shipped or superseded in v1.15; every commit of theirs is on this branch (GitHub compare: 0 ahead). Heads were `2ef13bfe2f151c19218fd9a272a49f31c2178bb3`, `843885580ee1523f255879c46d5d7dd95749f328`, `2f5835438b7f206251084fd685db078bd85a258d`, `f1b974fda81c8d18e5ce9d35d98db56131a157a3`, `c32107d0895bddce94b4f7ba1d846f22872e6446` |
+| `claude/cloud-credits-usage-vq4w63`, `claude/intelligent-galileo-ts0kef` | **Deleted 2026-12-24** | Old session branches. Heads were `f5c749fc3bad8f90070fd072193701ca78e2887a` (1 commit not here: the v1.15c notes as documents) and `264507a369879886365e4886b79abdedc9408a53` (3 commits not here that add, rename and move away one unrelated note: no file change in the end) |
 
-Deleting a branch needs the owner. Nobody deletes another agent's branch.
+The eight deleted branches were the owner's pick 8a of 2026-12-24 ("you approve deleting the eight dead branches"). GitHub keeps a commit for a while after its branch is gone: `git push origin <head>:refs/heads/<name>` brings one back. Deleting any other branch needs the owner. Nobody deletes another agent's branch.
 
 **Queue rows of other owners that look out of date** (for Astra to confirm, not edited by the lead): A1.5 still reads "Owner beta pending" and A2, A7-board, A8-ui, A8-perf, A9-webkit, A9-kit still read "Tested", while all of them are inside the v1.18 beta. The table heading still says "17 December 2026 · v1.17a awaits the owner's beta".
 
