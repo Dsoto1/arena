@@ -218,3 +218,36 @@ Two things a test must know about the http path (found by the first full run ove
 - **Markup differs where the page can read pixels.** Over http 230's cut-outs are on, so a picture that is "the sheet, clipped" from a file is "its own cut cell"
   (a `blob:` address) a moment later. Assert the meaning, not the address (tv68: every worn piece's picture is the armor sheet or a cell cut from it).
 **The default is still file** (`auto` = no) until one full CI run with `http=yes` is green.
+
+## Flaky-test repairs of 2026-12-24 (what raced, and the rules they leave)
+
+Thirteen tests that failed on a first try in CI and passed alone had a located cause IN THE TEST. No game change, no assertion
+weakened, no retry added. The proof runs are in tools/plans/HANDOFF.md (section "THIS BRANCH").
+
+| Test | What raced | Repair |
+|---|---|---|
+| tv109w, tv105c | The Saturnalia, played at the first end of the off-season, can leave rudis / buy-freedom asks (the dice). Begin and End week then refuse with a toast (416 `wqBegin`, 380) and the season stays 1 | Answer the asks, then go on |
+| tv105k | The roster is dealt by the dice: a drilled rating already at the 99 cap cannot gain (66 `statGain`) | The two fighters start below the cap |
+| tv82o | The test edited the shared mock world outside the lock every route takes (112 `mockLocked`); a route of another page could save an older copy over the edit | Every edit under the lock, the other pages synced after it |
+| tv96f | Part 2 measured one fighter's Fast move in an all-CPU game; leaving `pause` woke the CPUs, and a CPU's own batch wrote into the counters | Measured on an all-human board that idles; frame waits and batches counted directly |
+| tonl89p | The mock counts lookups per wall-clock minute (180 `mockLook89`); a minute boundary inside the loop restarted the count | The page's clock is held still for the loop |
+| tonl80 | A room setting is a request run by `onlDo` (112), which drops a change made while the previous one is still running; the test made three, 500 ms apart | Wait for each change to show in the room |
+| tv100p | The same-S comparison tripped on `S.musicPick`, the audio's theme choice (Math.random, read by no rule) | Both music keys are left out, like the other display-only keys |
+| tmgr54 | The fixture's free agent ignored `payJoinOffer`'s own filter: an injured agent gets no offer, so there is no card to click | The same filter as the game's pool |
+| tv91a | The pump queues until the first note at or past now + 1 s, so the reading is legitimately up to 1 s + one note step (60/bpm/2) | The bound is read from the page's tempo |
+| tv107c | A walker's facing is set by the glide inside the city's draw; the test sampled after a fixed 60 ms | Wait for the frame that took the step |
+| tv111c, tv111s | A cached picture that missed 3 draws in 4 rests for 60-120 board draws, doubling (420 `rg111Hist`); the live play before the measured still board could leave the decals picture resting through the whole window | The rests are cleared at the start of the measured stretch (as SHOT does) |
+
+Not located, unchanged: tonl83u, tonl80r (several windows vote within a 20 s timer; under load they fail differently each time), tv96m
+(0 failures in 20 local runs). No recent failure on record: tv91r, tv86, tv91n.
+
+Rules for a new test, from these:
+- **Dice-dealt fixtures** (a Manager world, a roster, a free agent): seed the world (`T.boot(p,{seed})`) or force the precondition the assertion needs.
+- **Ending a week / beginning a season**: answer the pending asks first; `endWeek()` returning false is a refusal by the rules, not a fault.
+- **The online mock world** is edited only inside `mockLocked(...)`; `sync` the other pages before they act.
+- **An online action** goes through `onlDo`: wait until the room shows it and `ONL.busy` is false before the next one.
+- **Measuring a draw, a move or a counter**: `SPEED='pause'`, or a board where nobody else moves. Any other speed wakes the CPUs.
+- **A rule that reads the wall clock** (per minute, per day): hold the page's `Date.now` for that stretch.
+- **A value written inside a draw** is sampled after that frame (a `requestAnimationFrame` loop on the state), not after a fixed wait.
+- **A cache-hit assertion** first clears the caches' rests (`until = 0`).
+- **Every `goto` and `reload`** carries the 90 s the suite uses; the 30 s default is too short on a loaded machine.
