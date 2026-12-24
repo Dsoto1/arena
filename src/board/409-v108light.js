@@ -106,7 +106,7 @@ function v108Static(g,night){const mat=v108Item('mat'),dep=v108Item('depth');if(
       v108Poly(g,[{x:a.x,y:a.y-H-cY},{x:b.x,y:b.y-H-cY},{x:B2.x,y:B2.y-H-cY},{x:A2.x,y:A2.y-H-cY}]);g.fill();
       g.strokeStyle=night?'rgba(190,210,255,.4)':`rgba(255,240,214,${V108K.capLit})`;g.lineWidth=Math.max(1,TW*0.016);g.beginPath();g.moveTo(a.x,a.y-H-capH+TW*0.012);g.lineTo(b.x,b.y-H-capH+TW*0.012);g.stroke()}}
   /* 5 · the far stands darker with distance, off the sand and the walls (depth) */
-  if(dep){const Ro=ar91Ring(0.95);let yT=1e9;for(let si=0;si<8;si++){for(const [r,c] of secQuad(si,3.4,3.4)){yT=Math.min(yT,pt(r,c).y-TW*0.3)}}
+  if(dep&&V108K.farDark>0){ /* strength 0 (449 paints it instead) = nothing to paint: skip the clip and the gradient, they cost the same at any strength */const Ro=ar91Ring(0.95);let yT=1e9;for(let si=0;si<8;si++){for(const [r,c] of secQuad(si,3.4,3.4)){yT=Math.min(yT,pt(r,c).y-TW*0.3)}}
     g.save();g.beginPath();g.rect(-TW*40,-TW*40,TW*120,TW*120);Ro.slice().reverse().forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.clip('evenodd');
     const G=g.createLinearGradient(0,yT,0,mid.y);G.addColorStop(0,(night?'rgba(2,4,14,':'rgba(30,20,12,')+(V108K.farDark*(night?0.7:1))+')');G.addColorStop(1,night?'rgba(2,4,14,0)':'rgba(30,20,12,0)');
     g.fillStyle=G;g.fillRect(-TW*40,yT,TW*120,mid.y-yT);g.restore()}}
