@@ -56,6 +56,11 @@ async function duel(p,{detail='enhanced',bears=false,quality='high'}={}){
     S.mode='move';render();
   });
 }
+// The way out a player has: "Leave practice", then the main menu.
+async function leave(p,ms=2500){
+  await p.evaluate(async ms=>{if(DUEL439.active())await e94TestEnd();for(let i=0;i<60&&(CUR_MODAL||E94T.ending);i++){if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await __W.frames(2)}
+    if(document.getElementById('mainMenu').hidden)menuShow();await __G.idle(ms)},ms);
+}
 // tfitArt's crowded fixture: n gladiators and all eleven NPC models. No turns are simulated.
 async function crowd(p,n=8,npcs=true){
   return p.evaluate(async([count,npcs])=>{
@@ -89,4 +94,4 @@ const GESTURES=()=>{
 function modules(page){try{const m=JSON.parse(fs.readFileSync(path.join(path.dirname(page),'flavius-arena.mods.json'),'utf8'));
   const src=fs.readFileSync(page,'utf8'),start=src.indexOf('<script>\n',src.lastIndexOf('</style>'))+9,lines=[0];for(let i=0;i<src.length;i++)if(src.charCodeAt(i)===10)lines.push(i+1);
   return ([line,col])=>{const at=(lines[line-1]??-1)+col-1-start,r=m.mods.find(x=>at>=x[1]&&at<x[2]);return r?r[0].replace(/^src\//,''):null}}catch{return null}}
-module.exports={modules,EXP,root,path,fs,chromium,engine,T,serve,SCREENS,sum,open,duel,crowd,GESTURES};
+module.exports={modules,EXP,root,path,fs,chromium,engine,T,serve,SCREENS,sum,open,duel,leave,crowd,GESTURES};

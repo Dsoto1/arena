@@ -1,0 +1,43 @@
+# Device check: ten seconds of zooming on your iPhone, iPad and Mac
+
+For the owner. It uses the beta exactly as it is deployed: no new build, nothing to install. About five minutes a device.
+
+**Why it matters.** No agent can run Safari on an Apple device. Our machines have no graphics chip, so they show which steps do too much work,
+but not how long that work takes on your hardware. These files are the first real numbers. They decide what v1.19 has to fix first.
+
+## Before you start
+
+1. Close other tabs and apps. On iPhone and iPad, turn Low Power Mode off (it holds Safari at 30 frames a second).
+2. Open the beta in **Safari**, at the address you always use for it.
+3. **Settings → General → Performance → Show frame meter.** A small box with "fps" appears in a corner. If it covers something, tap it once
+   and use its ⇱ button to move it.
+
+## The recording, three times on each device
+
+The box has a button **⏺ 10 s**. It records for ten seconds, then Safari offers to save a file named `flavius-perf-<date>.json`.
+On iPhone and iPad tap **Download**. The file lands in Files → Downloads.
+
+| | What to open | What to do while it records |
+|---|---|---|
+| **A** | Play Now → **Aulus vs Cassius** → play Aulus. Wait until it is your turn to move and nothing is moving. | Pinch (Mac: scroll) from the whole arena to a close-up, then out again. Go on, slowly at first, then fast. Change direction in the middle at least twice. |
+| **B** | The same duel, zoomed in close | Walk your fighter four or five squares and attack once. |
+| **C** | Any event with **eight** gladiators, on your turn | The same as A. |
+
+After each recording, look at the box: it shows one line such as `58 fps · slowest 41 ms · 0 long tasks`. If you saw a flicker, a blank patch
+or a jump, write down which recording it was and roughly when.
+
+## Sending the files
+
+Attach them to a message to Claude Opus or Claude Fable, and say which device and iOS or macOS version each one came from. Nothing in the file
+identifies you: it holds frame times, the screen size, the browser and graphics chip names, and the state of the board.
+
+## What we do with them
+
+`node tools/plans/soldier-review/board/read-perf.cjs <files>` prints one line a file. We read it like this:
+
+| On the device | Means |
+|---|---|
+| 95 of 100 frames under 20 ms, none over 50 | Smooth. The item is closed for that device. |
+| Some frames over 50 ms, the time outside JavaScript | Copying and uploading pictures is the cost. E3 and E1 come first in v1.19. |
+| Some frames over 50 ms, the time inside `draw` | Repainting the scene is the cost. E2 and E3 come first in v1.19. |
+| The page reloads by itself | Memory. E5 comes first in v1.19. |

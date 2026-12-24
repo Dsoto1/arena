@@ -10,11 +10,12 @@ const only=(process.argv[3]||'phone,ipad,retina,desktop').split(',').map(k=>SCRE
 const out=process.argv[4];
 
 const TRACK=()=>{
-  const A=window.__A={refs:[],ev:null,readback:0};
+  const A=window.__A={refs:[],imgs:[],ev:null,readback:0};
   const at=()=>{const s=String(new Error().stack).split('\n').map(l=>/:(\d+):(\d+)\)?$/.exec(l.trim())).filter(Boolean).map(m=>[+m[1],+m[2]]);return s};
   const add=(o,kind)=>{A.refs.push({ref:new WeakRef(o),kind,at:at()});return o};
   const make=Document.prototype.createElement;
-  Document.prototype.createElement=function(n){const el=make.apply(this,arguments);if(String(n).toLowerCase()==='canvas')add(el,'canvas');return el};
+  Document.prototype.createElement=function(n){const el=make.apply(this,arguments);if(String(n).toLowerCase()==='canvas')add(el,'canvas');else if(String(n).toLowerCase()==='img')A.imgs.push(new WeakRef(el));return el};
+  {const I=window.Image;window.Image=new Proxy(I,{construct(t,a){const o=new t(...a);A.imgs.push(new WeakRef(o));return o}})}
   if(window.OffscreenCanvas){const O=window.OffscreenCanvas;window.OffscreenCanvas=new Proxy(O,{construct(t,a){return add(new t(...a),'offscreen')}});
     const tr=O.prototype.transferToImageBitmap;O.prototype.transferToImageBitmap=function(){return add(tr.apply(this,arguments),'bitmap')}}
   const cib=window.createImageBitmap;if(cib)window.createImageBitmap=function(){const a=at();return cib.apply(this,arguments).then(b=>{A.refs.push({ref:new WeakRef(b),kind:'bitmap',at:a});if(A.ev)A.ev.bitmaps.push(b.width*b.height);return b})};
@@ -25,6 +26,9 @@ const TRACK=()=>{
   const g=CanvasRenderingContext2D.prototype.getImageData;CanvasRenderingContext2D.prototype.getImageData=function(x,y,w,h){A.readback++;if(A.ev)A.ev.reads.push(w*h);return g.apply(this,arguments)};
 };
 const SNAP=()=>{const rows=[];for(const e of __A.refs){const o=e.ref.deref();if(!o)continue;const px=o.width*o.height;if(px)rows.push({kind:e.kind,w:o.width,h:o.height,dom:!!o.isConnected,at:e.at})}return rows};
+// picture files the page still holds: once decoded they are 4 bytes a pixel. A browser may drop and re-decode them, so this is the most they can take.
+const FILES=()=>{const seen=new Map();for(const r of __A.imgs){const o=r.deref();if(o&&o.complete&&o.naturalWidth)seen.set(o.currentSrc||o.src,o.naturalWidth*o.naturalHeight)}
+  const g={};for(const [u,px] of seen){const f=u.startsWith('data:')?'drawn as data':u.split('/').pop().split('?')[0],k=/^data/.test(f)||f==='drawn as data'?'made in the page (faces, icons)':/^anim100x2_/.test(f)?'Classic figure sheets 2x':/^anim100_/.test(f)?'Classic figure sheets 1x':/^anim106/.test(f)?'Classic figure shadows':f.replace(/\d+(?=\.)/,'');(g[k]||(g[k]={n:0,px:0}));g[k].n++;g[k].px+=px}return g};
 
 (async()=>{
   const mods=(()=>{try{const m=JSON.parse(fs.readFileSync(path.join(path.dirname(page),'flavius-arena.mods.json'),'utf8'));
@@ -40,7 +44,8 @@ const SNAP=()=>{const rows=[];for(const e of __A.refs){const o=e.ref.deref();if(
     const {cx,p}=await L.open(browser,url,sc,{safari:process.env.PATHX!=='own',init:[[TRACK],[L.GESTURES]]});
     await L.duel(p);
     const states={};
-    const snap=async name=>{await p.requestGC();await p.waitForTimeout(150);await p.requestGC();const rows=await p.evaluate(SNAP);states[name]={MiB:total(rows),n:rows.length,by:group(rows)}};
+    const snap=async name=>{await p.requestGC();await p.waitForTimeout(150);await p.requestGC();const rows=await p.evaluate(SNAP);const files=await p.evaluate(FILES);
+      states[name]={MiB:total(rows),n:rows.length,by:group(rows),files:Object.fromEntries(Object.entries(files).sort((a,b)=>b[1].px-a[1].px).map(([k,v])=>[k,{n:v.n,MiB:+(v.px*4/1048576).toFixed(2)}]))}};
     const gesture=async(name,fn)=>{await p.evaluate(()=>{__A.ev={stores:[],bitmaps:[],reads:[]}});await p.evaluate(fn);
       const ev=await p.evaluate(()=>{const e=__A.ev;__A.ev=null;return e});
       const by={};for(const s of ev.stores){const k=s.board?'board canvas':owner(s);(by[k]||(by[k]={n:0,px:0}));by[k].n++;by[k].px+=s.px}
@@ -62,14 +67,15 @@ const SNAP=()=>{const rows=[];for(const e of __A.refs){const o=e.ref.deref();if(
     await L.crowd(p,8,true);await p.evaluate(async()=>{await __G.home();await __G.idle(5000)});
     await snap('8 fighters + 11 NPCs, home, at rest');
     const fighters=await p.evaluate(()=>({human:Fitted437.stats(),wild:Wild438.stats(),cover:Cover448.stats,wide:Wide447.stats}));
-    await p.evaluate(async()=>{menuShow();await __G.idle(4000)});
+    await L.leave(p,4000);
     await snap('menu after the match');
     report.push({engine,version:browser.version(),screen:sc.name,...info,mp:+(info.cv[0]*info.cv[1]/1e6).toFixed(2),states,fighters,errors:p.errors});
     const r=report.at(-1);
     console.log(`\n== ${engine} ${r.version} · ${r.screen} · board ${r.cv.join('x')} (${r.mp} MP)${r.errors.length?' · ERRORS '+JSON.stringify(r.errors):''}`);
     for(const [k,v] of Object.entries(states)){
       if(v.MiB!=null)console.log(`  ${k.padEnd(44)} ${String(v.MiB).padStart(6)} MiB in ${v.n}   `+Object.entries(v.by).slice(0,7).map(([m,x])=>`${m} ${x.MiB}`).join(' · '));
-      else console.log(`  ${k.padEnd(44)} ${v.newStores} new stores ${v.newMiB} MiB · ${v.bitmaps} bitmaps ${v.bitmapMiB} MiB · ${v.readbacks} readbacks   `+Object.entries(v.by).slice(0,6).map(([m,x])=>`${m} ${x.n}×/${x.MiB}`).join(' · '));
+      if(v.files)console.log(`  ${''.padEnd(44)} picture files if all decoded ${Object.values(v.files).reduce((t,x)=>t+x.MiB,0).toFixed(1)} MiB: `+Object.entries(v.files).slice(0,8).map(([m,x])=>`${m} ${x.n}×/${x.MiB}`).join(' · '));
+      if(v.MiB==null)console.log(`  ${k.padEnd(44)} ${v.newStores} new stores ${v.newMiB} MiB · ${v.bitmaps} bitmaps ${v.bitmapMiB} MiB · ${v.readbacks} readbacks   `+Object.entries(v.by).slice(0,6).map(([m,x])=>`${m} ${x.n}×/${x.MiB}`).join(' · '));
     }
     await cx.close();
   }}finally{await browser.close()}

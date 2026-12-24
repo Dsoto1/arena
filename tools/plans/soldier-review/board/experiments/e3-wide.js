@@ -37,6 +37,13 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
       f.addColorStop(0,'rgba(0,0,0,1)');f.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f;g.fillRect(rx,ry,rw,rh)}g.globalCompositeOperation='source-over';p.soft=true};
   const place=p=>{const k=TW/p.tw,d=dpr();return {k,x:d*(OX-k*p.ox)-k*(p.px||0),y:d*(OY-k*p.oy)-k*(p.py||0),w:p.image.width*k,h:p.image.height*k}};
   const covers=v=>v.x<=.01&&v.y<=.01&&v.x+v.w>=cv.width-.01&&v.y+v.h>=cv.height-.01;
+  /* one picture inside a box of whole pixels, cropped with a margin so that no edge is resampled. Enlarged at the default quality and shrunk
+     at 'high', as 445 and 447 do: 'high' for every picture made the zoom in slower than it ships. */
+  const blit=(p,v,x,y,w,h)=>{const I=p.image,k=v.k,l=Math.max(0,Math.floor((x-v.x)/k)-2),t=Math.max(0,Math.floor((y-v.y)/k)-2),r=Math.min(I.width,Math.ceil((x+w-v.x)/k)+2),b=Math.min(I.height,Math.ceil((y+h-v.y)/k)+2);
+    if(w<=0||h<=0||r<=l||b<=t)return;const part=x>0||y>0||x+w<cv.width||y+h<cv.height;ctx.imageSmoothingQuality=k<1?'high':'low';
+    if(part){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()}ctx.drawImage(I,l,t,r-l,b-t,v.x+l*k,v.y+t*k,(r-l)*k,(b-t)*k);if(part)ctx.restore()};
+  /* where near is solid once its rim has been faded: nothing under it needs drawing */
+  const solid=v=>{const m=Math.max(8,Math.round(Math.min(near.image.width,near.image.height)*.1))*v.k;return {x:v.x+m,y:v.y+m,w:v.w-2*m,h:v.h-2*m}};
   /* what this step can be made of, or null: the game's own path */
   const plan=()=>{
     const P=near||home;if(!P||P.key!==signature())return null;
@@ -44,7 +51,7 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     if(!home||home.key!==P.key)return null;
     const h=near?place(home):n,out=[];
     if(!covers(h)){if(!border||border.key!==look())return null;const b=place(border);if(!covers(b))return null;out.push([border,b,h]);st.strips++}
-    out.push([home,h]);if(near)out.push([near,n]);return out};
+    out.push(near&&E3.holes!==false?[home,h,solid(n)]:[home,h]);if(near)out.push([near,n]);return out};
   const layers=drawLayers93;
   drawLayers93=function(){
     if(!making&&E3.on&&(CAM.z||home&&TW===home.tw)&&(near||home)&&moving()&&!Z100.force&&eligible()){
@@ -52,12 +59,13 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
       if(L){
         ctx.save();
         try{
-          ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(ctx.filter!=='none')ctx.filter='none';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+          ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(ctx.filter!=='none')ctx.filter='none';ctx.imageSmoothingEnabled=true;
           for(const [p,v,hole] of L){
-            if(hole){ /* the border only where the home picture does not reach, two pixels under its edge */
+            if(p===near&&L.length>1&&!near.soft)soften(near);
+            if(hole){ /* only where the picture above it does not reach, two pixels under its edge */
               const W=cv.width,H=cv.height,a=Math.max(0,Math.ceil(hole.x)+2),b=Math.max(0,Math.ceil(hole.y)+2),c=Math.min(W,Math.floor(hole.x+hole.w)-2),e=Math.min(H,Math.floor(hole.y+hole.h)-2);
-              for(const [x,y,w,h] of c<=a||e<=b?[[0,0,W,H]]:[[0,0,W,b],[0,e,W,H-e],[0,b,a,e-b],[c,b,W-c,e-b]])if(w>0&&h>0)ctx.drawImage(p.image,(x-v.x)/v.k,(y-v.y)/v.k,w/v.k,h/v.k,x,y,w,h);
-            }else{if(p===near&&L.length>1&&!near.soft)soften(near);WK445.put(p.image,v.x,v.y,v.k)}
+              for(const [x,y,w,h] of c<=a||e<=b?[[0,0,W,H]]:[[0,0,W,b],[0,e,W,H-e],[0,b,a,e-b],[c,b,W-c,e-b]])blit(p,v,x,y,w,h);
+            }else blit(p,v,0,0,cv.width,cv.height);
           }
           if(home?.box&&TW<=home.tw*1.05){const v=place(home),b=home.box;ctx.drawImage(b.image,v.x+b.x*v.k,v.y+b.y*v.k,b.image.width*v.k,b.image.height*v.k)}
           st.steps++;seen={game:S,tw:TW,ox:OX,oy:OY,w:cv.width,h:cv.height};return;
@@ -141,6 +149,7 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     const ms=performance.now()-t;st.stages++;st.maxStage=Math.max(st.maxStage,ms);(st.ms||(st.ms=[])).push(Math.round(ms));ask()}
   E3.state=()=>({near:!!near,home:home?.key===signature(),border:!!border&&border.key===look(),pool:pool.length,px:pool.reduce((s,c)=>s+c.width*c.height,0)+(border?border.image.width*border.image.height:0)});
   E3.pictures=()=>({near,home,border});
+  E3.clear=()=>{if(making)return;drop();fresh=false;seen=null}; /* E5: nothing is on screen, let the pictures go */
   BUS.on('event.start',drop);
   for(const n of ['resize'])addEventListener(n,()=>{near=home=null},true);
 }})(); /* a function scope: a helper declared in a bare block would replace a game function of the same name */

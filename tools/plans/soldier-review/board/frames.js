@@ -61,7 +61,7 @@ function digest(runs){
   const pieces=live.map(s=>s.layers.pieces||0),liveZ=[...new Set(live.map(s=>s.z))].sort((a,b)=>a-b);
   return {frame:sum(frames),draw:sum(steps.map(s=>s.ms)),first:runs.map(r=>+Math.max(r.frame[0],r.frame[1]).toFixed(0)),over50:frames.filter(v=>v>50).length,over16:frames.filter(v=>v>20).length,
     raw:frames.map(v=>+v.toFixed(1)),liveZ,n:frames.length,steps:steps.length,live:live.length,layers:Object.fromEntries(top),pieces:sum(pieces),
-    settleMax:runs.map(r=>+Math.max(0,...r.settle).toFixed(0)),settleSum:runs.map(r=>+r.settle.reduce((a,b)=>a+b,0).toFixed(0))};
+    wide:runs.map(r=>r.draws.flat().reduce((n,x)=>n+x.d[2],0)) /* 447's home picture painted, times a gesture: more than one = a slow step ended the gesture and it began again */,settleMax:runs.map(r=>+Math.max(0,...r.settle).toFixed(0)),settleSum:runs.map(r=>+r.settle.reduce((a,b)=>a+b,0).toFixed(0))};
 }
 (async()=>{
   console.log(`REPORT frames · ${label} · ${os.cpus()[0].model} ×${os.cpus().length} · ${new Date().toISOString()}${E.LS?' · '+E.LS:''}${L.EXP.length?' · EXP '+L.EXP.map(f=>path.basename(f)).join('+'):''}`);

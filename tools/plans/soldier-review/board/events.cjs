@@ -1,7 +1,8 @@
 // Does memory stay level over many events? menu → duel → zoom in, reversals, out → menu, again and again.
 // After every round: the canvases and bitmaps the page still holds (after a requested GC) and the memory of every process the browser started
 // (PSS from /proc: Linux only). A cache fills once; a leak climbs every round.
-//   node events.cjs <page> [screen] [rounds]      PW_BROWSER=webkit · EXP=… as in frames.js · LS='key=1;…'
+//   node events.cjs <page> [screen] [rounds]      PW_BROWSER=webkit · EXP=… as in frames.js · LS='key=1;…' · MENU=ms spent at the menu
+// between rounds (7000: E5 lets go 3 to 6 s after the board is covered)
 const L=require('./_lib.cjs');
 const {path,fs,SCREENS,engine}=L,E=process.env,page=path.resolve(process.argv[2]||'flavius-arena.html'),sk=process.argv[3]||'phone',ROUNDS=+(process.argv[4]||6);
 const ls=Object.fromEntries((E.LS||'').split(';').filter(Boolean).map(s=>s.split('=')));
@@ -21,10 +22,10 @@ const TRACK=()=>{const A=window.__A={refs:[]},add=o=>{A.refs.push(new WeakRef(o)
     await show('menu, before');
     for(let r=0;r<ROUNDS;r++){
       await L.duel(p);
-      await p.evaluate(async()=>{const G=__G;await G.idle(800);for(let k=0;k<2;k++){for(let i=0;i<10;i++){G.wheel(-100);await G.frame()}await G.quiet(4000);await G.idle(1200);
+      await p.evaluate(async()=>{const G=__G;await G.idle(800);for(let k=0;k<1;k++){for(let i=0;i<10;i++){G.wheel(-100);await G.frame()}await G.quiet(4000);await G.idle(1200);
         for(const d of [100,100,100,-100,-100,-100]){G.wheel(d);await G.frame()}for(let i=0;i<10;i++){G.wheel(100);await G.frame()}await G.quiet(4000);await G.idle(800)}});
       if(r===0||r===ROUNDS-1)await show(`event ${r+1}, played`);
-      await p.evaluate(async()=>{menuShow();await __G.idle(2500)});await show(`menu after ${r+1}`);
+      await L.leave(p,+(E.MENU||7000));await show(`menu after ${r+1}`);
     }
     if(engine==='chromium'){const c=await cx.newCDPSession(p);try{await c.send('Memory.simulatePressureNotification',{level:'critical'});await p.waitForTimeout(2000);await show('memory pressure')}catch(e){}}
     console.log('  ERRS',JSON.stringify(p.errors));await cx.close()}finally{await browser.close()}
