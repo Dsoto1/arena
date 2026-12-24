@@ -6,6 +6,14 @@ Always `git pull --no-rebase` before starting and push when stopping. One side a
 
 Last updated: 2026-11-19 evening (cloud session). START WITH "SATURDAY 2026-11-22" BELOW.
 
+## THIS BRANCH (`wip/claude-fallback`, 2026-12-24): the prepared fall-back build, NOT published
+- It is release/v1.17 (`2b828dd8`) under the number 1.18a, the way back if v1.18 goes live with a problem (owner's decision 1a of
+  24 December 2026). Everything about it is in [tools/fallback/README.md](../fallback/README.md): why a build and not the rollback
+  command, what differs from release/v1.17, what was tested, how it is published.
+- Nothing below this section describes this branch: it is the v1.17 hand-off as it stood. The live notes are on the integration
+  branch (`claude/flavius-game-improvements-yg8qx0`) and in the shared queue (`origin/wip/astra-oversight:docs/QUEUE.md`, row C5-fallback).
+- Do not merge this branch into the integration branch, and do not push it to `release/*` or `main` without the owner's word.
+
 ## 2026-12-12 (cloud session, his "Go") — v1.17 release commit pushed, FULL RUN PENDING, then his BETA
 - The tv109w blocker is FIXED: 413's money ledger matches stack-frame LINE numbers against LED109_LN text snippets; tools/minbuild.js keeps
   the 10 modules holding a snippet raw (TEXT_LISTS), tv117min compares the ledger table on both builds (docs/known-issues.md top,
