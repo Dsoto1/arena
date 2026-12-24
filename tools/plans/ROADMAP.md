@@ -17,6 +17,25 @@ The owner approved Q1–Q9 on 2026-10-21 against v1.08b. The original assessment
 
 See [release history](../../docs/history.md), [the v1.17 build decision](v117/NOTES.md) and [the separate v1.17a save scope](v117a/NOTES.md). v1.18 is the consolidated beta **Arena Reforged** (owner, 2026-12-19: A0–A9, Safari zoom, the zoom flicker fix; not released). The safe build split, once planned as v1.18, moves to a later version. Keep the single-file download and preserve wrapper order.
 
+## After v1.18 · proposed order
+
+Proposed by the lead on 24 December 2026, from the [project health review](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/c2-health/REPORT.md). **Nothing in this section is approved.** Each step needs the owner's go, its own beta and the full run of CLAUDE.md §6. Version names are placeholders for him to change. This list replaces the "open, in order" lists in handoff sections A10 and A11.
+
+| Step | What | Starts when |
+|---|---|---|
+| Now | The beta stays frozen. Reviews C1–C4 on the [queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). The owner's pass on iPhone, iPad and Mac Safari. | Running |
+| v1.18 release | The beta as he tested it, plus only the fixes he asks for. A release rehearsal comes first, see below. | His beta sign-off |
+| v1.18a | Beta follow-ups: the shade edge beside Flavius' banner (A12-shade, Astra's direction), his beta notes, reliability fixes in tests. Small, days. | His go on the list |
+| v1.19 | Board performance on Safari, second pass: what C3 finds for zoom-out on Retina-size canvases, the stall at the start of a zoom-out, canvases above 3 MP and decoded memory. Each change behind a kill switch and checked on his devices. | C3 reviewed by the lead and Astra, then his go |
+| v1.20 | Enhanced fighters reach the game one class at a time, Soldier first, through the shipping manifest and caches. Classic stays the default. Generated Soldiers from Manager included. Ships alone (rule 9 below). | C4 reviewed, Astra's art sign-off, his approval of that phase |
+| Later | The remaining classes in batches, each its own release. The safe build split. The lobby invite link `#join=<room>` (approved 6 November 2026, not built). | One at a time, his pick |
+
+Board performance comes before any new fighter art reaches the game: it is his first priority, and more art makes a slow board slower.
+
+**Release rehearsal for v1.18.** Three things are new in this release and none can be tried on the beta. The release deploys the server for the first time since v1.14b, with a deploy script that was rewritten since and has only run against mocks. The art grew from 82 MB to 149 MB, so the release needs about 550 MB free in the 1 GB CloudShell home. Online play cannot be reached from the beta address, so the first online session on the new page happens after release. Proposed, for his approval: a dry run of the release first, a free-space check at the start of the helper, and a short online check right after release with the rollback command at hand.
+
+**Tooling track.** No game change and no beta, so it can run beside any step: write the regression state back after a full run even when documents were pushed meanwhile, make the weekly WebKit job mean something (it has been red every week on the same known tests), repair the flakiest tests, move the CI actions to their current majors, archive the planning files that are fully built, and add helper v21–v24 to docs/backend.md.
+
 ---
 
 ## 1. Owner Decisions — APPROVED

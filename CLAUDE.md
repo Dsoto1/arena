@@ -1,6 +1,8 @@
 # Flavius Rule Arena — handoff notes for Claude Code
 
 **Start every session** with the [shared queue and baton check](AGENTS.md) and [team process](docs/PROCESS.md). Read the latest `origin/wip/astra-oversight:docs/QUEUE.md` before choosing work. The queue tracks Astra and Claude across branches. This supplements the branch baton in §1.
+Team since 2026-12-24 (his brief, docs/decisions.md): ONE Claude lead session = the only integration authority on this branch; a Claude specialist session
+(rendering, performance, Enhanced fighters) on its own `wip/` branch, reporting through the queue; Astra = art, modeling, animation, UX and independent review.
 
 A single-file HTML/JS/Canvas adaptation of **Virgilante's board game "Flavius Rule"** (gladiators in a 13×13 isometric
 arena, Roman-themed). Current version: **v1.17** (v1.17 shipped 2026-12-12). Owner: Virgilante. Repo dsoto1/arena.
@@ -40,8 +42,9 @@ Modes: **Play Now** (single events, festival, missio, tournament, daily/weekly c
 - Communication: concise and technical. Keep his numbering in questions and summaries.
 - **ONE CONVERSATION AT A TIME:** two places work on this repo (VS Code, the cloud session). Before editing run `sh tools/baton.sh status`; take it
   with `sh tools/baton.sh take <vscode|cloud>`; on "wrap up/hand off": update tools/plans/HANDOFF.md, commit, push, `sh tools/baton.sh give`.
-  If the other side holds the baton, stop and tell him.
-- **QUOTA RULE:** the lead (Opus) plans, reviews, merges and releases; routine fixes, test edits and small code changes go to a Sonnet sub-agent
+  If the other side holds the baton, stop and tell him. The baton is per branch: a second cloud session works only on its own `wip/` branch with
+  its own baton and never edits this one (docs/PROCESS.md).
+- **QUOTA RULE:** the lead session plans, reviews, merges and releases; routine fixes, test edits and small code changes go to a Sonnet sub-agent
   (Agent tool `model: "sonnet"`). Big feature builds stay with the lead's model unless he says otherwise.
 - **TESTS A BUILDER TOUCHES (his pick b, 2026-10-14):** before reporting, every builder (1) runs `node tools/smartreg.js --dry` for its diff AND greps
   tools/tests for every selector / data-* / visible text it changed or removed, (2) runs those tests (`node tools/smartreg.js -j 2 <names>`) and updates
@@ -200,7 +203,7 @@ deploys that one = ROLLBACK (the server too, if its code differs). Existing: rel
    with tools/i18n/TRANSLATE.md → `sh tools/i18n/finish.sh`).
 2. `sh tools/release.sh X.YY` — build, hygiene (cheat words, e-mail), version.json, server stamp, site What's new, advert shot. Commit with
    `[full]` in the message + push → the FULL GitHub regression. Fix until green.
-3. **BETA:** he runs `bash flavius.sh beta` in CloudShell (integration branch by default with helper v21, see [rollout](docs/PROCESS.md) → play-beta/ on CloudFront's own domain: its own saves, offline only;
+3. **BETA:** he runs `bash flavius.sh beta` in CloudShell (integration branch by default since helper v21; his CloudShell runs v24, see [rollout](docs/PROCESS.md) → play-beta/ on CloudFront's own domain: its own saves, offline only;
    never the server, the live game or the site). He plays it; fixes go back to step 2.
 4. **SHIP:** when he says it's good: `git push origin HEAD:refs/heads/release/vX.YY` and `git push origin HEAD:refs/heads/main`, then he runs
    `bash flavius.sh release` (server only when its code changed → game → download → site → status → "Release vX.YY done: …" summary).

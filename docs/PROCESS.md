@@ -1,6 +1,6 @@
 # Working together on Arena
 
-The owner decides scope, rule changes, beta acceptance and release. Claude leads integration and release preparation. Astra maintains the assessment and works on approved fixes in its own branches. A builder works under its session lead. A proposal or a successful test never authorizes deployment.
+The owner decides scope, rule changes, beta acceptance and release. One Claude session is the project lead: roadmap, integration, regression, release preparation and coordination. It is the only integration authority. When the owner activates a second Claude session, it is a specialist that works on its own `wip/` branch and reports through the queue. Astra directs art, modeling, animation and UX, works in its own branches and reviews independently. A builder works under its session lead. A proposal or a successful test never authorizes deployment. Team structure as of 24 December 2026, see [decisions](decisions.md).
 
 ## Start and claim
 
@@ -22,4 +22,5 @@ Proposed → Approved → Claimed → Built → Tested → Integrated → Beta �
 
 - `claude/flavius-game-improvements-yg8qx0` is integration. If the lead rotates, change the ref in AGENTS.md, here and in the helper and its test together. Raise FSH_VER.
 - `wip/astra-oversight` holds the queue and review. `main` tracks released code. Preserve `release/v*` for rollback.
-- Helper v21 defaults beta and self-update to integration and stops if it is unavailable. Explicit topic betas cannot update v21. Until v21 reaches CloudShell, avoid bare beta and update. **After** helper integration use `bash flavius.sh beta claude/flavius-game-improvements-yg8qx0` at the next approved beta. That also picks up the new helper. Release selection stays on numbered release branches.
+- The helper defaults beta and self-update to integration and stops if it is unavailable. An explicit topic beta cannot update the helper. The owner's CloudShell has run v24 since 20 December 2026. Release selection stays on numbered release branches.
+- **While a beta is frozen** integration takes documents only, with `[skip ci]`. Game files, `assets/`, the built page and `tools/deploy` wait for the owner. A full CI run writes its regression state back only when the branch has not moved since the tested commit, so hold other pushes until its last job ends.
