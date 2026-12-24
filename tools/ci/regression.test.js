@@ -168,3 +168,70 @@ test('missing or stale history, missing or damaged coverage and changed build or
     absorb(1);
   }
 });
+
+/* absorb.js --docs-only (2026-12-24, R1): the state of a full run may still be written back when the branch moved by ignored files only. */
+function repoFixture(t,workflow) {
+  const f=fixture(t), root=f.file('.');
+  f.write('.github/workflows/regression.yml',workflow??fs.readFileSync(path.join(__dirname,'../../.github/workflows/regression.yml')));
+  const git=(...a)=>{const p=spawnSync('git',a,{cwd:root,encoding:'utf8',env:{...process.env,GIT_AUTHOR_NAME:'t',GIT_AUTHOR_EMAIL:'t@example.invalid',GIT_COMMITTER_NAME:'t',GIT_COMMITTER_EMAIL:'t@example.invalid'}});assert.equal(p.status,0,p.stderr);return p.stdout.trim()};
+  git('init','-q'); git('add','-A'); git('commit','-q','-m','tested');
+  const commit=(files)=>{for(const [n,d] of Object.entries(files)) f.write(n,d); git('add','-A'); git('commit','-q','-m','next'); return git('rev-parse','HEAD')};
+  const docs=(a,b)=>f.cli('absorb',['--docs-only',a,b]);
+  return {...f,git,commit,docs,tested:git('rev-parse','HEAD')};
+}
+test('docs-only: ignored files changed after the tested commit keep the write-back valid',t=>{
+  const r=repoFixture(t);
+  const head=r.commit({'docs/x.md':'a','tools/plans/v1/NOTES.md':'b','tools/deploy/flavius.sh':'x','site/i.html':'c','CLAUDE.md':'d'});
+  const p=r.docs(r.tested,head);
+  assert.equal(p.status,0,p.stdout+p.stderr);
+  assert.match(p.stdout,/5 ignored file/);
+  assert.equal(r.docs(r.tested,r.tested).status,0);
+});
+test('docs-only: another run\'s state written back in between is not valid (this run\'s history is stale)',t=>{
+  const r=repoFixture(t);
+  for (const f of ['tools/regstate.json','tools/regmap.json.gz']) {
+    const head=r.commit({'docs/x.md':f,[f]:'changed '+f});
+    const p=r.docs(r.tested,head);
+    assert.equal(p.status,1);
+    assert.match(p.stderr,/state itself changed/);
+  }
+});
+test('docs-only: a change under src/ or tools/tests/ (even among documents) is not valid',t=>{
+  const r=repoFixture(t);
+  for (const bad of ['src/core/x.js','tools/tests/tnew.js','tools/ci/plan.js']) {
+    const head=r.commit({'docs/x.md':bad,[bad]:'x'});
+    const p=r.docs(r.tested,head);
+    assert.equal(p.status,1);
+    assert.match(p.stderr,new RegExp(bad.replace(/[.\/]/g,'\\$&')));
+  }
+});
+test('docs-only: a tested commit that is not an ancestor of the head is not valid',t=>{
+  const r=repoFixture(t);
+  r.git('checkout','-q','-b','side');
+  const side=r.commit({'docs/side.md':'s'});
+  r.git('checkout','-q','-');
+  const head=r.commit({'docs/main.md':'m'});
+  assert.equal(r.docs(side,head).status,1);
+  assert.equal(r.docs(head,r.tested).status,1);
+  assert.equal(r.docs(r.tested,head).status,0);
+});
+test('docs-only: an unreadable, empty or missing paths-ignore list fails closed',t=>{
+  for (const wf of ['on:\n  push:\n    branches: [x]\n','on:\n  push:\n    paths-ignore: []\n',null]) {
+    const r=repoFixture(t,wf??'x');
+    if (wf===null) fs.unlinkSync(r.file('.github/workflows/regression.yml'));
+    const head=r.commit({'docs/x.md':'a'});
+    const p=r.docs(r.tested,head);
+    assert.equal(p.status,1);
+    assert.match(p.stderr,/paths-ignore|ENOENT/);
+  }
+  const r=repoFixture(t);
+  assert.equal(r.docs('nothex','nothex').status,1);
+});
+test('docs-only: the list parsed from the real workflow holds docs/** and tools/plans/**',t=>{
+  const r=repoFixture(t), head=r.commit({'docs/a/b.md':'1','tools/plans/v9/NOTES.md':'2'});
+  assert.equal(r.docs(r.tested,head).status,0);
+  const text=fs.readFileSync(path.join(__dirname,'../../.github/workflows/regression.yml'),'utf8');
+  const list=[...text.match(/paths-ignore:\s*\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+  assert(list.includes('docs/**')&&list.includes('tools/plans/**'));
+  assert.equal(r.docs(r.tested,r.commit({'docs/a/b.md':'3','src/a.js':'4'})).status,1);
+});

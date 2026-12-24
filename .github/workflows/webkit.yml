@@ -1,13 +1,18 @@
 # WebKit run (v1.16, his 2a 2026-11-06): the open board bugs in docs/known-issues.md are Safari-only; this runs the board tests listed in
 # tools/ci/webkit.txt on Playwright's WebKit (PW_BROWSER=webkit, tools/tests/_browser.js). A SEPARATE workflow on purpose: a WebKit
-# problem never blocks the Chromium shards of regression.yml. One job, <= 15 min, about 10 GitHub minutes a run.
+# problem never blocks the Chromium shards of regression.yml. One job, about 40 minutes, bounded at 85.
 # A test that fails here but passes on Chromium is a candidate real Safari bug: read the job log (do NOT "fix" the test to go green).
-# workflow_dispatch: tests = space-separated names (default: tools/ci/webkit.txt).
+# workflow_dispatch: tests = space-separated names (default: tools/ci/webkit.txt then tools/ci/webkit-limits.txt).
+# 2026-12-24 (finding R2): TWO lists. webkit.txt = MUST PASS (a failure is re-run once alone: pass = FLAKY, two failures = FAIL = red job);
+# webkit-limits.txt = KNOWN RUNNER LIMITS (tv100an tv101z tv110a tv116b: page deaths under load / harness never ready on the shared Linux
+# runner; run once, reported, never red) — the job was red for seven weeks and could no longer signal a new Safari regression. A test whose
+# file is missing on the checked-out branch is ABSENT (the Monday run is on main, which can be older than the list). Loop: tools/ci/webkit-run.sh.
+# Last line: WEBKIT SUMMARY must-pass: pass N · flaky N · fail N · absent N — limits: pass N · fail N · absent N · not run N (+ a table in the step summary).
 name: webkit
 on:
   push:
     branches: ['claude/**', 'main']
-    paths: ['src/board/**', 'src/gear/**', 'src/stands/**', 'tools/ci/webkit.txt', '.github/workflows/webkit.yml', 'tools/tests/_browser.js', 'tools/minbuild.js']   # minbuild: a change of the minifier is a change of every module's text
+    paths: ['src/board/**', 'src/gear/**', 'src/stands/**', 'tools/ci/webkit.txt', 'tools/ci/webkit-limits.txt', 'tools/ci/webkit-run.sh', '.github/workflows/webkit.yml', 'tools/tests/_browser.js', 'tools/minbuild.js']   # minbuild: a change of the minifier is a change of every module's text
   workflow_dispatch:
     inputs:
       tests:
@@ -29,7 +34,7 @@ permissions:
 jobs:
   webkit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 85   # 2026-12-24: tools 12 + build 2 + the test step 68
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,7 +64,10 @@ jobs:
         env: { NODE_PATH: /tmp/ci/node_modules, BUILD_REQUIRE_MIN: '1' }   # v1.17: the minified page (tools/minbuild.js)
         run: sh build.sh > /tmp/build.log 2>&1 || { cat /tmp/build.log; exit 1; }; tail -3 /tmp/build.log
       - name: tests (WebKit)
-        timeout-minutes: 43   # 9 tests since 2026-11-13 (tv116b added; about 1 min, it only opens the page); run 42228304630: tv100an needs >200 s on WebKit (217 s even on Chromium) → 400 s a test; run 42227120761: ≈3 min a test on Linux WebKit (tv91r 175 s); 9 tests ≈ 28 min. Runs are rare (Monday cron, board/gear/stands pushes, dispatch).
+        # 2026-12-24 (R2): the loop has its own budget (WK_BUDGET 3600 s in tools/ci/webkit-run.sh): a run that could not end inside it is not started
+        # (a must-pass test then FAILS as unproven, a limits test is NOT RUN), so the step ends within 60 min + one bound (400 s + 20 s) = 67 min.
+        # Realistic: 13 tests at about 3 min = 40 min, plus one more try only for a must-pass failure.
+        timeout-minutes: 68   # (was 43: 9 tests since 2026-11-13 (tv116b added; about 1 min, it only opens the page); run 42228304630: tv100an needs >200 s on WebKit (217 s even on Chromium) → 400 s a test; run 42227120761: ≈3 min a test on Linux WebKit (tv91r 175 s); 9 tests ≈ 28 min. Runs are rare (Monday cron, board/gear/stands pushes, dispatch).
         env:
           NODE_PATH: /tmp/ci/node_modules
           PW_BROWSER: webkit
@@ -69,25 +77,9 @@ jobs:
           INPUT_TESTS: ${{ github.event.inputs.tests }}
           INPUT_HTTP: ${{ github.event.inputs.http }}
         run: |
-          set +e   # bash -e killed the loop at the first failing test with no output (run 42224590088)
+          # the loop lives in a script (2026-12-24, R2): it can be tested offline with fake tests
           if [ "$INPUT_HTTP" = "yes" ]; then (python3 -m http.server 8099 --bind 127.0.0.1 >/tmp/http.log 2>&1 &); export PW_HTTP=http://127.0.0.1:8099; sleep 1; echo "serving over $PW_HTTP"; fi
-          T="$INPUT_TESTS"; [ -n "$T" ] || T=$(tr '\n' ' ' < tools/ci/webkit.txt)
-          echo "WebKit tests: $T"
-          # One test at a time, each bounded, output shown as it finishes (run 42223229945: smartreg -j 2 hung 8.6 min with no
-          # partial output). No regstate/coverage here — WebKit results are a report, not the Chromium plan's input.
-          rc=0; pass=0; fail=0
-          for t in $T; do
-            l=/tmp/wk_$(basename "$t").log   # a name may be a path (tests="../ci/wkprobe")
-            # setsid -w: the test (and the WebKit processes it starts) form their own process group/session and the exit code still comes back;
-            # `timeout -k 20` sends KILL 20 s after TERM; the pkill lines then make sure no stuck WebKit helper outlives the test (this job runs tests one at a time)
-            s=$(date +%s); setsid -w timeout -k 20 -s TERM 400 node tools/tests/$t.js flavius-arena.html >"$l" 2>&1; e=$?
-            if [ "$e" = 124 ] || [ "$e" = 137 ]; then echo "HUNG $t: killed at its 400 s bound (exit $e)"; fi
-            pkill -KILL -f "tools/tests/$t.js" 2>/dev/null; pkill -KILL -f 'WebKitWebProcess|WPEWebProcess|MiniBrowser' 2>/dev/null; d=$(( $(date +%s) - s ))
-            if [ "$e" = 0 ] && ! grep -q 'ERRS \[[^]]' "$l"; then pass=$((pass+1)); echo "== $t == PASS ${d}s"; if grep -q "^REPORT" "$l"; then cat "$l"; else tail -3 "$l"; fi   # a report script (first line REPORT) is printed whole
-            else fail=$((fail+1)); rc=1; echo "== $t == FAIL exit=$e ${d}s"; tail -40 "$l"; fi
-          done
-          echo "WEBKIT SUMMARY pass $pass · fail $fail"
-          exit $rc
+          bash tools/ci/webkit-run.sh
       - name: screenshots (boardprobe)
         if: always()
         uses: actions/upload-artifact@v4

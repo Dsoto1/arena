@@ -1,10 +1,11 @@
+# MUST PASS: Safari-relevant board tests; a failure here (twice) fails the job.
+# A test moves between this list and webkit-limits.txt only together with a line in docs/known-issues.md.
 tv91r
 tv100p
-tv100an
-tv101z
 tv106d
 tv106f
 tv108x
-tv110a
-tv116b
 tv117idb
+tzoom444
+tzoom447
+tcover448

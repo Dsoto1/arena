@@ -17,7 +17,7 @@ sh tools/runreg.sh                         # the plain full runner (the lead, at
 - `smartreg` tests a snapshot (`.regpage.html`), so you can keep building; it re-runs a failure alone (FLAKY when it then
   passes), and keeps its state in `tools/regstate.json` / `tools/regmap.json.gz` (v1.08c: gzipped; a plain regmap.json is read
   only when there is no .gz). A successful CI FULL run on an unchanged Claude branch commits both back ("regression state from run N [skip ci]", the absorb
-  job + tools/ci/absorb.js), so pull before your next push; locally, `git checkout tools/regstate.json tools/regmap.json.gz` before
+  job + tools/ci/absorb.js), so pull before your next push; since 2026-12-24 it also writes back when the branch moved on by files the push filter ignores (docs, plans, site, state files: `absorb.js --docs-only`, history depth 50) and the dispatch input `absorb=yes` allows it on a branch not named claude/**; locally, `git checkout tools/regstate.json tools/regmap.json.gz` before
   a commit.
 - **The tested page is the minified one (v1.17).** `sh build.sh` writes `flavius-arena.html` (minified per module, tools/minbuild.js)
   + `flavius-arena.mods.json` (where each module sits in the script). smartreg maps a test's V8 coverage (function start offsets in the
@@ -172,14 +172,31 @@ Reading a log: `HUNG <t> after N s` = that test passed its bound; `HUNG/ABORTED:
 
 ## Running on WebKit (v1.16, his 2a)
 
-The open board bugs (docs/known-issues.md) are Safari-only, so the board tests in `tools/ci/webkit.txt` (tv91r, tv100p, tv100an, tv101z, tv106d,
-tv106f, tv108x, tv110a, tv116b) can run on Playwright's WebKit. Those tests take their browser from `tools/tests/_browser.js`: `PW_BROWSER=webkit`
+The open board bugs (docs/known-issues.md) are Safari-only, so the board tests listed in `tools/ci/` can run on Playwright's WebKit. Those tests take their browser from `tools/tests/_browser.js`: `PW_BROWSER=webkit`
 makes `chromium.launch()` launch WebKit; unset, it is the same Chromium object as before. Locally: `npx playwright install webkit`, then
 `PW_BROWSER=webkit REGSHARE=0 REGSLOTS=0 node tools/smartreg.js -j 2 tv91r` (REGSHARE=0: the shared-browser server is Chromium-only; smartreg
 records the run in tools/regstate.json, so restore that file afterwards, never commit it). In CI: `.github/workflows/webkit.yml`, a SEPARATE
-workflow (never blocks the Chromium shards): push on claude/** or main touching src/board, src/gear, src/stands, the list or the workflow; a
-manual run (`tests` = names); Mondays 06:00 UTC; one job at most 50 min (about 30 GitHub minutes). A test failing on WebKit but passing on
-Chromium is a candidate Safari bug: read the job log, do not edit the test to go green. To put another test on the list, change its
-`require('playwright')` line to `require('./_browser')` (only if it has no CDP / Chromium-only calls) and add its name to webkit.txt.
+workflow (never blocks the Chromium shards): push on claude/** or main touching src/board, src/gear, src/stands, the lists or the workflow; a
+manual run (`tests` = names); Mondays 06:00 UTC. A test failing on WebKit but passing on
+Chromium is a candidate Safari bug: read the job log, do not edit the test to go green. To put another test on a list, change its
+`require('playwright')` line to `require('./_browser')` (only if it has no CDP / Chromium-only calls) and add its name to the right list.
+
+**Two lists (2026-12-24, finding R2; REPLACES the single list of v1.16, which had been red for seven weeks because four tests fail on the shared Linux runner's limits and so could no longer signal a new Safari regression).**
+`tools/ci/webkit.txt` = MUST PASS (a failure fails the job); `tools/ci/webkit-limits.txt` = KNOWN RUNNER LIMITS (run once, reported, never fail the job).
+Both may carry `#` comment and blank lines. A test moves between them only together with a line in docs/known-issues.md. The loop is
+`tools/ci/webkit-run.sh` (offline-testable: `TESTS_DIR`, `PAGE`, `WK_BOUND`, `MUST_LIST`, `LIMITS_LIST`, `WK_LOGDIR`). Rules: a must-pass failure is re-run ONE more time alone
+(pass = FLAKY, reported; two failures = FAIL, the job goes red); a test whose file does not exist on the checked-out branch is ABSENT and never fails
+(the Monday run is on main, which can be older than the list); with the dispatch input `tests` given, exactly those names run, all as must-pass. Last log line:
+`WEBKIT SUMMARY must-pass: pass N · flaky N · fail N · absent N — limits: pass N · fail N · absent N`, plus a table in the job's step summary.
+Bounds: 400 s a run and 3600 s for the whole loop (`WK_BUDGET`): a run that could not end inside the budget is not started (a must-pass test then fails as unproven, a limits test reads NOT RUN). Step 68 min, job 85 min; about 40 min in practice.
+**Pages opened from a file can boot with an empty store (2026-12-24, finding R6).** In Chromium a document opened from `file://` whose FIRST
+script reads `localStorage` within milliseconds of a reload can find the store empty, and that document keeps seeing it empty. A test's
+init script (`addInitScript` writing `flavius_firstrun`) is such a first script, so a test that reloads a file page can meet a game that
+boots as a first run. Measured with `tools/ci/lsprobe.js` (8 cases; `LSPROBE_N` tries each, exit code always 0): from a file 3 to 25 % of
+tries, also in a real browser profile and in the full headed browser; over `http://127.0.0.1` never, and never when nothing reads storage
+before 250 ms after load. The real game page opened from a file in a real profile did not show it in 50 reloads (its first read comes
+later than a bare page's). `.github/workflows/lsprobe.yml` (`storage-probe`) runs the probe on CI's Playwright. Tests that reload a page
+must open it over http (`tools/perf95/serve.js`, or `PW_HTTP` for tests using `_browser.js`).
+
 Probe a question on WebKit without a new test: `gh workflow run webkit.yml -f tests="../ci/wkprobe"` (the name may be a path under tools/tests/; tools/ci/wkprobe.js is the kept probe, its output is in the job log).
 Browser-aware expectations: `const WK=process.env.PW_BROWSER==='webkit'` and assert the designed WebKit value (`WK?1.5:2`), skipping or feeding a check with a printed line, never deleting it; the Chromium assertion stays unchanged (pattern: tv101z, tv108x, tv110a).

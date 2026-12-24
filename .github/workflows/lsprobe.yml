@@ -1,0 +1,36 @@
+# Storage probe (2026-12-24, finding R6): MEASURES whether a page opened from file:// sees an EMPTY localStorage after a reload when its
+# first script (a Playwright init script, or the page's own) reads storage at once, versus http://127.0.0.1 and versus a late first read
+# (tools/ci/lsprobe.js, 8 cases, 60 tries each). On a dev machine (Playwright 1.63, Chromium 158) file:// showed it in 3-25 % of tries,
+# http and the late read never; CI uses Playwright 1.56.1 and nobody knows whether it happens there. The job never fails on the numbers:
+# read the REPORT lines in the log.
+# Runs by hand (workflow_dispatch) or when the probe / this file changes on wip/claude-tests.
+name: storage-probe
+on:
+  push:
+    branches: ['wip/claude-tests']
+    paths: ['tools/ci/lsprobe.js', '.github/workflows/lsprobe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-1.56.1-chromium
+      - name: tools
+        timeout-minutes: 8
+        run: |
+          npm i --no-save --prefix /tmp/ci playwright@1.56.1 >/dev/null 2>&1
+          # same bounded 3-try pattern as regression.yml
+          for i in 1 2 3; do timeout 240 npx --prefix /tmp/ci playwright install chromium >/tmp/pwi.log 2>&1 && break; echo "playwright plain install try $i failed (exit $?):"; tail -25 /tmp/pwi.log; sleep 5; done
+      - name: probe
+        timeout-minutes: 14   # 8 cases x 60 tries; the last case starts a browser per try
+        env: { NODE_PATH: /tmp/ci/node_modules }
+        run: NODE_PATH=/tmp/ci/node_modules node tools/ci/lsprobe.js
