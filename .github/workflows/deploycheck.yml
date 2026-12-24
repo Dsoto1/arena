@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - tools/deploy/flavius.sh
+      - assets/**
       - tools/ci/**
       - tools/node/**
       - tools/smartreg.js
