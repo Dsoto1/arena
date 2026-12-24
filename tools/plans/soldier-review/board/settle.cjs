@@ -1,5 +1,5 @@
 // The sharp repaint after a zoom, frame by frame: how long each frame took, how much of it was drawing code, and what was rebuilt.
-//   node settle.cjs <page> [screens] [runs]      PW_BROWSER=webkit · EXP=… as in frames.js · BANDS=1 also lists the pre-bake bands (name:rows:ms) that ran in each frame
+//   node settle.cjs <page> [screens] [runs]      PW_BROWSER=webkit · EXP=… as in frames.js · BANDS=1 also lists the pre-bake bands (name:rows:ms) that ran in each frame · ALL=1 every run in detail, not only the last
 const L=require('./_lib.cjs');
 const {path,SCREENS,engine}=L,page=path.resolve(process.argv[2]||'flavius-arena.html'),only=(process.argv[3]||'phone').split(',').map(k=>SCREENS[k]),runs=+(process.argv[4]||3);
 const HOOK=()=>{const base=draw,rec=layers93Rec;let deep=0,lay=null;window.__D=null;layers93Rec=function(n,ms){if(lay)lay[n]=(lay[n]||0)+ms;return rec.apply(this,arguments)};draw=function(){if(deep||!__D)return base.apply(this,arguments);
@@ -18,7 +18,7 @@ const HOOK=()=>{const base=draw,rec=layers93Rec;let deep=0,lay=null;window.__D=n
           return {done:Math.round(calm-t0),rows}};
         await G.home();await G.idle(2500);out.in=await trace(Array(10).fill(-100));await G.idle(2500);out.out=await trace(Array(10).fill(100));return out},!!process.env.BANDS);
       for(const g in r){const o=r[g];console.log(`  run ${k+1} after zoom ${g.padEnd(3)} sharp after ${o.done} ms · worst frame ${Math.max(0,...o.rows.map(v=>v.frame))} ms · blocked ${o.rows.filter(v=>v.frame>24).reduce((s,v)=>s+v.frame,0)} ms`);
-        if(k===runs-1)for(const v of o.rows)console.log(`      +${String(v.at).padStart(4)}  frame ${String(v.frame).padStart(4)}  drawing ${String(v.js).padStart(4)}  ${v.why.join(' ')}`)}
+        if(k===runs-1||process.env.ALL)for(const v of o.rows)console.log(`      +${String(v.at).padStart(4)}  frame ${String(v.frame).padStart(4)}  drawing ${String(v.js).padStart(4)}  ${v.why.join(' ')}`)}
     }
     await cx.close();
   }}finally{await browser.close()}

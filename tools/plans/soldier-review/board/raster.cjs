@@ -7,7 +7,7 @@ const L=require('./_lib.cjs');
 const {path,fs,SCREENS,engine}=L,E=process.env,page=path.resolve(process.argv[2]||'flavius-arena.html'),only=(process.argv[3]||'retina').split(','),RUNS=+(process.argv[4]||3);
 const ls=Object.fromEntries((E.LS||'').split(';').filter(Boolean).map(s=>s.split('=')));
 const HOOK=()=>{
-  const R=window.__R={rows:null,cur:null},read=()=>{ctx.getImageData(0,0,1,1)};
+  const R=window.__R={rows:null,cur:null},read=()=>{if(typeof RG111==='undefined'||!RG111.on)ctx.getImageData(0,0,1,1)}; /* never while 420 / 423 record a range: a read would switch their cache off, and the range is then booked to the next read */
   R.read=read;
   const dl=drawLayers93;drawLayers93=function(layers){
     if(!R.rows||!Array.isArray(layers))return dl.apply(this,arguments);
@@ -20,6 +20,13 @@ const HOOK=()=>{
   const browser=await L.chromium.launch(),url=await L.serve(page);
   try{for(const sk of only){
     const {cx,p}=await L.open(browser,url,SCREENS[sk],{ls,safari:E.PATHX!=='own',init:[[L.GESTURES]]});await L.duel(p,{detail:E.DETAIL||'enhanced'});if(E.COUNT)await L.crowd(p,+E.COUNT,true);await p.evaluate(HOOK);
+    if(E.PAN){ /* the camera on its way to the next fighter, at PAN times zoom: see pan.cjs */
+      const r=await p.evaluate(async([z,runs])=>{const G=__G,R=__R,out=[];await G.home();await G.idle(900);let n=0;while((CAM.z||1)<z-.01&&n++<12){G.wheel(-100);await G.frame()}await G.quiet(6000);await G.idle(2500);
+        for(let k=0;k<runs;k++){const d=k%2?-3.5:3.5;R.rows=[];CAM.fr+=d;CAM.fc-=d;draw();for(let i=0;i<120;i++){await G.frame();if(!CAM.raf&&!Z100.st&&!Z101.raf&&i>3)break}out.push(R.rows);R.rows=null;await G.quiet(5000);await G.idle(900)}return {out,cv:[cv.width,cv.height]}},[+E.PAN,RUNS]);
+      const med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0};console.log(`\n== ${engine} ${browser.version()} · ${SCREENS[sk].name} · ${r.cv.join('x')} · the camera gliding at ${E.PAN}×${E.COUNT?' · '+E.COUNT+' fighters + 11 NPCs':''}${E.LS?' · '+E.LS:''}${L.EXP.length?' · EXP '+L.EXP.map(f=>path.basename(f)).join('+'):''}`);
+      const lay={},rows=r.out.flatMap(x=>x.slice(1));for(const w of rows)for(const q of w.passes)for(const k in q.cost)(lay[k]||(lay[k]=[])).push(q.cost[k]);
+      console.log(`  first draw ${r.out.map(x=>x[0]?.ms.toFixed(0)).join('/')} ms · the others: median ${med(rows.map(x=>x.ms)).toFixed(1)} ms, worst ${Math.max(...rows.map(x=>x.ms)).toFixed(0)} · by layer (median) `+Object.entries(lay).map(([k,v])=>[k,med(v)]).filter(x=>x[1]>=.8).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v.toFixed(1)).join(' · '));
+      await cx.close();continue}
     const r=await p.evaluate(async runs=>{const G=__G,out=[],R=__R;let empty=0;for(let i=0;i<20;i++){const t=performance.now();R.read();empty+=performance.now()-t}
       for(let k=0;k<runs;k++){await G.home();await G.idle(1800);for(let i=0;i<10;i++){G.wheel(-100);await G.frame()}await G.quiet(6000);await G.idle(2200);
         const run=[];for(let i=0;i<10;i++){R.rows=[];G.wheel(100);await G.frame();await G.frame();run.push(R.rows)}R.rows=null;out.push(run)}
