@@ -12,7 +12,7 @@ The eight decisions and his answer are in [decisions](../../docs/decisions.md) (
 | 4a shade edge | `wip/claude-shade` · `e39aad44` | `src/board/449-shade.js`: the far shade follows the masonry (cause: 409's depth pass starts on one screen row). Kill switch `flavius_shade449off`. Review note with pictures: its `docs/audits/claude/shade449/README.md` | Test `tshade449` + 26 touched tests green locally; CI runs on the branch: see its hand-off | Astra's review of three art choices (pilaster break, feather, seats above the lip). For v1.18a, after his approval |
 | 5a, 6a order | this branch, [roadmap](ROADMAP.md) | v1.18 release after a rehearsal → v1.18a → v1.19 board performance second pass → v1.20 Enhanced Soldier with Classic default → later; the invite link after v1.19 | | |
 | 7a Infamis board not in backups | this branch | Deliberate, closed in [known issues](../../docs/known-issues.md) [S1] | | |
-| 8a housekeeping | this branch | `tools/plans/archive/` holds the built planning files verbatim; `tools/plans/backlog.md` is the short live list (10 lines there each carry one question for him); the eight dead branches deleted (table below) | | |
+| 8a housekeeping | this branch | `tools/plans/archive/` holds the built planning files verbatim; `tools/plans/backlog.md` is the short live list (10 lines there each carry one question for him); the eight dead branches are verified and listed with their heads (table below) but **not deleted**: this session's git access refuses deletions, the owner runs one command | | |
 
 **The specialist's reports** (C3 performance, C4 cast budget on `wip/opus-fighter-perf`) were still drafts when this was written (rows "Claimed"). The lead read the draft: nothing reviewed formally, nothing folded into the roadmap yet. Its `docs/audits/claude/perf-c3/DEVICE-CHECK.md` is a five-minute recording per device the owner can make on the deployed beta as it is (the frame meter's "⏺ 10 s" button exists in the beta build).
 
@@ -41,11 +41,17 @@ Owner's brief of 2026-12-24 ([decisions](../../docs/decisions.md), last two line
 | `wip/astra-performance` | **Keep** | Study only, but holds studio commit `35522d4` that the Soldier bake needs |
 | `wip/astra-aulus`, `-human`, `-grip`, `-motion`, `-sword`, `-shield`, `-impact`, `-match`, `-stride`, `-fighters`, `-panel`, `-visual447` | Study or review | Not carried, Astra's to keep or drop |
 | `wip/claude-fallback`, `wip/claude-helper25`, `wip/claude-tests`, `wip/claude-shade` | Built, hold | The lead's four work branches of 2026-12-24 (his picks 1a–4a): see the section above. Nothing of them is on this branch |
-| `wip/v117a-saves` | **Deleted 2026-12-24** | Draft folded into A1. Head was `4f99752d5d7b55ff6a605ff6887624969842dbca` (1 commit not on this branch: that draft) |
-| `wip/v115c-zoom`, `wip/strength-study`, `wip/deaths-study`, `wip/v115a-deaths`, `wip/v115b-strength` | **Deleted 2026-12-24** | Shipped or superseded in v1.15; every commit of theirs is on this branch (GitHub compare: 0 ahead). Heads were `2ef13bfe2f151c19218fd9a272a49f31c2178bb3`, `843885580ee1523f255879c46d5d7dd95749f328`, `2f5835438b7f206251084fd685db078bd85a258d`, `f1b974fda81c8d18e5ce9d35d98db56131a157a3`, `c32107d0895bddce94b4f7ba1d846f22872e6446` |
-| `claude/cloud-credits-usage-vq4w63`, `claude/intelligent-galileo-ts0kef` | **Deleted 2026-12-24** | Old session branches. Heads were `f5c749fc3bad8f90070fd072193701ca78e2887a` (1 commit not here: the v1.15c notes as documents) and `264507a369879886365e4886b79abdedc9408a53` (3 commits not here that add, rename and move away one unrelated note: no file change in the end) |
+| `wip/v117a-saves` | Dead, **deletion approved, not done** | Draft folded into A1. Head was `4f99752d5d7b55ff6a605ff6887624969842dbca` (1 commit not on this branch: that draft) |
+| `wip/v115c-zoom`, `wip/strength-study`, `wip/deaths-study`, `wip/v115a-deaths`, `wip/v115b-strength` | Dead, **deletion approved, not done** | Shipped or superseded in v1.15; every commit of theirs is on this branch (GitHub compare: 0 ahead). Heads were `2ef13bfe2f151c19218fd9a272a49f31c2178bb3`, `843885580ee1523f255879c46d5d7dd95749f328`, `2f5835438b7f206251084fd685db078bd85a258d`, `f1b974fda81c8d18e5ce9d35d98db56131a157a3`, `c32107d0895bddce94b4f7ba1d846f22872e6446` |
+| `claude/cloud-credits-usage-vq4w63`, `claude/intelligent-galileo-ts0kef` | Dead, **deletion approved, not done** | Old session branches. Heads were `f5c749fc3bad8f90070fd072193701ca78e2887a` (1 commit not here: the v1.15c notes as documents) and `264507a369879886365e4886b79abdedc9408a53` (3 commits not here that add, rename and move away one unrelated note: no file change in the end) |
 
-The eight deleted branches were the owner's pick 8a of 2026-12-24 ("you approve deleting the eight dead branches"). GitHub keeps a commit for a while after its branch is gone: `git push origin <head>:refs/heads/<name>` brings one back. Deleting any other branch needs the owner. Nobody deletes another agent's branch.
+Deleting the eight dead branches is the owner's pick 8a of 2026-12-24. **They still exist**: the lead session's git access refuses a branch deletion (HTTP 403 on `git push origin --delete`, a policy of the session, not worked around). The owner deletes them from a machine with his own GitHub sign-in, one command:
+
+```bash
+git push origin --delete wip/v117a-saves wip/v115c-zoom wip/strength-study wip/deaths-study wip/v115a-deaths wip/v115b-strength claude/cloud-credits-usage-vq4w63 claude/intelligent-galileo-ts0kef
+```
+
+The heads above let anyone bring one back (`git push origin <head>:refs/heads/<name>`). Deleting any other branch needs the owner. Nobody deletes another agent's branch.
 
 **Queue rows of other owners that look out of date** (for Astra to confirm, not edited by the lead): A1.5 still reads "Owner beta pending" and A2, A7-board, A8-ui, A8-perf, A9-webkit, A9-kit still read "Tested", while all of them are inside the v1.18 beta. The table heading still says "17 December 2026 · v1.17a awaits the owner's beta".
 
