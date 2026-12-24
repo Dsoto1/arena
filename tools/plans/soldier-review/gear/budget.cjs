@@ -24,6 +24,13 @@ const printed={bodies:4*(body()+body(false))/2,guards:rows[1][2],heads:8*kB.head
 const soldier={body:(body()+body(false))/2,heads:kB.head+80,hands:18*kB.sword+8*kB.longWeapon+3*kB.shield+VIEWS*(kB.frontHand+kB.frontShield),helmets:9*kB.helmet,limbs:14*2*kB.shell*1.3,chest:6*kB.plate+3*VIEWS*kB.soft,data:120};
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0),list=o=>Object.entries(o).map(([k,v])=>`${k} ${f(v)}`).join(' · ');
 console.log(`\nThe eight printed classes with their own kits (25 of the 61 items), base attack only: ${f(sum(printed))} MB (${list(printed)})\nSoldiers only, every item fits: ${f(sum(soldier))} MB (${list(soldier)})`);
+// what a player downloads. SHARE = how much of a body one match shows (used-poses.cjs, two classes on one body); an item's sheet holds all its views
+const SHARE=+(process.env.SHARE||.72),view=(body()+body(false))/2/VIEWS,gear=7*kB.sword+2*kB.longWeapon+kB.shield+4*kB.helmet+7*2*kB.shell*1.3+3*kB.plate+8*kB.head;
+const one=(body()+body(false))/2,soft=kB.frontHand+kB.frontShield+kB.soft,stand=(n,part)=>n*8*view+gear*n/8*part+n*8*(kB.frontHand+kB.frontShield+kB.soft*.5)+100;
+// n fighters of different classes on b bodies, each body showing `share` of its pictures by the end of the match
+const match=(n,b,share)=>stand(n,1)+b*(one+VIEWS*soft)*share;
+console.log(`\nDownload, printed kits, one level: everybody standing 2 / 4 / 8 classes ${[2,4,8].map(n=>f(stand(n,1))).join(' / ')} MB with whole item sheets, ${[2,4,8].map(n=>f(stand(n,8/48))).join(' / ')} MB if the guard's views of an item are a sheet of their own`);
+console.log(`Fought to the end: eight different classes on four bodies ${f(match(8,4,SHARE))} MB when a body shows ${Math.round(SHARE*100)} % of its pictures (AVIF ${f(match(8,4,SHARE)*.77)}, Standard ${f(match(8,4,SHARE)*.56)}), at most ${f(match(8,4,1))} · a duel on two bodies ${f(match(2,2,.5))} MB at 50 %`);
 // if every item were drawn for every pose, as the study does
 console.log(`Every item drawn for every pose, one body shape: ${f((29*.85+9*1.42+28*.93+9*1.3)*VIEWS)} MB of equipment alone`);
 // decoded memory at this density

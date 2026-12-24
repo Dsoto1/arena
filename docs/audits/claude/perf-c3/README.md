@@ -76,9 +76,10 @@ For the Soldier, preparing moves while the player thinks takes the first strike 
 | All eight classes, generated gladiators, all 61 items, one quality level | **about 51 MB** (32 to 100), 39 in AVIF |
 | The eight printed classes with their own kits | about 33 MB |
 | Soldiers only, any equipment | about 13 MB |
-| First sight of eight different gladiators | about 2 MB |
+| Until eight different gladiators stand in the arena | about 3 MB, or 1 MB if each item's guard pictures get their own sheet |
+| Their first match, fought to the end | about 22 MB, loaded while playing. Later matches: nothing new |
 | Memory, eight fighters, one striking another | about 11 MiB of the 20 allowed |
-| Storage and traffic | 0 to 14 dollars a month at 10,000 players (assessment, Appendix A). No reason to save |
+| Traffic | 10,000 new players a month fit in Amazon's free allowance. No reason to save |
 
 (CAST 7. It replaces figures in the A12 assessment, listed in CAST 11.)
 

@@ -198,11 +198,27 @@ How wide one tile is on the screen, in real pixels, against what each level is d
 Standard: 4.9 of 10 MiB. At the study's own sharpness: 22 MiB, over the Enhanced limit and inside Ultra's 36. **The extra 8 MiB pool the
 assessment asked for is not needed**: finished poses and sheets fit one limit together.
 
-### Loading **[C]**
+### Loading
 
-First sight of eight different gladiators: about 2 MB. A whole match with four body shapes: 6 to 8 MB. After that the browser's own cache serves
-everything. Storage and traffic cost nothing worth planning for (assessment, Appendix A: 0 to 14 dollars a month at 10,000 players). Two things
-are needed on the server side, both already on the lead's list: long cache lifetimes for versioned folders (I3) and room on the release disk (I1).
+How much of the library does one match really show? **[M]** I let eight computer players fight two matches to the end (`used-poses.cjs`, seeds 4242 and
+77; 98 and 116 turns, five to six minutes). One class shows half of its body's pictures (50 and 47 %), two classes that share a body almost three
+quarters (73 and 71 %). So **most of a body is seen in the first long match**. Loading only what is needed makes the start faster. It does not save much in the end.
+
+| Enhanced, WebP, printed kits **[C]** | 2 fighters | 4 | 8 |
+|---|---:|---:|---:|
+| Until everybody stands in the arena | 0.9 MB | 1.7 | 3.3 |
+| the same, if an item's guard pictures get a sheet of their own | 0.4 | 0.7 | **1.2** |
+| A first match fought to the end | about 7 | | **about 22** (AVIF 17, Standard 12) |
+
+What follows from that:
+
+- **Show the standing figures first, load the rest while the match runs.** 22 MB over five minutes is 0.6 Mbit a second, no problem even on a phone.
+- **Give each item's guard pictures their own small sheet.** It takes two thirds off the wait at the start and costs nothing.
+- After the first match the browser's own cache serves everything.
+- Money is no issue: 10,000 new players a month who each load all eight printed classes are 333 GB, inside CloudFront's free 1 TB (28 dollars at list price).
+
+Two things are needed on the server side, both already on the lead's list: long cache lifetimes for versioned folders (I3) and room on the
+release disk (I1).
 
 ## 8. How it goes into the game
 
@@ -300,6 +316,7 @@ A12-cast stays **Proposed**. Nothing here starts phase 2.
 | 4.1: equipment | 7 MB (4–10) | 15 MB (10–48), chest pieces 9 of them |
 | 4.1: faces | 1.5 MB (1–3) | 0.4 MB with shared pictures |
 | 4.3: a class guard | ≈ 0.5 MB | ≈ 0.8 to 1.0 MB |
+| 4.8: a first match, whole | 6–10 MB | about **22 MB** with eight different classes, two matches measured |
 | 8 item 13: views an item | 16, ≤ 0.35 MiB | ≈ 48 chosen ones, ≤ 0.6 MiB at Enhanced |
 | 6.2: extra cache for finished poses | 8 MiB, 4 for Standard | none: one limit holds both |
 | 6.2: peak for eight fighters | 12–16 MiB + 8 | 11 MiB in all |

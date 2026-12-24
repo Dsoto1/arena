@@ -38,6 +38,7 @@ Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · 
 | Which views can no stored picture fill? | `coverage.cjs` |
 | How long until the picture is sharp again? | `settle.cjs` |
 | How smooth is the camera's way to the next fighter? | `pan.cjs` |
+| Are the stored pictures used as often as before? | `reuse-path.cjs`: the same camera path with and without an experiment |
 | And a whole match of eight computer players? | `match.cjs`; the page around the board: `page-cost.cjs`, `page-who.cjs`, `panel-render.cjs` |
 | Which cache holds how much memory? | `memory.cjs`; over many matches: `events.cjs` |
 | How much is painted per draw, in any browser? | `work.cjs`; which function: `profile.cjs` |
@@ -60,7 +61,8 @@ They need the study built from `4de2b6f` (its README says how) and take its fold
 
 | Question | Tool |
 |---|---|
-| How large is the library? | `budget.cjs`. Every assumption is a line you can change |
+| How large is the library, what does a match download? | `budget.cjs`. Every assumption is a line you can change |
+| How many of a body's pictures does a match show? | `used-poses.cjs`: eight computer players to the end |
 | How many pictures does a rigid piece need? | `bake-gear.cjs`, then `reuse.py`; what is hidden behind a hand: `hidden.py` |
 | What does each layer weigh, in which format? | `parts.py`; how fast it decodes: `decode.cjs` |
 

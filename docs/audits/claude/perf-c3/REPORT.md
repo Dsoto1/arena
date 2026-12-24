@@ -163,6 +163,17 @@ The first frame is the worst (up to 600 ms): the four stone layers get a new ref
 
 Enhanced fighter pages: 2.7 MiB for four pages (limit 20). NPC pages: 8.8 MiB for eleven (limit 14). Nothing was evicted.
 
+With the five experiments an iPad and a Mac hold about the same, a phone clearly more:
+
+| All canvases, MiB | rest | close-up | back home | highest, in any state |
+|---|---:|---:|---:|---:|
+| phone, today → experiments | 37 → **55** | 72 → 78 | 63 → 76 | 74 → **93** |
+| iPad | 127 → 140 | 224 → 202 | 196 → 199 | 236 → 235 |
+| Mac 1440 | 148 → 159 | 274 → 230 | 244 → 229 | 278 → 281 |
+
+The phone's increase is one picture: the large Amphitheatre, kept ready by E1 (16 MiB). If a device check shows that memory is short there, it can be let
+go after a while; the next zoom then makes it again, in portions.
+
 ### 5.2 Canvases above 3 million pixels
 
 On the Safari path the game caps the density at 1.5, so even a 2560×1440 Mac window stays at 1.78 MP. **Only Chrome, Edge and Firefox on
@@ -181,12 +192,12 @@ not need. How Safari decides cannot be seen from here.
 
 ### 5.4 One match after another
 
-| Canvas and picture memory | first menu | in the match | menu after 1 | after 5 or 6 |
+| Canvas and picture memory, MiB | first menu | in the match | menu after 1 | after 3 and more |
 |---|---:|---:|---:|---:|
 | Chromium, phone, as shipped | 20 | 61 | 59 | 58 |
-| with experiment E5 | 52 | 70 | 18 | **6** |
+| with E1 to E5 | 52 | 68 | **5** | **5** |
 | WebKit, iPad, as shipped | 55 | 158 | 145 | 156 |
-| with experiment E5 | 60 | 186 | 65 | **13** |
+| with E1 to E5 | 59 | 146 | **13** | **13** |
 
 **There is no leak**: memory does not climb from match to match. But the board's pictures stay for as long as the page is open. 420 and 423
 release a picture only after hundreds of further board draws, and at the menu there are none.
@@ -252,12 +263,19 @@ smaller portions.
 |---|---|---|---|---|
 | **E3** `e3-wide.js`, off: `flavius_e3off` | Three pictures made while nothing happens: the arena, the close-up and the scenery round it. A zoom step only copies them | No step paints the scene. Removes 4.1, 4.2 and 4.3 | About 4 screens of memory (iPad 16 MiB, kept; today a zoom-out allocates 22 and fast reversals 51 MiB every time). Largest change, touches the most-wrapped functions. Only on a quiet local turn in the day arena, as 447 today | 447 and 445's copy. 448's four copies could follow (24 to 29 MiB) |
 | **E2** `e2-settle.js`, off: `flavius_e2off` | Paints the sharp layers in small portions and shows them in one go. Keeps the home layers while zoomed | Worst frame after a zoom 300 to 500 → 100 to 160 ms. The way back needs no painting | Edges of the portions differ by up to 17 of 255 on about 400 pixels, less than the shipped zoom button's own (21) | 321's layer-a-frame repaint for free zooms |
-| **E1** `e1-amph.js`, off: `flavius_e1off` | Keeps the Amphitheatre picture for both sizes | 300 ms less after a zoom on phones | 1 to 5 MiB. Pixels identical | part of 419 |
+| **E1** `e1-amph.js`, off: `flavius_e1off` | Keeps the Amphitheatre picture for both sizes | 300 ms less after a zoom on phones | 16 MiB more on a phone, 4 on an iPad (section 5.1). Pixels identical | part of 419 |
 | **E4** `e4-seam.js`, off: `flavius_e4off` | Lets two layers meet on a whole pixel | Removes the dark hairline (section 7) | None found. Pixels at rest identical | one line of 448 |
 | **E5** `e5-release.js`, off: `flavius_e5off` | Gives the board's pictures back when a menu covers the board or the tab is hidden | iPad 146 → 13 MiB at the menu | One full repaint when the board returns | nothing |
 
-**Tests that must keep passing**: tcover448, tzoom447, tzoom444, tv91r, tv92p, tv99z, tv101e, tv111c, tv66, tv88 (m and r). With all five
-experiments loaded: @@TESTS@@
+**Tests that must keep passing**: tcover448, tzoom447, tzoom444, tv91r, tv92p, tv99z, tv101e, tv111c, tv66, tv88 (there is no `tv88.js`; I ran m
+and r). With all five experiments loaded, on this machine:
+
+- **Nine pass:** tcover448, tzoom444, tv91r, tv92p, tv99z, tv101e, tv66, tv88m, tv88r.
+- **tzoom447 fails, as it must.** It checks 447's own pictures, and E3 replaces them. It has to be rewritten together with E3.
+- **tv111c is unsteady: it passed 3 of 5 runs**, against 3 of 3 on the untouched page. Its comparison of the pixels always holds. What varies is whether
+  423's stored picture is in use at the moment the test looks. On a fixed camera path the pictures are used exactly as often with and without the
+  experiments (twelve places, `reuse-path.cjs`). So the rule is unchanged and the moment is not: E2 and E3 finish the zoom in fewer draws, and
+  the test looks at another point of the glide. **Open:** the test has to wait for a fixed camera position before v1.19 can rely on it.
 
 ### 6.3 Designed, not built
 
@@ -289,7 +307,7 @@ and NPC pages: small, within their limits, never evicted.
 |---|---|
 | 60 frames a second where hardware permits | Chromium: yes while zooming with the experiments, no while the camera glides. Safari: only your devices can say |
 | No visible flicker | Two small faults, both fixed in the experiments |
-| Fighters within 4 ms (median) | @@PIECES@@ |
+| Fighters within 4 ms (median) | Chromium: yes, 4.3 to 4.9 ms for eight fighters and eleven NPCs together, about 2.6 of it for the fighters (from the difference to two fighters). WebKit without a graphics chip: no, 12 to 19 ms together, 6 to 9 for the fighters. With E3 a zoom step paints no figure at all, so there it no longer matters |
 | No frame above 50 ms because of fighters while zooming | Met. The pictures already contain them |
 | No loss of quality | At rest E1, E3 and E4 are pixel-identical. E2 see 6.2. While moving, less blur than today |
 | Stable memory over many matches | Yes, no climb. E5 lowers it |
@@ -323,6 +341,7 @@ node raster.cjs <page> retina,ipad 3                      # 4: painting time by 
 PAN=2.4 COUNT=2 node raster.cjs <page> ipad 2             # 4.5: the same for the gliding camera
 node coverage.cjs <page>                                  # 4.2: views the stored pictures cannot fill
 node pan.cjs <page> phone,ipad,retina 2.4,1.6             # 3.2
+node reuse-path.cjs <page>                                # 6.2: are the stored pictures used as often as before?
 node page-cost.cjs <page> ipad 1                          # 3.3 and 4.6: the page around the board
 node panel-render.cjs <page> ipad                         # 4.6: script and layout of one rebuild
 node memory.cjs <page>                                    # 5
