@@ -57,7 +57,7 @@ ok(t.k0==='spar'&&t.k1==='exh'&&t.k2==='pen'&&t.k3==='spar','trial tile cycles s
 ok(t.panel&&t.spar&&t.tab,'run: the panel opens and the spar is booked (392: the Tabula is gone)');
 /* sit one out, plan a session, Lock in all → nothing choosable */
 const l=await ev(pg,async()=>{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];const w=W_(),pm=me();const P=thPlan(w);const r={};const ros=rosterOf(pm);
-  const busy=new Set(P.pairs.flatMap(p=>[p.a,p.b]));const free=ros.filter(g=>y105Fit(g)&&!busy.has(g.id));const D=free[0],O=free[1];window.DO={D:D.id,O:O.id};
+  const busy=new Set(P.pairs.flatMap(p=>[p.a,p.b]));const free=ros.filter(g=>y105Fit(g)&&!busy.has(g.id));const D=free[0],O=free[1];window.DO={D:D.id,O:O.id};for(const g of [D,O]){const s0=gStats(g);s0.int=Math.min(s0.int,85);s0.cha=Math.min(s0.cha,85)} /* the roster is dealt by the dice: a rating at the 99 cap cannot gain, so the drill's two ratings start below it */
   q(`[data-y105="out|${O.id}"]`).click();await W8(250);r.out=y105Peek(P).out.includes(O.id);r.drl=y105Drillers(w,pm).map(g=>g.id);r.oOut=!r.drl.includes(O.id)&&r.drl.includes(D.id);
   r.hurtNot=!r.drl.includes(ros[1].id)&&!!q(`#mgrPane .y105chip.dis`);
   MGR.tr92=D.id;MGR_REDRAW();await W8(250);q(`[data-y92s="${D.id}|spd|1"]`).click();await W8(250);r.q=y92Sum(y92Peek(P,D.id).Q);
