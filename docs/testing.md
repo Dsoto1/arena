@@ -211,4 +211,10 @@ stay off; over http the game takes the path players get.
 Opt-out: tools/ci/http-off.txt (one test name per line, `#` comments) = tests whose purpose is the file / standalone path; they stay on `file://` whatever `REGHTTP` says.
 Tests that serve the page themselves (tools/perf95/serve.js) navigate to http URLs already and are untouched.
 One test per mode: `node tools/smartreg.js -j 2 tv91r` and `REGHTTP=1 node tools/smartreg.js -j 2 tv91r`. CI: dispatch input `http=yes` of the regression workflow.
+Two things a test must know about the http path (found by the first full run over http, 51646974759: 451 pass, 2 fail, 2 flaky):
+- **A route does not reach the game's Worker.** Over http the game reads the fighter and beast sheets with `fetch` inside a Worker (412); neither `page.route`
+  nor `context.route` sees those requests (Playwright 1.56 and 1.63, Chromium). A test that blocks sheets by route to stand for the standalone download stays on
+  `file://` (tv107a, tv107g in the opt-out list). Pictures loaded by an `<img>` (the city's sheets, tv107c) are blocked in both modes.
+- **Markup differs where the page can read pixels.** Over http 230's cut-outs are on, so a picture that is "the sheet, clipped" from a file is "its own cut cell"
+  (a `blob:` address) a moment later. Assert the meaning, not the address (tv68: every worn piece's picture is the armor sheet or a cell cut from it).
 **The default is still file** (`auto` = no) until one full CI run with `http=yes` is green.

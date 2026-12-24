@@ -2,5 +2,6 @@
 # Only tests whose PURPOSE is the file path or the standalone (no network) behaviour belong here.
 tv84      # its last part opens the page from file:// as the standalone download (Online button hidden, backups)
 tv107g    # part 2: sheets blocked = the standalone download, opens the page from file://
+tv107a    # part 2b: sheets blocked = the standalone download; over http the game reads the sheets inside a Worker, which page.route cannot block
 tv105g    # slow-strip case is written for the file:// page (img src setter, no page.route)
 tshare54  # smoke test of the share build (standalone, assets inlined, opened from file://)
