@@ -235,3 +235,14 @@ test('docs-only: the list parsed from the real workflow holds docs/** and tools/
   assert(list.includes('docs/**')&&list.includes('tools/plans/**'));
   assert.equal(r.docs(r.tested,r.commit({'docs/a/b.md':'3','src/a.js':'4'})).status,1);
 });
+
+test('http-off.txt lists only real tests and parses as regcov.js reads it',()=>{
+  const dir=path.join(__dirname,'..','tests');
+  const names=fs.readFileSync(path.join(__dirname,'http-off.txt'),'utf8').split('\n').map(l=>l.replace(/#.*/,'').trim()).filter(Boolean);
+  assert(names.length>0&&names.includes('tv84'));
+  for(const n of names){
+    assert(/^[A-Za-z0-9_]+$/.test(n),n);
+    assert(fs.existsSync(path.join(dir,n+'.js'))||fs.existsSync(path.join(__dirname,'..',n+'.js')),'no test file for '+n);
+  }
+  assert.equal(new Set(names).size,names.length);
+});

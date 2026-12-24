@@ -200,3 +200,15 @@ must open it over http (`tools/perf95/serve.js`, or `PW_HTTP` for tests using `_
 
 Probe a question on WebKit without a new test: `gh workflow run webkit.yml -f tests="../ci/wkprobe"` (the name may be a path under tools/tests/; tools/ci/wkprobe.js is the kept probe, its output is in the job log).
 Browser-aware expectations: `const WK=process.env.PW_BROWSER==='webkit'` and assert the designed WebKit value (`WK?1.5:2`), skipping or feeding a check with a printed line, never deleting it; the Chromium assertion stays unchanged (pattern: tv101z, tv108x, tv110a).
+
+## Serving the page over http (REGHTTP)
+`REGHTTP=1` (read by `tools/regcov.js`, the preload every smartreg test gets) starts ONE static server on `127.0.0.1` (random port, `unref`'d, Range answered 206,
+`Cache-Control: no-store`) whose root is the folder of the page argument (`.regpage.html`), and rewrites every `goto` of a page or frame to a `file://` URL inside that root
+to the same path on the server (query and hash kept; `about:blank`, `data:`, http(s) and URLs outside the root are left alone). The patch sits on Playwright's Frame
+prototype, so it covers `browser.newPage`, `newContext` + `newPage`, `launchPersistentContext` and the shared browser (`REGWS`). Coverage (`REGCOV`) is unaffected.
+Why: a page opened from `file://` can boot with an empty store after a reload (finding R6, above), and from a file the board cannot read sprite pixels back, so some cut-outs
+stay off; over http the game takes the path players get.
+Opt-out: tools/ci/http-off.txt (one test name per line, `#` comments) = tests whose purpose is the file / standalone path; they stay on `file://` whatever `REGHTTP` says.
+Tests that serve the page themselves (tools/perf95/serve.js) navigate to http URLs already and are untouched.
+One test per mode: `node tools/smartreg.js -j 2 tv91r` and `REGHTTP=1 node tools/smartreg.js -j 2 tv91r`. CI: dispatch input `http=yes` of the regression workflow.
+**The default is still file** (`auto` = no) until one full CI run with `http=yes` is green.
