@@ -47,13 +47,15 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
   /* A band's cost cannot be read off the clock here: Chromium records canvas commands and WebKit hands them to its GPU process, so 500 rows
      "take" 1 ms and the raster lands in the frame after. The budget is therefore painted AREA (in screens), and it follows the real frame
      interval: longer frames halve it, calm ones raise it.
-     A slow machine (GitHub's, WebKit 26.0) needs about 45 ms for a slice of any size, so ever smaller slices only made the wait longer: 5 to 8 s
-     until sharp instead of 2 to 3. So what counts as a long frame grows with the wait: 26 ms at first, 60 after 0.4 s, 120 after 0.8 s. */
+     Every band also costs a fixed amount, whatever its height: the light layer's wide blur is computed anew for each band (16 bands take four
+     times as long as one), the others walk their whole paint. On a slow machine (GitHub's, WebKit 26.0) that was 50 to 100 ms a band, and ever
+     smaller bands made the wait 5 to 8 s instead of 2 to 3. So: the light in at most 4 bands, the others in at most 8, no small band to use up
+     a rest, and what counts as a long frame grows with the wait: 26 ms at first, 60 after 0.4 s, 120 after 0.8 s. */
   const wide=pc=>pc.H0?.cv.width||pc.ch?.[pc.i]?.cv.width||cv.width,W8={under:1.2,top:.5,deco:.1,light:3};
   const cost=pc=>(pc.k==='ar'?W8[pc.name]:.6)*wide(pc)/(cv.width*cv.height);
   {const base=zb101Rows;zb101Rows=function(pc){
     if(!E2.inSlice)return base.apply(this,arguments);
-    const c=cost(pc),rows=Math.max(4,Math.min(pc.H,Math.floor(E2.left/c)));E2.left-=rows*c;return rows}}
+    const c=cost(pc),low=Math.ceil(pc.H/(pc.name==='light'?4:8)),want=Math.floor(E2.left/c),rows=Math.max(low,Math.min(pc.H,want));E2.low=want<=low;E2.left-=rows*c;return rows}}
   E2.area=.35;
   const tiny=document.createElement('canvas');tiny.width=tiny.height=1;const tg=tiny.getContext('2d',{willReadFrequently:true});
   let can=true;const done=c=>{if(!can||!c.width)return;try{tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}catch{can=false}};
@@ -63,11 +65,11 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
   const slice=now=>{
     const R=E2.run;if(!R)return;
     if(!S||S!==R.S||CUR_MODAL||document.hidden||zoom444Active()||!CAM.z||TW!==R.G.TW||OX!==R.G.OX||OY!==R.G.OY){stop();if(S&&!zoom444Active())z100Settle();return}
-    if(R.at){const dt=now-R.at;st.frames=(st.frames||0)+1;st.maxFrame=Math.max(st.maxFrame||0,dt);const ago=now-R.t0,lim=ago<400?26:ago<800?60:120;E2.area=Math.max(.1,Math.min(1.5,E2.area*(dt>lim?.5:dt<lim*.73?1.3:1)))}R.at=now;
+    if(R.at){const dt=now-R.at;st.frames=(st.frames||0)+1;st.maxFrame=Math.max(st.maxFrame||0,dt);const ago=now-R.t0,lim=ago<400?26:ago<800?60:120;E2.area=Math.max(.1,Math.min(1.5,E2.area*(dt>lim?(E2.low?1:.5):dt<lim*.73?1.3:1)))}R.at=now;
     if(!R.J.P.length){shade(R);Z101.raf=R.raf=requestAnimationFrame(finish);return}
     const J=R.J,t=performance.now();ZB101.G=R.G;ZB101.K=J.K;ZB101.ric=-1;ZB101.job=J;E2.left=E2.area;E2.inSlice=true;const touched=new Set();
     try{zb101With(R.G,()=>{if(J.K.ref)AR92.ref=J.K.ref;
-      while(J.P.length&&E2.left>0&&performance.now()-t<E2.budget){const pc=J.P[0],y=pc.y??pc.yc??0,t1=performance.now();
+      while(J.P.length&&E2.left>E2.area*.25&&performance.now()-t<E2.budget){const pc=J.P[0],y=pc.y??pc.yc??0,t1=performance.now();
         const r=zb101Step(pc,E2.budget);const cv1=pc.H0?.cv||pc.ch?.[Math.min(pc.i,pc.ch.length-1)]?.cv;if(cv1)touched.add(cv1);if(pc.ch)for(const o of pc.ch.slice(0,pc.i))touched.add(o.cv);if(pc.k==='wear')E2.left=0;
         if(ZB101.trace)ZB101.trace.push(pc.k+(pc.name?':'+pc.name:'')+':'+(pc.rows|0)+':'+(performance.now()-t1).toFixed(1));
         if(r!=='more')J.P.shift()}})}finally{E2.inSlice=false}
