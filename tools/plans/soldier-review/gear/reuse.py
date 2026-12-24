@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image,ImageDraw
 from concurrent.futures import ProcessPoolExecutor
 G,SOCK,OUT=sys.argv[1:4];PIECES=sys.argv[4:] or ['gladius','pugio','helmet','shield'];os.makedirs(OUT,exist_ok=True)
-SIZE,PPM,SCALE=480,149,.75;N=int(SIZE*SCALE);SOCKET={'gladius':'R','pugio':'R','helmet':'head','shield':'shield'}
+SIZE,PPM,SCALE=480,149,.75;N=int(SIZE*SCALE);SOCKET={'gladius':'R','pugio':'R','helmet':'head','shield':'shield','belt':'waist','straps':'chest'}
 FIT=os.environ.get('FIT','1')=='1';SAND=np.array([203,179,143],np.float32);sock=json.load(open(SOCK));ALIAS={'11':'0','19':'18','20':'18'}
 FR=[f for f in sock if f not in ALIAS]
 def local(p,yaw):

@@ -2,7 +2,7 @@
 // It runs her bake.js as it is, with two lines replaced in memory. Input for reuse.py. Nothing here is art for the game.
 //   node bake-gear.cjs <built study folder> <Aulus studio at 35522d4> <raster executable> <out dir>
 const fs=require('node:fs'),path=require('node:path');
-const [study,studio,raster,out]=process.argv.slice(2).map(p=>path.resolve(p)),PIECES=['gladius','pugio','helmet','shield'];
+const [study,studio,raster,out]=process.argv.slice(2).map(p=>path.resolve(p)),PIECES=(process.env.PIECES||'gladius,pugio,helmet,shield').split(',');
 let s=fs.readFileSync(path.join(study,'bake.js'),'utf8');
 const rep=(a,b)=>{if(s.split(a).length!==2)throw Error('bake.js changed: '+a.slice(0,60));s=s.replace(a,()=>b)};
 rep("const run=spawnSync(raster,['-',join(out,frame),size,ppm,ay,...layers],{\n        env:{...process.env,OMP_NUM_THREADS:'2'},input:mesh,stdio:['pipe','inherit','inherit']});\n      if(run.status!==0)throw run.error||Error('Raster failed on '+frame);",
