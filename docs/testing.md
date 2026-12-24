@@ -238,7 +238,7 @@ found by the second full run over http). No game change, no assertion weakened, 
 | tv107c | A walker's facing is set by the glide inside the city's draw; the test sampled after a fixed 60 ms | Wait for the frame that took the step |
 | tv111c, tv111s | A cached picture that missed 3 draws in 4 rests for 60-120 board draws, doubling (420 `rg111Hist`); the live play before the measured still board could leave the decals picture resting through the whole window | The rests are cleared at the start of the measured stretch (as SHOT does) |
 | tv117asave | 3.5 s after the page loads the game fills the regular spectators up to 140, one saved row at a time (50-v48 `seedEmpireCrowd`). The 'restore' case compared the saved crowd before and after, and a restore that runs across the seeding is refused by its own "data changed" guard (435) | The case waits until the 140 are in the cache and every one is stored |
-| tv93a | An icon-only button of a rebuilt action bar gets its spoken name from the accessibility module up to 150 ms later (220, a timer after the nodes are added); the test scanned once | The scan waits for "no visible button without a name", then asserts as before |
+| tv93a | An icon-only button of a rebuilt action bar gets its spoken name from the accessibility module up to 150 ms later (220, a timer after the nodes are added); the test scanned once | ONE in-page poll (up to 5 s) returns the first scan with every visible button named, or the last scan with the offenders; a wait followed by a separate scan still raced (1 in 20 on CI), because a turn change can rebuild the bar between the two |
 
 Not located, unchanged: tonl83u, tonl80r (several windows vote within a 20 s timer; under load they fail differently each time), tv96m
 (0 failures in 20 local runs). No recent failure on record: tv91r, tv86, tv91n.
@@ -254,3 +254,4 @@ Rules for a new test, from these:
 - **A cache-hit assertion** first clears the caches' rests (`until = 0`).
 - **Every `goto` and `reload`** carries the 90 s the suite uses; the 30 s default is too short on a loaded machine.
 - **The game's own timers after load** (the regulars seeded at 3.5 s, names given to new buttons after 150 ms): a before/after comparison of saved data, or a one-shot scan of the page, waits for that work to be over first.
+- **A wait and the check it protects are ONE step in the page** when the page can change between two round trips: poll inside one `evaluate` and return what the last poll saw.
