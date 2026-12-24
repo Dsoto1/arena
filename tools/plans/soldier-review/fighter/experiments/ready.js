@@ -6,6 +6,8 @@
 //   yield    between slices of poses give way to the browser without waiting for the next screen refresh
 //   worker   fetch, decode, tint and compose in a Worker; the page only receives finished poses (same drawing steps in the same order)
 //   copy     (with worker) keep each decoded sheet as a CPU canvas instead of an ImageBitmap: WebKit draws small cuts out of a bitmap slowly
+//   reuse    (with worker) one canvas for all poses and the compressed files kept (bounded by their size), so that nothing waits for the garbage collector
+//   settle   finish the raster of every pose as it is made: a recorded, never drawn pose keeps the whole sheets it was cut from alive
 //   warm     while the player thinks, make the likely next actions ready: the walk in this direction, then the exchange
 (()=>{
   const F=new Set((window.READY||'').split('+').filter(Boolean)),R=window.__READY={flags:[...F],warmed:0,errors:[]};
@@ -48,13 +50,15 @@
     const result=pending.then(task);pending=result.catch(()=>{});return result;
   };
 
+  if(F.has('settle')){const base=compose;compose=function(){const r=base.apply(this,arguments);if(!r.done){flush(r.c);r.done=true}return r}}
+
   /* ---- the worker ---- */
   const CODE=()=>{
-    const pages=new Map();let used=0,peak=0;const LIMIT=7*1048576,mask=new OffscreenCanvas(1,1);const mg=()=>mask.getContext('2d',{willReadFrequently:true});let cancelled=0;
+    const pages=new Map();let used=0,peak=0;const one=new OffscreenCanvas(1,1),oneg=one.getContext('2d',{willReadFrequently:true});const LIMIT=7*1048576,mask=new OffscreenCanvas(1,1);const mg=()=>mask.getContext('2d',{willReadFrequently:true});let cancelled=0;
     const soon=new Map(),blob=u=>{if(!soon.has(u)){const p=fetch(u).then(r=>r.blob());p.catch(()=>soon.delete(u));soon.set(u,p)}return soon.get(u)};
     const page=async(p,keep)=>{const e=pages.get(p.url);if(e){pages.delete(p.url);pages.set(p.url,e);return e}
       const bytes=4*p.w*p.h;for(const [k,v] of pages){if(used+bytes<=LIMIT)break;if(keep.has(k))continue;v.b.close();used-=v.bytes;pages.delete(k)}
-      let b=await createImageBitmap(await blob(p.url));soon.delete(p.url);if(b.width!==p.w||b.height!==p.h)throw Error('Wrong page size');
+      let b=await createImageBitmap(await blob(p.url));if(!REUSE)soon.delete(p.url);if(b.width!==p.w||b.height!==p.h)throw Error('Wrong page size');
       if(COPY){const c=new OffscreenCanvas(p.w,p.h);c.getContext('2d',{willReadFrequently:true}).drawImage(b,0,0);b.close();c.close=()=>{c.width=c.height=1};b=c}
       used+=bytes;peak=Math.max(peak,used);const v={b,bytes};pages.set(p.url,v);return v};
     onmessage=async({data:m})=>{
@@ -64,7 +68,7 @@
         const at={};for(const p of m.pages){if(cancelled>=m.id)break;at[p.id]=(await page(p,keep)).b}
         for(const j of m.poses){
           if(cancelled>=m.id)break;
-          const c=new OffscreenCanvas(j.w,j.h),g=c.getContext('2d',{willReadFrequently:true});
+          let c,g;if(REUSE){c=one;g=oneg;if(c.width!==j.w)c.width=j.w;if(c.height!==j.h)c.height=j.h;g.clearRect(0,0,j.w,j.h)}else{c=new OffscreenCanvas(j.w,j.h);g=c.getContext('2d',{willReadFrequently:true})}
           for(const [id,x,y,w,h,dx,dy,tint] of j.items){
             if(!tint){g.drawImage(at[id],x,y,w,h,dx,dy,w,h);continue}
             if(mask.width<w||mask.height<h){mask.width=Math.max(mask.width,w);mask.height=Math.max(mask.height,h)}
@@ -78,7 +82,7 @@
     };
   };
   let W=null,job=0;const jobs=new Map();
-  const worker=()=>{if(W)return W;W=new Worker(URL.createObjectURL(new Blob(['const COPY='+F.has('copy')+';('+CODE+')()'],{type:'text/javascript'})));
+  const worker=()=>{if(W)return W;W=new Worker(URL.createObjectURL(new Blob(['const COPY='+F.has('copy')+',REUSE='+F.has('reuse')+';('+CODE+')()'],{type:'text/javascript'})));
     W.onmessage=({data:m})=>{const j=jobs.get(m.id);
       if(m.b){if(!j||j.dead)return m.b.close();const {b}=m,w=b.width,h=b.height;if(!poses.get(m.key))poses.put(m.key,{c:own(b,w,h),x:m.x,y:m.y,ppm:j.ppm},4*w*h,j.pins);else b.close();j.got++;return}
       R.workerPeak=m.peak||R.workerPeak;jobs.delete(m.id);m.error?j?.no(Error(m.error)):j?.ok()};
