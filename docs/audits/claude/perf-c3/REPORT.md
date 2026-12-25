@@ -654,6 +654,9 @@ camera moves most, three rounds of 25 seconds, as shipped and with the experimen
 E9 change nothing where a player would meet them: E9 none at all in Chromium, and in WebKit one pixel of 1.2 million by more than 8, which is what the shipped page shows against
 itself there. Every larger difference comes from E2.
 
+**Pictures while the view moves** (`move-look.cjs`: every frame of a zoom after a move against a live picture, both engines, phone to Mac size): with E1 to E5, E8 and E9, and with E14 alone, every picture is in its place. One frame in
+Chromium at phone size is off by one pixel, on the shipped page too. Once the view rests, the largest difference is 2 of 255.
+
 **Tests that must keep passing**: tcover448, tzoom447, tzoom444, tv91r, tv92p, tv99z, tv101e, tv111c, tv66, tv88 (there is no `tv88.js`; I ran m and r). On this machine, always on the built page with the
 experiment files added (`page.sh`):
 
