@@ -88,7 +88,8 @@ await P.evaluate(()=>{ONL.tab='prof';onlRedraw()});await idle();
 ok(await P.evaluate(()=>!!document.querySelector('#onl .pr98-find #fd89In')&&document.querySelectorAll('#onl .pr98-fol .hc98n').length>=1),'followed houses + the find box in Profile & Settings');
 await P.evaluate(()=>{ONL.tab='play';onlRedraw()});await idle();ok(await P.evaluate(()=>!document.querySelector('#onl .fl83')&&!document.querySelector('#onl #fd89In')),'not on the landing');
 /* the lookup limit */
-const slow=await P.evaluate(async fid=>{for(let i=0;i<25;i++){try{await NET.req('fid.find',{fid})}catch(e){return e.code}}return null},bob.fid);ok(slow==='slow','20 lookups a minute');await world((w,id)=>{delete w.accounts[id].fq89},ann.id);
+/* the mock counts lookups per wall-clock minute (mockLook89: Math.floor(Date.now()/60e3), the count restarts when the minute changes): a minute boundary crossed inside the 25 calls restarts the count and the 21st call is no longer refused. The clock is held still for the loop (restored after), so all 25 calls fall in ONE minute. */
+const slow=await P.evaluate(async fid=>{const d0=Date.now,t=d0.call(Date);Date.now=()=>t;try{for(let i=0;i<25;i++){try{await NET.req('fid.find',{fid})}catch(e){return e.code}}return null}finally{Date.now=d0}},bob.fid);ok(slow==='slow','20 lookups a minute');await world((w,id)=>{delete w.accounts[id].fq89},ann.id);
 
 /* 6 · phones */
 await P.evaluate(()=>{ONL.tab='prof';V89L.visit=null;onlRedraw()});await P.setViewportSize({width:390,height:844});await W(400);await P.evaluate(()=>onlRedraw());await W(300);

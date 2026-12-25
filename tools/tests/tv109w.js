@@ -85,7 +85,7 @@ ok(out.seal.want>0&&out.seal.paid===out.seal.want&&out.seal.sealed&&out.seal.see
 ok(out.seal.senate===out.seal.want,'the Ledger is booked as Senate & other '+JSON.stringify(out.seal));
 
 /* ---------------- reload: resume mid-winter, no second pay ---------------- */
-await pg.reload();await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});await pg.evaluate(helpers);
+await pg.reload({timeout:90000}); /* as every goto of this file: the page takes over 30 s to load on a loaded machine */await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});await pg.evaluate(helpers);
 out.re=await ev(pg,async id=>{if(CUR_MODAL)CUR_MODAL.done(null);menuHide();openManager();for(let i=0;i<40&&typeof newWorld!=='function';i++)await W8(100);await W8(400);
   const L=await Store.list('mgrCareers');const d=L.find(c=>c.id===id);MGR.view=null;MGR.world=mgrMigrate(JSON.parse(d.world));MGR.tab='night';MGR_REDRAW();await W8(700);
   const w=W_(),pm=me();const r={coin:pm.coin,step:w.wq109&&w.wq109.step,sealed:!!(w.wq109&&w.wq109.sealed),page:(document.querySelector('.wq109')||{dataset:{}}).dataset.wq109step,acc:!!(Object.getOwnPropertyDescriptor(pm,'coin')||{}).get};
@@ -94,7 +94,11 @@ ok(out.re.coin===out.seal.coin&&out.re.coin2===out.re.coin&&out.re.sealed&&out.r
 
 /* ---------------- ▶ Begin season 2 ---------------- */
 out.begin=await ev(pg,async()=>{const w=W_(),pm=me();await ROOM('next');let guard=0;while((w.pend||[]).length&&guard++<30){try{settlePending(0,'stay')}catch(e){w.pend.shift()}}MGR_REDRAW();await W8(300);const ql=(w.tlog||[]).filter(n=>/Quaestor/.test(n.text)).length;if(window.wc109Answer){wc109Answer(w,'out');MGR_REDRAW();await W8(300)}/* v1.09b W5a: Begin needs the Winter Classic answered */const b=document.querySelector('.wq109nav [data-wq109="begin"]');const r={btn:!!b,dis:b&&b.disabled,why:weekReady().why,pend:(w.pend||[]).map(p=>p.t),sp:!!(w.special&&!w.special.done)};
-  const hold=setInterval(()=>{if(CUR_MODAL)CUR_MODAL.done(null)},150);if(b)b.click();for(let i=0;i<400&&W_().season===1;i++)await W8(150);await W8(600);clearInterval(hold);
+  const hold=setInterval(()=>{if(CUR_MODAL)CUR_MODAL.done(null)},150);if(b)b.click();r.asks=0;
+  /* the first Begin plays the Saturnalia out; a rudis / buy-freedom ask it makes (the dice) must be answered in room 10 before the season starts (416 wqBegin: toast + back to room 10) → settle them, then press the CURRENT Begin again */
+  for(let i=0;i<400&&W_().season===1;i++){const q=(W_().pend||[]).filter(p=>p&&(p.t==='rudis'||p.t==='buyfree'));
+    if(q.length&&!MGR.busy){r.asks+=q.length;let g2=0;while((W_().pend||[]).length&&g2++<30){try{settlePending(0,'stay')}catch(e){W_().pend.shift()}}MGR_REDRAW();await W8(300);const b2=document.querySelector('.wq109nav [data-wq109="begin"]');if(b2)b2.click()}
+    await W8(150)}await W8(600);clearInterval(hold);
   const w2=W_();r.season=w2.season;r.wk=wkOf(w2.week);r.ph=OFF104.phase(w2);r.qsDue=w2.qsDue;r.lp90=w2.lp90;
   MGR.tab='ludus';MGR_REDRAW();await W8(400);MGR_REDRAW();await W8(300);r.ql=(w2.tlog||[]).filter(n=>/Quaestor/.test(n.text)).length-ql;r.qsLast=w2.qsLast&&w2.qsLast.season;
   const nb=document.querySelector('.mtabs [data-mg="tab"][data-id="night"]');r.rail=nb?nb.textContent.trim():'';r.led=w2.led109&&w2.led109.s;r.h=(w2.led109h||[]).map(x=>x.s);return r});

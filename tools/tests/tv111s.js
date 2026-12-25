@@ -39,6 +39,8 @@ try{
       const K=['drawImage','fillRect','fill','stroke','strokeRect','fillText','clip'],keep={},keepO={};
       for(const k of K){const f=P[k];keep[k]=f;P[k]=function(){if(on&&this===ctx&&!RG111.on)calls++;return f.apply(this,arguments)}}
       for(const k of K){const f=RG111.ORIG[k];keepO[k]=f;RG111.ORIG[k]=function(){if(on&&this===ctx)calls++;return f.apply(this,arguments)}}
+      /* the 3-misses-in-4 rest of each picture counts BOARD DRAWS (rg111Hist, src/board/420-v111safari.js:169-171; 120 draws, doubling) while the 3 s of live play before this window is wall-clock: with the decals changing under play, D (or R1 / R2 / a jug) can still be in its rest for the whole window and gets no hit. Clear the rests (SHOT below does the same for M and D) so the window measures the caches, not where the rest happened to stand. */
+      for(const k of ['M','R1','R2','D'])S1_111[k].until=0;for(const E of S2_111.map.values())E.until=0;
       const s0=JSON.parse(JSON.stringify(V111.st));
       try{for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,120));on=true;draw();on=false;draws++}await new Promise(r=>setTimeout(r,1500))}
       finally{P.getImageData=gi;window.createImageBitmap=cib;for(const k of K){P[k]=keep[k];RG111.ORIG[k]=keepO[k]}}

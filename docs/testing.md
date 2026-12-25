@@ -17,7 +17,7 @@ sh tools/runreg.sh                         # the plain full runner (the lead, at
 - `smartreg` tests a snapshot (`.regpage.html`), so you can keep building; it re-runs a failure alone (FLAKY when it then
   passes), and keeps its state in `tools/regstate.json` / `tools/regmap.json.gz` (v1.08c: gzipped; a plain regmap.json is read
   only when there is no .gz). A successful CI FULL run on an unchanged Claude branch commits both back ("regression state from run N [skip ci]", the absorb
-  job + tools/ci/absorb.js), so pull before your next push; locally, `git checkout tools/regstate.json tools/regmap.json.gz` before
+  job + tools/ci/absorb.js), so pull before your next push; since 2026-12-24 it also writes back when the branch moved on by files the push filter ignores (docs, plans, site, state files: `absorb.js --docs-only`, history depth 50) and the dispatch input `absorb=yes` allows it on a branch not named claude/**; locally, `git checkout tools/regstate.json tools/regmap.json.gz` before
   a commit.
 - **The tested page is the minified one (v1.17).** `sh build.sh` writes `flavius-arena.html` (minified per module, tools/minbuild.js)
   + `flavius-arena.mods.json` (where each module sits in the script). smartreg maps a test's V8 coverage (function start offsets in the
@@ -172,14 +172,87 @@ Reading a log: `HUNG <t> after N s` = that test passed its bound; `HUNG/ABORTED:
 
 ## Running on WebKit (v1.16, his 2a)
 
-The open board bugs (docs/known-issues.md) are Safari-only, so the board tests in `tools/ci/webkit.txt` (tv91r, tv100p, tv100an, tv101z, tv106d,
-tv106f, tv108x, tv110a, tv116b) can run on Playwright's WebKit. Those tests take their browser from `tools/tests/_browser.js`: `PW_BROWSER=webkit`
+The open board bugs (docs/known-issues.md) are Safari-only, so the board tests listed in `tools/ci/` can run on Playwright's WebKit. Those tests take their browser from `tools/tests/_browser.js`: `PW_BROWSER=webkit`
 makes `chromium.launch()` launch WebKit; unset, it is the same Chromium object as before. Locally: `npx playwright install webkit`, then
 `PW_BROWSER=webkit REGSHARE=0 REGSLOTS=0 node tools/smartreg.js -j 2 tv91r` (REGSHARE=0: the shared-browser server is Chromium-only; smartreg
 records the run in tools/regstate.json, so restore that file afterwards, never commit it). In CI: `.github/workflows/webkit.yml`, a SEPARATE
-workflow (never blocks the Chromium shards): push on claude/** or main touching src/board, src/gear, src/stands, the list or the workflow; a
-manual run (`tests` = names); Mondays 06:00 UTC; one job at most 50 min (about 30 GitHub minutes). A test failing on WebKit but passing on
-Chromium is a candidate Safari bug: read the job log, do not edit the test to go green. To put another test on the list, change its
-`require('playwright')` line to `require('./_browser')` (only if it has no CDP / Chromium-only calls) and add its name to webkit.txt.
+workflow (never blocks the Chromium shards): push on claude/** or main touching src/board, src/gear, src/stands, the lists or the workflow; a
+manual run (`tests` = names); Mondays 06:00 UTC. A test failing on WebKit but passing on
+Chromium is a candidate Safari bug: read the job log, do not edit the test to go green. To put another test on a list, change its
+`require('playwright')` line to `require('./_browser')` (only if it has no CDP / Chromium-only calls) and add its name to the right list.
+
+**Two lists (2026-12-24, finding R2; REPLACES the single list of v1.16, which had been red for seven weeks because four tests fail on the shared Linux runner's limits and so could no longer signal a new Safari regression).**
+`tools/ci/webkit.txt` = MUST PASS (a failure fails the job); `tools/ci/webkit-limits.txt` = KNOWN RUNNER LIMITS (run once, reported, never fail the job).
+Both may carry `#` comment and blank lines. A test moves between them only together with a line in docs/known-issues.md. The loop is
+`tools/ci/webkit-run.sh` (offline-testable: `TESTS_DIR`, `PAGE`, `WK_BOUND`, `MUST_LIST`, `LIMITS_LIST`, `WK_LOGDIR`). Rules: a must-pass failure is re-run ONE more time alone
+(pass = FLAKY, reported; two failures = FAIL, the job goes red); a test whose file does not exist on the checked-out branch is ABSENT and never fails
+(the Monday run is on main, which can be older than the list); with the dispatch input `tests` given, exactly those names run, all as must-pass. Last log line:
+`WEBKIT SUMMARY must-pass: pass N · flaky N · fail N · absent N — limits: pass N · fail N · absent N`, plus a table in the job's step summary.
+Bounds: 400 s a run and 3600 s for the whole loop (`WK_BUDGET`): a run that could not end inside the budget is not started (a must-pass test then fails as unproven, a limits test reads NOT RUN). Step 68 min, job 85 min; about 40 min in practice.
+**Pages opened from a file can boot with an empty store (2026-12-24, finding R6).** In Chromium a document opened from `file://` whose FIRST
+script reads `localStorage` within milliseconds of a reload can find the store empty, and that document keeps seeing it empty. A test's
+init script (`addInitScript` writing `flavius_firstrun`) is such a first script, so a test that reloads a file page can meet a game that
+boots as a first run. Measured with `tools/ci/lsprobe.js` (8 cases; `LSPROBE_N` tries each, exit code always 0): from a file 3 to 25 % of
+tries, also in a real browser profile and in the full headed browser; over `http://127.0.0.1` never, and never when nothing reads storage
+before 250 ms after load. The real game page opened from a file in a real profile did not show it in 50 reloads (its first read comes
+later than a bare page's). `.github/workflows/lsprobe.yml` (`storage-probe`) runs the probe on CI's Playwright. Tests that reload a page
+must open it over http (`tools/perf95/serve.js`, or `PW_HTTP` for tests using `_browser.js`).
+
 Probe a question on WebKit without a new test: `gh workflow run webkit.yml -f tests="../ci/wkprobe"` (the name may be a path under tools/tests/; tools/ci/wkprobe.js is the kept probe, its output is in the job log).
 Browser-aware expectations: `const WK=process.env.PW_BROWSER==='webkit'` and assert the designed WebKit value (`WK?1.5:2`), skipping or feeding a check with a printed line, never deleting it; the Chromium assertion stays unchanged (pattern: tv101z, tv108x, tv110a).
+
+## Serving the page over http (REGHTTP)
+`REGHTTP=1` (read by `tools/regcov.js`, the preload every smartreg test gets) starts ONE static server on `127.0.0.1` (random port, `unref`'d, Range answered 206,
+`Cache-Control: no-store`) whose root is the folder of the page argument (`.regpage.html`), and rewrites every `goto` of a page or frame to a `file://` URL inside that root
+to the same path on the server (query and hash kept; `about:blank`, `data:`, http(s) and URLs outside the root are left alone). The patch sits on Playwright's Frame
+prototype, so it covers `browser.newPage`, `newContext` + `newPage`, `launchPersistentContext` and the shared browser (`REGWS`). Coverage (`REGCOV`) is unaffected.
+Why: a page opened from `file://` can boot with an empty store after a reload (finding R6, above), and from a file the board cannot read sprite pixels back, so some cut-outs
+stay off; over http the game takes the path players get.
+Opt-out: tools/ci/http-off.txt (one test name per line, `#` comments) = tests whose purpose is the file / standalone path; they stay on `file://` whatever `REGHTTP` says.
+Tests that serve the page themselves (tools/perf95/serve.js) navigate to http URLs already and are untouched.
+One test per mode: `node tools/smartreg.js -j 2 tv91r` and `REGHTTP=1 node tools/smartreg.js -j 2 tv91r`. CI: dispatch input `http=yes` of the regression workflow.
+Two things a test must know about the http path (found by the first full run over http, 51646974759: 451 pass, 2 fail, 2 flaky):
+- **A route does not reach the game's Worker.** Over http the game reads the fighter and beast sheets with `fetch` inside a Worker (412); neither `page.route`
+  nor `context.route` sees those requests (Playwright 1.56 and 1.63, Chromium). A test that blocks sheets by route to stand for the standalone download stays on
+  `file://` (tv107a, tv107g in the opt-out list). Pictures loaded by an `<img>` (the city's sheets, tv107c) are blocked in both modes.
+- **Markup differs where the page can read pixels.** Over http 230's cut-outs are on, so a picture that is "the sheet, clipped" from a file is "its own cut cell"
+  (a `blob:` address) a moment later. Assert the meaning, not the address (tv68: every worn piece's picture is the armor sheet or a cell cut from it).
+**The default is still file** (`auto` = no) until one full CI run with `http=yes` is green.
+
+## Flaky-test repairs of 2026-12-24 (what raced, and the rules they leave)
+
+Fifteen tests that failed on a first try in CI and passed alone had a located cause IN THE TEST (thirteen from the record, two more
+found by the second full run over http). No game change, no assertion weakened, no retry added. The proof runs are in tools/plans/HANDOFF.md (section "THIS BRANCH").
+
+| Test | What raced | Repair |
+|---|---|---|
+| tv109w, tv105c | The Saturnalia, played at the first end of the off-season, can leave rudis / buy-freedom asks (the dice). Begin and End week then refuse with a toast (416 `wqBegin`, 380) and the season stays 1 | Answer the asks, then go on |
+| tv105k | The roster is dealt by the dice: a drilled rating already at the 99 cap cannot gain (66 `statGain`) | The two fighters start below the cap |
+| tv82o | The test edited the shared mock world outside the lock every route takes (112 `mockLocked`); a route of another page could save an older copy over the edit | Every edit under the lock, the other pages synced after it |
+| tv96f | Part 2 measured one fighter's Fast move in an all-CPU game; leaving `pause` woke the CPUs, and a CPU's own batch wrote into the counters | Measured on an all-human board that idles; frame waits and batches counted directly |
+| tonl89p | The mock counts lookups per wall-clock minute (180 `mockLook89`); a minute boundary inside the loop restarted the count | The page's clock is held still for the loop |
+| tonl80 | A room setting is a request run by `onlDo` (112), which drops a change made while the previous one is still running; the test made three, 500 ms apart | Wait for each change to show in the room |
+| tv100p | The same-S comparison tripped on `S.musicPick`, the audio's theme choice (Math.random, read by no rule) | Both music keys are left out, like the other display-only keys |
+| tmgr54 | The fixture's free agent ignored `payJoinOffer`'s own filter: an injured agent gets no offer, so there is no card to click | The same filter as the game's pool |
+| tv91a | The pump queues until the first note at or past now + 1 s, so the reading is legitimately up to 1 s + one note step (60/bpm/2) | The bound is read from the page's tempo |
+| tv107c | A walker's facing is set by the glide inside the city's draw; the test sampled after a fixed 60 ms | Wait for the frame that took the step |
+| tv111c, tv111s | A cached picture that missed 3 draws in 4 rests for 60-120 board draws, doubling (420 `rg111Hist`); the live play before the measured still board could leave the decals picture resting through the whole window | The rests are cleared at the start of the measured stretch (as SHOT does) |
+| tv111c (second fault, 1 in 20: "camera holding … stillHit 0", rarer "camera moving … movHit 0") | The same rest rule keeps a HISTORY of the last 4 draws (`E.h`): one miss left from live play plus the two misses the comparison itself needs (camera moving, then the build of the screen picture) make 3 in 4, so the entry rests right after the build and the third draw is live. And while a CPU action runs (`S.busy`) the pieces change from draw to draw even with the clock frozen, so a picture just built is never reused | SHOT clears the history together with the rests, and waits (bounded, loud on time-out) for a moment when no action runs before it freezes the clock; the draws that follow are synchronous |
+| tv117asave | 3.5 s after the page loads the game fills the regular spectators up to 140, one saved row at a time (50-v48 `seedEmpireCrowd`). The 'restore' case compared the saved crowd before and after, and a restore that runs across the seeding is refused by its own "data changed" guard (435) | The case waits until the 140 are in the cache and every one is stored |
+| tv93a | An icon-only button of a rebuilt action bar gets its spoken name from the accessibility module up to 150 ms later (220, a timer after the nodes are added); the test scanned once | ONE in-page poll (up to 5 s) returns the first scan with every visible button named, or the last scan with the offenders; a wait followed by a separate scan still raced (1 in 20 on CI), because a turn change can rebuild the bar between the two |
+
+Not located, unchanged: tonl83u, tonl80r (several windows vote within a 20 s timer; under load they fail differently each time), tv96m
+(0 failures in 20 local runs). No recent failure on record: tv91r, tv86, tv91n.
+
+Rules for a new test, from these:
+- **Dice-dealt fixtures** (a Manager world, a roster, a free agent): seed the world (`T.boot(p,{seed})`) or force the precondition the assertion needs.
+- **Ending a week / beginning a season**: answer the pending asks first; `endWeek()` returning false is a refusal by the rules, not a fault.
+- **The online mock world** is edited only inside `mockLocked(...)`; `sync` the other pages before they act.
+- **An online action** goes through `onlDo`: wait until the room shows it and `ONL.busy` is false before the next one.
+- **Measuring a draw, a move or a counter**: `SPEED='pause'`, or a board where nobody else moves. Any other speed wakes the CPUs.
+- **A rule that reads the wall clock** (per minute, per day): hold the page's `Date.now` for that stretch.
+- **A value written inside a draw** is sampled after that frame (a `requestAnimationFrame` loop on the state), not after a fixed wait.
+- **A cache-hit assertion** first clears the caches' rests (`until = 0`).
+- **Every `goto` and `reload`** carries the 90 s the suite uses; the 30 s default is too short on a loaded machine.
+- **The game's own timers after load** (the regulars seeded at 3.5 s, names given to new buttons after 150 ms): a before/after comparison of saved data, or a one-shot scan of the page, waits for that work to be over first.
+- **A wait and the check it protects are ONE step in the page** when the page can change between two round trips: poll inside one `evaluate` and return what the last poll saw.

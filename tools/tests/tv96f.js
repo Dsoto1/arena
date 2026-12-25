@@ -9,11 +9,11 @@ await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=
 await pg.goto(await require(path.join(__dirname,'..','perf95','serve.js'))(page)); /* http: a file:// canvas cannot be read back */await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:90000});
 const mark=await pg.evaluate(()=>typeof ERR92!=='undefined'?ERR92.n:0).catch(()=>0);
 /* start — an all-CPU Democritus (seeded when asked); waits until the setup windows are gone */
-const start=(seed)=>pg.evaluate(async seed=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
-  SETTINGS.briefing=false;SPEED='pause';const cfg={ev:'democritus',loc:6,seats:['hero','soldier','royalty','venatore'].map(c=>({cls:c,cpu:true})),opts:{spect:0}};if(seed!=null)cfg.seed=seed;
+const start=(seed,human)=>pg.evaluate(async ([seed,human])=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
+  SETTINGS.briefing=false;SPEED='pause';const cfg={ev:'democritus',loc:6,seats:['hero','soldier','royalty','venatore'].map(c=>({cls:c,cpu:!human})),opts:{spect:0}};if(seed!=null)cfg.seed=seed;
   startEvent(cfg);
   for(let i=0;i<120;i++){await W8(100);if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);else if(S&&S.phase!=='setup'&&i>5)break}
-  return !!S},seed);
+  return !!S},[seed,human]);
 ok(await start(null),'0 started');
 /* load calibration: a step = its logic + at most one board draw, so on a loaded machine the 100 ms limit grows with a draw's cost */
 const DRAW=await pg.evaluate(async()=>{SPEED='pause';await new Promise(r=>setTimeout(r,300));const t=performance.now();for(let i=0;i<6;i++){draw();ctx.getImageData(0,0,1,1)}return (performance.now()-t)/6});
@@ -49,21 +49,24 @@ const p5=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms
 ok(p5.on>0&&p5.on<p5.off*0.6,'5 seams jump less from frame to frame while zooming '+JSON.stringify(p5));
 
 /* ---- 2 a Fast move yields a frame per step ---- */
+/* the move is measured on a board where nobody else moves: in an all-CPU game a CPU turn runs at the same time (its own Fast batch holds PACE96.depth, its steps add draws, frames and maxStep to the counters read below — a step of it inside the switched-off run showed as maxStep 1). All seats human = the game idles at the first choice (checked: S.turnNo and PACE96.moves do not move during the runs). The all-CPU game is started again for 3. */
+ok(await start(null,true),'2 started (all human, idle)');await pg.evaluate(async()=>{for(let i=0;i<100&&(CUR_MODAL||S.busy);i++){if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await new Promise(r=>setTimeout(r,100))}});
 const p2=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const o={};const p=S.players[0];
   let n=0;const off=BUS.on('draw.after',()=>n++);
   const path=()=>{const out=[];let r=p.r,c=p.c;for(const [dr,dc] of [[0,1],[0,1],[0,1],[0,1],[0,-1],[0,-1],[0,-1],[0,-1],[1,0],[1,0],[-1,0],[-1,0]]){const nr=r+dr,nc=c+dc;if(nr<0||nc<0||nr>=N||nc>=N||pillarAt(nr,nc)||unitAt(nr,nc)||spikeAt(nr,nc))continue;out.push(nr*N+nc);r=nr;c=nc}return out};
-  const run=async(sp,on)=>{SPEED=sp;PACE96.on=on;PACE96.coal=on;p.mv=8;const pa=path().slice(0,4);n=0;PACE96.maxStep=0;let gap=0,last=performance.now(),stop=false;
+  const run=async(sp,on)=>{SPEED=sp;PACE96.on=on;PACE96.coal=on;p.mv=8;const pa=path().slice(0,4);n=0;PACE96.maxStep=0;const f0=PACE96.frames,m0=PACE96.moves,tn0=S.turnNo;let gap=0,last=performance.now(),stop=false;
     const tick=()=>{const t=performance.now();gap=Math.max(gap,t-last);last=t;if(!stop)requestAnimationFrame(tick)};requestAnimationFrame(tick);
-    const t0=performance.now();await movePlayer(p,pa);const ms=performance.now()-t0;stop=true;await W8(50);return {steps:pa.length,draws:n,ms:Math.round(ms),maxStep:Math.round(PACE96.maxStep),gap:Math.round(gap)}};
+    const t0=performance.now();await movePlayer(p,pa);const ms=performance.now()-t0;stop=true;await W8(50);return {steps:pa.length,draws:n,ms:Math.round(ms),maxStep:Math.round(PACE96.maxStep),gap:Math.round(gap),frames:PACE96.frames-f0,batches:PACE96.moves-m0,turns:S.turnNo-tn0}};
   o.normal=await run('normal',true);o.fast=await run('fast',true);o.fastOld=await run('fast',false);PACE96.on=PACE96.coal=true;off();SPEED='pause';o.mul=SPEEDMUL.fast;return o});
 ok(p2.fast.steps>=3&&p2.fast.draws>=p2.fast.steps-1,'2a Fast: about one draw per step (the piece glides) '+JSON.stringify(p2.fast));
 ok(p2.fast.maxStep<LIM,'2b Fast: no step chain runs '+LIM+' ms (100 ms, more on a loaded machine) without yielding '+JSON.stringify(p2.fast));
 ok(p2.fast.ms<Math.max(600,LIM*6)&&p2.fast.ms<p2.normal.ms,'2c Fast: the move is quick (and quicker than Normal) '+JSON.stringify(p2));
 ok(p2.normal.draws>=p2.normal.steps,'2d Normal still draws every step '+JSON.stringify(p2.normal));
-ok(p2.fastOld.ms<p2.fast.ms&&p2.fastOld.maxStep===0,'2e switched off: the old jump (no frame waits) '+JSON.stringify(p2.fastOld));
+ok(p2.fastOld.ms<p2.fast.ms&&p2.fastOld.maxStep===0&&p2.fastOld.frames===0&&p2.fastOld.batches===0&&p2.fast.frames>=p2.fast.steps-1&&p2.fast.turns===0&&p2.fastOld.turns===0,'2e switched off: the old jump (no frame waits, no batch; nobody else moved) '+JSON.stringify({fast:p2.fast,fastOld:p2.fastOld}));
 ok(p2.mul===0.18,'2f speeds untouched '+p2.mul);
 
 /* ---- 3 a Fast all-CPU stretch: no step chain over 100 ms ---- */
+ok(await start(null),'3 started (all CPU)');
 const p3=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));PACE96.maxStep=0;const m0=PACE96.moves,t0=S.turnNo;SPEED='fast';
   const fr=[];let last=performance.now(),stop=false;const tick=()=>{const t=performance.now();fr.push(t-last);last=t;if(!stop)requestAnimationFrame(tick)};requestAnimationFrame(tick);
   const iv=setInterval(()=>{if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null)},300);

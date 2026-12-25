@@ -42,8 +42,8 @@ await sync(F,A);const g4=await A.evaluate(async()=>{const out=[];for(const [n,c]
 ok(g4.out.every(x=>x)&&/Up to 4/.test(g4.fifth),'four gladiators per house, each carries the house');
 ok(/^domus_locked\|/.test(await err(A,o=>NET.req('domus.rename',o),{name:'Nova'})),'a house with gladiators keeps its name');
 /* glory: Brutus is a veteran by Glory, Aulus was Gregarius before v0.82 (never demoted) */
-await A.evaluate(async()=>{const w=mockLoad();const cs=Object.values(w.chars).filter(c=>c.owner===ONL.acct.id);const by=n=>cs.find(c=>c.name===n);
-  Object.assign(by('Brutus'),{glory:350});Object.assign(by('Aulus'),{glory:40,rank:'gregarius',rankK:'gregarius'});mockSave(w);ONL.newGlad=false;await onlRefresh();ONL.tab='char';onlRedraw()});await A.waitForFunction(()=>document.querySelectorAll('#onl .rb82-tok').length>=4&&!!document.querySelector('#onl .pat82 svg'),null,{timeout:20000}).catch(()=>{});await A.waitForTimeout(300);
+await A.evaluate(async()=>{await mockLocked(async()=>{const w=mockLoad();const cs=Object.values(w.chars).filter(c=>c.owner===ONL.acct.id);const by=n=>cs.find(c=>c.name===n);
+  Object.assign(by('Brutus'),{glory:350});Object.assign(by('Aulus'),{glory:40,rank:'gregarius',rankK:'gregarius'});mockSave(w)});ONL.newGlad=false;await onlRefresh();ONL.tab='char';onlRedraw()});await A.waitForFunction(()=>document.querySelectorAll('#onl .rb82-tok').length>=4&&!!document.querySelector('#onl .pat82 svg'),null,{timeout:20000}).catch(()=>{});await A.waitForTimeout(300);
 const dm=await A.evaluate(()=>{const o=document.getElementById('onl');/* v0.89: the rebuilt Domus (175) */return {rail:[...o.querySelectorAll('.onl-rail button')].map(b=>b.textContent).join('|'),slots:o.querySelectorAll('.gc89-row .gc89:not(.up)').length,empty:o.querySelectorAll('.gc89-row .gc89.empty:not(.up)').length,
   rec:o.querySelector('.db89-rec')?.textContent||'',lock:!o.querySelector('#dom82Ren'),bar:o.querySelectorAll('.rb82-band').length,toks:o.querySelectorAll('.rb82-tok').length,counts:[...o.querySelectorAll('.rb82-n')].map(x=>x.textContent),
   bandTop:o.querySelector('.rb82-band b')?.textContent||'',pat:!!o.querySelector('.pat82 svg'),aulus:ONLC.rankFor(ONL.chars.find(c=>c.name==='Aulus')).k,brutus:ONLC.rankFor(ONL.chars.find(c=>c.name==='Brutus')).k,
@@ -60,7 +60,7 @@ await A.evaluate(()=>{const e=document.querySelector('.rb82');if(e)e.scrollIntoV
 await A.setViewportSize({width:420,height:860});await A.waitForTimeout(400);const ph=await A.evaluate(()=>{const a=document.querySelector('.rb82').getBoundingClientRect(),s=(document.querySelector('#onl .gc89-row')||document.querySelector('.onl-gslots')).getBoundingClientRect();return a.bottom<=s.top+2&&a.width>a.height});
 ok(ph,'phone: the rank bar is a strip above the slots');await A.evaluate(()=>{document.querySelector('.rb82').scrollIntoView()});await shot(A,'domus_phone');await A.setViewportSize({width:1300,height:900});
 /* ── 3. prices by AP + the confirmation ── */
-await A.evaluate(async()=>{const w=mockLoad();const c=w.chars[ONL.char.id];c.wallet=0;w.domus82[c.domus].treasury=100;mockSave(w); /* v0.92: the treasury pays */await onlRefresh();ONL.tab='armory';ONL.mkt='a';onlRedraw()});await A.waitForTimeout(300);
+await A.evaluate(async()=>{await mockLocked(async()=>{const w=mockLoad();const c=w.chars[ONL.char.id];c.wallet=0;w.domus82[c.domus].treasury=100;mockSave(w)}); /* v0.92: the treasury pays */await onlRefresh();ONL.tab='armory';ONL.mkt='a';onlRedraw()});await A.waitForTimeout(300);
 /* v0.83: the market board (137) — the tile's title names the AP, the tile shows the price */
 const pr=await A.evaluate(()=>{const t=document.querySelector('#onl .mb83-it[data-v="galea"]');return {ocrea:ONLC.priceOf(onlCatalog().ocrea),txt:t?(t.title+' '+t.textContent):'',w1:ONLC.priceOf(onlCatalog().gladius||{kind:'w',lv:1})}});
 ok(pr.ocrea===220&&/2 AP/.test(pr.txt)&&/ 30/.test(pr.txt)&&pr.w1===60,'prices by AP and level');
@@ -119,22 +119,22 @@ ok(await B.evaluate(id=>!ONL81.invRooms.has(id)&&!document.querySelector('.inv80
 ok(/^room_gone\|/.test(await err(B,id=>NET.req('lobby.accept',{id}),inv)),'accept a closed room → room_gone');
 /* started room: 👁 Watch */
 const inv2=await A.evaluate(async()=>(await NET.req('lobby.create',{ev:'egidious',loc:2,ranked:false,cry:false})).id);
-await A.evaluate(async([id,to])=>{const w=mockLoad();const me=w.accounts[ONL.acct.id];for(const k of Object.keys(me))if(/^iv/.test(k))delete me[k];mockSave(w);await NET.req('lobby.invite',{id,to})},[inv2,await B.evaluate(()=>ONL.acct.id)]);await B.waitForTimeout(1200);
+await A.evaluate(async([id,to])=>{await mockLocked(async()=>{const w=mockLoad();const me=w.accounts[ONL.acct.id];for(const k of Object.keys(me))if(/^iv/.test(k))delete me[k];mockSave(w)});await NET.req('lobby.invite',{id,to})},[inv2,await B.evaluate(()=>ONL.acct.id)]);await B.waitForTimeout(1200);
 await B.evaluate(()=>{for(const p of document.querySelectorAll('.inv80bg'))p.remove()});
-await A.evaluate(id=>{const w=mockLoad();w.lobbies[id].status='live';w.lobbies[id].started=Date.now();mockSave(w)},inv2);await sync(A,B);
+await A.evaluate(id=>mockLocked(async()=>{const w=mockLoad();w.lobbies[id].status='live';w.lobbies[id].started=Date.now();mockSave(w)}),inv2);await sync(A,B);
 const lj=await err(B,id=>NET.req('lobby.join',{id}),inv2);
 ok(/^room_gone\|.*started/.test(lj)&&await pv(B,()=>!!document.querySelector('.dead81bg [data-onl81="dwatch"]'),x=>x),'a started room offers 👁 Watch');
 await B.evaluate(()=>{for(const p of document.querySelectorAll('.dead81bg'))p.remove()});
-await sync(B,A);const R3=await A.evaluate(async()=>{const w=mockLoad();const L=Object.values(w.lobbies).find(x=>x.status==='live'&&x.ev==='egidious');L.status='done';mockSave(w);return (await NET.req('lobby.create',{ev:'democritus',loc:4,ranked:false,cry:false})).id});
+await sync(B,A);const R3=await A.evaluate(async()=>{await mockLocked(async()=>{const w=mockLoad();const L=Object.values(w.lobbies).find(x=>x.status==='live'&&x.ev==='egidious');L.status='done';mockSave(w)});return (await NET.req('lobby.create',{ev:'democritus',loc:4,ranked:false,cry:false})).id});
 await sync(A,B);ok(/^no_invite\|/.test(await err(B,id=>NET.req('lobby.accept',{id}),R3)),'no invitation → no_invite');
 /* ── 7. free tickets + the guest pass ── */
 const R4=await A.evaluate(async()=>{const L=(ONL.lobbies=await NET.req('lobby.list')).find(x=>x.ev==='democritus'&&x.loc===4);await NET.req('lobby.set',{id:L.id,free:1});return L.id});
 const lb=await A.evaluate(async id=>{const r=(await NET.req('lobby.list')).find(x=>x.id===id);return {free:r.free,ticket:r.ticket}},R4);ok(lb.free&&!lb.ticket,'host sets free tickets');
 const fsel=await A.evaluate(async()=>{ONL.lobbies=await NET.req('lobby.list');ONL.tab='play';let v='';for(const t0=Date.now();Date.now()-t0<30000&&v!=='free';){onlRedraw();await new Promise(r=>setTimeout(r,300));const s=document.querySelector('#onlRoom80 select[data-onlrs="ticket"]');v=s?s.value:''}return v});ok(fsel==='free','the host’s ticket select reads free');
 await sync(A,F);await F.evaluate(async id=>{await NET.req('lobby.join',{id})},R4);await sync(F,B);
-await B.evaluate(async()=>{const w=mockLoad();w.domus82[w.accounts[ONL.acct.id].domus].treasury=30;mockSave(w); /* v0.92: the treasury decides */await onlRefresh();ONL.tab='play';onlRedraw()});await B.waitForFunction(()=>!document.getElementById('pass82'),null,{timeout:10300}).catch(()=>{});
+await B.evaluate(async()=>{await mockLocked(async()=>{const w=mockLoad();w.domus82[w.accounts[ONL.acct.id].domus].treasury=30;mockSave(w)}); /* v0.92: the treasury decides */await onlRefresh();ONL.tab='play';onlRedraw()});await B.waitForFunction(()=>!document.getElementById('pass82'),null,{timeout:10300}).catch(()=>{});
 ok(await B.evaluate(()=>!document.getElementById('pass82')),'no pass while the treasury is full');
-await B.evaluate(async()=>{const w=mockLoad();w.domus82[w.accounts[ONL.acct.id].domus].treasury=8;mockSave(w);await onlRefresh();onlRedraw()});
+await B.evaluate(async()=>{await mockLocked(async()=>{const w=mockLoad();w.domus82[w.accounts[ONL.acct.id].domus].treasury=8;mockSave(w)});await onlRefresh();onlRedraw()});await sync(B,A,C,F);
 const ps=await pv(B,()=>document.getElementById('pass82')?.textContent||'',v=>/guest pass/.test(v)&&/Democritus|democritus/i.test(v));ok(/guest pass/.test(ps)&&/Democritus|democritus/i.test(ps),'pass card names the room');await shot(B,'pass');
 await B.evaluate(()=>NET.req('domus.patron',{look:{skin:'#8d5524',robe:'#123456',c1:'#112233',c2:'#445566',hat:'pileus'}}));
 await B.click('#pass82 [data-onl82="pass"]');await B.waitForFunction(()=>!document.getElementById('pass82'),null,{timeout:20000}).catch(()=>{});await B.waitForTimeout(300);

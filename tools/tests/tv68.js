@@ -34,7 +34,12 @@ o.s=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if
 o.arm=await pg.evaluate(()=>{const mk=(dmg)=>{const p={id:'tv68a',name:'x',hp:{},ap:{},pieces:{}};for(const l of LOCS){p.hp[l]=5;p.ap[l]=0;p.pieces[l]=[]}
     p.pieces.chest=[{key:'balteus',n:'b',ap:2},{key:'lorica',n:'l',ap:4}];p.ap.chest=6-dmg;p.pieces.head=[{key:'galea',n:'g',ap:2}];p.ap.head=2;return p};
   const a=avatarSVG(mk(0)),b=avatarSVG(mk(3)),c=avatarSVG(mk(6));const n=s=>(s.match(/class="armpc"/g)||[]).length;
-  return {worn:n(a)===3&&a.includes('armor2.webp')&&!a.includes('url(#met'),dim:/opacity="0\.\d+"/.test(b),fell:c.includes('class="armfall"')||reduceMotion()}});
+  /* each worn piece's picture: the armor sheet clipped (a page opened from a file cannot read the sheet's pixels) or the piece's own cell
+     cut from that sheet (230-v95perf cut95Cell — over http, what players get) */
+  const pics=s=>s.split('class="armpc"').slice(1).map(x=>(x.match(/<image href="([^"]*)"/)||[])[1]||'');
+  const cells=typeof CUT95!=='undefined'?Object.keys(CUT95.url).filter(k=>k.indexOf(ARM_SHEET.f+'|')===0&&CUT95.url[k]).map(k=>CUT95.url[k]):[];
+  const fromSheet=h=>h.includes('armor2.webp')||cells.includes(h);
+  return {worn:n(a)===3&&pics(a).every(fromSheet)&&!a.includes('url(#met'),pics:pics(a).map(h=>h.slice(0,24)),dim:/opacity="0\.\d+"/.test(b),fell:c.includes('class="armfall"')||reduceMotion()}});
 ok(o.arm.worn&&o.arm.dim&&o.arm.fell,'armor worn on the avatar');
 ok(o.s.tabs===3&&o.s.f&&o.s.fld&&o.s.st,'side tabs');ok(o.s.tick&&o.s.tickGo,'crowd ticker');ok(o.s.best,'bestiary only');
 console.log(JSON.stringify(o));console.log('MISS',miss);console.log('ERRS',errs.slice(0,4));await b.close();if(miss.length||errs.length)process.exit(1)})();

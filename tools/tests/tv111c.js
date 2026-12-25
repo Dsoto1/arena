@@ -28,8 +28,10 @@ const START=async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const close=
   for(let i=0;i<400;i++){await W8(100);close();if(S&&S.phase!=='setup'&&i>6&&S.turnNo>=2)break}
   window.__iv=setInterval(close,300);S.zoomIn=true;draw();return {turn:S.turnNo,spect:(S.spect||[]).length,amph:typeof AMPH111!=='undefined'&&AMPH111.on}};
 /* the same moment cached vs live, clock frozen, every draw drawn (no folding); moving = one ease step made the board-frame picture first */
-const SHOT=async moving=>{clearInterval(window.__iv);const T0=performance.now;let tt=T0.call(performance);performance.now=()=>tt;const pd=window.p95Defer,zf=Z100.force;window.p95Defer=()=>false;Z100.force=true;
-  for(const k in S1Z_111C)S1Z_111C[k].until=0;const grab=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d',{willReadFrequently:true}).drawImage(cv,0,0);return c};
+/* second race (moving: movHit 0, S.busy true, the board's own entry missed on BOTH draws): while a CPU action is running (S.busy) the tokens drawn change from one draw to the next even with the clock frozen, so the picture just built can never be reused by the next draw. Wait, before freezing, for a moment when no action is running; the draws below are synchronous, so the game cannot start one in between. */
+const SHOT=async moving=>{{const t0=Date.now();while(S.busy&&Date.now()-t0<30000)await new Promise(r=>setTimeout(r,15));if(S.busy)throw new Error('WAIT SHOT: S.busy still true after 30000 ms')}clearInterval(window.__iv);const T0=performance.now;let tt=T0.call(performance);performance.now=()=>tt;const pd=window.p95Defer,zf=Z100.force;window.p95Defer=()=>false;Z100.force=true;
+  /* what raced (stillHit 0, about 1 run in 20): SHOT needs 3 draws in a row on each entry: a miss while the camera moves, a miss that builds the screen picture, then the hit. The rest rule (src/board/420-v111safari.js:169-171) counts misses in the LAST 4 draws, including those of the live play before SHOT (E.h, a bit per draw). One live miss within the 2 draws before + these 2 builds = 3 in 4 → the entry rests for E.rest draws right after the build, the third draw is drawn live and no screen picture is used. Clearing only .until (rest already running) leaves that history. Clear the history too, so the 3 draws are the whole record. */
+  for(const k in S1Z_111C){S1Z_111C[k].until=0;S1Z_111C[k].h=0}const grab=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d',{willReadFrequently:true}).drawImage(cv,0,0);return c};
   const st=()=>[V111C.st.movHit,V111C.st.exactHit];let a,b,h0,h1,z;
   try{const p=cur();if(moving){CAM.fr=p.r+1;CAM.fc=p.c-0.7;draw()}else{CAM.fr=p.r;CAM.fc=p.c;draw();draw()}
     const s1={fr:CAM.fr,fc:CAM.fc};h0=st();draw();h1=st();z=AR91.z;b=grab();CAM.fr=s1.fr;CAM.fc=s1.fc;V111.live=false;draw();a=grab()}
@@ -42,7 +44,9 @@ try{
     await pg.waitForTimeout(1500);
     /* ---- 1 · zoomed play, then a camera ease drawn frame by frame ---- */
     const r=await pg.evaluate(async()=>{const s0=v111cSnap();await new Promise(r=>setTimeout(r,4000));
-      const pd=window.p95Defer;window.p95Defer=()=>false;Z100.force=true;SPEED='pause';const p=cur();CAM.fr=p.r+1.5;CAM.fc=p.c-1;
+      const pd=window.p95Defer;window.p95Defer=()=>false;Z100.force=true;SPEED='pause';
+        /* the entries' 3-misses-in-4 rest counts BOARD DRAWS (rg111Hist, src/board/420-v111safari.js:169-171; rest 60 here, doubling) but the 4 s of live play before it is wall-clock: while the decals change under play, D can sit out the whole window in its rest and the paused draws below never reach it. Clear the rests (as SHOT does) so the still board that follows is what is measured. */
+        for(const k in S1Z_111C)S1Z_111C[k].until=0;const p=cur();CAM.fr=p.r+1.5;CAM.fc=p.c-1;
       try{for(let i=0;i<16;i++){draw();await new Promise(r=>requestAnimationFrame(r))}for(let i=0;i<6;i++){CAM.fr=p.r;CAM.fc=p.c;draw();await new Promise(r=>requestAnimationFrame(r))}}finally{window.p95Defer=pd;Z100.force=false;SPEED='normal'}
       const s1=v111cSnap(),h=k=>s1[k].hit-s0[k].hit;
       return {on:V111C.on,zOn:V111C.zOn,z:AR91.z,zDraws:s1.zDraws-s0.zDraws,M:h('zM'),R1:h('zR1'),R2:h('zR2'),D:h('zD'),moving:s1.movHit-s0.movHit,still:s1.exactHit-s0.exactHit,

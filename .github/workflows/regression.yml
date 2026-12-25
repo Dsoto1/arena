@@ -2,7 +2,9 @@
 # Each shard: build the page, run its tests with smartreg (-j 2, shared browsers, failures re-run alone → FLAKY), upload reg.txt.
 # The report job merges the shards into one summary + a CIRESULT line. A FULL run then commits the shards' smartreg state back to the
 # branch (absorb job, tools/ci/absorb.js, his 3a 2026-10-21): tools/regstate.json + tools/regmap.json.gz, "[skip ci]", retried only on the tested commit.
-# workflow_dispatch: mode (auto | smart | full) or tests (names) + repeat (each shard runs its share N times — the flaky-test proof).
+# workflow_dispatch: mode (auto | smart | full) or tests (names) + repeat (each shard runs its share N times — the flaky-test proof);
+# absorb (auto | yes, 2026-12-24): yes = a FULL run also writes the regression state back on a branch not named claude/**.
+# http (auto | yes | no, 2026-12-24): yes = the tests open the page over http://127.0.0.1 (REGHTTP=1, tools/regcov.js; opt-outs in tools/ci/http-off.txt); auto = no for now.
 name: regression
 on:
   push:
@@ -19,6 +21,12 @@ on:
       repeat:
         description: 'with tests: run each N times (pass counts in the report)'
         default: '1'
+      absorb:
+        description: "auto | yes — 'yes' also commits the regression state back after a FULL run on a branch whose name does not start with claude/ (auto = only claude/**)"
+        default: 'auto'
+      http:
+        description: "auto | yes | no — 'yes' serves the tested page over http (REGHTTP=1) instead of opening the file (auto = no for now)"
+        default: 'auto'
 concurrency:
   group: regression-${{ github.ref }}
   cancel-in-progress: true
@@ -89,6 +97,7 @@ jobs:
           CI_SHARD: ${{ matrix.shard }}
           SHARD_TESTS: ${{ matrix.tests }}
           REGNOEXPAND: '1'
+          REGHTTP: ${{ github.event.inputs.http == 'yes' && '1' || '0' }}   # page over http (tools/regcov.js); auto = file for now
           REGSLOTS: '0'   # one runner per shard: its own -j is the limit (smartreg header)
           REPEAT: ${{ needs.plan.outputs.repeat }}
         run: |
@@ -149,9 +158,12 @@ jobs:
       - run: node tools/ci/report.js /tmp/reg "${{ needs.plan.outputs.mode }}"
   absorb:
     # his 3a: a FULL run commits the shards' smartreg state back ([skip ci]: no new run; paths-ignore covers the files too).
-    # Never stamp a newer push with the tested revision's lastFull or coverage.
+    # Never stamp a newer push with the tested revision's lastFull or coverage. Refined 2026-12-24 (finding R1: on 20 December the head had
+    # moved by document-only commits and a green full run's state was lost): when the head moved, the state is still written back if the tested
+    # commit is an ancestor of the head AND every file changed since matches this file's own on.push.paths-ignore (tools/ci/absorb.js --docs-only;
+    # history fetched to depth 50, deeper = skip as before). Any other change in between, or another run's state written back first: skip, as before.
     needs: [plan, test, server, report]
-    if: success() && needs.plan.outputs.mode == 'full' && github.ref_type == 'branch' && startsWith(github.ref_name, 'claude/')
+    if: success() && needs.plan.outputs.mode == 'full' && github.ref_type == 'branch' && (startsWith(github.ref_name, 'claude/') || github.event.inputs.absorb == 'yes')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -173,10 +185,11 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for i in 1 2 3 4 5; do
-            if ! git fetch --depth=1 origin "$BR"; then sleep $((i*5)); continue; fi
-            if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
-              echo "::notice::branch advanced, skipping history from this older commit"
-              exit 0
+            if ! git fetch --depth=50 origin "$BR"; then sleep $((i*5)); continue; fi
+            head=$(git rev-parse FETCH_HEAD)
+            if [ "$head" != "$GITHUB_SHA" ]; then
+              if msg=$(node tools/ci/absorb.js --docs-only "$GITHUB_SHA" "$head" 2>&1); then echo "::notice::$msg"
+              else echo "::notice::branch advanced, skipping history from this older commit ($msg)"; exit 0; fi
             fi
             git reset -q --hard FETCH_HEAD
             node tools/ci/absorb.js /tmp/reg full /tmp/order.txt
