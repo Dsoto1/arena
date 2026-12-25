@@ -7,6 +7,12 @@
 - **MEDIUM · Classic, large screen, beasts**: WebKit unpacks the double-size beast files again inside a zoom step (up to 1.4 s with all eleven kinds, 40 to 170 ms a file). Experiment E8 removes it (REPORT 4.7).
 - **LOW · Classic paints more often than needed while a zoom lasts** (346 asks for a paint in every frame): half the paints between two mouse wheel notches are wasted, and the zoom button shows 8 pictures
   where 12 would fit. Experiment E9 (REPORT 4.8).
+- **MEDIUM · the new panels slow a match down (v1.18 beta)**: eight computer players on GitHub's Macs with Apple's own WebKit: 22 frames a second at iPad size, with the old panels 30; 14 at Mac size, with the old
+  panels 27 (runs [51713639116](https://github.com/Dsoto1/arena/actions/runs/51713639116), [51718884488](https://github.com/Dsoto1/arena/actions/runs/51718884488)). The updates cost it, three a second. Causes found: 126 blurred shadows instead of 7, and the
+  player board is styled twice at every update (405 parks the ids that 440's styles hang on). Experiment E7 removes the second one and gets back about a fifth; the rest is not explained yet (REPORT 3.3, 4.6). His part D decides.
+- **MEDIUM · zoomed in, the camera stutters on its way to the next fighter**: 423's sliding pictures are given up too early, and above 1.5× the stone layers are painted again on the way (REPORT 4.5). Experiment E10 halves
+  the frames over 50 ms on Apple's engine, E1 removes the longest one, E6 is designed.
+- **447 on Apple's engine**: helps at phone size, costs time at desktop and Retina size (the lead's 96 zooms, REPORT 4.1). Experiment E3 replaces its stall.
 - **The ≈400 ms Retina zoom-out below has a cause**: a slow step looks like the end of the gesture, so 447 paints the home view a second time in the same step (REPORT 4.3). Experiment E3.
 
 ## 2026-12-19 · v1.18 Beta Arena Reforged (lead branch, beta not yet deployed)

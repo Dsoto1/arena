@@ -1,6 +1,6 @@
 # C4-cast: Astra's Soldier, checked, and what the whole cast would take
 
-Claude (Opus), 24 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`. Astra's files are unchanged. No art was
+Claude, specialist session for performance and rendering, 24 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`. Astra's files are unchanged. No art was
 made or altered. Every number is marked: **[M]** measured here · **[C]** calculated from measurements · **[A]** assumption.
 None of them comes from an iPhone, iPad or Mac (section 2).
 
@@ -220,7 +220,8 @@ What follows from that:
 - Money is no issue: 10,000 new players a month who each load all eight printed classes are 333 GB, inside CloudFront's free 1 TB (28 dollars at list price).
 
 Two things are needed on the server side, both already on the lead's list: long cache lifetimes for versioned folders (I3) and room on the
-release disk (I1).
+release disk (I1). A v1.18 release peaks at 583 MB of CloudShell's 1 GB, because the helper holds the art three times. With the lead's helper
+v25 (C6, tested, not integrated) it is 432 MB. A library of 51 MB would add about 100 to that.
 
 ## 8. How it goes into the game
 
@@ -280,7 +281,7 @@ none to spare: 60 to 74 MiB on a phone, 210 to 260 on an iPad or Mac (REPORT.md,
 | Step | What | Gate to the next one |
 |---|---|---|
 | **2a. Soldier in the loader** (v1.20 candidate, separate beta) | The composed kind in 436/437; the study's art re-exported at the game's sharpness; the missing poses; any helmet, shield, sword or greave as shared pieces; the bare head with four traits; prepared at match load and in thinking time | On the owner's iPhone, iPad and Mac: first figure ≤ 1 s after the match opens on Wi-Fi; first strike ≤ 50 ms once prepared; fighters ≤ 4 ms a frame; no frame over 50 ms because of a fighter while zooming; memory back to the start after 20 events; Astra signs the look; the owner approves |
-| **2b. Generated Soldiers** | Manager recruits and opponents of the Soldier class, from the saved look | The same person in every event, in Classic and Enhanced, before and after a kit change. Saves written before and after are byte-equal |
+| **2b. Generated Soldiers** | Manager recruits and opponents of the Soldier class, from the saved look | The same person in every event, in Classic and Enhanced, before and after a kit change, and after leaving a match and resuming it. No Enhanced fighter has ever been through that: the practice duel, the only place they exist today, writes no save. Saves written before and after are byte-equal |
 | **3. The eight printed classes** | Four body shapes, guards, 25 items | Astra's art milestone; ≤ 40 MB for the set; the 2a gates again with eight fighters and all NPC kinds |
 | **4. The rest of the 61 items, further attack families** | Item art in batches | ≤ 60 MB for the library |
 
@@ -289,7 +290,7 @@ practice duel, behind a switch. It needs no new art, no beta and no decision abo
 in section 7 with a measured one. It should start after the owner has approved v1.19's scope.
 
 **Tests that come with 2a**: manifest refused when a pose is missing · composed picture against the true render within the agreed limit · identity through 20
-kit changes · saves byte-equal · memory back to the start after 20 events · off switch gives Classic, pixel for pixel · no write to `S`, the
+kit changes · the same after a match is left and resumed · saves byte-equal · memory back to the start after 20 events · off switch gives Classic, pixel for pixel · no write to `S`, the
 Store or the network (a recording proxy) · one line in `webkit-bench.yml`. Existing tests that must stay green: tfitArt, tfitUi, tv111c, tv92p,
 the replay goldens, `tonl*`.
 

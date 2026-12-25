@@ -1,6 +1,6 @@
 # Zooming on the v1.18 board: every measurement
 
-Belongs to [REPORT.md](REPORT.md). Claude (Opus), 24 and 25 December 2026. Page: `flavius-arena.html` of `42f06fd` (sha256 `62178f28ed408806…`), the one the beta
+Belongs to [REPORT.md](REPORT.md). Claude, specialist session for performance and rendering, 24 and 25 December 2026. Page: `flavius-arena.html` of `42f06fd` (sha256 `62178f28ed408806…`), the one the beta
 was built from. Machine: 4 cores, Xeon 2.1 GHz, no graphics chip, one browser at a time. **These are not device figures** (REPORT, section 2).
 
 **How to read a cell:** median / 95th percentile / worst frame of three runs, in milliseconds. In brackets the share of frames over 50 ms, if there

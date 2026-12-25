@@ -3,8 +3,9 @@
 For the owner. It uses the beta exactly as it is deployed (and the live game once, in part D): no new build, nothing
 to install. About five minutes a device for parts A to C, and five more on the Mac for part D.
 
-**Why it matters.** No agent can run Safari on an Apple device. Our machines have no graphics chip, so they show which steps do too much work,
-but not how long that work takes on your hardware. These files are the first real numbers. They decide what v1.19 has to fix first.
+**Why it matters.** No agent can run Safari on your devices. The machines we can reach are virtual ones, GitHub's Mac too. They show which steps do too much work,
+but not how long that work takes on your hardware. There is no recording from an iPhone or iPad at all. From your Mac there are seven from October, of older versions and
+without zooming. So these files decide what v1.19 has to fix first.
 
 ## Before you start
 
@@ -29,8 +30,8 @@ or a jump, write down which recording it was and roughly when.
 
 ## Part D: do the new panels slow a match down? (Mac; iPad too if you have the time)
 
-In our lab the redesigned panels of v1.18 cost a whole match more than half its frame rate in WebKit. Apple's Safari paints shadows with other
-code, so it may not mind at all. The live game still is v1.17, so you can compare the two directly. Keep the window the same size.
+On GitHub's Macs, with Safari's own engine, the redesigned panels of v1.18 cost a match of eight a quarter of its frame rate at iPad size (22 frames a second instead of 30) and half of it at Mac size
+(14 instead of 27). Those Macs are small virtual ones, so yours may not mind. The live game still is v1.17, so you can compare the two directly. Keep the window the same size.
 
 1. **Live game:** Play Now → New event → Democritus → **8** gladiators → press **CPU** on every seat → type `4242` in **Dice seed** → Begin Event.
    Speed Normal, the whole arena in view. Switch the frame meter on there too.
@@ -40,11 +41,11 @@ code, so it may not mind at all. The live game still is v1.17, so you can compar
 The box shows the frames a second. **If the beta's number is clearly lower than the live game's, tell us right away**, even without the files.
 
 One more look, on the Mac only: open **Activity Monitor → Memory** and find the line that shows the beta's address. Write down its size at the main menu
-and again after the match. Our WebKit needs 2.5 GB at the menu, and we cannot tell whether Safari does too.
+and again after the match. Our WebKit needs 2.5 GB at the menu and up to 3.8 in play, and we cannot tell whether Safari does too.
 
 ## Sending the files
 
-Attach them to a message to Claude Opus or Claude Fable, and say which device and iOS or macOS version each one came from. Nothing in the file
+Attach them to a message to the specialist session or the lead session, and say which device and iOS or macOS version each one came from. Nothing in the file
 identifies you: it holds frame times, the screen size, the browser and graphics chip names, and the state of the board.
 
 ## What we do with them

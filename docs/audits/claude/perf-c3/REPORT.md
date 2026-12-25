@@ -1,11 +1,11 @@
 # C3-perf: the board on the v1.18 page. What is slow, why, and what helps
 
-Claude (Opus), 24 and 25 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`. The page measured is the one the
+Claude, specialist session for performance and rendering, 24 and 25 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`. The page measured is the one the
 beta was built from (`42f06fd`). The game, the beta and the live site are unchanged: every experiment is a separate script, loaded after the
 game by the test tools.
 
-**No number here comes from an iPhone, iPad or Mac.** Section 2 says what that means. The owner's own check is in
-[DEVICE-CHECK.md](DEVICE-CHECK.md).
+**No v1.18 number here comes from a device of the owner's.** Section 2.1 compares this machine with one of GitHub's Macs and with the recordings the owner made on his
+own Mac in October. His check of v1.18 is in [DEVICE-CHECK.md](DEVICE-CHECK.md).
 
 ## 1. In short
 
@@ -13,18 +13,22 @@ game by the test tools.
    on a 1440 Mac, on Chrome's own path every step. The game keeps pictures of the board for zooming in Safari, but in 31 to 35 of 100 views
    they do not fill the screen.
 2. **That can be removed.** With my experiments no step paints the scene any more. Worst zoom-out frame in WebKit: iPad size 189 → 37 ms, Mac
-   size 216 → 47, and in Classic 295 → 55 and 785 → 57. On GitHub's slower machine, with another WebKit version: 624 → 88 and 874 → 176 (Enhanced).
+   size 216 → 47, and in Classic 295 → 55 and 785 → 57. **On GitHub's Macs, with WebKit as Apple builds it: Mac size 345 → 38 ms, iPad size 297 → 26, in Classic 531 → 25 and
+   537 → 34, and a steady 60 frames a second** (section 6.1).
 3. **The stall at the start of a zoom-out** is the game painting the whole home view inside the first step, and at iPad size WebKit unpacking the Amphitheatre's
    picture files again. The experiments paint it earlier, while nothing happens, and keep it.
 4. **The ≈395 ms frame on Retina** is two full paints in one step. A slow step makes the game believe that a new gesture has begun, and it
    paints the home view a second time on top.
 5. **In Classic, beasts make it worse on a Mac.** Their large picture files are unpacked inside a zoom step. With all eleven kinds in the arena WebKit stopped for
-   0.7 to 1.4 s, with Enhanced figures for 0.4 at most. Experiment E8 removes it: worst frame of a pinch 1242 → 176 ms, with all six experiments 50.
-6. **Not solved: the camera gliding to the next fighter while zoomed in.** Every frame of the glide paints the scene, about 100 ms a frame in
-   WebKit at iPad and Mac size. This is the largest open item on the board.
-7. **New, and it may concern the beta: the redesigned panels of v1.18.** In a match of eight computer-played fighters, WebKit on Linux runs v1.18
-   at one fifth (iPad size) to two fifths (Mac size) of v1.17's frame rate. The shadows of the new panels cause it. Apple's Safari paints
-   shadows with other code, so it may be harmless there. A two-minute comparison on the Mac will tell (DEVICE-CHECK, part D).
+   0.7 to 1.4 s here and up to 0.85 s on GitHub's Mac (up to nine files in one step, 0.7 s together), with Enhanced figures for 0.4 at most. Experiment E8 removes it: worst frame of a pinch
+   1242 → 176 ms, with all experiments 50.
+6. **Half solved: the camera gliding to the next fighter while zoomed in.** On GitHub's Mac 19 to 35 ms a frame, with one to three frames of 70 to 270 in each glide (here 50 to 90 and 130 to 550).
+   The game gives up its stored pictures for this movement too early, and paints the ground again on the way. E1 removes the longest frame. E10 halves the number of frames over 50 ms (100 → 48 of 622 on
+   that Mac). The one or two frames of 190 to 260 ms in which the ground is painted, far zoomed in, stay. This is the largest open item on the board.
+7. **New, and it concerns the beta: the redesigned panels of v1.18 slow a match down.** Eight computer players on GitHub's Macs with Apple's own WebKit: iPad size 22 frames a second, with the old
+   panels 30; Mac size 14, with the old panels 27 (medians of six and four rounds, 3.3). On Linux it is far worse, but Linux exaggerates (4.6). Two causes: 126 blurred shadows instead of 7, and the new
+   player board loses its styles for a moment at every update, so the browser has all of it to paint again. Experiment E7 removes the second one without changing a pixel, but it got back only about a
+   fifth of the loss on that Mac. The rest is not explained yet. Whether you can feel it on your Mac takes two minutes to find out (DEVICE-CHECK, part D).
 8. **Memory**: the board's pictures take 127 MiB at rest at iPad size and 236 MiB while zooming, and stay in memory at the menu after a match. An
    experiment gives them back (146 → 13 MiB).
 9. **The number of fighters hardly matters for zooming.** Two, four or eight, each with all eleven NPC kinds, give the same times. The stands and
@@ -49,6 +53,45 @@ game by the test tools.
   showing a changed canvas costs it about 35 ms at iPad size and 75 to 100 ms at 2560 on this machine (`floor.cjs`). No change to the game can go below that.
 - In Chromium and WebKit the clock in the page sees only the drawing commands. The pixels are painted later. The per-layer tables
   therefore read one pixel after each layer, which forces the painting to finish there.
+
+### 2.1 How far WebKit's times here are from Apple's
+
+Two checks on 25 December. They replace my first guess, "probably several times too high".
+
+**A whole zoom on one of GitHub's Macs.** The lead measured 96 zooms there: ten notches in, twelve out, in WebKit as Apple builds it, on a virtual M1
+(runs [51704189904](https://github.com/Dsoto1/arena/actions/runs/51704189904) and [51708743557](https://github.com/Dsoto1/arena/actions/runs/51708743557),
+branch `wip/claude-shade`). I ran the same probe on the same page here, 48 zooms. The duel, two fighters, no NPCs. The first zoom of a page is much slower on both machines
+and is left out. Medians of the others, with 447 on, as shipped:
+
+| GitHub's Mac / here, ms | phone | desktop 1366×880 @1 | Mac 1440 |
+|---|---:|---:|---:|
+| Longest frame of a zoom | 164 / 294 | 184 / 327 | 186 / 206 |
+| 95 of 100 frames are shorter than | 38 / 76 | 105 / 94 | 132 / 170 |
+| From the first notch out until the arena is in full view | 282 / 404 | 507 / 622 | 680 / 996 |
+
+**The long frames are real in Apple's engine too**, two or three in every zoom. This machine takes about as long as the virtual Mac at best, twice as long at worst.
+
+**The owner's own Mac, in October.** He recorded it seven times (Safari 26.6, Apple's graphics chip, a window of 1920×990, versions 1.07 to 1.10, matches and no zooming; the files are in
+[v107/perf](../../../../tools/plans/v107/perf) and [v110/perf](../../../../tools/plans/v110/perf)). I replayed the same versions here with the same recorder, window, board
+size and lighting, three runs each (`replay-mac.cjs`). The matches are alike, not identical. What one painted board costs, everything in its frame included:
+
+| His recording | Board | his Mac | here | here takes |
+|---|---|---:|---:|---:|
+| v1.07, paused, the board painted in every frame | 2060×1418 | 120 ms | 130 ms | 1.1 times as long |
+| v1.07, match | 2060×1418 | 128 | 207 | 1.6 |
+| v1.07, match, lowest density | 1030×709 | 28 | 179 | 6.4 |
+| v1.08b, match | 1545×1064 | 33 | 132 | 4.0 |
+| v1.08b, match, zoomed to 1.4× | 1545×1064 | 42 | 381 | 9.2 |
+| **v1.10, match** | 1545×1064 | 64 | 205 | **3.2** |
+| **v1.10, match, lighting off** | 1545×1064 | 65 | 219 | **3.4** |
+
+The two v1.10 rows are the nearest to today's game (same density, same Safari path). A match also holds the panels around the board, which weigh more here than there (4.6).
+
+**With all eleven NPC kinds** GitHub's Mac needs up to 345 ms for one frame of a zoom at Mac size, in Classic up to 851 (6.1). The owner's Mac has a real graphics chip and more processor
+cores, so it should be quicker. How much, the device check will show. For iPhone and iPad there is no recording at all.
+
+**Single drawing commands are a poor guide.** At the large board sizes plain gradients and shapes are 6 to 24 times as fast on GitHub's Mac as on GitHub's Linux machine, depending on the
+command (the lead's probe, run [51693540928](https://github.com/Dsoto1/arena/actions/runs/51693540928)). A whole zoom is not.
 
 ## 3. The board as it ships
 
@@ -77,17 +120,31 @@ none, so a normal PC will be faster than the figures above. How much, only a PC 
 
 ### 3.2 The camera on its way to the next fighter
 
-The game has no panning by hand. When it is zoomed in, the camera glides to whoever acts, about 26 frames each time. 2 fighters + 11 NPCs, four
-glides, median / 95th / worst.
+The game has no panning by hand. When it is zoomed in, the camera glides to whoever acts, about 26 frames each time. Measured with 2 fighters + 11 NPCs: the turn goes back
+and forth between two fighters 3.5 tiles apart across the screen. As shipped → with E10 (section 6). Six glides a run, two runs in WebKit, one in Chromium. The median is the mean of the
+runs, 95th and worst are the highest. In brackets: frames over 50 ms.
 
-| | at 2.4× | at 1.6× |
-|---|---|---|
-| Chromium, Safari path · phone | 18 / 65 / 330 | 21 / 62 / 105 |
-| iPad | 37 / 189 / 353 | 37 / 142 / 249 |
-| Mac 1440 | 64 / 222 / 398 | 67 / 199 / 314 |
-| WebKit 26.6 · phone | 47 / 142 / 287 | 59 / 102 / 121 |
-| iPad | 98 / 217 / 817 | 103 / 201 / 241 |
-| Mac 1440 | 95 / 183 / 269 | 97 / 206 / 254 |
+| | 1.4×, the zoom button | 1.6× | 2.4× |
+|---|---|---|---|
+| WebKit 26.6 · phone | 49 / 81 / 167 → 44 / 74 / 142 (42 → 23 %) | 50 / 97 / 123 → 43 / 103 / 111 (43 → 22 %) | 56 / 122 / 173 → 44 / 117 / 126 (61 → 32 %) |
+| iPad | 69 / 116 / 521 → 66 / 111 / 551 (97 → 86 %) | 76 / 167 / 217 → 72 / 200 / 260 (99 → 95 %) | 86 / 202 / 231 → 84 / 224 / 241 (all) |
+| Mac 1440 | 73 / 112 / 181 → 64 / 110 / 202 (97 → 94 %) | 80 / 167 / 238 → 69 / 154 / 228 (99 → 96 %) | 90 / 211 / 263 → 87 / 214 / 261 (all) |
+| Chromium, Safari path · phone | 17 / 32 / 42 → 17 / 33 / 83 | 17 / 58 / 75 → 17 / 59 / 95 (4 → 5 %) | 17 / 58 / 97 → 18 / 79 / 96 (5 → 7 %) |
+| iPad | 26 / 53 / 397 → 20 / 56 / 398 (4 → 3 %) | 28 / 76 / 151 → 22 / 102 / 147 (11 → 9 %) | 34 / 167 / 225 → 34 / 263 / 278 (14 → 24 %) |
+| Mac 1440 | 29 / 51 / 100 → 19 / 59 / 93 (5 → 5 %) | 40 / 137 / 263 → 22 / 88 / 248 (24 → 15 %) | 38 / 164 / 201 → 26 / 155 / 215 (22 → 10 %) |
+
+This table replaces the one of 24 December, which came from a faulty probe (4.5).
+
+**The same glide on one of GitHub's Macs, Apple's own WebKit** ([run 51718884488](https://github.com/Dsoto1/arena/actions/runs/51718884488)), 3 glides each way, so 77 or 78 frames a figure. Shipped → E10:
+
+| | to the next fighter | and back, move tiles lit |
+|---|---:|---:|
+| iPad 1.46× | 19 / 56 / 198 → 20 / 55 / 281 (6 → 5 %) | 28 / 51 / 70 → 24 / 54 / 60 (6 → 5 %) |
+| iPad 2.4× | 26 / 160 / 239 → 19 / 150 / 195 (17 → 10 %) | 35 / 194 / 269 → 24 / 186 / 203 (23 → 13 %) |
+| Mac 1440 1.46× | 27 / 73 / 139 → 17 / 42 / 73 (10 → 4 %) | 30 / 85 / 128 → 24 / 59 / 71 (17 → 6 %) |
+| Mac 1440 2.4× | 27 / 154 / 253 → 20 / 101 / 194 (23 → 8 %) | 32 / 78 / 223 → 26 / 83 / 263 (26 → 10 %) |
+
+Frames over 50 ms, all eight cells together: **100 of 622 as shipped, 48 of 622 with E10.** What stays above 100 ms is the stone, painted again once or twice above 1.5× (4.5, cause 2).
 
 ### 3.3 A whole match: eight computer-played fighters, normal speed
 
@@ -98,7 +155,31 @@ Democritus at Pompeii, seed 4242, full arena view. Frames a second (median frame
 | iPad | 5.4 (203 ms) | **0.9 to 1.2** (≈1,080) | 2.0 (470) | 4.7 (230) | 3.3 (362) |
 | Mac 1440 | 3.1 (328 ms) | **0.9 to 1.3** (≈820) | 2.3 (424) | 2.8 (389) | 5.3 (227) |
 
-In Chromium the same match runs at 48 to 50 frames a second, with and without shadows. Section 4.6 explains the difference.
+In Chromium the same match runs at 42 to 50 frames a second. **On GitHub's Macs, with Apple's own WebKit** (two runs, [51713639116](https://github.com/Dsoto1/arena/actions/runs/51713639116) and
+[51718884488](https://github.com/Dsoto1/arena/actions/runs/51718884488)), median of all rounds, lowest and highest in brackets:
+
+| Frames a second | iPad size, 6 rounds | median / 95th frame | Mac 1440 size, 4 rounds | median / 95th frame |
+|---|---:|---:|---:|---:|
+| **v1.18 as shipped** | **22** (10 to 24) | 26 / 132 ms | **14** (9 to 19) | 49 / 260 ms |
+| v1.18 without any shadow | 26 (23 to 31) | 18 / 112 | 25 (20 to 27) | 20 / 114 |
+| **v1.18 with the old panels** | **30** (27 to 34) | 18 / 102 | **27** (14 to 30) | 20 / 114 |
+| the same without any shadow | 30 (27 to 34) | 18 / 98 | 26 (23 to 27) | 20 / 118 |
+
+**The new panels cost a quarter of the frame rate at iPad size and half of it at Mac size in Apple's engine**, not four fifths as on Linux. The old panels lose nothing to their shadows. The
+variants ran in both orders, because a match gets quicker while fighters fall.
+
+A third run ([51725300764](https://github.com/Dsoto1/arena/actions/runs/51725300764)) landed on a slower Mac, so its figures stand apart. It asks what helps (two or three rounds of five seconds, lowest and highest in brackets):
+
+| Frames a second | iPad size | Mac 1440 size |
+|---|---:|---:|
+| v1.18 as shipped | 10.8 (10.7, 10.8) | 10.6 (7.9, 13.3) |
+| without any shadow | 12.6 (12.4, 12.7) | 12.9 (8.2, 17.7) |
+| **with experiment E7** | **13.0** (12.3 to 22.5) | **12.6** (12.5 to 15.2) |
+| the panels left alone for these seconds, no update at all | 16.0 (15.8, 16.2) | 24.4 (20.8, 27.9) |
+| the old panels | 24.9 (19.6 to 30.5) | 19.0 (18.1 to 19.6) |
+
+**It is the updates that cost, not the look standing there**: at Mac size a match without updates is as fast as one with the old panels, at iPad size it gets back a good third of the loss. E7 gets back about a
+fifth. How much the shadows cost is not settled: without them the page got back 45 and 83 % of the loss in the earlier runs (iPad, Mac size), 13 and 27 % in this one. Section 4.6 has the causes found so far.
 
 ### 3.4 At rest
 
@@ -153,6 +234,19 @@ pictures are switched off, so that every step paints:
 picture inside the first step that leaves the close-up. That step holds two full paints. At iPad size it often also unpacks the Amphitheatre's
 picture files again, 210 to 280 ms on this machine (4.7).
 
+Apple's engine shows the same. The lead's zooms on GitHub's Mac (2.1) ran with 447 and without it. **On a phone 447 saves time, on a Mac it costs time:**
+
+| With 447 / without, median of 12 zooms, ms | phone | desktop 1366×880 @1 | Mac 1440 |
+|---|---:|---:|---:|
+| From the first notch out until the arena is in full view | **282** / 434 | 507 / **408** | 680 / **628** |
+| Longest frame of a zoom | 164 / **142** | 184 / **142** | 186 / **163** |
+
+At desktop size the way home was slower with 447 in all four rounds, at Mac size in three of four. E3 (section 6) keeps the idea and removes the stall.
+
+*What a painting step costs there* (`raster.cjs`, painted out after every layer, 2 rounds, [run 51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615)): at Mac size 46 of 82 steps paint the scene, 62 to 152 ms in the
+median and up to 328, 70 to 83 % of it stands and walls. At iPad size it is 12 of 82 steps, 179 to 263 ms, up to 298. **A step that copies a stored picture takes 3 to 4 ms.** That is the
+whole argument for the experiments, on Safari's own engine.
+
 **4.2 The steps in the middle.** The camera keeps the acting fighter in view, so between 1.2× and 1.6× the screen shows scenery that lies outside
 the home view. No stored picture has it, and the game paints the scene. `coverage.cjs` tested every tile and zoom: 31 to 35 % of all views,
 43 to 73 % between 1.21× and 1.61×. On a tall iPad the home view has more room at the sides, so fewer steps are hit there.
@@ -166,27 +260,63 @@ the home view again, on top of the step's own paint. Slow machines are punished 
 size). Each layer is one long frame, 50 to 270 ms. On phones the Amphitheatre picture is put together again as well (300 ms of the 301 to 825).
 The new layers overwrite the home view's layers, so the way back has to paint those too.
 
-**4.5 The gliding camera.** `src/ui/86-v66.js:36` moves the camera 18 % closer each frame and draws. Module 423 keeps pictures for a moving camera
-and does find them in 22 of 27 frames, but only for the ground and the stands' base. The rest is painted live in every frame:
+**4.5 The gliding camera.** `src/ui/86-v66.js:36` moves the camera 18 % closer each frame and draws, about 26 times. For this movement 423 keeps two pictures and slides them by
+whole pixels: a large one of the stands and walls, and one of the floor marks, decals and fixed shadows. (An earlier version of this section said that nearly everything is painted
+live. That was a mistake in my probe: it set the camera back in one jump, which the game never does.) What goes wrong, counted with `glide-rest.cjs`:
 
-| One frame of the glide, ms | highlights and tiles | walls | stands | pieces | floor | decals | together |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| WebKit, iPad | 23 | 19 | 18 | 13 | 12 | 6 | 98 |
-| WebKit, Mac 1440 | 22 | 26 | 28 | 12 | 2 | 6 | 105 |
-| Chromium, Safari path, iPad | 20 | 6 | 5 | 11 | – | 5 | 51 |
+1. **The first glide after a zoom has one frame of 330 to 550 ms.** The Amphitheatre picture is put together again for the new size, from files that have to be unpacked first. E1
+   keeps that picture: 330 → 95 ms at iPad size in Chromium.
+2. **On a long way above 1.5× the four stone layers are painted again in the middle of the movement**, once at 1.6×, twice at 2.4×. Up to 1.5×, the zoom button's
+   size included, they hold the whole arena. Further in they reach only 20 % past the screen. Each time costs one frame of 130 to 240 ms.
+3. **That in turn switches the large picture off.** 420 has a rule for pictures that miss too often (`rg111Hist`): three misses in four frames, and the picture rests for the next 60 to 960
+   paints. So from the fifth or sixth frame on, and through the whole next glide, the stands are put together from smaller parts.
+4. **On the way back to your own fighter the floor picture is never used.** Your move tiles are lit then. 399 and 401 cut the shadows out along those tiles with a new path object in every
+   draw, and 423 compares paths by identity, so the same tiles never look the same.
+5. **Near the end the camera moves by less than a pixel a frame.** 423 takes that for "the camera has stopped" and paints a picture of the whole screen, once or twice, for nothing.
 
-The first frame is the worst (up to 600 ms): the four stone layers get a new reference point and are painted again.
+E10 removes 3, 4 and 5. One frame of the glide at 1.6× by layer, median in ms, as shipped → with E10. (Reading a pixel after every layer makes these frames longer than in 3.2.)
 
-**4.6 The panels around the board.** The panels are rebuilt four to five times a second in a match of computer players. Three things add up:
+| | stands | walls | highlights and tiles | pieces | decals and floor | together |
+|---|---:|---:|---:|---:|---:|---:|
+| WebKit, iPad | 29 → 17 | 21 → 22 | 13 → 10 | 14 → 12 | 7 → 0 | 96 → **67** |
+| WebKit, Mac 1440 | 27 → 8 | 24 → 24 | 15 → 13 | 13 → 11 | 8 → 0 | 93 → **66** |
+| Chromium, Safari path, iPad | 11 → 3 | 5 → 4 | 7 → 4 | 6 → 5 | 4 → 0 | 35 → **20** |
 
-- **Shadows.** At iPad and Mac size v1.17 has 7 blurred box shadows in a match, v1.18 has 126: 97 in the new player board
+What is left in WebKit is mostly copying pictures of the whole screen, 15 to 20 ms each on this machine. On GitHub's Mac two such copies still fit into one display frame (`floor.cjs`), so E10
+should help there more than here. It does: on GitHub's Mac frames over 50 ms in a glide went from 100 to 48 of 622 (3.2).
+
+**4.6 The panels around the board.** While a computer player acts, the panels are brought up to date three times a second. The game does that well: it writes a hidden copy and carries over only what
+differs (230 and 405; 3 to 4 % of the roster's innermost elements, about 20 % of the player board's, `panel-same.cjs`). The new look makes it dearer all the same:
+
+- **The player board loses its look for a moment at every update.** While the copy is written the visible panel gives up its id (405). The new styles nearly all hang on that id (`#board …` in 440),
+  the old ones mostly did not. In the same moment something makes the browser work out the styles: in Chromium a width that the turn banner asks for (`turnIndFit`), in WebKit the font of a text on
+  the canvas, because the board is drawn in between (`drawLayers93`). So the visible board falls back to plain text, and gets its look back a moment later. No frame is shown in between, so nobody
+  sees it, but the browser has the whole board to lay out and paint again instead of the few numbers that changed. `panel-parked.cjs` counts it: in both engines at every update that writes these
+  panels (25 of 25 in Chromium, 18 of 18 in WebKit), with a control that forces the case.
+- **Shadows make that dear.** At iPad and Mac size v1.17 has 7 blurred box shadows in a match, v1.18 has 126: 97 in the new player board
   (`src/ui/440-playerboard.js`), the rest in 441 to 443. On a phone it is 6 and 28, because the player board has its own tab there. With both new looks switched off (`flavius_panel440off`, `flavius_ui443off`) v1.18 is
-  as fast as v1.17. **Why this may not matter in Safari:** on Linux WebKit blurs every shadow again at every repaint, over the whole box
-  (`GraphicsContextSkia::fillRectWithRoundedHole`). Apple's version either stretches a small stored template (`ShadowBlur`, tiled) or lets the
-  graphics chip do it (`GraphicsContextCG::canUseShadowBlur`). I read this in WebKit's source. I cannot measure it here.
-- **Script and layout.** One rebuild costs 25 → 34 ms in Chromium and 33 → 52 ms in WebKit (v1.17 → v1.18, iPad size, no painting included). This
-  holds in Safari too, at Apple's speed.
-- **Out of sight.** On an upright iPad the player board starts 1,673 px down in a window of 1,180 px. It is rebuilt and repainted all the same.
+  as fast as v1.17.
+- **Script and layout.** One update costs 25 → 34 ms in Chromium and 33 → 52 ms in WebKit (v1.17 → v1.18, iPad size, no painting included).
+- **Out of sight.** On an upright iPad the player board starts 1,626 px down in a window of 1,180 px. It is kept up to date all the same.
+
+Chromium's own record of one update (`panel-trace.cjs`). E7 (section 6) lets the styles hang on a mark that stays:
+
+| | iPad: new panels | with E7 | old panels | Mac 1440: new panels | with E7 | old panels |
+|---|---:|---:|---:|---:|---:|---:|
+| Objects laid out while the panels have no id | 365 | **15** | 54 | 0 | 0 | 0 |
+| Objects laid out in all | 478 | **114** | 352 | 472 | **107** | 292 |
+| Layout, ms | 12.7 | **7.3** | 4.7 | 11.5 | **7.0** | 2.9 |
+| Style, ms | 25.5 | 23.1 | 16.4 | 17.7 | 15.6 | 13.5 |
+| Raster, ms (on other threads) | 30 | 30 | 27 | 83 | 61 | 33 |
+
+Without any updates (the panels left alone for a few seconds, `page-cost.cjs`) Chromium runs the match at 57 and 59 frames a second instead of 45, at iPad size. That is the most that can be won there.
+
+**What this does not explain yet.** E7 takes the first point away and gets back a fifth of the loss on Apple's engine (3.3). So the larger part of an update's cost there is something else, and I have not found it. I
+will not guess: the next step is a profile of Safari's engine on GitHub's Mac while the match runs (`ci/mac-sample.js`).
+
+**Why Linux exaggerates.** WebKit on Linux paints all panels again with every frame, touched or not: leaving them alone hardly helps there (1.1 → 1.3 to 1.5 frames a second at iPad size), and E7
+brings 10 to 15 %. It also blurs each shadow over the whole box every time (`GraphicsContextSkia::fillRectWithRoundedHole`). Apple's version either stretches a small stored template (`ShadowBlur`,
+tiled) or lets the graphics chip do it (`GraphicsContextCG::canUseShadowBlur`). That fits the difference between four fifths here and a quarter to a half on GitHub's Macs (3.3).
 
 **4.7 Picture files unpacked in the middle of a gesture.** WebKit unpacks a picture file when it is drawn. It keeps at most 128 MB of unpacked files and
 may drop any that was not drawn for one second ([the limit](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/Shared/CacheModel.cpp), [the rule](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/loader/cache/MemoryCache.cpp)). The board has more than that (5.3), so files are unpacked again
@@ -205,9 +335,13 @@ and again. `unpack.cjs` names each one:
 | zoom out | 863, 821, 741 | 210, 231, 283 |
 | pinch out | 1359, 1025, 698 | 189, 235, 212 |
 
-Enhanced is spared, because its beast pages are small and stay unpacked (438). The limit is in the part of WebKit that Apple's Safari shares, so I expect the same
-on your devices, only shorter, because they unpack faster. I cannot measure that here. In Chromium it happens once, at the end of the first zoom in
+Enhanced is spared, because its beast pages are small and stay unpacked (438). In Chromium it happens once, at the end of the first zoom in
 (450 to 730 ms), and not again.
+
+**On Apple's own engine it is the same** ([run 51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615), `ci/mac-unpack.js`). Classic at Mac size: up to nine beast files in one zoom step, 29 to 158 ms each, **667 and 718 ms
+together** in the worst step of the zoom in and of the pinch. That is the 0.85 s frame of section 6.1. Classic at iPad size: ten files in the frame that shows the sharp picture (312 ms together), and
+four Amphitheatre files in the first step of a reversal (159 ms). Enhanced on the Mac: none. Classic with the experiments: none. There it happened only the first time for each zoom size, the
+second round found the cut pictures ready. A hand on a trackpad does not stop at the same sizes twice.
 
 **4.8 In Classic the board also paints when nothing has changed.** An enlarged Classic figure is sharpened once, but not while the zoom moves. Each figure left soft
 asks for one more full paint in the next frame (`src/board/346-v103board.js:56`), which leaves it soft again and asks again, until the zoom rests. This happens in every
@@ -291,12 +425,12 @@ release a picture only after hundreds of further board draws, and at the menu th
 WebKit on this machine needs 2.5 to 3 GB for the page at the main menu, Chromium 0.4 to 0.6 GB. The page's own canvases and pictures explain
 0.3 GB. Without scripts it is 0.45 GB, without any picture 1 GB, but no single group of pictures accounts for the rest, nor do the drawing mode, reading
 pixels or garbage collection. GitHub's older WebKit (26.0) needs 3 GB after a quarter of a minute and stays at 5 GB while zooming at Mac size, with and without the
-experiments. I stopped there. It may exist only in these Linux builds. One look at Activity Monitor on the Mac answers it (DEVICE-CHECK, part D).
+experiments. The lead measured 3.6 to 3.8 GB for one page during the cover test on the same kind of machine. I stopped there. It may exist only in these Linux builds. One look at Activity Monitor on the Mac answers it (DEVICE-CHECK, part D).
 
 ### 5.6 WebKit for Linux crashes now and then, and why
 
 GitHub's WebKit 26.0 stopped in the middle of 6 of 16 zoom measurements of the shipped page at Mac size, after 113 to 247 seconds ("Target page, context or browser
-has been closed"). Here WebKit 26.6 did it three times in one night, each time at iPad size: twice with the shipped page and once with the experiments, there while the scene was being set up,
+has been closed"). The lead lost a page in about one try of eight of the cover test there, with and without a change of its own (runs 51657181892, 51661638965). Here WebKit 26.6 did it three times in one night, each time at iPad size: twice with the shipped page and once with the experiments, there while the scene was being set up,
 before the first zoom. So the experiments do not prevent it, although none of five measurements with them stopped on GitHub.
 
 **It is not memory.** The page process stood level at 4.5 to 5 GB with 10 GB free. The kernel logs name the place three times. Twice
@@ -315,12 +449,30 @@ crashes" in `docs/known-issues.md` (`tv100an`, `tv101z`), where memory is the su
 
 ## 6. Experiments
 
-All seven are single files in `tools/plans/soldier-review/board/experiments/`, each with its own switch. None touches rules, dice, saves or
+All nine are single files in `tools/plans/soldier-review/board/experiments/`, each with its own switch. None touches rules, dice, saves or
 online play.
 
 ### 6.1 Before and after
 
-As shipped → **with E1 to E5 and E8**. Three runs each, median / 95th / worst ms, in brackets the share over 50 ms. Both halves of a row were measured one after the other,
+**On Apple's own engine.** GitHub's Mac (a virtual M1 with three processor cores, WebKit 26.0 as Apple builds it), 2 fighters + 11 NPCs, three runs, median / 95th / worst ms, in
+brackets the share over 50 ms. As shipped → **with E1 to E5, E8 and E9** (runs [51713639116](https://github.com/Dsoto1/arena/actions/runs/51713639116) for the Mac size, [51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615) for the iPad size):
+
+| | zoom in | zoom out | fast reversals | pinch out | longest frame until sharp, after the zoom in |
+|---|---|---|---|---|---:|
+| **iPad size**, Enhanced | 17 / 77 / 134 (9 %) → **17 / 24 / 32** | 17 / 283 / 297 (12 %) → **17 / 26 / 26** | 17 / 304 / 406 (21 %) → **16 / 20 / 32** | 16 / 336 / 401 (15 %) → **16 / 21 / 23** | 470 → **116** |
+| iPad size, Classic | 17 / 31 / 35 → **17 / 24 / 63 (3 %)** | 17 / 366 / 537 (9 %) → **17 / 25 / 34** | 18 / 427 / 472 (26 %) → **17 / 20 / 20** | 17 / 355 / 555 (18 %) → **16 / 22 / 23** | 568 → **115** |
+| **Mac 1440 @2**, Enhanced | 20 / 155 / 323 (21 %) → **16 / 25 / 33** | 52 / 204 / 345 (55 %) → **17 / 33 / 38** | 42 / 199 / 200 (36 %) → **16 / 20 / 22** | 29 / 166 / 190 (36 %) → **16 / 23 / 35** | 296 → **81** |
+| Mac 1440 @2, Classic | 18 / 135 / 851 (24 %) → **17 / 21 / 21** | 61 / 400 / 531 (61 %) → **17 / 20 / 25** | 49 / 237 / 273 (49 %) → **16 / 20 / 23** | 51 / 293 / 679 (52 %) → **17 / 20 / 35** | 567 → **115** |
+
+**With the experiments the median is a steady 60 frames a second in every gesture, and of 552 frames one takes longer than 50 ms** (63 ms, Classic at iPad size). No step paints the scene any
+more; as shipped it is 21 and 18 of 123 steps at iPad size (Enhanced, Classic), 71 and 70 on the Mac, as here. Showing a changed canvas costs one display frame on that Mac, at every size (16 to 17 ms, `floor.cjs`), where this
+Linux machine needs 35 to 100. So the limits my WebKit rows below run into do not exist there.
+
+*Until the picture is sharp again after zooming in* (`settle.cjs`, the duel, three runs, same run as the iPad rows): Mac 0.9 to 1.2 s with a longest frame of 151 to 322 ms → **0.7 to 0.9 s and 46
+to 80 ms**; iPad 1.0 to 1.5 s and 184 to 307 ms → **0.7 to 0.9 s and 51 to 65 ms**. In the third run E3 went on painting its next pictures in advance for another 1.3 to 1.7 s, in frames of 25
+to 45 ms with a pause between them.
+
+**On this machine.** As shipped → **with E1 to E5 and E8**. Three runs each, median / 95th / worst ms, in brackets the share over 50 ms. Both halves of a row were measured one after the other,
 in changing order, because this machine's speed drifts over a day. Compare within a row, not between rows. The pinch is in [MATRIX.md](MATRIX.md). Five of the Enhanced
 rows were measured with E9 loaded too. It has nothing to do there (4.8).
 
@@ -382,7 +534,7 @@ the light layer has a wide blur that the browser computes again for each one (16
 meant 5 to 8 s until sharp, worse than today. Now the light is painted in at most four portions, the other layers in at most eight. The table above is the
 corrected version.
 
-**What did not get better:** the gliding camera (section 4.5), and the frame rate of a whole match. Eight computer players in Chromium at 2×, where the
+**What got only partly better:** the gliding camera (3.2 and 4.5; E10 halves the frames over 50 ms on Apple's engine, and the longest ones stay). **What hardly changed:** the frame rate of a whole match. Eight computer players in Chromium at 2×, where the
 camera moves most, three rounds of 25 seconds, as shipped and with the experiments in turn: iPad 26, 32, 24 → 29, 30, 29 frames a second, Mac 1440 23, 27,
 21 → 27, 26, 26. In the full view and at 1.4× they are equal too. (Runs of 12 seconds scatter by a quarter either way. I first read a loss into two of them.)
 
@@ -391,30 +543,37 @@ camera moves most, three rounds of 25 seconds, as shipped and with the experimen
 | | What it does | Gain | Cost and risk | Replaces |
 |---|---|---|---|---|
 | **E3** `e3-wide.js`, off: `flavius_e3off` | Three pictures made while nothing happens: the arena, the close-up and the scenery round it. A zoom step only copies them | No step paints the scene. Removes 4.1, 4.2 and 4.3 | About 4 screens of memory (iPad 16 MiB, kept; today a zoom-out allocates 22 and fast reversals 51 MiB every time). Largest change, touches the most-wrapped functions. Only on a quiet local turn in the day arena, as 447 today | 447 and 445's copy. 448's four copies could follow (24 to 29 MiB) |
-| **E2** `e2-settle.js`, off: `flavius_e2off` | Paints the sharp layers in small portions and shows them in one go. Keeps the home layers while zoomed | The sharp picture comes in about half the time, without a long freeze. The way back needs no painting | At the edges of the portions the resting picture differs by up to 23 of 255 in Chromium and 33 in WebKit, by more than 8 on 11 to 844 pixels (under 0.1 %). The shipped zoom button does the same (up to 21) | 321's layer-a-frame repaint for free zooms |
+| **E2** `e2-settle.js`, off: `flavius_e2off` | Paints the sharp layers in small portions and shows them in one go. Keeps the home layers while zoomed | The sharp picture comes in about half the time, without a long freeze. The way back needs no painting | At the edges of the portions the resting picture differs by up to 37 of 255, by more than 8 on at most 0.12 % of the pixels (2,698 of 2.2 million, Chrome's own path, Classic with all beasts). The shipped zoom button does the same (up to 21). Paints the light layer in its own way, as the lead's 449 (`wip/claude-shade`) does: check them together | 321's layer-a-frame repaint for free zooms |
 | **E1** `e1-amph.js`, off: `flavius_e1off` | Keeps the Amphitheatre picture for both sizes | 300 ms less after a zoom on phones, and its files are no longer unpacked inside a step (210 to 280 ms at iPad size) | 16 MiB more on a phone, 4 on an iPad (section 5.1). Pixels identical | part of 419 |
 | **E4** `e4-seam.js`, off: `flavius_e4off` | Lets two layers meet on a whole pixel | Removes the dark hairline (section 7) | None found. Pixels at rest identical | one line of 448 |
-| **E8** `e8-cells.js`, off: `flavius_e8off` | Keeps each beast that was drawn once, cut out at full size, and scales from that copy | Classic on a Mac: no file is unpacked in a zoom any more. Worst frame 1012 → 273 (in), 785 → 173 (out), 1242 → 176 (pinch). At iPad size only the wait for the sharp picture gets shorter (973 → 602), on a phone nothing changes | 12 MiB at most, 3 for one picture of every kind. Safari's path only: there the pixels are identical at rest. In Chromium outlines would differ by up to 54 of 255 | one line of 312 |
+| **E8** `e8-cells.js`, off: `flavius_e8off` | Keeps each beast that was drawn once, cut out at full size, and scales from that copy | Classic on a Mac: no file is unpacked in a zoom any more. Worst frame 1012 → 273 (in), 785 → 173 (out), 1242 → 176 (pinch). At iPad size only the wait for the sharp picture gets shorter (973 → 602), on a phone nothing changes | 12 MiB at most, 3 for one picture of every kind. It runs on Safari's path only, and in WebKit the pixels at rest are identical. (Chromium shrinks pictures in another way: forced onto that path it shows outlines that differ by up to 54 of 255. Players never get that combination.) | one line of 312 |
 | **E9** `e9-sharp.js`, off: `flavius_e9off` | A figure that must wait for its sharpening no longer asks for a paint while the zoom moves | Classic, every browser: half the paints between two notches of a mouse wheel, one and a half times the pictures in the zoom button's zoom (4.8). Nothing in a continuous gesture | nothing; the figures are sharpened by the same paints as before | the request in `346-v103board.js:56` |
+| **E10** `e10-glide.js`, off: `flavius_e10off` | Keeps the two sliding pictures in use while the camera glides: lit tiles get a name, the slow end of a glide is not taken for a stop, a glide's misses do not switch a picture off | On Apple's engine frames over 50 ms 100 → 48 of 622, a fifth to a third off the median frame at 2.4×. Here (3.2): a fifth to nearly a half off the median frame in Chromium at iPad and Mac size, 0 to 20 % in WebKit. Removes causes 3 to 5 of 4.5, not 1 and 2 | Found none. Every pixel of a glide compared with a live drawing (`glide-parity.cjs`): the shipped page differs from it by up to 71 of 255, E10 by the same. Only on Safari's path | nothing. Touches 399 and 401, 420's rest rule and 423, during a glide only |
+| **E7** `e7-panels.js`, off: `flavius_e7off` | The panels keep their look while they are brought up to date | Chromium: 365 → 15 objects laid out for nothing in every update, layout 12.7 → 7.3 ms. Frames a second there: the same within the scatter. **On Apple's engine about a fifth of the loss**: 10.8 → 13.0 at iPad size, 10.6 → 12.6 at Mac size, with the old panels 24.9 and 19.0 (3.3; one run, so the figure is rough) | None found: not one pixel and none of 1,517 computed styles differ, at phone, iPad and Mac size in Chromium, iPad and Mac size in WebKit (`panel-parity.cjs`) | nothing. In the game: the style sheets that name the six panels, or a few lines in 405 |
 | **E5** `e5-release.js`, off: `flavius_e5off` | Gives the board's pictures back when a menu covers the board or the tab is hidden | iPad 146 → 13 MiB at the menu | One full repaint when the board returns | nothing |
 
-**Tests that must keep passing**: tcover448, tzoom447, tzoom444, tv91r, tv92p, tv99z, tv101e, tv111c, tv66, tv88 (there is no `tv88.js`; I ran m
-and r). With all five experiments loaded, on this machine:
+**Pixels at rest** (`parity.cjs`, five views, all eleven NPC kinds): E1, E3, E4 and E5 together differ from the shipped page by at most 1 of 255, on 0.03 % of the pixels. E8 and
+E9 change nothing where a player would meet them: E9 none at all in Chromium, and in WebKit one pixel of 1.2 million by more than 8, which is what the shipped page shows against
+itself there. Every larger difference comes from E2.
 
-- **Nine pass:** tcover448, tzoom444, tv91r, tv92p, tv99z, tv101e, tv66, tv88m, tv88r.
+**Tests that must keep passing**: tcover448, tzoom447, tzoom444, tv91r, tv92p, tv99z, tv101e, tv111c, tv66, tv88 (there is no `tv88.js`; I ran m and r). With **all nine
+experiments** loaded, on this machine:
+
+- **Pass:** tzoom444, tv91r, tv92p, tv99z, tv101e, tv66, tv88m, tv88r, and tv111c in three of three runs (as the lead has repaired it on `wip/claude-tests`). Also tv102c, tv103c and tv107r, and without
+  E7 and E10 tv107f, tv107p, tv108x and tv100an.
 - **tzoom447 fails, as it must.** It checks 447's own pictures, and E3 replaces them. It has to be rewritten together with E3.
-- **tv111c is unsteady: it passed 3 of 5 runs**, against 3 of 3 on the untouched page. Its comparison of the pixels always holds. What varies is whether
-  423's stored picture is in use at the moment the test looks. On a fixed camera path the pictures are used exactly as often with and without the
-  experiments (twelve places, `reuse-path.cjs`). So the rule is unchanged and the moment is not: E2 and E3 finish the zoom in fewer draws, and
-  the test looks at another point of the glide. **Open:** the test has to wait for a fixed camera position before v1.19 can rely on it.
+- **tcover448 needs one more line together with E2.** It failed in 3 of 12 runs: up to 4 % of the picture differed where 3 % are allowed. The pictures during the zoom were right. The still picture
+  that the test compares them with was not sharp: the game paints one stale layer per sharp draw (`Z101.budget`) and only stretches the others. With a reference that may paint them all, nine of nine
+  runs give the same 1.9, 2.1 and 1.0 %. The untouched page passed eight of eight.
+- **E7 alone:** tv107r, tv102c, tv87x, tv88h, tv64, tv100h, tv88r, tmisc45, tludus442. **E10 alone:** tv111c (3 of 3), tv103c, tcover448, tzoom444, tzoom447, tv107p, tv107f, tv92p. **E9 alone:** tv103c, tzoom444,
+  tzoom447, tcover448, tv111c. All pass.
+- tv95p measures how long pictures take to unpack. It fails on this machine with and without E7, on the untouched page too, so it says nothing here.
 
 ### 6.3 Designed, not built
 
-- **E6, the gliding camera.** Hold one picture of everything that stands still, larger than the screen, and slide it by whole pixels. Paint live only what
-  moves and the strip that comes into view. Floor on this machine for one copy: 36 ms at iPad size, against about 100 today. It needs care where walls and
-  figures overlap, and the Amphitheatre's edges are fixed to the screen. Its own work package.
-- **E7, the panels.** Same look, but the blurred shadows as small stored pictures, and no rebuild of a panel that is out of sight. Worth building
-  only if part D of the device check shows a difference.
+- **E6, the gliding camera's long frames.** The next fighter is known before the camera starts. So the stone layers for the place where it will end can be painted beforehand, in portions as E2
+  does it, while the current fighter still acts. The glide then changes over to them on the way instead of painting them in the middle. 330 already keeps a second set of layers for the zoom button
+  that could serve. With E1 and E10 that would leave no long frame in a glide. Its own work package.
 
 ## 7. What you can see: flicker and small faults in the beta
 
@@ -436,30 +595,30 @@ fighter and NPC pages: small, within their limits, never evicted.
 
 | Target | Here |
 |---|---|
-| 60 frames a second where hardware permits | Chromium: yes while zooming with the experiments, no while the camera glides. Safari: only your devices can say |
+| 60 frames a second where hardware permits | While zooming, with the experiments: yes in Chromium, and yes in Apple's WebKit on GitHub's Macs (median 16 to 17 ms, one frame of 552 over 50). While the camera glides, and in a match with the new panels: not yet |
 | No visible flicker | Two small faults, both fixed in the experiments |
 | Fighters within 4 ms (median) | Chromium: yes, 4.3 to 4.9 ms for eight fighters and eleven NPCs together, about 2.6 of it for the fighters (from the difference to two fighters). WebKit without a graphics chip: no, 12 to 19 ms together, 6 to 9 for the fighters. With E3 a zoom step paints no figure at all, so there it no longer matters |
-| No frame above 50 ms because of fighters while zooming | Enhanced: met. The pictures already contain them. Classic with beasts on a Mac: no, up to 1.4 s as shipped (4.7). E8 removes that |
+| No frame above 50 ms because of fighters while zooming | Enhanced: met. The pictures already contain them. Classic with beasts on a Mac: no, up to 1.4 s as shipped here and 0.85 s on GitHub's Mac (4.7). E8 removes that |
 | No loss of quality | At rest E1, E3 and E4 are pixel-identical. E2 see 6.2. While moving, less blur than today |
 | Stable memory over many matches | Yes, no climb. E5 lowers it |
 
 ## 10. Proposed order for v1.19
 
-1. **First the device check.** It decides between the next points.
+1. **First the device check**, part D above all. If your Mac shows what GitHub's Macs show, **the panels move to the front**: they are the only item here that v1.18 made worse than v1.17. E7 is ready, but it is only
+   about a fifth of the cure. The profile (4.6) has to name the rest first.
 2. **E3 and E4 together, as one module.** They remove the stall, the middle steps and both visible faults. This is also the moment to fold
    the zoom modules: today six of them wrap the same functions (294, 321, 330, 445, 447, 448; finding T1 of the health report). E3 makes 447 and 445's copy unnecessary.
 3. **E2 with E1.** The sharp picture without long frames.
-4. **E8 and E9.** Small, separate, no change to any pixel, and they help Classic, which is the default. They could also go into v1.18a.
+4. **E8 and E9.** Small, separate, no change to any pixel a player sees, and they help Classic, which is the default. They could also go into v1.18a.
 5. **E5.** Small and separate too. First, if a device reloads the page by itself.
-6. **E6, the gliding camera**, as its own work package after 2 and 3, because it can use their pictures.
-7. **E7, only if part D shows it.** If it does, it should move to the front and into v1.18a.
+6. **E10, then E6, the gliding camera**, as its own work package after 2 and 3, because it can use their pictures. E1 already takes the longest frame out of the first glide.
 
 Every step gets its own switch, its own test and a round on your devices. `tzoom447` checks 447's own pictures, so it has to be rewritten together with E3.
 
 ## 11. What cannot be measured here
 
-Safari's real frame times. The graphics chip's part. Apple's memory limit for a tab, and when it reloads the page. Heat and battery saving over a
-long session. How shadows perform in Apple's Safari (4.6). Whether the 2.5 GB of section 5.5 exist there.
+Safari's frame times on your own devices. GitHub's Macs run Apple's engine, but they are virtual machines, and there is no iPhone or iPad among them. The graphics chip's part. Apple's
+memory limit for a tab, and when it reloads the page. Heat and battery saving over a long session. Whether the 2.5 GB of section 5.5 exist there.
 
 ## 12. Repeat it
 
@@ -475,16 +634,26 @@ node coverage.cjs <page>                                  # 4.2: views the store
 ALL=1 COUNT=2 node raster.cjs <page> ipad,retina 3        # 4: all four gestures
 node unpack.cjs <page> retina classic 3                   # 4.7: files unpacked inside a gesture (WebKit)
 PATHX=own node paints.cjs <page> desktop,retina classic 3  # 4.8: how often the board paints, and who asks for it
-node pan.cjs <page> phone,ipad,retina 2.4,1.6             # 3.2
+node pan.cjs <page> phone,ipad,retina 1.4,1.6,2.4         # 3.2
+node glide-parity.cjs <page> ipad                         # 6.2, E10: every pixel of a glide against the live drawing
+node glide-rest.cjs <page> ipad,retina 1.6                # 4.5: which stored picture is used, built or resting in every frame
 node reuse-path.cjs <page>                                # 6.2: are the stored pictures used as often as before?
 node page-cost.cjs <page> ipad 1                          # 3.3 and 4.6: the page around the board
 node panel-render.cjs <page> ipad                         # 4.6: script and layout of one rebuild
+node panel-same.cjs <page> ipad                           # 4.6: how much of a panel an update really changes
+node panel-trace.cjs <page> ipad,retina                   # 4.6: style, layout, paint and raster of an update (Chromium)
+node panel-parked.cjs <page> ipad                         # 4.6: are the styles worked out while the panels have no id? FORCE=1 is the control
+node panel-parity.cjs <page> ipad,retina,phone            # 6.2, E7: every pixel and computed style with and without it
 node memory.cjs <page>                                    # 5
 node events.cjs <page> ipad 5                             # 5.4
 node ci/closed.js <page>                                  # 5.6: memory and last words of a browser that stops
+node replay-mac.cjs <folder with v1.07, v1.08b, v1.10>    # 2.1: the owner's October recordings, replayed here
 node settle.cjs <page> phone,ipad,retina                  # 6.1: how long until sharp (ci/settle.js on GitHub)
 EXP=e1-amph.js,e2-settle.js,e3-wide.js,e4-seam.js,e5-release.js,e8-cells.js node frames.js <page>   # 6.1
-EXP=e8-cells.js DETAIL=classic NPCS=1 node parity.cjs <page> retina        # 6.2: every pixel at rest
+EXP=e8-cells.js DETAIL=classic NPCS=1 node parity.cjs <page> retina        # 6.2: every pixel at rest (PATHX=own: Chrome's own path)
 ```
+
+`ci/mac-*.js` holds the same probes for one of GitHub's Macs, each short enough for the time limit there: `mac-panels` (part D of the device check), `mac-retina`, `mac-ipad`,
+`mac-phone`, `mac-pan`, `mac-unpack`, `mac-settle`. They need the job from `wip/claude-shade`.
 
 `PW_BROWSER=webkit` runs any of them in WebKit. Results go stale when the page changes: name the commit with every number.

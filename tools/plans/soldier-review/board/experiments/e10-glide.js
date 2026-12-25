@@ -14,6 +14,8 @@
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e10off')==='1'}catch{}
 if(off||typeof V111C==='undefined'||!V111C.zOn||typeof l106HLPath!=='function'||typeof p107Lift!=='function'||typeof Path2D==='undefined'||HEADLESS)return;
   const E10=window.E10={on:true,parts:7 /* 1 names · 2 holds · 4 misses, to test them apart */,named:0,held:0,spared:0},ids=new Map(),mine=new WeakSet();
+  /* under way: the next step of the ease is ordered and the camera is not on the fighter yet (camFocus puts it there exactly with the last step) */
+  const gliding=()=>{if(!CAM.raf)return false;const p=typeof cur==='function'?cur():null;return !(p&&CAM.fr===p.r&&CAM.fc===p.c)};
   /* the same tiles at the same place = the same number. Inside a camera-relative range the board's origin is left out, elsewhere it is part of the name */
   const name=(p,tag)=>{const C=RG111.cur,key=tag+(C&&C.norm?'':'@'+OX+','+OY);let i=ids.get(key);if(!i){i=++RG111.idn;ids.set(key,i);if(ids.size>64)ids.delete(ids.keys().next().value)}RG111.ids.set(p,i);mine.add(p);E10.named++};
   {const base=l106HLPath;l106HLPath=function(){const hp=base.apply(this,arguments);if(E10.on&&E10.parts&1&&hp&&hp.p){const o=center(0,0),q=v=>Math.round(v*64);let t=q(TW)+'/'+q(TH);
@@ -28,8 +30,8 @@ if(off||typeof V111C==='undefined'||!V111C.zOn||typeof l106HLPath!=='function'||
   /* the tiles lie at the board's origin, not at the transform's: a named path is compared by where the board lies */
   {const base=v111cTok;v111cTok=function(C,k,a,m,j){if(E10.on&&a.length&&mine.has(a[0]))m=[m[0],m[1],m[2],m[3],m[4]+m[0]*OX+m[2]*OY,m[5]+m[1]*OX+m[3]*OY];return base.call(this,C,k,a,m,j)}}
   /* misses on the way say nothing about the board: they do not switch a picture off */
-  {const base=rg111Hist;rg111Hist=function(E,hit){if(E10.on&&E10.parts&4&&!hit&&CAM.raf&&V111C.zNow){E10.spared++;return}return base.apply(this,arguments)}}
+  {const base=rg111Hist;rg111Hist=function(E,hit){if(E10.on&&E10.parts&4&&!hit&&V111C.zNow&&gliding()){E10.spared++;return}return base.apply(this,arguments)}}
   /* the ease still runs: the camera has not stopped, even when it stands on the same whole pixel as a frame ago */
-  {const base=v111cEnd;v111cEnd=function(C){const p=V111C.pcam;if(!E10.on||!(E10.parts&2)||!CAM.raf||!p||!C.norm||p.x!==C.norm.cx||p.y!==C.norm.cy)return base.apply(this,arguments);
+  {const base=v111cEnd;v111cEnd=function(C){const p=V111C.pcam;if(!E10.on||!(E10.parts&2)||!gliding()||!p||!C.norm||p.x!==C.norm.cx||p.y!==C.norm.cy)return base.apply(this,arguments);
     E10.held++;V111C.pcam=null;try{return base.apply(this,arguments)}finally{V111C.pcam=p}}}
 })();

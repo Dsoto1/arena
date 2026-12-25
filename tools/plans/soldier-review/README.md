@@ -46,7 +46,7 @@ Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · 
 | How long until the picture is sharp again? | `settle.cjs`; on GitHub's machine: `ci/settle.js` |
 | How smooth is the camera's way to the next fighter? | `pan.cjs`; which stored picture was used, built or resting in each frame: `glide-rest.cjs`; are those pictures the same as the live drawing: `glide-parity.cjs` |
 | Are the stored pictures used as often as before? | `reuse-path.cjs`: the same camera path with and without an experiment |
-| And a whole match of eight computer players? | `match.cjs`; the page around the board: `page-cost.cjs`, `page-who.cjs`, `panel-render.cjs`, `panel-same.cjs` (how much of a panel an update really changes), `panel-trace.cjs` (style, layout, paint and raster of an update, Chromium), `panel-parity.cjs` (every pixel and computed style with and without E7) |
+| And a whole match of eight computer players? | `match.cjs`; the page around the board: `page-cost.cjs`, `page-who.cjs`, `panel-render.cjs`, `panel-same.cjs` (how much of a panel an update really changes), `panel-trace.cjs` (style, layout, paint and raster of an update, Chromium), `panel-parked.cjs` (are the styles worked out while the panels have no id, any browser), `panel-parity.cjs` (every pixel and computed style with and without E7) |
 | Which cache holds how much memory? | `memory.cjs`; over many matches: `events.cjs` |
 | How much is painted per draw, in any browser? | `work.cjs`; which function: `profile.cjs` |
 | Why did the browser close by itself? | `ci/closed.js`: memory once a second, the browser's last words, the kernel's log. With and without 423's worker: `ci/closed-ship.js`, `ci/closed-nowk.js` |

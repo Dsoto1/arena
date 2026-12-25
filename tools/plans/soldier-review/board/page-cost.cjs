@@ -1,7 +1,7 @@
 // What does the page AROUND the board cost while a live match runs? The same match of eight CPU gladiators as match.cjs; every few seconds one
 // kind of style or one panel is switched off with a stylesheet, and the frame time is taken again. Nothing of the game's code changes.
 //   node page-cost.cjs <page> [screen] [zoom]      PW_BROWSER=webkit · SECS=5 a variant · ONLY=name,name · ROUNDS=1
-//   'panels left alone' is not a stylesheet: render() does nothing for these seconds, the most that rebuilding only the changed parts can bring.
+//   'panels left alone' is not a stylesheet: render() does nothing for these seconds, the most that a cheaper update can bring.
 const L=require('./_lib.cjs');
 const {path,SCREENS,engine,sum}=L,E=process.env,page=path.resolve(process.argv[2]||'flavius-arena.html'),sk=process.argv[3]||'ipad',Z=+(process.argv[4]||1),SECS=+(E.SECS||5),ROUNDS=+(E.ROUNDS||1);
 const ls=Object.fromEntries((E.LS||'').split(';').filter(Boolean).map(s=>s.split('=')));
@@ -16,7 +16,7 @@ const V={
   'no page background':'html,body,body::before,body::after,main{background:#222!important}',
   'only the board':'body *{visibility:hidden!important}#cv{visibility:visible!important}',
   'board hidden':'#cv{visibility:hidden!important}',
-  /* not a stylesheet: the panels are not rebuilt at all. The most that "rebuild only what has changed" can bring (E7) */
+  /* not a stylesheet: the panels are not brought up to date at all */
   'panels left alone':'/*frozen*/'};
 const START=async z=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),close=()=>{if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null)};
   while(CUR_MODAL){close();await wait(120)}try{menuHide()}catch{}SETTINGS.briefing=false;try{POPPED.add('firstTurn');POPPED.add('mandata')}catch{}

@@ -11,18 +11,20 @@ const START=async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),close=()=>
 (async()=>{const browser=await L.chromium.launch(),url=await L.serve(page);
   try{for(const sk of (process.argv[3]||'ipad').split(',')){const {cx,p}=await L.open(browser,url,SCREENS[sk],{ls,init:[[L.GESTURES]]});await p.evaluate(START);
     const c=await cx.newCDPSession(p),ev=[];c.on('Tracing.dataCollected',d=>ev.push(...d.value));const done=new Promise(r=>c.once('Tracing.tracingComplete',r));
-    await c.send('Tracing.start',{transferMode:'ReportEvents',traceConfig:{recordMode:'recordUntilFull',includedCategories:['devtools.timeline','blink.user_timing','disabled-by-default-devtools.timeline']}});
+    await c.send('Tracing.start',{transferMode:'ReportEvents',traceConfig:{recordMode:'recordUntilFull',includedCategories:['devtools.timeline','blink.user_timing','disabled-by-default-devtools.timeline','disabled-by-default-devtools.timeline.stack']}});
     const fps=await p.evaluate(async ms=>{let n=0;const t0=performance.now();while(performance.now()-t0<ms){await new Promise(requestAnimationFrame);n++}return n/((performance.now()-t0)/1000)},SECS*1000);
     await c.send('Tracing.end');await done;
     /* the page's main thread = the one with our marks; b/e pairs or complete events */
     const mk=ev.filter(e=>/^(park|render)[01]$/.test(e.name)).sort((a,b)=>a.ts-b.ts),tid=mk[0]&&mk[0].tid,pid=mk[0]&&mk[0].pid,win=[];let a=null;for(const m of mk){if(m.name==='park0')a=m.ts;else if(m.name==='park1'&&a){win.push([a,m.ts]);a=null}}
-    const X={},add=(k,ms,n=1)=>{const x=X[k]||(X[k]={ms:0,n:0});x.ms+=ms;x.n+=n},open={};
+    const who={},X={},add=(k,ms,n=1)=>{const x=X[k]||(X[k]={ms:0,n:0});x.ms+=ms;x.n+=n},open={};
     const evs=ev.filter(e=>e.pid===pid).sort((a,b)=>a.ts-b.ts);
     for(const e of evs){let d=e.dur;if(e.ph==='B'){(open[e.tid+e.name]??=[]).push(e);continue}if(e.ph==='E'){const o=(open[e.tid+e.name]||[]).pop();if(!o)continue;d=e.ts-o.ts;e.ts=o.ts;e.args={...o.args,...e.args}}else if(e.ph!=='X')continue;
       const n=e.name;if(!/^(Layout|UpdateLayoutTree|Paint|PrePaint|Layerize|RasterTask|ImageDecodeTask|Commit)$/.test(n))continue;const inside=e.tid===tid&&win.some(w=>e.ts>=w[0]&&e.ts<=w[1]);
-      add(n+(inside?' while parked':''),(d||0)/1000);if(n==='Layout'&&e.args?.beginData){add('laid out objects'+(inside?' while parked':''),0,e.args.beginData.dirtyObjects||0)}if(n==='UpdateLayoutTree')add('styled elements'+(inside?' while parked':''),0,e.args?.elementCount||0)}
+      add(n+(inside?' while parked':''),(d||0)/1000);if(n==='Layout'&&e.args?.beginData){add('laid out objects'+(inside?' while parked':''),0,e.args.beginData.dirtyObjects||0)}if(inside&&/^(Layout|UpdateLayoutTree)$/.test(n)){const st=(e.args?.beginData?.stackTrace||e.args?.data?.stackTrace||[]).slice(0,3).map(f=>f.functionName||'?').join(' < ');if(st){who[st]=who[st]||{ms:0,n:0};who[st].ms+=(d||0)/1000;who[st].n++}}
+      if(n==='UpdateLayoutTree')add('styled elements'+(inside?' while parked':''),0,e.args?.elementCount||0)}
     const rn=mk.filter(m=>m.name==='render0').length;
     console.log(`== chromium · ${SCREENS[sk].name}${E.LS?' · '+E.LS:''}${E.EXP?' · EXP '+E.EXP:''}: ${fps.toFixed(1)} frames a second · ${(win.length/SECS).toFixed(1)} panel updates and ${(rn/SECS).toFixed(1)} render() a second`);
     for(const [k,x] of Object.entries(X).sort())console.log(`   ${k.padEnd(34)} ${(x.ms/SECS).toFixed(1).padStart(7)} ms a second · ${(x.n/SECS).toFixed(0).padStart(6)} a second · ${win.length?(x.ms/win.length).toFixed(1).padStart(6)+' ms and '+(x.n/win.length).toFixed(1)+' an update':''}`);
+    for(const [k,x] of Object.entries(who).sort((a,b)=>b[1].ms-a[1].ms).slice(0,4))console.log(`   asked for while parked: ${k} · ${(x.n/win.length).toFixed(1)} an update, ${(x.ms/win.length).toFixed(1)} ms`);
     if(p.errors.length)console.log('PAGE ERRORS',JSON.stringify(p.errors.slice(0,3)));await cx.close()}}finally{await browser.close()}console.log('ERRS []')
 })().catch(e=>{console.error(e);process.exitCode=1});
