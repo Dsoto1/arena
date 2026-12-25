@@ -3,6 +3,8 @@
      bake     10 forced re-bakes of the light layer with 449 on and with it off: ms of the draw() that bakes, and 449's own ms
      gesture  10 wheel steps in, rest, 12 out, until home: frames, frame interval (median / p95 / max), light bakes and 449 bakes
               during the gesture, time until the camera is home — with 449 on and off, twice each, alternating
+   The first gesture of a page is slower than the later ones whatever it is; env FIRST=off (or the wrapper shadeprobe449o.js) starts
+   with 449 off, so the two orders together tell the page's warm-up from the fix.
    WebKit: workflow webkit.yml, tests="../ci/shadeprobe449". Chromium runs the Safari code path, NOT the engine. */
 const {chromium,engine}=require('../tests/_browser');
 const T=require('../tests/_wait');
@@ -32,7 +34,7 @@ const only=process.env.SCREEN?SCREENS.filter(s=>s.name.startsWith(process.env.SC
         await p.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();
         await p.locator('#mBtns button').filter({hasText:'Aulus'}).click();
         if(!await T.until(p,'live practice',()=>e94Testing()&&humanTurn()&&!S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase),null,90000))throw new Error('no practice');
-        const r=await p.evaluate(async()=>{
+        const r=await p.evaluate(async offFirst=>{
           SPEED='pause';const cv=document.getElementById('cv')||document.querySelector('canvas');
           const frame=()=>new Promise(requestAnimationFrame),now=()=>performance.now();
           const moving=()=>!!(Z100.st||Z101.raf||DUEL.raf||CAM.raf||zoom444Active());
@@ -43,12 +45,13 @@ const only=process.env.SCREEN?SCREENS.filter(s=>s.name.startsWith(process.env.SC
           const home=[TW,OX,OY],isHome=()=>CAM.z==null&&Math.abs(TW-home[0])<.01&&Math.abs(OX-home[1])<.01&&Math.abs(OY-home[2])<.01;
           const out={cv:[cv.width,cv.height],TW:+TW.toFixed(2),shade:typeof SHADE449!=='undefined',amph:typeof shade449Amph==='function'&&shade449Amph(),bake:{},gest:[]};
           if(!out.shade)return out;
+          const ORD=offFirst?[false,true,false,true]:[true,false,true,false];   /* FIRST=off: the first gesture of a page is slower whatever it is; start with 449 off to tell that from the fix */
           /* forced re-bakes */
-          for(const on of [true,false,true,false]){SHADE449.set(on);await frame();const d=[],own=[];
+          for(const on of ORD){SHADE449.set(on);await frame();const d=[],own=[];
             for(let i=0;i<5;i++){AR91.ver++;const t=now();draw();d.push(now()-t);own.push(SHADE449.st.ms);await frame()}
             const k=on?'on':'off';out.bake[k]=(out.bake[k]||[]).concat(d.map(x=>+x.toFixed(1)));if(on)out.bake.own=(out.bake.own||[]).concat(own.map(x=>+x.toFixed(2)))}
           /* the gesture */
-          for(const on of [true,false,true,false]){SHADE449.set(on);await quiet();
+          for(const on of ORD){SHADE449.set(on);await quiet();
             const b0=V108.st.bakeDay|0,s0=SHADE449.st.bakes,f0=LAYERS93.frames,iv=[];let last=now();const t0=now();
             for(let i=0;i<10;i++){wheel(-100);await frame();iv.push(now()-last);last=now()}
             const tq=now();do{await frame();iv.push(now()-last);last=now()}while(now()-tq<8000&&(moving()||now()-tq<300));
@@ -57,8 +60,8 @@ const only=process.env.SCREEN?SCREENS.filter(s=>s.name.startsWith(process.env.SC
             const th=now();do{await frame();iv.push(now()-last);last=now()}while(now()-th<20000&&!isHome());
             out.gest.push({on,top:top&&+top.toFixed(2),home:isHome(),homeMs:Math.round(now()-tOut),totalMs:Math.round(now()-t0),frames:iv.length,med:q(iv,.5),p95:q(iv,.95),max:q(iv,1),
               lightBakes:(V108.st.bakeDay|0)-b0,shadeBakes:SHADE449.st.bakes-s0,live:LAYERS93.frames-f0})}
-          SHADE449.set(true);return out});
-        console.log(`\n== ${sc.name}${off447?' · 447 OFF':' · 447 on'} · canvas ${r.cv} · TW ${r.TW} · 449 ${r.shade?'present':'ABSENT'} · surround ${r.amph}`);
+          SHADE449.set(true);out.first=offFirst?'off':'on';return out},process.env.FIRST==='off');
+        console.log(`\n== ${sc.name}${off447?' · 447 OFF':' · 447 on'} · canvas ${r.cv} · TW ${r.TW} · 449 ${r.shade?'present':'ABSENT'} · surround ${r.amph} · first: 449 ${r.first}`);
         if(r.shade){console.log('bake draw() ms, 449 on :',JSON.stringify(r.bake.on));console.log('bake draw() ms, 449 off:',JSON.stringify(r.bake.off));console.log("449's own ms per bake :",JSON.stringify(r.bake.own));
           for(const g of r.gest)console.log('gesture 449 '+(g.on?'on ':'off'),JSON.stringify(g))}
         if(errs.length)console.log('page errors',JSON.stringify(errs.slice(0,3)));
