@@ -237,9 +237,23 @@ What I checked myself:
   | Mac size, a zoom-in step, median (95th) | 83 (262), 91 (242), 91 (238) | 71 (127), 66 (122), 58 (121) |
   | Mac size, longest frame while the picture comes to rest | 159 (184), 146 (190), 152 (188) | 203 (295), 172 (267), 166 (212) |
 
-  So in the others' turns the beta's steps are quicker and much steadier than the live game's, and **the one frame in which the picture comes
-  back sharp is two to three times as long as the live game's at iPad size** (a little longer at Mac size). One engine, this machine. The
-  specialist's report says the panels are the only item v1.18 made worse than v1.17; I asked it whether this is a second one on Apple's build.
+  So in the others' turns the beta's steps are quicker and much steadier than the live game's, and the one frame in which the picture comes
+  back sharp is two to three times as long as the live game's at iPad size (a little longer at Mac size). I first put this to the specialist as
+  a possible second thing v1.18 made worse, then answered it myself by switching one module off at a time on the beta's page (iPad size, one run
+  each; zoom-in step median · 95th · worst, then the last frame's median · worst):
+
+  | | zoom-in step | last frame |
+  |---|---|---|
+  | beta as shipped | 53 · 90 · 102 | 308 · 473 |
+  | `flavius_webkit445off=1` | 63 · 96 · 143 | 314 · 428 |
+  | `flavius_wide447off=1` | 51 · 82 · 90 | 343 · 450 |
+  | `flavius_cover448off=1` | 50 · 88 · 91 | 354 · 489 |
+  | **`flavius_zoom444off=1`** | **85 · 458 · 688** | **128 · 181** |
+  | old panels | 53 · 93 · 101 | 373 · 456 |
+
+  **It is module 444's design, not a second step back:** with 444 off the beta's page behaves like v1.17's, the long frames sit inside the zoom.
+  444 moves that work to one frame at the end. The specialist's sentence that the panels are the only item v1.18 made worse stands. One engine,
+  this machine.
 
 What the specialist changed for it, at `b27cac53` (tools and documents only; the page there is the beta's byte for byte): E3 and E14 now serve the
 whole own turn, with phase and chosen action in the picture's key, and a new E15 lays the scenery from a stored picture under figures drawn live,
