@@ -363,10 +363,12 @@ specialist has it since 13:50Z.
    **tv111c.** It failed 4 of 14 early runs on pages with all six candidates and none of 25 on other pages, so I ran it under an equal
    load: two runs at a time, six pages paired round-robin, ten runs a page. It failed on the page without candidates as often as on any
    other: no candidates 1 of 10 · all six 1 · E14 alone 1 · the panel set 0 · E8 and E9 2 · the specialist's built modules 451 and 452
-   (`541d4532`) 1. The test takes its pictures from a match that keeps running and asks for a hit of 423's stored picture on one given
-   draw. In my diagnostic (`shot-why.cjs`) 3 of 70 such draws had no hit on the page without candidates and 3 of 70 with the six; one more
-   draw brought the hit in five of the six. The pictures are right in every failing run. So this is the test's own timing (one flaky mark
-   in its 18 CI runs): known issues, with a repair proposed for the test track (ask again when the counted draw had no hit).
+   (`541d4532`) 1. So the candidates are not the cause. **The cause is the test's own, and it had been located and repaired on
+   24 December** on `wip/claude-tests` (commits `3f75208f` and `4ff1c005`; that branch's docs/testing.md: 420's rest rule keeps a
+   history of the last four draws, and a running computer action changes the pieces between two draws). The repaired test under the
+   same load: **20 of 20** (ten runs on the page without candidates, ten with all six). `shot-why.cjs` shows the unrepaired race: 3 of
+   70 counted draws without a hit, on either page. *(Corrected at 15:10Z: the first version of this paragraph proposed a new repair. I
+   had overlooked the entry in known issues that already names the cause and the repair.)*
 
 6. **Six probes of my own**, now beside this file in [`probes/`](probes) so that the specialist and Astra can run them (they use the
    specialist's tools: `BOARD=<a checkout of wip/opus-fighter-perf>/tools/plans/soldier-review/board node <probe> <that checkout>/flavius-arena.html`):
