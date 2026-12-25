@@ -19,6 +19,9 @@ on:
       http:
         description: "'yes' serves the repo root over http://127.0.0.1:8099 (python3 -m http.server) and the tests load the page from there (PW_HTTP, tools/tests/_browser.js) instead of file:// — tests whether IndexedDB (tv100an checks 10 / 12c) needs a real origin on WebKit"
         default: 'no'
+      mac:
+        description: "'yes' runs the listed names on a macOS runner INSTEAD (job webkit-mac: WebKit as Apple builds it, their graphics code; the committed page, no build). A report; opt-in"
+        default: 'no'
   schedule:
     - cron: '0 6 * * 1'   # Monday 06:00 UTC
 concurrency:
@@ -28,6 +31,7 @@ permissions:
   contents: read
 jobs:
   webkit:
+    if: github.event.inputs.mac != 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
@@ -95,3 +99,39 @@ jobs:
           name: webkit-shots
           path: /tmp/wkshots
           if-no-files-found: ignore
+  # Opt-in (dispatch input mac=yes; added 2026-12-25 on wip/claude-shade): the listed names on a macOS runner, that is on WebKit as Apple
+  # builds it, with their graphics code, instead of the Linux stand-in above. Closer to Safari than anything else an agent can run; still
+  # not an iPhone. The COMMITTED page is used (no build), one name at a time, 420 s each. A report: read the log. Free on a public
+  # repository. It does not run on push or on the Monday schedule. Whether it stays in CI is the owner's decision.
+  webkit-mac:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.mac == 'yes'
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: tools
+        timeout-minutes: 10
+        run: |
+          npm i --no-save --prefix /tmp/ci playwright@1.56.1 >/dev/null 2>&1
+          npx --prefix /tmp/ci playwright install webkit
+      - name: probes (macOS WebKit, the committed page)
+        timeout-minutes: 18
+        env:
+          NODE_PATH: /tmp/ci/node_modules
+          PW_BROWSER: webkit
+          INPUT_TESTS: ${{ github.event.inputs.tests }}
+        run: |
+          set +e
+          sw_vers | tr '\n' ' '; echo; sysctl -n machdep.cpu.brand_string; echo "memory $(( $(sysctl -n hw.memsize) / 1073741824 )) GB, $(sysctl -n hw.ncpu) CPUs"
+          ls -l flavius-arena.html
+          pass=0; fail=0
+          for t in $INPUT_TESTS; do
+            l=/tmp/wk_$(basename "$t").log; s=$(date +%s)
+            perl -e 'alarm shift; exec @ARGV' 420 node tools/tests/$t.js flavius-arena.html >"$l" 2>&1; e=$?
+            d=$(( $(date +%s) - s ))
+            if [ "$e" = 0 ] && ! grep -q 'ERRS \[[^]]' "$l"; then pass=$((pass+1)); echo "== $t == PASS ${d}s"; if grep -q "^REPORT" "$l"; then cat "$l"; else tail -3 "$l"; fi
+            else fail=$((fail+1)); echo "== $t == FAIL exit=$e ${d}s"; tail -40 "$l"; fi
+          done
+          echo "WEBKIT-MAC SUMMARY pass $pass · fail $fail"
