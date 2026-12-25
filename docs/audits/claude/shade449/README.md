@@ -241,5 +241,7 @@ switched off, for a same-page comparison) · `shadeprobe449` (frame times of a z
 WebKit as Apple builds it. It runs only when asked for, uses the committed page, and is free on this public repository. GitHub
 does not always have such a machine free: about half of the tries on 2026-12-25 were never picked up, with the label
 `macos-latest` and with `macos-15` alike (such a job ends after 15 minutes: start it again). The label is an input
-(`mac_runner`). A second start on the same branch cancels one that is still waiting. It is an addition beyond the approved items: the owner decides whether it
-stays.
+(`mac_runner`). A second start on the same branch cancels one that is still waiting. With the input `at` (a commit, branch or
+tag) the job checks out that tree instead, so another branch's probes and page can be measured without that branch carrying
+the job (`7248098b`; first used for the specialist's board probes at its commit `2a7acdb4`, at its request in run 51713639116 and later ones; what they showed is in known issues on the integration branch and in the specialist's report).
+It is an addition beyond the approved items: the owner decides whether it stays.
