@@ -8,7 +8,7 @@ const seq=(name,steps,budget=+(process.env.SECONDS_A_NAME||385))=>{
   console.log(`REPORT ${name} · ${os.platform()} ${os.release()} · ${os.cpus()[0].model} ×${os.cpus().length} · ${Math.round(os.totalmem()/2**30)} GB · page sha256 ${crypto.createHash('sha256').update(fs.readFileSync(page)).digest('hex').slice(0,16)}`);
   for(const [title,tool,args=[],env={}] of steps){
     if(left()<30){console.log(`\n#### ${title}: SKIPPED, no time left`);continue}
-    const t=Date.now(),r=spawnSync(process.execPath,[path.join(B,tool),page,...args.map(String)],{env:{...process.env,GITHUB_ACTIONS:'',PW_BROWSER:process.env.PW_BROWSER||'webkit',...env},encoding:'utf8',maxBuffer:1<<26,timeout:left()*1000});
+    const t=Date.now(),r=spawnSync(process.execPath,[path.join(B,tool),page,...args.map(String)],{env:{...process.env,GITHUB_ACTIONS:'',PW_BROWSER:process.env.PW_BROWSER||'webkit',...env},encoding:'utf8',maxBuffer:1<<26,timeout:Math.floor(left()*1000) /* spawnSync wants a whole number: 385-93.184 s gave 291816.00000000006 and ended the panel probe on the Mac */});
     /* the job reads "ERRS [something" anywhere as a failure and then prints the last 40 lines only */
     const text=((r.stdout||'')+(r.stderr?'\n'+r.stderr:'')).replace(/ERRS \[\]\n?/g,'').replace(/ERRS \[/g,'page errors [').trim();
     console.log(`\n#### ${title} · ${((Date.now()-t)/1000).toFixed(0)} s${r.status===0?'':' · STEP FAILED ('+(r.status??r.signal)+')'}\n${text}`)}
