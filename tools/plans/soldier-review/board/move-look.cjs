@@ -7,7 +7,7 @@
 const L=require('./_lib.cjs'),{path,fs,SCREENS,engine}=L,page=path.resolve(process.argv[2]||'flavius-arena.html'),out=process.argv[4];
 const RUN=async shots=>{const G=__G,o=[],pics=[];let busy=0,f=null;{const d=draw;draw=function(){if(!busy)f=[CAM.fr,CAM.fc];return d.apply(this,arguments)}}
   const copy=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d',{willReadFrequently:true}).drawImage(cv,0,0);return c},px=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
-  const live=()=>{const now=[CAM.fr,CAM.fc],go=()=>{Z100.force=true;Z101.budget=99;try{draw()}finally{Z100.force=false}};busy=1;if(f&&f[0]!=null)[CAM.fr,CAM.fc]=f;try{if(window.E3)E3.hold(go);else go();return copy()}finally{busy=0;[CAM.fr,CAM.fc]=now}};
+  const live=()=>{const now=[CAM.fr,CAM.fc],go=()=>{Z100.force=true;Z101.budget=99;try{draw()}finally{Z100.force=false}};busy=1;if(f&&f[0]!=null)[CAM.fr,CAM.fc]=f;const X=window.E3||window.E14;try{if(X)X.hold(go);else go();return copy()}finally{busy=0;[CAM.fr,CAM.fc]=now}};
   const cmp=(a,b)=>{const A=px(a),B=px(b),W=a.width,H=a.height;let s=0,n=0,big=0,most=0;for(let i=0;i<A.length;i+=4){const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]));s+=d;if(d>40)n++;if(d>8)big++;if(d>most)most=d}
     let best=null;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){let e=0;for(let y=8;y<H-8;y+=5)for(let x=8+y%5;x<W-8;x+=5){const i=(y*W+x)*4,j=((y+dy)*W+x+dx)*4;e+=Math.abs(A[i]-B[j])+Math.abs(A[i+1]-B[j+1])+Math.abs(A[i+2]-B[j+2])}if(!best||e<best[0])best=[e,dx,dy]}
     return {mean:s/(A.length/4),far:n/(A.length/4)*100,shift:best[1]+','+best[2],big,most}};
