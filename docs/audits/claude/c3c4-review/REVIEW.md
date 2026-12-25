@@ -745,8 +745,16 @@ Run 51810754321, at `2a420f01` (450 and 451 as they are now; 452 before its last
 
 450 is the clear gain. 451 takes the slow reads of a picture file from 127 to 1, and with them the longest stalls; the middle step hardly moves. Over all
 pages the view came to rest later with 451 (614 against 451 ms after a zoom out); that comes from the first page of the run, which was slow in
-everything, and the later page with 451 is level with its neighbour. A repeat with the pages in another order is waiting for a free Mac
-(`zoom18a-order-451.js`, `-450.js`). All of this is one virtual Mac, not a device.
+everything, and the later page with 451 is level with its neighbour. 
+
+**Repeated with the pages in another order** (run 51822280743, at `6b0b3c55`; off, on, off and so on, two rounds a page, a page without the module first).
+**451**, three pages with it and four without, worst step: zoom in 972 → 257 ms, zoom out 803 → 257, pinch 788 → 240; 95th 647 → 171, 619 → 220,
+608 → 224; slow reads of a file 235 → 2. **The view comes to rest at the same time** (median 1066 → 1139, 494 → 483, 508 → 464 ms), so the later rest
+in the first run was that cold page. **450**, two pages with it and three without, middle step: after a move 48 → 17 ms, before coin or card 41 → 17,
+aiming 39 → 17, two fingers 19 → 17; steps over 50 ms 27, 15, 17 and 15 of 60 → 2, 3, 4 and 4 of 40. The worst step stays alike (117 to 172 ms with it,
+121 to 175 without). This machine was faster than the first one; only figures within one run compare.
+
+All of this is one virtual Mac, not a device.
 
 ### 10.7 Before integration (nothing of this is done now)
 
