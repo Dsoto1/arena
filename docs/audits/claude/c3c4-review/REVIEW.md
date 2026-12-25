@@ -203,9 +203,10 @@ What it changes:
    blocks did not all show the same pair). Known issues, the roadmap and the hand-off carry the new figure; the owner is told.
 2. **The set the specialist now proposes first, E7 with E12 and E13**, brings an update at iPad size to what the old look costs as shipped
    (34 / 51 and 16 / 35 against 33 / 50 and 17 / 34). E11 on top nearly removes it (1 / 17).
-3. **At Mac size it is E11 that makes the turn change dearer** (234 and 200 ms against 153 and 152 as shipped); E13 alone is better than shipped
-   in both columns. That supports holding E11 back. Not measured: E7 with E13 as a set at Mac size, and the set without E11 against the old look
-   in one running match. Asked of the specialist for its text.
+3. **At Mac size it is E11 that makes the turn change dearer** (234 and 200 ms against 153 and 152 as shipped); E7 with E13 is better than
+   shipped in both columns. That supports holding E11 back. *(Corrected on 25 December, 14:00Z: I had written "E13 alone" here and "not
+   measured: E7 with E13 as a set at Mac size". The tool's variant "E13 bar patched" is E7 with E13, as its own comment says, so that set was
+   the one measured. The set without E11 against the old look in one running match is measured since: section 9.4.)*
 4. The match tool prints the upper of the two middle rounds as its figure when there are four. The rounds lie far apart, so I quote the rounds.
 
 ### 8.7 A second finding after the review: the stored zoom pictures serve only the walking phase (25 December, 08:39Z)
@@ -304,3 +305,317 @@ the E14 described to him served the walking phase only.
 **For Astra, one point more (10):** E15 shows stored scenery under live figures during the others' turns. When the write-up is in, please look
 at a zoom while a computer player acts with `flavius_e15off` set and unset (if that is its switch's name; the write-up will say): is the scenery
 as soft as 445's enlarged picture, and does anything of it sit wrongly against a moving figure?
+
+## 9. Second look: the experiments as they stand at `5d863957` (25 December, 14:00Z)
+
+Reviewed: the specialist's branch at `5d863957` (the commit its message of 12:34Z names; documents, test tools and experiments only, 27 files
+since `b27cac53`; the page on it is the beta's byte for byte, sha256 `62178f28ed408806`). **Review only**, as before: nothing is built into the
+game by me, nothing is picked onto the integration branch, the beta is untouched. "Accepted" means "accepted into the roadmap as a proposal for
+the owner".
+
+**While this review ran, the owner gave the specialist a go** (queue row C9-zoom18a, in the specialist's words: the owner answered "Build the
+three fixes"): E14, E8 and E9 as three new modules (450, 451, 452) on a separate branch, `wip/claude-zoom18a`, for the v1.18a list, after this
+review. That settles my questions 16 and 19 to him with pick a, and nothing else. So 9.3 is also the verdict module 450 waits for; the
+specialist has it since 13:50Z.
+
+### 9.1 Verdict
+
+| Item | Verdict | Before it could be built |
+|---|---|---|
+| **E14**, the first zoom of a turn | **Accepted as the design for module 450.** Its key is complete as far as I can read and test, and it adds no live step of its own. **One fault, found by the specialist itself after my checks and reproduced by me** (9.3): as an experiment it stands outside 447 and makes 447 lay a picture in the wrong place after a rebuild of the panels in the middle of a zoom | the six conditions in 9.3; Astra's word on the wider rule (point 11) before it is integrated |
+| **E7 with E12 and E13**, the panels with the look unchanged | **Accepted as the proposal for the panel fix** (question 9), as one module with switches: look and bar are the same in every comparison I ran. E7 and E13 as they stand; **E12 with three changes first** (9.4). **As a cure it is partial on Apple's build**: most of the gap at iPad size, little at Mac size (9.4) | the three changes; the tests named in 9.4; **before anything is built, the specialist finds what the new look costs while nothing is written into it** |
+| **E11**, panels on layers of their own | Stays out, as the specialist proposes itself: it makes a turn change dearer at Mac size | – |
+| **E8, E9** | Unchanged since the first review (accepted there). Being built as modules 451 and 452 (C9-zoom18a); that branch gets its own review | – |
+| **E3 as changed, with E15** | **Accepted as the design for v1.19** (question 17). The key holds in every check I ran. **E15's gain in a running match is small at iPad size and not readable at Mac size** (9.5), so the order of v1.19 does not count on it yet. The module that is built gets a review of its own | the conditions in 9.5 |
+| **The beta against the live game after a zoom** (its 3.7) | **Confirmed on Apple's build** (9.6): the steps of a zoom are much quicker in the beta; the picture is sharp later after a zoom in; at Mac size the frame that ends a zoom while the others act is two to three and a half times as long | the owner is told in this round's report; the cure is v1.19's second step (E2 with E1) |
+
+### 9.2 What I checked, and how
+
+1. **The commit screened** before anything ran: no file of the game, the art, the page, the server, the helper, the game's tests or the workflows
+   differs from the beta's commit.
+2. **The code read in full:** `e14-first.js`, `e13-bar.js`, `e12-unseen.js`, `e11-layers.js`, `e15-back.js`, and what changed in `e3-wide.js`,
+   `e7-panels.js`, `e2-settle.js` and `e5-release.js` since `5861d18d`.
+3. **Its claims checked in the game's source:**
+   - every field the new key reads exists: `S.logLines` (lines are only ever added, the list is never shortened), the dice's state `RNG.s`, a
+     gladiator's hit points as an object by body part (05-flow), `underground`, `netted`, `carrying`, `attacks`, `tamedBy`. `S.log`, which the
+     old key read, appears nowhere in the game: the mistake it reported itself was real and is corrected. While a target is chosen `S.mode`
+     carries the arm and whether it is a throw (07-ui), so the chosen weapon is in the key too;
+   - `draw()` hands over thirteen layers and the first four are rim, stands, tiles, walls (07-ui, line 1584 on). The only module that places a
+     layer by another's name puts the bubbles after the pieces (303), so a list without the four keeps its order;
+   - every click handler on the command bar hangs on the document or the window (checked in the eight modules that build or change the bar:
+     233, 201, 248, 344, 236, 186, 346, 259), so patching the bar in place loses none;
+   - of the fifteen modules that look the bar up by its id, none reads its place on the screen inside an update while a computer player acts
+     (290's turn clock for online matches runs on its own 200 ms timer; 308's first-hour marks show only in the player's own turn; 122 reads its
+     height, which the twin has too);
+   - among the seven panels exactly one announces its changes to a screen reader: the turn indicator (`role="status" aria-live="polite"`,
+     01-head). That matters for E12 (9.4).
+4. **Seventeen runs of its own checks by me** at this commit (Chromium 158 on the Safari path, iPad size unless said; all ended without a page
+   error), **and twelve timing runs afterwards on a machine doing nothing else.** Tables in 9.3 to 9.6.
+5. **The game's own tests** against pages built from the beta's page with the experiments appended (its `page.sh`), two at a time:
+
+   | Page | Tests | Result |
+   |---|---|---|
+   | the beta with **all six v1.18a candidates together** (E7, E12, E13, E14, E8, E9) | 43: the three zoom tests of v1.18, tv111c, tv99z, tv101e, tv91r, tv92p, tv66, tv88m, tv88r, tv107p, tv107f and 30 panel tests | **43 of 43** |
+   | my shade branch's page (module 449) with the same six | tzoom444, tzoom447, tcover448, tshade449, tv91r, tv92p, tv66, tv88m, tv111c, tv99z | 9 of 10: tv111c failed there ("camera holding: same pixels as live": no hit of the stored screen picture on the counted draw, the pixels right). **Not a candidate's fault, the test's own timing**, see below the table |
+   | the beta with the zoom set for v1.19 (E1 to E5, E8 to E10, E15) | 14 | 12 of 14: tzoom447 fails as announced (E3 switches 447 off, the test asks for 447's pictures); tv88m failed once and passed twice alone (a Manager test nothing here reaches; one flaky mark in 48 CI runs). tcover448 passed here |
+   | the beta with E7, E12, E13 | tv66, tv88m, tv91r, tv92p, and the three that fail on untouched pages in this container (tv88p, tv95p, tv100fh) | the four pass; the three fail with the one line each that they fail with on the untouched page (known issues) |
+
+   **tv111c.** It failed 4 of 14 early runs on pages with all six candidates and none of 25 on other pages, so I ran it under an equal
+   load: two runs at a time, six pages paired round-robin, ten runs a page. It failed on the page without candidates as often as on any
+   other: no candidates 1 of 10 · all six 1 · E14 alone 1 · the panel set 0 · E8 and E9 2 · the specialist's built modules 451 and 452
+   (`541d4532`) 1. The test takes its pictures from a match that keeps running and asks for a hit of 423's stored picture on one given
+   draw. In my diagnostic (`shot-why.cjs`) 3 of 70 such draws had no hit on the page without candidates and 3 of 70 with the six; one more
+   draw brought the hit in five of the six. The pictures are right in every failing run. So this is the test's own timing (one flaky mark
+   in its 18 CI runs): known issues, with a repair proposed for the test track (ask again when the counted draw had no hit).
+
+6. **Six probes of my own**, now beside this file in [`probes/`](probes) so that the specialist and Astra can run them (they use the
+   specialist's tools: `BOARD=<a checkout of wip/opus-fighter-perf>/tools/plans/soldier-review/board node <probe> <that checkout>/flavius-arena.html`):
+   `drawer-check.cjs` (the side drawer of a phone held sideways with E12), `more-check.cjs` (which panels wait at the page's end, and that
+   nothing in the bar can be clicked while a computer player acts), `turn-check.cjs` (the turn indicator's text with E12 on and off),
+   `wake-check.cjs` (what one jump back to the top sets off), `aria-check.cjs` (how long the bar's icon buttons carry their accessible name),
+   and `shot-why.cjs` (tv111c's counted draw; it needs only the page).
+7. **Two more runs on Apple's build** of the tools it asked for: **R9**, iPad size,
+   [run 51788609780](https://github.com/Dsoto1/arena/actions/runs/51788609780), and **R10**, Mac size,
+   [run 51791439193](https://github.com/Dsoto1/arena/actions/runs/51791439193). Both macOS 26, WebKit 26.0, Apple M1 (Virtual) ×3, the tree
+   `5d863957`, 3 of 3 jobs passed; every line went to the specialist. `macos-15` gave no machine twice (22 and 5 minutes), so both ran on
+   `macos-latest`. As always: compare within one run only, and the graphics chip of these machines is virtual.
+
+### 9.3 E14
+
+What it does, as read: when a zoom in begins, one copy of the canvas the player is looking at, laid where the view is for every step it covers;
+a step it does not cover goes the shipped way; the sharp picture is made where the view comes to rest. The copy is taken from the canvas
+itself, so it cannot be out of date when the zoom begins; the key (turn, phase, chosen action, the log's length, the dice, everyone's place,
+state and hit points) only has to notice what changes during the half second of the zoom.
+
+| Check (mine, iPad size) | Result |
+|---|---|
+| `stale-look.cjs`: the board changes after the third of ten steps | a log line, a wound, a beast's wound, a net: the very next step is painted live, the steps after it from a new copy; at rest 0 pixels differ from a live picture |
+| `move-look.cjs`: each step against a live drawing of the same view | 78 frames (no move 10, two moves 24 each, start of the turn 10, aiming 10): **none out of place**; at rest 0 pixels over 8 of 255 |
+| `rest-look.cjs`: the picture at rest against the next drawing | 0 pixels in four of six cases; 140 and 137 pixels by up to 13 of 255 in the other two. **The untouched beta page shows the same two and three more** (222 to 247 pixels by up to 15), so this is the shipped game's own, not E14's |
+| `first-zoom.cjs`, zooming in, on a quiet machine: steps painted live of 40, two runs a page with the same counts | **as shipped** no move 11 · board just drawn 11 · after a move 40 · start of the turn 40 · aiming 40. **With E14** 10 · 10 · 9 · 8 · 8. Frames over 50 ms inside the zoom: after a move 38 and 39 → 8 and 8, start of the turn 34 and 27 → 7 and 7, aiming 22 and 31 → 5 and 5. The steps E14 leaves live are those the shipped page has without a move as well (from the second zoom on the middle of a zoom lies where no stored picture covers it, its 4.2), so E14 adds none. The frame that ends the zoom is the same both ways (0.3 to 0.6 s here) |
+| the same, zooming out | E14 does nothing there, by design (it lays its copy only while the view is inside it). With a control: no move 19 · after a move 20 · start of the turn 36 · aiming 36 of 40, **the same counts with E14 and without.** Zooming out in those moments waits for v1.19 |
+| on Apple's build | run 51758524389 (section 8.7): iPad and phone size 0 of 20 at the start of the turn and while aiming, Mac size 6 and 3 |
+| `near-place.cjs` (the specialist's, added after my checks at `1ba48337`): a zoom that begins close up, four steps in and seven out, with the panels rebuilt before the fourth step | **the fault, reproduced:** with E14 the last three steps differ strongly from a resting frame of the same view in **32.3, 27.3 and 23.5 %** of the picture at iPad size (the beta 0.6, 0.9, 1.8) and the last step in **23.1 %** at Mac size (the beta 1.7). Undisturbed, E14 and the beta are alike. Right again as soon as the zoom rests |
+
+**The fault.** As an experiment E14 is loaded after every module, so it lays its copy outside 447, and 447's note of what the canvas holds
+goes stale. When the panels are rebuilt in the middle of a zoom, 447 drops its picture and takes a new one from the canvas with the old place,
+and when the same zoom then goes out it lays that picture there. The specialist found it while planning the module and wrote the probe; none
+of my checks had this order of events (in, a rebuild, out), and none of its earlier ones had. It is the reason the next point is a condition
+and not a note: a module that lays a stored picture has to stand where the others can see it.
+
+**What module 450 has to have** (sent to the specialist; the first is its own proposal):
+
+1. It stands inside 447, directly before it in `build.sh`, so that 447 sees every step it lays; the near-place case is in its test.
+2. Its copy is dropped when the panels are rebuilt (the bus's `render`), as 445 drops its own, and the next step inwards takes a new one. Then
+   the key is the second line of defence: a change it does not know costs one live step, not a wrong picture.
+3. The wider rule is a named option, on as measured, and the test covers both settings (point 11 for Astra, below).
+4. The copy's canvas (iPad 4 MiB, Mac 8) is let go when the event ends and when the page is hidden, as E5 does for the others.
+5. The test also holds one case in which it must stand aside (an effect running), the steps after a change of the board (next step live),
+   and that no step is laid when zooming out from the home view.
+6. Its own switch, its bullet in `docs/modules.md`, and tzoom444, tzoom447, tcover448 and tv111c green with it in its new place.
+
+Notes:
+
+- **Point 11 for Astra.** 445's rule, written by Astra, is "never for aiming or gameplay". E14 keeps "never while something acts" but lays its
+  copy for the steps of a zoom at the start of the turn and while a target is being chosen. The targets, rings and numbers are in the copy
+  because they were on the canvas; a click goes by the live view, not by the picture. I see no fault in it, but the rule is Astra's to widen.
+  `E14.all=false` keeps Astra's rule and still cures the first zoom after a move.
+- Its fifth case of `stale-look.cjs` (a helmet taken away without a log line) changes no pixel of the board here ("the change itself: 0"), so
+  it shows nothing either way. A change that shows would be a better last case.
+- No Safari has run the two-finger pinch (its own point d). That is the owner's device check.
+
+### 9.4 The panels: E7 with E12 and E13
+
+| Check (mine) | Result |
+|---|---|
+| `panel-parity.cjs`, E7: a picture and every computed style of the panels and the bar, iPad, Mac and phone size | 359 rules in 317 style sheets rewritten, **none failed**; 0 pixels differ, 0 of 1730 elements styled differently |
+| `bar-parity.cjs`, E13: the patched bar against one built anew, 12 stops, 90 patches a size | Mac size 0 of 1269 elements, 0 pixels. **iPad size 4 of 1276 elements, 0 pixels**: see below |
+| `unseen-check.cjs`, E12, upright iPad | 6 of 6 times up to date in the frame that first shows the player board; current on a person's own turn; current at once when the keyboard's focus moves in |
+
+**The four elements are E13 being better than the shipped bar, not worse.** They are the two focus buttons, an icon without text. Their
+accessible name comes from module 220, which names icon-only controls 150 ms after they are added to the page. As it ships the bar is thrown
+away three to four times a second while a computer player acts, so the name is there only part of the time: in 20 s of a running match the focus
+buttons carried it in 58 to 61 % of my samples, with E13 in 99 to 100 % (`aria-check.cjs`; two rounds each). The report's "no element
+differs" now says this (its `2d0440e9`).
+
+**E7** rewrites the style rules once at run time ("#board .x" becomes a rule on a mark that stays on the visible panel). The game adds no rule
+through `insertRule` or adopted style sheets; a style sheet whose text is replaced later is swept again before the next update. Built as a
+module, its list of rules that could not be rewritten has to be asserted empty by a test, in WebKit too.
+
+**E13** as it stands. It patches the bar only while a computer player acts, and nothing in the bar can be clicked then (13 buttons, none
+enabled, in my samples at four sizes); on a person's own turn the bar is written the shipped way. One rule for later modules has to be written
+down with it: while a computer player acts, `#actions` inside an update is a hidden twin, so nothing may read the bar's place on the screen
+there (nothing does today, 9.2).
+
+**E12, three changes before it is built into anything:**
+
+1. **A phone held sideways.** The side panel there is a drawer moved off the screen by a transform (86-v66), so its panels wait under E12.
+   Opened during a computer player's turn it showed **one frame of old content** each of 6 times, with 2 to 38 % of the drawer in view, and
+   was current from the next frame (`drawer-check.cjs`). The drawer's button has to bring the panels up to date before it slides, or panels
+   in that drawer do not wait.
+2. **A live region never waits.** The turn indicator tells a screen reader whose turn it is, and it is one of the panels E12 lets wait. With
+   the page scrolled to its end it lies more than 400 px above the window on an upright iPad and at Mac size. In 9 s of a match in which five
+   players had the turn its text changed **0 times under E12**, 11 times with E12 off and 15 times as shipped (`turn-check.cjs`; the variants
+   take turns in one page, both sizes alike). E12 has to pass over any panel that is, or holds, a live region.
+3. **One update for all the panels that come back, not one each.** `wake` runs a whole update for every panel it brings back. One jump from
+   the page's end to its top woke two or three panels and set off 2 to 6 updates in the four frames after it; the frame the jump landed in
+   took 62 to 186 ms, against 12 to 78 with E12 off (`wake-check.cjs`; iPad and Mac size, eight jumps a size with E12 and four without).
+   Mark them all, then update once.
+
+**What the set wins on Apple's build** (R9 and R10, `ci/mac-real3`: Familia with eight, four rounds of 4 s a variant after 12 s; the blocks in
+the order new, old, old, new look; frames a second and the cost of one update, both blocks):
+
+| | iPad size | an update | Mac size | an update |
+|---|---|---|---|---|
+| new look as it ships | 18.3 and 19.9 | 200 and 127 ms | 27.6 and 32.5 | 130 and 113 ms |
+| new look with E7, E12, E13 | **34.2 and 25.8** | 41 and 49 ms | **29.7 and 33.7** | 73 and 102 ms |
+| new look, no update at all | 37.8 and 28.6 | – | 39.1 and 48.9 | – |
+| old look as it ships | 33.9 and 37.5 | 108 and 72 ms | 38.5 and 44.8 | 71 and 68 ms |
+| old look, no update at all | 51.7 and 50.2 | – | 53.6 and 55.7 | – |
+
+My reading, which the specialist shares for iPad size:
+
+1. The set takes most of an update's cost away at iPad size, to below what the old look pays, and a part of it at Mac size. E12 has nothing
+   to let wait at Mac size while the page is not scrolled (it waited 0 times there), so at that size the gain is E7 and E13 alone.
+2. The match gains most of the gap at iPad size (18 to 20 frames a second become 26 to 34, the old look runs at 34 to 38) and **little at Mac
+   size** (28 to 33 become 30 to 34, the old look runs at 39 to 45).
+3. **With no update at all the new look still runs below the old one**: 37.8 and 28.6 against 51.7 and 50.2 at iPad size, 39.1 and 48.9
+   against 53.6 and 55.7 at Mac size; the 95th percentile frame 52 to 95 ms against 24 to 32. All four pairs of blocks lie the same way. So a
+   part of what the new look costs on these machines is **standing**: it is paid while the board moves and nothing is written into a panel,
+   and no change to the updates can reach it. The specialist's own table shows it at iPad size (its 3.3) and did not show it at Mac size
+   before this run. It does not know the cause; its guess is that a new line in the log makes Apple's engine paint the panels beside it too
+   (in that block only the panels' update stands still; the log, the captions and the board go on).
+
+So the set is the right fix for what an update costs, and it is not the whole answer. **The next step on the panels is a diagnostic, not a
+build:** blocks with no update only, new and old look in turn, and the same with the new panels hidden and with the log and captions stopped.
+The specialist writes it when the owner's three fixes are through; I run it on the Mac job. And the caution that stands over all of this: the
+graphics chip of GitHub's Macs is virtual; a real Mac or iPad may lose much less. Part D of the owner's device check decides whether there is
+anything to cure.
+
+### 9.5 E3 as changed, and E15
+
+| Check (mine, the whole zoom set with E15, iPad size) | Result |
+|---|---|
+| `stale-look.cjs` | after each of the four changes no step is laid from a picture of the whole board again: live, or stored scenery under live figures |
+| `back-fresh.cjs`, 60 s of Familia with eight, the four scenery layers painted again every 0.6 s and compared with the first picture under the same key | 86 comparisons under 6 keys, the longest 24 s after its first picture: **none differs by more than 2 of 255** |
+| the same with a spectator killed after 15 s | 12 moments at which E15 stands aside while he is carried off, as it must; 48 comparisons, none differs |
+| `move-look.cjs` | 78 frames, 24 of them in a computer player's turn with the view gliding: none out of place; at rest 0 pixels over 8 |
+| `rest-look.cjs` | the same pixels as the untouched page (137 to 256 by up to 15) |
+| `first-zoom.cjs`, steps painted live of 20 | no move 0 · after a move 0 · start of the turn 0 · aiming 0 · a computer player's turn 2 (the first step of each zoom, where E15 paints its picture) |
+| `near-place.cjs` (the case of 9.3) | with the set 447 takes no picture and no step differs strongly in more than 2.0 % of the picture, with the panels rebuilt in the middle or not, at iPad and Mac size: the fault of 9.3 does not arise |
+
+Read with the code: E15's picture is made in the first step of a zoom from the layers the game has at that moment, so it shows the crowd as it
+is; its key adds what the sand shows (the tiles' own key without the view), each spectator's sash and flag and whether each flag's picture has
+loaded to E3's look; it stands aside in the final duel's zone, at Fast, while a dead spectator is carried off and past 1.05x while Flavius's podium is
+still in the picture. E3 now paints its border between the others' moves in a match that nobody here plays, which closes the limit I named in
+8.7.
+
+**What it wins in a running match on Apple's build** (R9 and R10, `ci/mac-match-zoom`: zooming while computer players act; a middle step ·
+the 95th percentile, in ms):
+
+| | iPad, in | iPad, out | Mac, in | Mac, out |
+|---|---|---|---|---|
+| as it ships, the player has a seat | 67 · 190 | 85 · 315 | 79 · 195 | 86 · 176 |
+| with the zoom set | 51 · 157 | 58 · 252 | 97 · 250 | 66 · 179 |
+| with the zoom set and the panel set | 46 · 126 | 56 · 148 | 67 · 206 | 106 · 232 |
+| nobody here plays, as it ships | 90 · 337 | 104 · 459 | 135 · 251 | 137 · 605 |
+| nobody here plays, with the zoom set | 76 · 380 | 107 · 348 | 82 · 423 | 64 · 339 |
+
+At iPad size a middle step gains a fifth to a third. At Mac size I read no gain with a seat (in one direction better, in the other worse, and
+the other way round once the panel set is loaded), and a gain in the middle with none in the tail when nobody plays. The long frames stay at
+both sizes. 13 to 36 of 88 to 110 steps were left live because the scenery's key had changed, and 19 more for the podium at Mac size with
+nobody playing; no frame was ever without its figures (0 of 228 to 516). On a still board E15 does what run 51758524389 showed (a step from 64
+to 38 ms at iPad size, 112 to 73 at Mac size). In a running match the nine layers that stay live, the panels' updates and a key that changes
+often take most of that back.
+
+So E15 is accepted as a design and **not yet as a gain**. It costs a picture and a set of rules, and the others' turns are already better in
+the beta than in the live game (9.6).
+
+Conditions for the v1.19 module, besides those of the first review:
+
+- While a zoom runs E15 hands the modules below it a list without the four scenery layers. Each of them that stores a picture of what it drew
+  (235, 260, 330, 420, 423) must not be able to store one without scenery. The checks above found no such picture, and tv111c passes with the
+  set loaded; the built module needs a test that asks exactly this. The fault of 9.3 is the same kind of thing: one module's stored picture,
+  another's note about the canvas.
+- Before v1.19 counts on E15: the specialist says what changes the key so often in a running match, and shows a gain in `ci/mac-match-zoom`
+  at both sizes. If it shows none, v1.19 ships E3 for the player's own turn and leaves the others' turns as they are.
+- tzoom447 is rewritten for E3's pictures, tcover448 gets its line for E2, tv99z's fourth part switches E15 off (the specialist's own list).
+- What a player sees during a zoom while others act is new: the scenery is soft for the length of the zoom and the crowd holds its pose. That
+  is Astra's point 10.
+
+### 9.6 After a zoom the beta's picture gets sharp later than the live game's
+
+The report's 3.7 says it for Chromium and for WebKit on Linux. Measured now on Apple's build (R9, R10: `ci/mac-zoom117`, the pages in the
+order live, beta, beta, live), the player's own turn unless said:
+
+| On Apple's build | live game v1.17 | beta |
+|---|---|---|
+| a step of a zoom in, median · worst, iPad size | 96 · 400 and 162 · 964 ms | **30 · 236 and 41 · 230** |
+| the same, Mac size | 173 · 572 and 122 · 401 | **46 · 372 and 58 · 410** |
+| a step of a zoom out, median · worst, iPad size | 72 · 656 and 159 · 13704 (one stall of the machine) | 56 · 530 and 54 · 372 |
+| the same, Mac size | 106 · 582 and 88 · 414 | 52 · 264 and 64 · 419 |
+| **until the picture is sharp after a zoom in**, iPad size | 426 and 678 ms | **764 and 822** |
+| the same, Mac size | 472 and 513 | **751 and 674** |
+| until it is sharp after a zoom out, iPad size; Mac size | 227 and 919; 228 and 1204 | 320 and 296; 1537 and 416 |
+| while the others act: the frame that ends a zoom, median · worst, iPad size | 425 · 477 and 238 · 357 | 501 · 988 and 246 · 1174 |
+| the same, Mac size | 270 · 434 and 241 · 295 | **923 · 1432 and 471 · 638** |
+
+And here, on a machine doing nothing else (Chromium on the Safari path; `settle.cjs`, four runs a page; `match-zoom.cjs`):
+
+| Here | live game v1.17 | beta |
+|---|---|---|
+| until it is sharp after a zoom in, phone size | 248, 411, 264, 428 ms | **675, 752, 621, 948** |
+| the same, iPad size | 695, 721, 673, 978 | 1188, 747, 1047, 761 |
+| until it is sharp after a zoom out, phone size | 131, 440, 142, 428 | 416, 369, 400, 370 |
+| the same, iPad size | 117, 100, 117, 82 | **439, 477, 431, 432** |
+| a step of a zoom in, median · 95th · worst, iPad size | 114 · 338 · 384 | 43 · 73 · 102 |
+| the frame that ends it, three zooms | 150, 77, 74 | 335, 263, 307 |
+
+My reading. The beta's zoom moves much more smoothly: zooming in, a middle step takes a quarter to a half of the live game's, zooming out a
+third to three quarters, and the worst step is shorter or alike. The price is at its end: the picture stays soft for about 0.2 to 0.4 s
+longer after a zoom in, and while the others act at Mac size the frame that ends a zoom is two to three and a half times as long (at iPad
+size its middle value is alike and its worst two to three times as long). After a zoom out the picture is sharp later at iPad size here, by
+a third of a second; at phone size here and on Apple's build I cannot read a difference. This is module 444's design
+(hold the pictures while the view moves, sharpen once it rests; section 8.7), not a second fault. E2 with E1 (v1.19, second step) brings the
+sharp picture back in portions and about as early as the live game's (its 6.1). **The owner knew of the smoother steps and of the one long
+frame at the end; "sharp later" is new for him and is in this round's report.** Part A of his device check is where he sees it.
+
+### 9.7 Notes for the specialist (sent; none asks for work before the owner's three fixes are through)
+
+1. Module 450: the six conditions of 9.3.
+2. E12: the three changes of 9.4, before it is built into anything.
+3. The panels' standing cost: the diagnostic of 9.4, as one CI name a size. Diagnostics only.
+4. E15: what changes its key so often in a running match, and a gain in `ci/mac-match-zoom` at both sizes (9.5).
+5. The built v1.19 module needs a test for "no stored picture without scenery" in the modules below it (9.5).
+6. `stale-look.cjs`: the fifth case shows no pixel; a better last case.
+7. E14's row in the report should say that zooming out is untouched (my control in 9.3).
+8. My reading of its tool's variant name in 8.6 was wrong ("E13 bar patched" is E7 with E13); corrected there.
+
+### 9.8 For Astra, three points more (after point 10)
+
+11. **E14, and with it module 450, widens A9-webkit's rule** from "only while the player may walk" to "the player's whole own turn" for the
+    steps of a zoom in: the start of the turn (coin or card) and while a target is chosen. The picture is the canvas as it stood when the
+    zoom began. Is that acceptable to you while aiming? If not, the option keeps your rule and still cures the first zoom after a move.
+    Nothing of 450 is integrated before your answer.
+12. **E12 lets a panel wait while it is out of sight** during a computer player's turn (the player board on an upright iPad, the side drawer
+    on a phone held sideways). It is brought up to date as it comes into view. With the changes of 9.4 a player should never see old content;
+    please look at exactly that on a phone held sideways once it is built.
+13. **After a zoom in the beta's picture is sharp about 0.2 to 0.4 s later than the live game's** (9.6). That is the price of A8-perf's smooth
+    steps and nothing is asked of you now. v1.19's second step (E2 with E1) brings it back in portions; your look at the portions' edges is
+    already asked in section 6.
+
+### 9.9 What this changes in the plan, and in what the owner was told
+
+1. **Questions 16 and 19 are settled** by the owner's go to the specialist (pick a in both). C9-zoom18a builds 450, 451 and 452 on its own
+   branch; my review of that branch and Astra's look come before anything is integrated, and integration itself needs his go.
+2. **Question 9 stays open and gets a new fact.** The panel fix is reviewed and measured: correct, safe with E12's three changes, and a
+   partial cure on GitHub's Macs (most of the gap at iPad size, little at Mac size). My pick stays a: if his own comparison shows the beta
+   clearly slower, v1.18 stays in beta until the fix is built, reviewed and measured. He should know with it that at Mac size the fix known
+   today may not be enough, and that the diagnostic of 9.4 comes first.
+3. **v1.19 (question 17): the order stands.** Two notes with it: E2 with E1 is the cure for "sharp later", so it is the step to pull forward
+   if his device check finds the soft moment after a zoom too long; and the order does not count on E15 for the others' turns until it shows
+   a gain in a running match.
+4. **Corrected in my notes and told to him:** "E13 alone" in 8.6 and in known issues was E7 with E13; the roadmap's "at Mac size … above the
+   old look as it ships" does not hold for the proposed set in R10; E15's "64 to 38 ms" holds for a still board, not for a running match; the
+   limit "E15 does nothing in a match the player only watches" is closed at `5d863957`.
+5. **Nothing changes in v1.18.** The beta is untouched.
