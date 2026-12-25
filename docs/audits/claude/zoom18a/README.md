@@ -150,6 +150,8 @@ The same probes on GitHub's Mac (WebKit 26.0, an M1 as a virtual machine), page 
 - **450** is the clear gain here too.
 - **451** does what it is for: 127 slow drawings of a file without it, 1 with it. The step gets shorter by less than in WebKit for Linux, and unevenly: one of the two pages without it unpacked almost nothing in its zooms out and had steps of about 200 ms, as with 451. The first page of the run, one with 451, was slow in everything.
   Over all rounds the picture came to rest later with 451 (614 against 451 ms after a zoom out). That is this first page; the other one is level (442 to 514 against 417 to 549 on the page before it).
+- **Repeated with the pages in another order** (the lead's [run 51822280743](https://github.com/Dsoto1/arena/actions/runs/51822280743)). 451, longest step: zoom in 972 → 257 ms, out 803 → 257, pinch 788 → 240; slow drawings of a file 235 → 2; the picture rests at the same time with and without it. 450, middle step: after a move 48 → 17 ms, before coin or card 41 → 17, aiming 39 → 17, two fingers 19 → 17.
+  Its longest step did not get shorter in this run (117 to 172 ms with it, 121 to 175 without): one painted step a zoom remains.
 - **452:** 66 and 86 paints → 48 and 63. **The figures are not sharp sooner there** (`6b0b3c55`, the lead's [run 51814598444](https://github.com/Dsoto1/arena/actions/runs/51814598444), medians of two pages, as a player has it): a notch in every frame 490 and 640 ms with 452 against 508 and 481 without; a notch in every fourth 551 and 617 against 461 and 470, about 0.1 s later. The sharpening starts earlier (0.18 s after the last notch instead of 0.36 to 0.44) but does not finish earlier. The spread is wide; the lead sets no condition.
 
 ## Tests
