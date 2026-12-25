@@ -2,12 +2,12 @@
    After a zoom in, WHEN are the enlarged Classic figures sharp again, and how many paints did the zoom take, with 452 and with its kill switch?
    And is the picture at rest the same without renewing stone and sand (the module's own test renews them before it compares)?
    Classic look, the practice duel with two bears, a PC screen at 1. Four pages one after the other: 452 on, kill switch, kill switch, 452 on.
-     node sharp-when.js             C9=<commit of wip/claude-zoom18a> (default 541d4532), or C9DIR=<an existing checkout of it> · REPS=5 (3 in WebKit, for the Mac job's time limit)
+     node sharp-when.js             C9=<commit of wip/claude-zoom18a> (default: the commit named in c9.txt beside this file), or C9DIR=<an existing checkout of it> · REPS=5 (3 in WebKit, for the Mac job's time limit)
      SAF=1 forces Safari's code path in Chromium. PW_BROWSER=webkit on a Mac is the run that counts for Safari.
      WITH445=1 leaves Safari's two zoom modules (445, 447) on, as a player's Safari has them; the module's own test and the default here
      switch them off, so that every step of the zoom is painted. sharp-when-full.js is this file with WITH445=1 (the Mac job passes no options). */
 const {execSync}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const SHA=process.env.C9||'541d4532f3ce006803d8234dbab1716ca08dfe2c',N=+process.env.REPS||(process.env.PW_BROWSER==='webkit'?3:5),SAF=process.env.SAF==='1',FULL=process.env.WITH445==='1';
+const SHA=process.env.C9||require('node:fs').readFileSync(__dirname+'/c9.txt','utf8').trim(),N=+process.env.REPS||(process.env.PW_BROWSER==='webkit'?3:5),SAF=process.env.SAF==='1',FULL=process.env.WITH445==='1';
 let WT=process.env.C9DIR;
 if(!WT){WT=path.join(os.tmpdir(),'c9-'+SHA.slice(0,8));
   if(!fs.existsSync(WT+'/flavius-arena.html')){execSync(`git fetch -q --depth 1 origin ${SHA}`,{stdio:'inherit'});execSync(`git worktree add -q --detach "${WT}" FETCH_HEAD`,{stdio:'inherit'})}}
@@ -94,13 +94,13 @@ const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.len
     for(let y=bx[1]+1;y<bx[3];y++)for(let x=bx[0]+1;x<bx[2];x++){s+=Math.abs(4*L(x,y)-L(x-1,y)-L(x+1,y)-L(x,y-1)-L(x,y+1));k++}return k?+(s/k).toFixed(2):0};
   const name=i=>out[i].run.name.trim(),pair=(i,j,k)=>cmp(out[i].r[k],out[j].r[k]);
   console.log('THE PICTURE AT REST, nothing renewed (as the player has it):');
-  for(const [i,j] of [[0,1],[3,2],[1,2],[0,3]])console.log(`   ${name(i)} against ${name(j)}: ${pair(i,j,'picture').t}`);
+  for(const [i,j] of [[0,1],[3,2],[1,2],[0,3],[0,2],[3,1]])console.log(`   ${name(i)} against ${name(j)}: ${pair(i,j,'picture').t}`);
   console.log('each page: its figures (size:state, 0 untouched, 1 or 2 done, 3 at the worker) · against one more plain paint · against a plain paint 1.5 s later · against a paint of everything:');
   for(let i=0;i<out.length;i++){const r=out[i].r;
     console.log(`   ${name(i)} · last paint before the picture: ${r.state.n} enlarged figures, ${r.state.soft} soft, ${r.state.ago} ms earlier · figures ${r.figs||'none drawn'} · later ${r.figsLate||'none drawn'} · after everything was painted anew ${r.figsRenewed||'none drawn'}`);
     console.log(`      against a plain paint: ${cmp(r.picture,r.plain).t}\n      against a plain paint 1.5 s later: ${cmp(r.picture,r.late).t}\n      against a paint of everything: ${cmp(r.picture,r.renewed).t}`)}
   console.log('after everything was painted anew:');
-  for(const [i,j] of [[0,1],[3,2],[1,2],[0,3]])console.log(`   ${name(i)} against ${name(j)}: ${pair(i,j,'renewed').t}`);
+  for(const [i,j] of [[0,1],[3,2],[1,2],[0,3],[0,2],[3,1]])console.log(`   ${name(i)} against ${name(j)}: ${pair(i,j,'renewed').t}`);
   const far=[[0,1],[3,2],[1,2]].map(([i,j])=>pair(i,j,'picture')).filter(c=>c.n>200).sort((a,b)=>b.n-a.n)[0];
   if(far){const bx=far.box;console.log(`how crisp the region x ${bx[0]} to ${bx[2]}, y ${bx[1]} to ${bx[3]} is (larger = crisper):`);
     for(let i=0;i<out.length;i++)console.log(`   ${name(i)}: as the player has it ${crisp(out[i].r.picture,bx)} · 1.5 s later ${crisp(out[i].r.late,bx)} · everything painted anew ${crisp(out[i].r.renewed,bx)}`)}

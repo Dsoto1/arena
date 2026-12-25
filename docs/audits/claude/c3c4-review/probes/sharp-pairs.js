@@ -3,10 +3,10 @@
    count right. Is that pixel the module's, or what two equal runs differ by there anyway?
    The scene and the steps are tsharp452's own (the specialist's). Four pages one after the other: 452 on, kill switch, kill switch, 452 on.
    Every pair is compared: on against off (the test's question), off against off and on against on (what equal runs differ by).
-     node sharp-pairs.js            C9=<commit of wip/claude-zoom18a> (default 541d4532), or C9DIR=<an existing checkout of it>
+     node sharp-pairs.js            C9=<commit of wip/claude-zoom18a> (default: the commit named in c9.txt beside this file), or C9DIR=<an existing checkout of it>
      ROUNDS=2 repeats the four pages. PW_BROWSER=webkit on a Mac is the run that counts. */
 const {execSync}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const SHA=process.env.C9||'541d4532f3ce006803d8234dbab1716ca08dfe2c',ROUNDS=+process.env.ROUNDS||1;
+const SHA=process.env.C9||require('node:fs').readFileSync(__dirname+'/c9.txt','utf8').trim(),ROUNDS=+process.env.ROUNDS||1;
 let DIR=process.env.C9DIR;
 if(!DIR){DIR=path.join(os.tmpdir(),'c9-'+SHA.slice(0,8));
   if(!fs.existsSync(DIR+'/flavius-arena.html')){execSync(`git fetch -q --depth 1 origin ${SHA}`,{stdio:'inherit'});execSync(`git worktree add -q --detach "${DIR}" FETCH_HEAD`,{stdio:'inherit'})}}
