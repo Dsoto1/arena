@@ -292,7 +292,7 @@ With the board's own pictures the page's graphics peak is ≈40–85 MiB [C+P], 
 | Step | Status | Estimate |
 |---|---|---|
 | Idle composed fighter | [P], equals today's measured path | 1 `drawImage`: ≈0.1–0.4 ms a fighter in Chromium; 8 gladiators ≈ the 1.5–4 ms fighter layer measured today on the phone and Retina layouts, scaled ×2–4 |
-| Composing a pose (3 body layers + ~10 pieces + tint) | ~~[P], unmeasured~~ | ~~≈0.3–1 ms desktop~~ **REPLACED (C4), measured on the study: 1.4 ms typical, 1.3 to 2 ms at the 95th percentile once sheets are read on arrival.** Phones stay unmeasured (estimate 1–4 ms), once per new pose of the one or two animating fighters; a 15-frame strike = 15 compositions unless cached from an earlier strike |
+| Composing a pose (3 body layers + ~10 pieces + tint) | ~~[P], unmeasured~~ | ~~≈0.3–1 ms desktop~~ **REPLACED (C4), measured on the study once sheets are read on arrival: 0.3 ms typical in Chromium, 1 in WebKit, 1 to 2 ms at the 95th percentile.** Phones stay unmeasured (estimate 1–4 ms), once per new pose of the one or two animating fighters; a 15-frame strike = 15 compositions unless cached from an earlier strike |
 | Decode of a new page | [M] today 100–150 ms on the main thread before 401; now off-thread | ~~first walk or strike of a body in a direction shows the previous pose for 1–3 frames, as today~~ **REPLACED (C4): 250 to 310 ms unprepared, 10 to 14 ms when prepared in thinking time** |
 | Equipment change mid-match | [P] | one fighter's composites dropped and rebuilt: one frame of ≈2–5 ms on a phone; no other fighter touched |
 | Zoom, pinch, reversal, tracking | [M] for today's pair | unchanged by design (composites are zoom-independent); the 444–448 path sees the same single draw per fighter |
