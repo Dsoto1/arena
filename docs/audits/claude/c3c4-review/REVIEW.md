@@ -262,8 +262,41 @@ review E3, E14 and E15 at the commit its write-up names. Two questions sent ahea
 while others act (the stands, doors and tunnel, marks on the sand, a turn of the arena), and that anything of the scenery drawn in front of a
 figure today stays in front.
 
-Mac run [51758524389](https://github.com/Dsoto1/arena/actions/runs/51758524389) with the specialist's probes for this (`ci/mac-turns*`,
-`ci/mac-match-zoom*`) was queued at 08:53Z; its figures are added to known issues on the integration branch.
+**On Apple's build:** Mac run [51758524389](https://github.com/Dsoto1/arena/actions/runs/51758524389), macOS 15.8.3, WebKit 26.0, the
+specialist's tree `b27cac53`, 5 of 5 passed. Two zooms of ten steps a case; steps painted live of 20 · worst frame of each zoom in ms:
+
+| | own turn at rest | start of the turn | aiming | a computer player's turn |
+|---|---|---|---|---|
+| iPad size, as it ships | 0 · 18, 37 | 20 · 74, 50 | 20 · 57, 57 | 20 · 50, 155 |
+| iPad size, the widened E14 | 0 · 18, 18 | 0 · 18, 19 | 0 · 22, 18 | 20 · 87, 55 |
+| iPad size, the zoom experiments with E15 | 0 · 19, 18 | 0 · 37, 18 | 0 · 20, 19 | 0 · 39, 27 |
+| Mac size, as it ships | 6 · 67, 216 | 20 · 164, 176 | 20 · 855, 69 | 20 · 157, 122 |
+| Mac size, the widened E14 | 6 · 126, 81 | 6 · 164, 69 | 3 · 107, 24 | 20 · 72, 52 |
+| Mac size, the zoom experiments with E15 | 0 · 30, 29 | 0 · 18, 18 | 0 · 24, 27 | 0 · 35, 28 |
+| phone size, as it ships | 0 · 19, 18 | 20 · 53, 39 | 20 · 33, 47 | 20 · 47, 39 |
+| phone size, the widened E14 | 0 · 18, 18 | 0 · 20, 32 | 0 · 18, 20 | 20 · 37, 33 |
+| phone size, the zoom experiments with E15 | 0 · 19, 26 | 0 · 25, 17 | 0 · 25, 25 | 0 · 28, 35 |
+
+In a running match (Familia with eight, the wheel turned in and out for 24 s, one run a variant); a zoom-in step, median · 95th · worst ms, and
+the longest frame at rest, median · worst:
+
+| | zoom-in step | at rest | scenery painted live in |
+|---|---|---|---|
+| iPad size, as it ships | 64 · 162 · 190 | 372 · 645 | 50 of 50 |
+| iPad size, the zoom experiments without E15 | 89 · 168 · 300 | 216 · 335 | 50 of 50 |
+| iPad size, with E15 | 38 · 144 · 185 | 189 · 324 | 0 of 50 |
+| iPad size, with E15 and the panel experiments | 37 · 107 · 165 | 229 · 344 | 35 of 60 |
+| Mac size, as it ships | 112 · 250 · 271 | 281 · 546 | 40 of 40 |
+| Mac size, the zoom experiments without E15 | 100 · 283 · 307 | 315 · 722 | 40 of 40 |
+| Mac size, with E15 | 73 · 199 · 240 | 284 · 562 | 11 of 50 |
+| Mac size, with E15 and the panel experiments | 85 · 219 · 273 | 319 · 562 | 15 of 40 |
+
+My reading: the limit holds on Apple's build at all three sizes. The widened E14 closes the player's own turn by itself at iPad and phone size.
+E15 is a relief in the others' turns (a step from 64 to 38 ms at iPad size, from 112 to 73 at Mac size), not a cure: the tail and the frame at
+rest stay. Open for the specialist's text: why E15 stood aside in 35 of 60 steps once the panel experiments were loaded; whether E3 costs
+something in the others' turns while it cannot lay a picture (89 against 64 at iPad size, one run); and **a limit I read in its file: E15 uses
+a picture that E3 makes in the player's own turn, so a match in which the player has no seat (a Manager match he watches) goes the shipped
+way.** Those are the matches in which the others' turns are all there is.
 
 For the plan: nothing changes in v1.18. v1.19's zoom work has to cover the whole match. Question 19 to the owner (E14 for v1.18a) stays open;
 the E14 described to him served the walking phase only.
