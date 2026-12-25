@@ -1,13 +1,13 @@
 # C9-zoom18a: three small fixes for zooming. Cause, fix, proof (2026-12-25, Claude, specialist session)
 
 For the lead's review, then Astra's look. The owner's go: "Build the three fixes" (2026-12-25). Branch `wip/claude-zoom18a`, base `554b3e50`
-(the frozen beta page plus documents). **Not integrated, not deployed, not in the beta.** No rule, die, save, artwork or model changes, and at rest
-the board looks as before.
+(the frozen beta page plus documents). **Not integrated, not deployed, not in the beta.** No rule, die, save, artwork or model changes. The board at rest
+is meant to look exactly as before; how far that is shown, engine by engine: [Tests](#tests).
 
 | Module | What gets better | Where | Switch |
 |---|---|---|---|
-| **450-first** (experiment E14) | The first zoom of your turn is laid from a copy of the board, as the later ones are, and not painted in every step: after a move or an attack, before you take coin or a card, while you aim, and at the start of a pinch | Safari's path: Safari, every iPhone and iPad browser. Your own turn in a local match | `flavius_first450off` |
-| **451-cells** (E8) | With Classic figures and beasts on the sand no picture file is unpacked in the middle of a zoom any more: those were its longest frames | The same browsers, Classic | `flavius_cells451off` |
+| **450-first** (experiment E14) | The first zoom of your turn is laid from a copy of the board, as the later ones are, and not painted in every step: after a move or an attack, before you take coin or a card, while you aim, and at the start of a pinch | Safari on a Mac, an iPhone and an iPad (406's Safari path; Chrome, Firefox and Edge on an iPhone or iPad were never on it). Your own turn in a local match | `flavius_first450off` |
+| **451-cells** (E8) | With Classic figures and beasts on the sand no picture file is unpacked in the middle of a zoom any more: those were its longest frames | The same, with Classic figures | `flavius_cells451off` |
 | **452-sharp** (E9) | With Classic figures the board is painted once for each notch of a mouse wheel, no longer twice and more | Every browser, Classic | `flavius_sharp452off` |
 
 Each is one module with its own switch and its own test, and each works without the other two. Set a switch in the browser's local storage
@@ -69,6 +69,12 @@ for the two fallen lions), those of all beasts in the same frame. Report: [4.7](
 
 **Fix.** The first cut keeps the beast's cell at the sheet's own size, and every later size is scaled from that copy.
 
+**One exception, found by the lead on Apple's build.** In the first version (`541d4532`) three of 108 compared cells (Zora in three poses) did not come out the same there: about a third of their pixels
+differed, some strongly ([run 51801523143](https://github.com/Dsoto1/arena/actions/runs/51801523143)). All three were shrunk by exactly the same factor in width and height. WebKit's source says why (`GraphicsContextCG::drawNativeImage`,
+`shouldUseSubimage`): Safari normally cuts the piece out first and scales it alone, and then a copy gives the same picture. With equal factors it scales the whole sheet and shows a part of
+it, on a pixel grid that no copy repeats. About 3 of 100 zoom sizes are of this kind. **Now such a size is cut from the file whenever the view rests, as in the beta.** While the view moves the copy
+serves, and the resting frame replaces what it made.
+
 **One line outside the module:** the `drawImage` in 312's `bst100CellCanvas` now has a name, `bst100Cut`. 451 replaces that function and nothing else, so
 a drawing that already has its scaled copy costs nothing more.
 
@@ -90,7 +96,8 @@ sizes are new in every gesture, as with a hand on a trackpad:
 
 The middle step stays as it was (about 30 ms in, 110 to 130 out and in the pinch). At iPad size the experiment
 (E8) took a third off the one frame that shows the sharp picture (973 → 602 ms, WebKit for Linux); on a phone it changed nothing, the files are small there. On Apple's own engine, GitHub's Mac at Mac size, the beta unpacked up to nine
-beast files in one zoom step, 667 and 718 ms together, and with the experiments none ([run 51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615)); the module itself has not run there yet.
+beast files in one zoom step, 667 and 718 ms together, and with the experiments none ([run 51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615)). The module's own test counted no cut from a file during a zoom there
+either ([run 51798975134](https://github.com/Dsoto1/arena/actions/runs/51798975134), first version). The corrected version has not run there yet.
 
 ## 452 · Classic: no wasted paint while the zoom moves
 
@@ -117,6 +124,8 @@ In the last row one paint takes 100 ms on this machine, as long as the pause bet
 | What | Where | Result |
 |---|---|---|
 | Own tests: `tfirst450`, `tcells451`, `tsharp452` | Chromium and WebKit for Linux | pass |
+| `tcells451` and `tsharp452`, first version (`541d4532`) | **Apple's build** (GitHub's Mac, the lead's [run 51798975134](https://github.com/Dsoto1/arena/actions/runs/51798975134)) | every count holds, **the pixel check of each failed**: 451 for the reason above, corrected since; 452 with one pixel of 493,696 by 1 of 255, which the page without 452 shows against itself too ([run 51801523143](https://github.com/Dsoto1/arena/actions/runs/51801523143)), so the test allows for it now |
+| The corrected 451, and 450 | **Apple's build** | **not run yet** |
 | The zoom tests of v1.18: `tzoom444`, `tzoom447`, `tcover448`, `tv111c` | Chromium; 447 and 448 in WebKit too | pass |
 | 33 more that reach the changed code: beasts, figures, board layers, zoom, Safari's path, phones, the minified build, the rules in Node (`tnode101`) and the recorded matches (`treplay101`) | Chromium | pass; of all 40 none failed, none was flaky |
 | The picture at rest after the first zoom, against the next full drawing of the same view, every pixel (`rest-look.cjs`) | iPad, Mac and phone size, Enhanced and Classic, 36 zooms | 35 without a different pixel, one (Classic, iPad) with 140 pixels by 1 of 255 |
@@ -130,13 +139,13 @@ What the own tests hold:
 - **tfirst450:** after a real move, after a `render()`, before the coin, while aiming and at the rim at most three of nine steps are painted (without 450 all nine after a move). Every step shows what a resting
   frame shows. A line in the log, a wound, a beast's wound, a net and a `render()` each end the copy: the next step is painted, the one after it laid again. Nothing is laid while the match is busy, when you
   zoom out, and with `First450.all=false` before the coin and while aiming. The canvas is let go. The order in `build.sh`.
-- **tcells451:** no beast is cut from a file during a zoom (81 cuts without 451). 108 cells compared: WebKit no different pixel. 12 MiB is never passed, and a walking lion pushes out only its own old poses.
-- **tsharp452:** eight notches of the wheel paint the board 8 times in Chromium (20 without 452) and 10 times in WebKit (27), and at rest no pixel of 492,800 differs.
+- **tcells451:** no beast is cut from a file during a zoom (81 cuts without 451). 129 cells compared, 21 of them at sizes with equal factors: no different pixel in WebKit for Linux. Such a size comes from the copy while the view moves and from the file at rest. 12 MiB is never passed, and a walking lion pushes out only its own old poses.
+- **tsharp452:** eight notches of the wheel paint the board 8 times in Chromium (20 without 452) and 10 times in WebKit (27), and at rest no pixel of 492,800 differs in either.
 - All three: the match itself stays the same (places, hit points, dice), and with the switch set the old behaviour is back.
 
 ## Not checked
 
-- **No iPhone, iPad or Mac has shown it yet.** The times here come from WebKit for Linux on a machine without a graphics chip. They compare before with after; they do not say
+- **No player's iPhone, iPad or Mac has shown it yet.** The times here come from WebKit for Linux on a machine without a graphics chip. They compare before with after; they do not say
   how long a step takes on a real device. The counts (steps painted, paints, cuts from a file) hold everywhere. The probe below runs on the lead's Mac job too.
 - The whole regression run. That belongs to the integration.
 - Firefox (452 is the only one of the three that is active there).

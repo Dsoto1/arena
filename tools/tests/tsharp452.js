@@ -2,12 +2,13 @@
    the test looks whether 346 has asked for another one (V103C.frame.raf), which is what kept the board painting.
    A PC screen, Chromium's own path (the figures are drawn larger than their sheet from 1.4x on, so they need sharpening), Classic, two gladiators and two bears.
    1 eight wheel notches with frames between them: no paint asks for the next one; with the kill switch paints do (proves that the test sees it)
-   2 once the zoom rests every figure on the board is sharp, and the picture is the one of the kill switch, pixel by pixel
+   2 once the zoom rests every figure on the board is sharp, and the picture is the one of the kill switch, pixel by pixel. WebKit has a rounding
+     noise of its own: on a Mac the page without 452 shows one pixel by 1 of 255 against itself (run 51801523143), so there 20 such pixels pass
    3 a figure left soft when nothing else follows gets its one paint. */
 const assert=require('node:assert/strict');
 const {chromium}=require('./_browser');
 const T=require('./_wait');
-const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
+const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html'),NOISE=process.env.PW_BROWSER==='webkit'?{n:20,by:1}:{n:0,by:0};
 /* on WebKit 445 and 447 lay most steps of the own turn from a stored picture: off here, so that every step is painted, as in the others' turns */
 const LIVE={flavius_webkit445off:'1',flavius_wide447off:'1'};
 const RUNS=[{name:'on',ls:LIVE},{name:'kill switch',ls:{...LIVE,flavius_sharp452off:'1'},off:true}];
@@ -67,9 +68,9 @@ const RUNS=[{name:'on',ls:LIVE},{name:'kill switch',ls:{...LIVE,flavius_sharp452
     assert(r.rest.drawn>=2&&!r.rest.soft,'every enlarged figure is sharp at rest');assert(!r.end.soft,'and after the change of size')}
   assert(on.on&&on.asks>0);assert.equal(on.again,0,'no paint of a moving zoom asks for the next one');
   assert(!off.on&&off.again>0&&off.asks===0,'without 452 the test sees the asked-for paints: '+off.again);
-  const A=Buffer.from(on.picture,'base64'),B=Buffer.from(off.picture,'base64');let differ=0;assert.equal(A.length,B.length);
-  for(let i=0;i<A.length;i+=4)if(A[i]!==B[i]||A[i+1]!==B[i+1]||A[i+2]!==B[i+2])differ++;
-  console.log('pixels that differ at rest:',differ,'of',A.length/4);assert.equal(differ,0,'the picture at rest is the same');
+  const A=Buffer.from(on.picture,'base64'),B=Buffer.from(off.picture,'base64');let differ=0,by=0;assert.equal(A.length,B.length);
+  for(let i=0;i<A.length;i+=4){const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]));if(d){differ++;by=Math.max(by,d)}}
+  console.log('pixels that differ at rest:',differ,'of',A.length/4,'by at most',by);assert(differ<=NOISE.n&&by<=NOISE.by,`the picture at rest is the same: ${differ} pixels by ${by}`);
   assert.equal(on.last,1,'one paint for the figures left soft');
   assert.deepEqual(errs,[]);
   console.log('PASS a moving zoom is painted when something changed; figures are sharp at rest; the kill switch shows the old loop');

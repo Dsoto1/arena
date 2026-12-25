@@ -8,10 +8,12 @@ the proof, what is not checked and how to repeat it: [docs/audits/claude/zoom18a
 | Module | Fix | Switch | Test |
 |---|---|---|---|
 | `src/board/450-first.js` | the first zoom of your own turn is laid from one copy of the board (Safari path) | `flavius_first450off` | tfirst450 |
-| `src/board/451-cells.js` + one line in 312 | a Classic beast is cut out of its picture file once (WebKit) | `flavius_cells451off` | tcells451 |
+| `src/board/451-cells.js` + one line in 312 | a Classic beast is cut out of its picture file once (Safari path) | `flavius_cells451off` | tcells451 |
 | `src/board/452-sharp.js` | Classic asks for no paint while a zoom moves (every browser) | `flavius_sharp452off` | tsharp452 |
 
-- **Next:** the lead's review, then Astra's look: the wide rule of 450 (coin or card, aiming) goes beyond A9, and the picture is a little soft while the zoom moves. Then the owner's word on a beta.
+- **On Apple's build** (the lead's Mac runs of 25 December) the first version of 451 changed the pixels of beasts at about 3 of 100 zoom sizes. The cause is known (WebKit scales the whole sheet when width and height shrink
+  by the same factor) and corrected: such a size is cut from the file at rest. **The corrected 451, and 450, have not run on a Mac yet.** 452's one different pixel is WebKit's own noise; its test allows for it.
+- **Next:** those two on the lead's Mac job, the lead's review, then Astra's look: the wide rule of 450 (coin or card, aiming) goes beyond A9, and the picture is a little soft while the zoom moves. Then the owner's word on a beta.
 - **At integration:** `450-first` has to stand between `445-webkit` and `447-wide` in `build.sh`. `tools/ci/merge.sh` puts new modules at the END of the list when `build.sh`
   conflicts, and with `449-shade` it does. tfirst450 fails at once when the order is wrong.
 - No version badge, no What's new line, no change to rules, dice, saves, artwork, helper or server.
