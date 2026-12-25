@@ -1,6 +1,6 @@
 # Performance and the Enhanced fighters: engineering report
 
-Claude (Opus), performance and rendering, 24 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`.
+Claude (Opus), performance and rendering, 24 and 25 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`.
 Nothing is merged or deployed. The beta, the live game, the rules, the saves and Astra's art are unchanged.
 
 | Read this | For |
@@ -53,17 +53,20 @@ Of the two weak points Astra reported, neither shows up here: Chromium did not g
 
 ### 4. Experiments, before and after
 
-Seven for the board, each a separate file with its own switch. Worst frame in ms while zooming out, Enhanced fighters and all eleven NPC kinds:
+Seven for the board, each a separate file with its own switch. Worst frame in ms while zooming out, with all eleven NPC kinds:
 
 | | as shipped | with the experiments |
 |---|---:|---:|
-| Phone size, WebKit | 176 | **32** |
-| iPad size, WebKit | 378 | **66** |
-| Mac 1440, WebKit | 173 | **55** |
+| Phone size, WebKit | 190 | **28** |
+| iPad size, WebKit | 189 | **37** |
+| Mac 1440, WebKit | 216 | **47** |
+| Mac 1440, WebKit, **Classic** figures | 785 | **57** |
 | iPad size, WebKit on GitHub's slower machine | 624 | **88** |
 | Mac 1440, WebKit on GitHub's slower machine | 874 | **176** |
-| Phone to Mac size, Chromium on the Safari path | 105 to 196 | **19 to 67** |
-| Phone to Mac size, Chromium as Chrome runs it | 49 to 305 | **19 to 60** |
+| Phone to large Mac, Chromium on the Safari path | 105 to 181 | **19 to 23** |
+| Phone to large Mac, Chromium as Chrome runs it | 50 to 261 | **20 to 59** |
+
+All rows but one with Enhanced figures. On a 2560 Mac our WebKit gets from 300 to 132 and no further: there this machine needs up to 100 ms just to show a picture.
 
 After zooming in the picture is sharp again in 0.5 to 1 s instead of 0.9 to 1.7, in portions instead of long freezes. At the menu after a match the board
 gives back 130 MiB at iPad size. Two small visible faults of the beta are gone: an empty podium that travels with the zoom, and a thin dark line on the
