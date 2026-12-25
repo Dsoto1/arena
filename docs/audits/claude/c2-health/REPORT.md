@@ -436,9 +436,11 @@ Smaller points:
   default. No new setting.
 - **A lead for the specialist, not measured by me.** The motion set's source canvases are created with `willReadFrequently`. In Chromium that
   keeps a canvas on the CPU. Astra's own figures show Chromium compose getting slower (21.9 to 24.2 ms) while WebKit got faster (12 to 5 ms),
-  which is the pattern that flag would produce.
+  which is the pattern that flag would produce. **REFUTED (C4-cast, 25 December):** measured with and without the flag in five fresh browsers each,
+  no difference; and Chromium's slowdown itself did not reproduce on the specialist's machine (its `CAST.md`, sections 4 and 5).
 - **First use.** Astra reports 434 to 554 ms before a first strike and 2.47 s for a first WebKit walk after rapid kit changes. Those need a
-  warm-up at match load. C4 owns the numbers.
+  warm-up at match load. C4 owns the numbers. **C4's numbers (25 December):** first strike 250 ms unprepared and 11 to 14 ms once prepared in thinking
+  time; the 2.47 s walk did not reproduce (0.46 s).
 
 **Verdict.** Sound direction, compatible with saves, rules and online. Not integrable as built. Phase 2 should not be sized until C4 has
 answered F1 to F5, and it should not start in the game before the board is fast enough to carry it (v1.19).
