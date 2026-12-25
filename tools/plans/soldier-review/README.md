@@ -30,7 +30,7 @@ gh workflow run webkit.yml -R Dsoto1/arena --ref wip/opus-fighter-perf -f tests=
 **On a Mac of GitHub's:** the lead's branch `wip/claude-shade` has an extra job in `webkit.yml` (input `mac=yes`) with WebKit as Apple builds it. It is not on this branch,
 because whether it stays is the owner's decision. Its input `at` takes the probes and the page of another commit. Seven files are made for it, each prints several probes under one name and stays below its time limit:
 `ci/mac-panels.js` (new panels, the same with E7, old panels), `mac-retina.js`, `mac-ipad.js`, `mac-phone.js` (the zoom, shipped against experiments), `mac-pan.js` (the gliding camera, shipped against E10),
-`mac-unpack.js`, `mac-settle.js`.
+`mac-unpack.js`, `mac-settle.js`, `mac-sample.js` (Apple's own profiler on a match, through `mac-sample.cjs`; Macs only).
 
 ## board/
 

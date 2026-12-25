@@ -654,6 +654,6 @@ EXP=e8-cells.js DETAIL=classic NPCS=1 node parity.cjs <page> retina        # 6.2
 ```
 
 `ci/mac-*.js` holds the same probes for one of GitHub's Macs, each short enough for the time limit there: `mac-panels` (part D of the device check), `mac-retina`, `mac-ipad`,
-`mac-phone`, `mac-pan`, `mac-unpack`, `mac-settle`. They need the job from `wip/claude-shade`.
+`mac-phone`, `mac-pan`, `mac-unpack`, `mac-settle`, `mac-sample` (Apple's profiler on a match, 4.6). They need the job from `wip/claude-shade`.
 
 `PW_BROWSER=webkit` runs any of them in WebKit. Results go stale when the page changes: name the commit with every number.
