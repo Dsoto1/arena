@@ -176,9 +176,9 @@ tendency here and no more. The next measurement settles it.
 | Apple's WebKit | the two fighters | new panels | old panels |
 |---|---|---:|---:|
 | Mac 1440 size | soldier, hero ([run 51741385578](https://github.com/Dsoto1/arena/actions/runs/51741385578)) | **99 / 118** | 34 / 66 |
-| | damnatus, soldier ([run 51746332056](https://github.com/Dsoto1/arena/actions/runs/51746332056)) | 67 / 85 | |
+| | damnatio, soldier ([run 51746332056](https://github.com/Dsoto1/arena/actions/runs/51746332056)) | 67 / 85 | |
 | iPad size | soldier, hero (first run; with the old panels the hero acts) | **81 / 96** | 15 / 30 |
-| | damnatus, soldier (second run) | 50 / 79 | |
+| | damnatio, soldier (second run) | 50 / 79 | |
 | phone size | hero, soldier (first run) | 18 / 19 | 17 / 18 |
 
 **One update of the new panels costs Apple's engine two to five times as much as one of the old ones at Mac and iPad size. On a phone there is no difference.** How much it is depends on the fighter the board shows and on the

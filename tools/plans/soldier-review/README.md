@@ -9,7 +9,7 @@ shipped. The reports are in [docs/audits/claude/perf-c3](../../../docs/audits/cl
 - `PW_BROWSER=webkit` uses WebKit. Without a WebKit from Playwright, set `WK_EXE` to its `pw_run.sh` (next section).
 - **One browser at a time**, or the times are worthless. `matrix.sh` holds a lock; put other runs behind the same lock:
   `flock <results dir>/browser.lock node …`. The game's own tests do not know that lock.
-- `EXP=e1-amph.js,e3-wide.js` loads experiments from `board/experiments/` after the game. Each has an off switch in its header.
+- `EXP=e1-amph.js,e3-wide.js` loads experiments from `board/experiments/` after the game, in the order given. Each has an off switch in its header. `e15-back.js` goes before `e3-wide.js`.
 
 ### WebKit 26.6 without Playwright's download server
 
@@ -30,9 +30,10 @@ gh workflow run webkit.yml -R Dsoto1/arena --ref wip/opus-fighter-perf -f tests=
 **On a Mac of GitHub's:** the lead's branch `wip/claude-shade` has an extra job in `webkit.yml` (input `mac=yes`) with WebKit as Apple builds it. It is not on this branch,
 because whether it stays is the owner's decision. Its input `at` takes the probes and the page of another commit. These files are made for it. Each prints several probes under one name and stays below its time limit:
 `ci/mac-panels.js` (new panels, the same with E7, old panels), `mac-retina.js`, `mac-ipad.js`, `mac-phone.js` (the zoom, shipped against experiments), `mac-pan.js` (the gliding camera, shipped against E10),
-`mac-unpack.js`, `mac-settle.js`, `mac-move.js`, `mac-move-ipad.js`, `mac-move-phone.js` (the first zoom of a turn), `mac-sample.js` (Apple's own profiler on a match, through `mac-sample.cjs`; Macs only), `mac-cost.js`,
-`mac-cost-ipad.js`, `mac-cost-old.js` (the panel experiments in turn in a running match), `mac-real.js` (the same in a match the menu can start), `mac-step.js`, `mac-step-ipad.js`, `mac-step-phone.js`, `mac-step2.js` (the same
-update again and again in a stopped match).
+`mac-unpack.js`, `mac-settle.js`, `mac-move.js`, `mac-move-ipad.js`, `mac-move-phone.js` (the first zoom of a turn), `mac-turns.js`, `mac-turns-ipad.js`,
+`mac-turns-phone.js` (zooming at four moments of a match), `mac-match-zoom.js`, `mac-match-zoom-ipad.js` (zooming while the others act), `mac-sample.js` (Apple's own profiler on a match, through `mac-sample.cjs`; Macs only), `mac-cost.js`,
+`mac-cost-ipad.js`, `mac-cost-old.js` (the panel experiments in turn in a running match), `mac-real.js`, `mac-real2.js`, `mac-real2-ipad.js` (the same in a match the menu can start), `mac-step.js`, `mac-step-ipad.js`,
+`mac-step-phone.js`, `mac-step2.js`, `mac-step3.js`, `mac-step3-ipad.js` (the same update again and again in a stopped match).
 
 ## board/
 
@@ -45,7 +46,9 @@ Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · 
 | Which views can no stored picture fill? | `coverage.cjs` |
 | Which picture files are unpacked in the middle of a gesture, or in a match? | `unpack.cjs` (WebKit; `MATCH=60`) |
 | How often is the board painted, and which module asks for it? | `paints.cjs`: trackpad, mouse wheel, zoom button. A count, so it holds on any machine |
-| And the first zoom of a turn, right after a move or an attack? | `first-zoom.cjs` (`KINDS=again,action,move`, `ROUNDS`, `DIR=out`, `DETAIL`): steps painted live, worst frame, coming to rest. A pinch with two real fingers: `pinch.cjs` (Chromium). Is every picture of a gliding zoom in its place, frame by frame against a live one: `move-look.cjs` |
+| And the first zoom of a turn, right after a move or an attack? At the start of a turn, while aiming, in a computer's turn? | `first-zoom.cjs` (`KINDS=again,action,move` or `drawn,choice,aim,other`, `ROUNDS`, `DIR=out`, `DETAIL`): steps painted live, worst frame, coming to rest. A pinch with two real fingers: `pinch.cjs` (Chromium). Is every picture of a gliding zoom in its place, frame by frame against a live one: `move-look.cjs` (the same `KINDS`) |
+| And zooming while the others act? | `match-zoom.cjs`: Familia with eight at normal speed, the wheel turns in and out while the match runs |
+| What does a stored picture show when the board changes in the middle of a zoom? | `stale-look.cjs` |
 | How long until the picture is sharp again? | `settle.cjs`; on GitHub's machine: `ci/settle.js` |
 | How smooth is the camera's way to the next fighter? | `pan.cjs`; which stored picture was used, built or resting in each frame: `glide-rest.cjs`; are those pictures the same as the live drawing: `glide-parity.cjs` |
 | Are the stored pictures used as often as before? | `reuse-path.cjs`: the same camera path with and without an experiment |

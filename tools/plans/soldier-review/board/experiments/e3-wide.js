@@ -13,10 +13,12 @@
    After a move the first zoom also glides: zoomed in, the view follows the fighter, and it still stands where the last zoom left it (86 camFocus, about 20 draws).
    445 and 447 use no picture while it glides, so that every step of the first zoom of a turn is painted live. The glide only moves the view: the same pictures
    serve it, laid where the view is (E3.glide=false: as they do).
+   445 and 447 also stand aside at the start of your turn (coin or card) and while you aim. Here the whole of your own turn counts, phase and chosen action are part of
+   the key (E3.all=false: only while you may walk, as they do). Computer turns stay live: nothing stands still there for as long as a zoom takes.
    Memory: border 2.1 screens + home 1 + near 1.   Off: localStorage flavius_e3off=1 */
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e3off')==='1'}catch{}
 if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
-  const M={l:.28,r:.28,t:.13,b:.21},NAMES=['under','deco','top','light'],E3=window.E3={on:true,glide:true,M,stats:{steps:0,live:0,strips:0,near:0,homeFree:0,homeDrawn:0,borders:0,stages:0,maxStage:0}};
+  const M={l:.28,r:.28,t:.13,b:.21},NAMES=['under','deco','top','light'],E3=window.E3={on:true,glide:true,all:true,M,stats:{steps:0,live:0,strips:0,near:0,homeFree:0,homeDrawn:0,borders:0,stages:0,maxStage:0}};
   const st=E3.stats,want={},dpr=()=>window.devicePixelRatio||1;
   const wasWide=Wide447.on;E3.set=v=>{E3.on=v;Wide447.on=v?false:wasWide;if(!v)drop()};Wide447.on=false;
   let seen=null,near=null,home=null,border=null,fresh=false,making=0,job=null,timer=0;const pool=[];
@@ -25,9 +27,9 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
   const tiny=document.createElement('canvas');tiny.width=tiny.height=1;const tg=tiny.getContext('2d',{willReadFrequently:true});
   let can=true;const finish=c=>{if(!can||!c?.width)return;try{tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}catch{can=false}};E3.finish=finish;
   const eligible=()=>E3.on&&S&&!S.over&&!S.busy&&!S.ed94&&!S.onl&&!S.sim&&!S.tutorial&&!S.snap&&!S.clean&&!CUR_MODAL&&!document.hidden&&
-    S.phase==='action'&&S.mode==='move'&&humanTurn()&&(!CAM.raf||E3.glide&&moving())&&!DUEL.raf&&!FX.length&&!FXL.length&&!HITFX.length&&!PUSH100.raf&&!LAYERS93.dbg.size&&
+    (S.phase==='action'&&(E3.all||S.mode==='move')||E3.all&&S.phase==='choice')&&humanTurn()&&(!CAM.raf||E3.glide&&moving())&&!DUEL.raf&&!FX.length&&!FXL.length&&!HITFX.length&&!PUSH100.raf&&!LAYERS93.dbg.size&&
     !(typeof duelZoneOn==='function'&&duelZoneOn())&&cv.width>0;
-  const signature=()=>[S.turnNo,S.cur,ROT89.k,STANDS,cur().mv,cur().focusRoll,cv.width,cv.height,S.log?.length,(S.blood||[]).length,(S.rubble||[]).length,(S.pillars||[]).length,
+  const signature=()=>[S.turnNo,S.cur,S.phase,S.mode,ROT89.k,STANDS,cur().mv,cur().focusRoll,cv.width,cv.height,S.log?.length,(S.blood||[]).length,(S.rubble||[]).length,(S.pillars||[]).length,
     ...S.players.map(p=>[p.r,p.c,p.alive,p.exited,p.hp,p.wR?.key,p.wL?.key]),...S.npcs.map(p=>[p.r,p.c,p.alive,p.out,p.hp])].join('|');
   /* the glide outlasts the zoom by a few draws: until the settle begins (its timer is Z100.st) they are laid from the same pictures */
   let soft=false;const moving=()=>zoom444Active()||!!window.E2?.run||E3.glide&&soft&&!!Z100.st;
@@ -56,6 +58,11 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     const h=near?place(home):n,out=[];
     if(!covers(h)){if(!border||border.key!==look())return null;const b=place(border);if(!covers(b))return null;out.push([border,b,h]);st.strips++}
     out.push(near&&E3.holes!==false?[home,h,solid(n)]:[home,h]);if(near)out.push([near,n]);return out};
+  /* the pictures, bottom first; a picture with a hole only where the one above it does not reach, two pixels under its edge */
+  const lay=L=>{for(const [p,v,hole] of L){
+    if(!hole){blit(p,v,0,0,cv.width,cv.height);continue}
+    const W=cv.width,H=cv.height,a=Math.max(0,Math.ceil(hole.x)+2),b=Math.max(0,Math.ceil(hole.y)+2),c=Math.min(W,Math.floor(hole.x+hole.w)-2),e=Math.min(H,Math.floor(hole.y+hole.h)-2);
+    for(const [x,y,w,h] of c<=a||e<=b?[[0,0,W,H]]:[[0,0,W,b],[0,e,W,H-e],[0,b,a,e-b],[c,b,W-c,e-b]])blit(p,v,x,y,w,h)}};
   const layers=drawLayers93;
   drawLayers93=function(){
     if(!making&&E3.on&&(CAM.z||home&&TW===home.tw)&&(near||home)&&moving()&&!Z100.force&&eligible()){
@@ -64,13 +71,8 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
         ctx.save();
         try{
           ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(ctx.filter!=='none')ctx.filter='none';ctx.imageSmoothingEnabled=true;
-          for(const [p,v,hole] of L){
-            if(p===near&&L.length>1&&!near.soft)soften(near);
-            if(hole){ /* only where the picture above it does not reach, two pixels under its edge */
-              const W=cv.width,H=cv.height,a=Math.max(0,Math.ceil(hole.x)+2),b=Math.max(0,Math.ceil(hole.y)+2),c=Math.min(W,Math.floor(hole.x+hole.w)-2),e=Math.min(H,Math.floor(hole.y+hole.h)-2);
-              for(const [x,y,w,h] of c<=a||e<=b?[[0,0,W,H]]:[[0,0,W,b],[0,e,W,H-e],[0,b,a,e-b],[c,b,W-c,e-b]])blit(p,v,x,y,w,h);
-            }else blit(p,v,0,0,cv.width,cv.height);
-          }
+          if(near&&L.length>1&&!near.soft&&L.some(l=>l[0]===near))soften(near);
+          lay(L);
           if(home?.box&&TW<=home.tw*1.05){const v=place(home),b=home.box;ctx.drawImage(b.image,v.x+b.x*v.k,v.y+b.y*v.k,b.image.width*v.k,b.image.height*v.k)}
           st.steps++;soft=true;seen={game:S,tw:TW,ox:OX,oy:OY,w:cv.width,h:cv.height};return;
         }finally{ctx.restore()}
@@ -139,7 +141,8 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
   }
   const calm=()=>eligible()&&!moving()&&!Z100.st&&!Z101.raf&&!window.E2?.run&&performance.now()-(PERF92.lastInput||0)>400&&!(WALKS91.get(S)&&!WALKS91.get(S).done);
   E3.hold=fn=>{const s=seen,o=E3.on,q=soft;E3.on=false;try{return fn()}finally{E3.on=o;seen=s;soft=q}}; /* tests: draw something else, then go on */
-  const needBorder=()=>usable()&&border?.key!==look(),needHome=()=>CAM.z&&home?.key!==signature();
+  /* the home view is drawn in advance only while you may walk, as before: not again for every attack you try out (a zoom out there is E15's) */
+  const needBorder=()=>usable()&&border?.key!==look(),needHome=()=>CAM.z&&S.phase==='action'&&S.mode==='move'&&home?.key!==signature();
   function ask(){if(timer||!E3.on)return;timer=1;const go=()=>{timer=0;try{idle()}catch(e){console.error(e);making=0;ring=null;job=null}};typeof requestIdleCallback==='function'?requestIdleCallback(go,{timeout:1500}):setTimeout(go,120)}
   function idle(){
     if(!E3.on||!S||S.over)return;if(!calm()){if(eligible())ask();return}
@@ -153,6 +156,7 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     const ms=performance.now()-t;st.stages++;st.maxStage=Math.max(st.maxStage,ms);(st.ms||(st.ms=[])).push(Math.round(ms));ask()}
   E3.state=()=>({near:!!near,home:home?.key===signature(),border:!!border&&border.key===look(),pool:pool.length,px:pool.reduce((s,c)=>s+c.width*c.height,0)+(border?border.image.width*border.image.height:0)});
   E3.pictures=()=>({near,home,border});
+  E3.tools={place,covers,lay,look,isHome,unbox:p=>unbox(p),busy:()=>!!making||moving()}; /* for E15 */
   E3.clear=()=>{if(making)return;drop();fresh=false;seen=null}; /* E5: nothing is on screen, let the pictures go */
   BUS.on('event.start',drop);
   for(const n of ['resize'])addEventListener(n,()=>{near=home=null},true);
