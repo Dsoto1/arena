@@ -82,8 +82,8 @@ async function crowd(p,n=8,npcs=true){
 // The match of the panel tools. Democritus with eight is the one of REPORT 3.3: the menu seats only four there, so a player cannot choose it. EV=familia is an eight-fighter
 // match as the menu starts it (New event, Familia, 8 gladiators, CPU on the first seat): two teams, Thysdrus. EV=democritus4 is the printed event with its four.
 const CLS=['soldier','hero','royalty','venatore','amazonia','veteranus','slave','damnatio'];
-const MATCH=(ev=>({ev:ev==='familia'?'familia':'democritus',loc:ev==='familia'?5:6,seed:4242,seats:CLS.slice(0,ev==='democritus4'?4:8).map((cls,i)=>({cls,cpu:true,...(ev==='familia'?{team:i%2?'B':'A'}:{})})),opts:{}}))(process.env.EV||'democritus');
-const MATCHNAME={familia:'Familia, eight computer players in two teams',democritus4:'Democritus, four computer players'}[process.env.EV]||'eight computer players';
+const MATCH=(ev=>({ev:ev==='familia'?'familia':'democritus',loc:ev==='familia'?5:6,seed:4242,seats:CLS.slice(0,ev==='democritus4'?4:8).map((cls,i)=>({cls,cpu:true,...(ev==='familia'?{team:i%2?'B':'A'}:{})})),opts:process.env.SPECT?{spect:process.env.SPECT==='auto'?'auto':+process.env.SPECT}:{} /* empty stands unless SPECT=auto (the menu's own default: the city decides) or a number */}))(process.env.EV||'democritus');
+const MATCHNAME=({familia:'Familia, eight computer players in two teams',democritus4:'Democritus, four computer players'}[process.env.EV]||'eight computer players')+(process.env.SPECT?` · spectators: ${process.env.SPECT}`:'');
 // in-page helpers for gestures; call once per page
 const GESTURES=()=>{
   const frame=()=>new Promise(requestAnimationFrame),time=()=>performance.now();

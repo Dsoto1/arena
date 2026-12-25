@@ -23,18 +23,18 @@ On iPhone and iPad tap **Download**. The file lands in Files → Downloads.
 |---|---|---|
 | **A** | Play Now → **Aulus vs Cassius** → play Aulus. Wait until it is your turn to move and nothing is moving. | With the whole arena in view, **walk your fighter one square, then pinch in** (Mac: scroll) to a close-up. That first zoom after a move is the hardest one. Then out again, and go on, slowly at first, then fast. Change direction in the middle at least twice. |
 | **B** | The same duel, zoomed in close | Walk your fighter four or five squares and attack once. |
-| **C** | Play Now → New event → **Familia** → **8** gladiators, you on the first seat → Begin Event. Wait for your turn. | The same as A. |
+| **C** | Play Now → New event → **Familia** → **8** gladiators (the pad of numbers under "Who · the gladiators"), you on the first seat → Begin Event. Wait for your turn. | The same as A. **Then end your turn and pinch in and out once more while the others act. On the iPhone, do it once more with the phone on its side, the way the game asks you to hold it.** |
 
 After each recording, look at the box: it shows one line such as `58 fps · slowest 41 ms · 0 long tasks`. If you saw a flicker, a blank patch
 or a jump, write down which recording it was and roughly when.
 
 ## Part D: do the new panels slow a match down? (Mac; iPad too if you have the time)
 
-While computer players act, the panels round the board are brought up to date three times a second. On GitHub's Macs, with Safari's own engine, one such update costs two to five times as much with the redesigned panels of v1.18
+While computer players act, the panels round the board are brought up to date three times a second. On GitHub's Macs, with Safari's own engine, one such update costs two to three times as much with the redesigned panels of v1.18
 as with the old ones. In exactly this match they showed 16 frames a second instead of 23 at Mac size, and 13 instead of 19 at iPad size. Those Macs are small virtual ones without a real graphics chip, so yours may not mind.
 The live game still is v1.17, so you can compare the two directly. Keep the window the same size.
 
-1. **Live game:** Play Now → New event → **Familia** → **8** gladiators → press **CPU** on the first seat (the others already are) → Begin Event → Enter the arena.
+1. **Live game:** Play Now → New event → **Familia** → scroll down to "Who · the gladiators" and tap **8** on the pad of numbers → press **CPU** on the first seat (the others already are) → Begin Event → Enter the arena.
    Speed **Normal**, the whole arena in view. Switch the frame meter on there too.
 2. When everybody is walking and fighting, press **⏺ 10 s**. This is recording **D1**.
 3. **Beta:** exactly the same. This is **D2**. Names and classes will be different, that does not matter.

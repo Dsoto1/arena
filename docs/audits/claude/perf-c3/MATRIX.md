@@ -22,6 +22,8 @@ were any. The last column is the longest single frame while the sharp picture co
   and paints steps live ([REPORT](REPORT.md), 3.5). That is also why one configuration appears with two figures: iPad, Chromium on the Safari path, 2 + 11, zooming in, is 17 / 20 / 20 in the first table and
   17 / 64 / 78 under "With the experiments". There the first of the three runs painted its first three steps live (1.10× to 1.33×), because the panels had been rebuilt just before. The other two runs are alike in both. The
   lead's own run (17 / 71 / 83) shows the same.
+- **They all show your own turn while you may walk.** The stored pictures of 445 and 447 work only then. Before you walk, while you aim, and for the whole of everybody else's turn every step paints
+  the scene ([REPORT](REPORT.md), 3.6).
 
 Repeat: `sh tools/plans/soldier-review/board/matrix.sh <out dir>`, then `node tools/plans/soldier-review/board/table.cjs <out dir>`.
 

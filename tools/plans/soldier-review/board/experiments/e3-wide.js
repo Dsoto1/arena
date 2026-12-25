@@ -18,7 +18,7 @@
    Memory: border 2.1 screens + home 1 + near 1.   Off: localStorage flavius_e3off=1 */
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e3off')==='1'}catch{}
 if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
-  const M={l:.28,r:.28,t:.13,b:.21},NAMES=['under','deco','top','light'],E3=window.E3={on:true,glide:true,all:true,M,stats:{steps:0,live:0,strips:0,near:0,homeFree:0,homeDrawn:0,borders:0,stages:0,maxStage:0}};
+  const M={l:.28,r:.28,t:.13,b:.21},NAMES=['under','deco','top','light'],E3=window.E3={on:true,glide:true,all:true,watch:true,M,stats:{steps:0,live:0,strips:0,near:0,homeFree:0,homeDrawn:0,borders:0,stages:0,maxStage:0}};
   const st=E3.stats,want={},dpr=()=>window.devicePixelRatio||1;
   const wasWide=Wide447.on;E3.set=v=>{E3.on=v;Wide447.on=v?false:wasWide;if(!v)drop()};Wide447.on=false;
   let seen=null,near=null,home=null,border=null,fresh=false,making=0,job=null,timer=0;const pool=[];
@@ -29,8 +29,9 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
   const eligible=()=>E3.on&&S&&!S.over&&!S.busy&&!S.ed94&&!S.onl&&!S.sim&&!S.tutorial&&!S.snap&&!S.clean&&!CUR_MODAL&&!document.hidden&&
     (S.phase==='action'&&(E3.all||S.mode==='move')||E3.all&&S.phase==='choice')&&humanTurn()&&(!CAM.raf||E3.glide&&moving())&&!DUEL.raf&&!FX.length&&!FXL.length&&!HITFX.length&&!PUSH100.raf&&!LAYERS93.dbg.size&&
     !(typeof duelZoneOn==='function'&&duelZoneOn())&&cv.width>0;
-  const signature=()=>[S.turnNo,S.cur,S.phase,S.mode,ROT89.k,STANDS,cur().mv,cur().focusRoll,cv.width,cv.height,S.log?.length,(S.blood||[]).length,(S.rubble||[]).length,(S.pillars||[]).length,
-    ...S.players.map(p=>[p.r,p.c,p.alive,p.exited,p.hp,p.wR?.key,p.wL?.key]),...S.npcs.map(p=>[p.r,p.c,p.alive,p.out,p.hp])].join('|');
+  /* What the board shows of the match: the walk, the match log (every action of a player writes a line), the dice, everyone's place, state and hit points (a gladiator's are kept by body part) */
+  const signature=()=>[S.turnNo,S.cur,S.phase,S.mode,ROT89.k,STANDS,cur().mv,cur().attacks,cur().focusRoll,cv.width,cv.height,S.logLines?.length,RNG?.s,(S.blood||[]).length,(S.rubble||[]).length,(S.pillars||[]).length,
+    ...S.players.map(p=>[p.r,p.c,p.alive,p.exited,p.underground,p.netted,p.carrying,p.wR?.key,p.wL?.key,...Object.values(p.hp||{})]),...S.npcs.map(p=>[p.r,p.c,p.alive,p.out,p.hp,p.netted,p.tamedBy])].join('|');
   /* the glide outlasts the zoom by a few draws: until the settle begins (its timer is Z100.st) they are laid from the same pictures */
   let soft=false;const moving=()=>zoom444Active()||!!window.E2?.run||E3.glide&&soft&&!!Z100.st;
   const spare=()=>{let c=pool.find(c=>c!==near?.image&&c!==home?.image);if(!c){c=document.createElement('canvas');pool.push(c)}return c};
@@ -53,6 +54,7 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
   /* what this step can be made of, or null: the game's own path */
   const plan=()=>{
     const P=near||home;if(!P||P.key!==signature())return null;
+    if(home&&!home.box&&border)unbox(home); /* taken before the border was there */
     const n=place(P);if(!P.soft&&n.k>=1&&covers(n))return [[P,n]];
     if(!home||home.key!==P.key)return null;
     const h=near?place(home):n,out=[];
@@ -99,7 +101,8 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     if(S&&!S.over&&!moving())ask();
     return r};
   /* Zoomed in past 1.05x the game draws neither Flavius's box nor its podium (192, 271). The home view has both: lay the border's
-     scenery (painted without them) over that spot, or an empty box travels with the zoom and vanishes when it rests. */
+     scenery (painted without them) over that spot, or an empty box travels with the zoom and vanishes when it rests. As long as there is no border (the first moments
+     of a match, or while a dead spectator is carried off) it travels, as with 445's copy today. */
   const unbox=p=>{if(!border||border.key!==look()||SETTINGS.flavius===false)return;const d=dpr(),z=AR91.z,s=[TW,TH,OX,OY];let F;
     try{TW=p.tw;TH=TW/2;OX=p.ox;OY=p.oy;AR91.z=1;F=flavXY89()}finally{[TW,TH,OX,OY]=s;AR91.z=z}
     const x=Math.max(0,Math.floor((F.cx-F.w*.95)*d)),y=0,w=Math.min(p.image.width-x,Math.ceil(F.w*1.9*d)),h=Math.min(p.image.height,Math.ceil((F.cy+F.h*1.75)*d));
@@ -107,7 +110,7 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     p.image.getContext('2d').drawImage(border.image,border.px+x,border.py+y,w,h,x,y,w,h)};
   /* ---- the pictures made at rest ---- */
   const lk=(n,k)=>{const f=String(k).split('|').slice(5);if(n==='top')f.pop();return f.join('|')}; /* 'top' ends in Flavius's box attached/detached */
-  const usable=()=>STANDS&&ar91On()&&!ar91Lud()&&!night91On()&&Z100.u?.tw&&NAMES.every(n=>want[n]);
+  const usable=()=>STANDS&&ar91On()&&!ar91Lud()&&!night91On()&&Z100.u?.tw&&!CORPSES.length /* a dead spectator and the slaves who fetch him: 55 draws them with the stands, and they move */&&NAMES.every(n=>want[n]);
   function look(){return usable()?[Z100.u.tw,Z100.u.ox,Z100.u.oy,cv.width,cv.height,...NAMES.map(n=>want[n].look),S.spect.reduce((s,p)=>s+(p.gone?'':p.id+':'+p.sec+','),'')].join('|'):null}
   let ring=null; /* set while the border is painted: {g,out} */
   const DUMMY={cv:null,key:'e3'};
@@ -139,24 +142,30 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     if(key!==look())return;
     finish(image);border={image,key,tw:u.tw,ox:u.ox,oy:u.oy,px,py};st.borders++;
   }
-  const calm=()=>eligible()&&!moving()&&!Z100.st&&!Z101.raf&&!window.E2?.run&&performance.now()-(PERF92.lastInput||0)>400&&!(WALKS91.get(S)&&!WALKS91.get(S).done);
+  const rested=()=>!moving()&&!Z100.st&&!Z101.raf&&!window.E2?.run&&performance.now()-(PERF92.lastInput||0)>400&&!(WALKS91.get(S)&&!WALKS91.get(S).done);
+  /* Nobody here will act any more: a match you watch, or your gladiator is out. It has no quiet turn of yours, so the border is painted between the others' moves. Nothing in it is
+     changed by a match (E3.watch=false: only in your own turn). For E15; the other two pictures stay your own turn's. */
+  const watching=()=>E3.watch&&S&&!S.over&&S.phase!=='setup'&&!S.ed94&&!S.onl&&!S.sim&&!S.snap&&!S.clean&&SPEED!=='fast'&&!CUR_MODAL&&!document.hidden&&cv.width>0&&!S.players.some(p=>!p.cpu&&p.alive&&!p.exited)&&
+    !PACE96.depth&&!FX.length&&!FXL.length&&!HITFX.length&&!PUSH100.raf&&!CAM.raf&&!DUEL.raf&&!LAYERS93.dbg.size;
   E3.hold=fn=>{const s=seen,o=E3.on,q=soft;E3.on=false;try{return fn()}finally{E3.on=o;seen=s;soft=q}}; /* tests: draw something else, then go on */
   /* the home view is drawn in advance only while you may walk, as before: not again for every attack you try out (a zoom out there is E15's) */
-  const needBorder=()=>usable()&&border?.key!==look(),needHome=()=>CAM.z&&S.phase==='action'&&S.mode==='move'&&home?.key!==signature();
+  const needBorder=()=>usable()&&border?.key!==look(),needHome=()=>(CAM.z||S.zoomIn)&&S.phase==='action'&&S.mode==='move'&&home?.key!==signature();
   function ask(){if(timer||!E3.on)return;timer=1;const go=()=>{timer=0;try{idle()}catch(e){console.error(e);making=0;ring=null;job=null}};typeof requestIdleCallback==='function'?requestIdleCallback(go,{timeout:1500}):setTimeout(go,120)}
+  const FLAT={z:1,from:1,t0:-2000,on:false};
   function idle(){
-    if(!E3.on||!S||S.over)return;if(!calm()){if(eligible())ask();return}
+    if(!E3.on||!S||S.over)return;const mine=eligible();if(!rested()||!mine&&!((job||needBorder())&&watching())){if(mine)ask();return}
     const t=performance.now();
-    if(needHome()&&!needBorder()){
-      const z=CAM.z,zi=S.zoomIn,f=Z100.force,bud=Z101.budget;making=1;home=null;
-      try{CAM.z=null;S.zoomIn=false;Z100.force=true;Z101.budget=99;paint();if(seen&&isHome(seen)){const p={...seen,px:0,py:0,key:signature()};p.image=copy();unbox(p);finish(p.image);home=p;st.homeDrawn++}}
-      finally{CAM.z=z;S.zoomIn=zi;Z100.force=true;Z101.budget=99;try{paint()}finally{Z100.force=f;Z101.budget=Math.min(bud,1);making=0}}
+    if(mine&&needHome()&&!needBorder()){
+      /* the zoom button's close-up is DUEL's: a phone held sideways starts every match in it */
+      const z=CAM.z,zi=S.zoomIn,D={...DUEL},f=Z100.force,bud=Z101.budget;making=1;home=null;
+      try{CAM.z=null;S.zoomIn=false;Object.assign(DUEL,FLAT);Z100.force=true;Z101.budget=99;paint();if(seen&&isHome(seen)){const p={...seen,px:0,py:0,key:signature()};p.image=copy();unbox(p);finish(p.image);home=p;st.homeDrawn++}}
+      finally{CAM.z=z;S.zoomIn=zi;Object.assign(DUEL,D);Z100.force=true;Z101.budget=99;try{paint()}finally{Z100.force=f;Z101.budget=Math.min(bud,1);making=0}}
       seen={game:S,tw:TW,ox:OX,oy:OY,w:cv.width,h:cv.height};
     }else if(needBorder()||job){if(!job||job.key!==look())job={key:look(),it:stages()};if(job.it.next().done)job=null}else return;
     const ms=performance.now()-t;st.stages++;st.maxStage=Math.max(st.maxStage,ms);(st.ms||(st.ms=[])).push(Math.round(ms));ask()}
   E3.state=()=>({near:!!near,home:home?.key===signature(),border:!!border&&border.key===look(),pool:pool.length,px:pool.reduce((s,c)=>s+c.width*c.height,0)+(border?border.image.width*border.image.height:0)});
   E3.pictures=()=>({near,home,border});
-  E3.tools={place,covers,lay,look,isHome,unbox:p=>unbox(p),busy:()=>!!making||moving()}; /* for E15 */
+  E3.tools={FLAT,place,covers,lay,look,isHome,unbox:p=>unbox(p),busy:()=>!!making||moving(),mine:()=>eligible()}; /* for E15 */
   E3.clear=()=>{if(making)return;drop();fresh=false;seen=null}; /* E5: nothing is on screen, let the pictures go */
   BUS.on('event.start',drop);
   for(const n of ['resize'])addEventListener(n,()=>{near=home=null},true);

@@ -7,8 +7,8 @@
    where the view is. A step it does not cover goes the shipped way. The sharp picture is made where the glide ends.
    445 also stands aside at the start of your turn (coin or card) and while you aim. Here the whole of your own turn counts: phase and chosen action are part of the
    picture's key, so a picture made before you choose an attack is not used after it (E14.all=false: only while you may walk, as 445). Computer turns stay live.
-   The copy is always the canvas the player was looking at when the zoom began. What the key does not know (a net thrown over a figure, say) can only be out of date if it
-   changes during the zoom itself, and then only until the sharp picture. Everything that writes a line into the match's log ends the copy at once.
+   The copy is always the canvas the player was looking at when the zoom began. Whatever writes a line into the match's log, rolls a die or changes a hit point ends the copy at
+   once. What the key does not know could only be out of date if it changed during the zoom itself, and then only until the sharp picture.
    Memory: one canvas (iPad 4 MiB, Mac 8), kept for the next gesture; 445's own copy is not made then.   Off: localStorage flavius_e14off=1 */
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e14off')==='1'}catch{}
 if(off||!P107S.webkit||P107S.off||HEADLESS||window.E3||typeof WK445==='undefined')return;
@@ -17,7 +17,9 @@ if(off||!P107S.webkit||P107S.off||HEADLESS||window.E3||typeof WK445==='undefined
   const eligible=()=>E14.on&&WK445.on&&Zoom444.on&&Z100.on&&S&&!S.over&&!S.busy&&!S.ed94&&!S.onl&&!S.sim&&!S.tutorial&&!S.snap&&!S.clean&&!CUR_MODAL&&!document.hidden&&
     (S.phase==='action'&&(E14.all||S.mode==='move')||E14.all&&S.phase==='choice')&&humanTurn()&&!DUEL.raf&&!FX.length&&!FXL.length&&!HITFX.length&&!PUSH100.raf&&!LAYERS93.dbg.size&&
     !(typeof duelZoneOn==='function'&&duelZoneOn())&&cv.width>0&&cv.width*cv.height<=3000000;
-  const signature=()=>[S.turnNo,S.cur,S.phase,S.mode,ROT89.k,STANDS,cur().mv,cur().focusRoll,cv.width,cv.height,S.log?.length,...S.players.map(p=>[p.r,p.c,p.alive,p.exited,p.hp,p.wR?.key,p.wL?.key]),...S.npcs.map(p=>[p.r,p.c,p.alive,p.out,p.hp])].join('|');
+  /* What the board shows of the match: the walk, the match log (every action of a player writes a line), the dice, everyone's place, state and hit points (a gladiator's are kept by body part) */
+  const signature=()=>[S.turnNo,S.cur,S.phase,S.mode,ROT89.k,STANDS,cur().mv,cur().attacks,cur().focusRoll,cv.width,cv.height,S.logLines?.length,RNG?.s,
+    ...S.players.map(p=>[p.r,p.c,p.alive,p.exited,p.underground,p.netted,p.carrying,p.wR?.key,p.wL?.key,...Object.values(p.hp||{})]),...S.npcs.map(p=>[p.r,p.c,p.alive,p.out,p.hp,p.netted,p.tamedBy])].join('|');
   /* from the first step to the sharp picture, the last draws of the glide included */
   const under=()=>wait||!Z100.force&&(WK445.moving()||view.soft&&!!(Z100.st||Z101.raf));
   const layers=drawLayers93;

@@ -31,13 +31,13 @@ gh workflow run webkit.yml -R Dsoto1/arena --ref wip/opus-fighter-perf -f tests=
 because whether it stays is the owner's decision. Its input `at` takes the probes and the page of another commit. These files are made for it. Each prints several probes under one name and stays below its time limit:
 `ci/mac-panels.js` (new panels, the same with E7, old panels), `mac-retina.js`, `mac-ipad.js`, `mac-phone.js` (the zoom, shipped against experiments), `mac-pan.js` (the gliding camera, shipped against E10),
 `mac-unpack.js`, `mac-settle.js`, `mac-move.js`, `mac-move-ipad.js`, `mac-move-phone.js` (the first zoom of a turn), `mac-turns.js`, `mac-turns-ipad.js`,
-`mac-turns-phone.js` (zooming at four moments of a match), `mac-match-zoom.js`, `mac-match-zoom-ipad.js` (zooming while the others act), `mac-sample.js` (Apple's own profiler on a match, through `mac-sample.cjs`; Macs only), `mac-cost.js`,
-`mac-cost-ipad.js`, `mac-cost-old.js` (the panel experiments in turn in a running match), `mac-real.js`, `mac-real2.js`, `mac-real2-ipad.js` (the same in a match the menu can start), `mac-step.js`, `mac-step-ipad.js`,
+`mac-turns-phone.js` (zooming at four moments of a match), `mac-match-zoom.js`, `mac-match-zoom-ipad.js` (zooming while the others act), `mac-zoom117.js`, `mac-zoom117-ipad.js` (the live game's zoom against the beta's; they fetch `release/v1.17` themselves), `mac-sample.js` (Apple's own profiler on a match, through `mac-sample.cjs`; Macs only), `mac-cost.js`,
+`mac-cost-ipad.js`, `mac-cost-old.js` (the panel experiments in turn in a running match), `mac-real.js`, `mac-real2.js`, `mac-real2-ipad.js` (the same in a match the menu can start), `mac-real3.js`, `mac-real3-ipad.js` (the new panels with E7, E12 and E13 against the old ones, in turn), `mac-step.js`, `mac-step-ipad.js`,
 `mac-step-phone.js`, `mac-step2.js`, `mac-step3.js`, `mac-step3-ipad.js` (the same update again and again in a stopped match).
 
 ## board/
 
-Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · `big` 2560×1440 @2 · `desktop` 1366×880 @1.
+Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · `big` 2560×1440 @2 · `desktop` 1366×880 @1 · on their side: `phoneL` 844×390 @3, `ipadL` 1180×820 @2.
 
 | Question | Tool |
 |---|---|
@@ -46,9 +46,13 @@ Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · 
 | Which views can no stored picture fill? | `coverage.cjs` |
 | Which picture files are unpacked in the middle of a gesture, or in a match? | `unpack.cjs` (WebKit; `MATCH=60`) |
 | How often is the board painted, and which module asks for it? | `paints.cjs`: trackpad, mouse wheel, zoom button. A count, so it holds on any machine |
-| And the first zoom of a turn, right after a move or an attack? At the start of a turn, while aiming, in a computer's turn? | `first-zoom.cjs` (`KINDS=again,action,move` or `drawn,choice,aim,other`, `ROUNDS`, `DIR=out`, `DETAIL`): steps painted live, worst frame, coming to rest. A pinch with two real fingers: `pinch.cjs` (Chromium). Is every picture of a gliding zoom in its place, frame by frame against a live one: `move-look.cjs` (the same `KINDS`) |
-| And zooming while the others act? | `match-zoom.cjs`: Familia with eight at normal speed, the wheel turns in and out while the match runs |
-| What does a stored picture show when the board changes in the middle of a zoom? | `stale-look.cjs` |
+| And the first zoom of a turn, right after a move or an attack? At the start of a turn, while aiming, in a computer's turn? | `first-zoom.cjs` (`KINDS=again,action,move` or `drawn,choice,aim,other`, with `DIR=out` also `button`, `ROUNDS`, `DETAIL`): steps painted live, worst frame, coming to rest. A pinch with two real fingers: `pinch.cjs` (Chromium). Is every picture of a gliding zoom in its place, frame by frame against a live one: `move-look.cjs` (the same `KINDS`) |
+| And zooming while the others act? | `match-zoom.cjs`: Familia with eight at normal speed, the wheel turns in and out while the match runs. `OWN=3` puts three zooms in your own turn first, `SECS=0` leaves the others' turns out, `WATCH=1`: nobody here plays. `SPECT=auto` or a number fills the stands (every probe that plays a match; empty otherwise) |
+| Is the beta's zoom better or worse than the live game's? | the same tool with the other page (`git worktree add <folder> origin/release/v1.17`); one zoom module off: `LS='flavius_wide447off=1'` |
+| Is E15's stored scenery ever out of date? | `back-fresh.cjs`: in a running match, every pixel against a fresh one (`KILL=1`: a spectator dies · `OUT=<folder>`: a picture of every difference). How often does its look change, and why: `look-why.cjs` |
+| Is the picture at rest after a zoom the same as the next drawing of that view? | `rest-look.cjs`. Run it on the untouched page as well: in Chromium that differs too |
+| Does Flavius's box travel with a zoom? | `late-box.cjs`: a zoom that begins before E3 has its picture of the scenery, then one out |
+| What does a stored picture show when the board changes in the middle of a zoom? | `stale-look.cjs`: a log line, a wound, a net and a change the pictures' key does not know |
 | How long until the picture is sharp again? | `settle.cjs`; on GitHub's machine: `ci/settle.js` |
 | How smooth is the camera's way to the next fighter? | `pan.cjs`; which stored picture was used, built or resting in each frame: `glide-rest.cjs`; are those pictures the same as the live drawing: `glide-parity.cjs` |
 | Are the stored pictures used as often as before? | `reuse-path.cjs`: the same camera path with and without an experiment |

@@ -6,13 +6,14 @@
 const L=require('./_lib.cjs'),fs=require('node:fs');
 const {path,SCREENS,engine}=L,E=process.env,page=path.resolve(process.argv[2]||'flavius-arena.html'),sk=process.argv[3]||'retina',SECS=+(E.SECS||4),ROUNDS=+(E.ROUNDS||4),WARM=+(E.WARM||15);
 const ls=Object.fromEntries((E.LS||'').split(';').filter(Boolean).map(s=>s.split('='))),X=f=>fs.readFileSync(path.join(__dirname,'experiments',f),'utf8');
+/* E13 always stands on E7: "E13 bar patched" is the two together. At Mac size the player board is always in the window, so E12 has nothing to do there and this is the proposed set */
 const V={'as it ships':{},'E7 styles stay':{e7:1},'E13 bar patched':{e7:1,e13:1},'E11 own layers':{e11:1},'E12 unseen waits':{e12:1},'E7 E11 E13':{e7:1,e11:1,e13:1},'E7 E11 outer E13':{e7:1,e11:'outer',e13:1},'all four E11 outer':{e7:1,e11:'outer',e12:1,e13:1},'E7 E12 E13':{e7:1,e12:1,e13:1},'all four':{e7:1,e11:1,e12:1,e13:1},
   'no filters':{css:'*,*::before,*::after{filter:none!important}'},'no shadows':{css:'*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}'},
   'no gradients or pictures':{css:'#board,#board *,#board *::before,#board *::after,#actions,#actions *,#actions *::before,#actions *::after{background-image:none!important}'},
   'none of the three':{css:'*,*::before,*::after{filter:none!important;box-shadow:none!important;text-shadow:none!important}#board,#board *,#board *::before,#board *::after,#actions,#actions *,#actions *::before,#actions *::after{background-image:none!important}'},'half the updates':{hz:2} /* two a second instead of four (230, P95.cpuHz): the numbers would follow up to half a second later, so that is not mine to decide */,'no updates at all':{frozen:1}};
 const START=async match=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),close=()=>{if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null)};while(CUR_MODAL){close();await wait(120)}try{menuHide()}catch{}SETTINGS.briefing=false;try{POPPED.add('firstTurn');POPPED.add('mandata')}catch{}
   startEvent(match);for(let i=0;i<200;i++){await wait(100);close();if(S&&S.phase!=='setup'&&i>6)break}window.__closer=setInterval(close,300);SPEED='normal';await wait(2500)};
-const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+const med=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return n?(b[n>>1]+b[n-1>>1])/2:0}; /* until 25 December, 09:00: the upper of the two in the middle */
 /* the experiments, all switched off, and window.__set(variant); __c counts the updates and the time they spend in render() */
 const LOAD=async p=>{for(const f of ['e7-panels.js','e11-layers.js','e12-unseen.js','e13-bar.js'])await p.evaluate(X(f));
   return p.evaluate(()=>{window.__c={ups:0,js:0};const css=document.createElement('style');document.head.appendChild(css);const b=p95Patch;p95Patch=function(ids){if(ids===P95_IDS)__c.ups++;return b.apply(this,arguments)};

@@ -9,6 +9,8 @@
 //   choice   the start of your turn, before you take coin or a card
 //   aim      your turn, an attack chosen, its targets lit
 //   other    a computer player's turn, at a moment in which nothing moves
+// And with DIR=out one more:
+//   button   out of the zoom button's close-up (1.4x). A phone held sideways begins every match in it
 //   node first-zoom.cjs <page> [screens]     DIR=out (from the close-up back to the whole arena) · PW_BROWSER=webkit · PATHX=own · DETAIL=classic · ROUNDS=4 · KINDS=again,move,choice,aim,other · EXP=…
 const L=require('./_lib.cjs'),{path,SCREENS,engine}=L,E=process.env,page=path.resolve(process.argv[2]||'flavius-arena.html'),ROUNDS=+(E.ROUNDS||4),KINDS=(E.KINDS||'again,action,drawn,move').split(','),safari=engine==='webkit'?false:(E.PATHX||'safari')==='safari';
 (async()=>{const browser=await L.chromium.launch(),url=await L.serve(page);
@@ -21,8 +23,8 @@ const L=require('./_lib.cjs'),{path,SCREENS,engine}=L,E=process.env,page=path.re
       const TURN={choice:()=>{S.phase='choice';return()=>{S.phase='action'}},aim:()=>{const s=attackSources(cur())[0];if(!s)throw new Error('no attack to choose');S.mode='atk'+s.arm+(s.thr?'T':'');return()=>{S.mode='move'}},
         other:()=>{const a=S.cur;S.cur=1;S.busy=true;return()=>{S.cur=a;S.busy=false}}};
       await G.home();await G.idle(1800);for(let i=0;i<3;i++){G.wheel(-100);await G.frame()}await G.quiet(5000);
-      for(let k=0;k<rounds;k++)for(const kind of k%2?[...kinds].reverse():kinds){await G.home();if(out){for(let i=0;i<10;i++){G.wheel(-100);await G.frame()}await G.quiet(5000)}await G.idle(1200);let undo=TURN[kind]?.();
-        if(kind==='move'){if(!await walk())throw new Error('the fighter did not arrive')}else if(kind!=='again')render();if(kind==='drawn'||undo)draw();await G.idle(2000);const row=[];await G.frame();let t0=G.time();
+      for(let k=0;k<rounds;k++)for(const kind of k%2?[...kinds].reverse():kinds){await G.home();if(out){if(kind==='button'){S.zoomIn=true;draw();await G.idle(1400)}else for(let i=0;i<10;i++){G.wheel(-100);await G.frame()}await G.quiet(5000)}await G.idle(1200);let undo=TURN[kind]?.();
+        if(kind==='move'){if(!await walk())throw new Error('the fighter did not arrive')}else if(kind!=='again')render();if(kind==='drawn'||kind==='button'||undo)draw();await G.idle(2000);const row=[];await G.frame();let t0=G.time();
         for(let i=0;i<10;i++){F.live=0;F.on=true;G.wheel(out?100:-100);await G.frame();F.on=false;const t=G.time();row.push([Math.round(t-t0),F.live]);t0=t}
         let tail=0,over=0;const e=G.time();do{await G.frame();const t=G.time();tail=Math.max(tail,t-t0);if(t-t0>50)over++;t0=t}while(G.time()-e<6000&&(Z100.st||Z101.raf||DUEL.raf||CAM.raf||window.E2?.run||G.time()-e<900));row.tail=[Math.round(tail),over,Math.round(G.time()-e)];o[kind].push(row);o.tail[kind].push(row.tail);if(undo){undo();render();draw()}}
       return o},[ROUNDS,E.DIR==='out',KINDS]);
