@@ -11,9 +11,9 @@ the proof, what is not checked and how to repeat it: [docs/audits/claude/zoom18a
 | `src/board/451-cells.js` + one line in 312 | a Classic beast is cut out of its picture file once (Safari path) | `flavius_cells451off` | tcells451 |
 | `src/board/452-sharp.js` | Classic asks for no paint while a zoom moves (every browser) | `flavius_sharp452off` | tsharp452 |
 
-- **On Apple's build** (the lead's Mac runs of 25 December) the first version of 451 changed the pixels of beasts at about 3 of 100 zoom sizes. The cause is known (WebKit scales the whole sheet when width and height shrink
-  by the same factor) and corrected: such a size is cut from the file at rest. **The corrected 451, and 450, have not run on a Mac yet.** 452's one different pixel is WebKit's own noise; its test allows for it.
-- **Next:** those two on the lead's Mac job, the lead's review, then Astra's look: the wide rule of 450 (coin or card, aiming) goes beyond A9, and the picture is a little soft while the zoom moves. Then the owner's word on a beta.
+- **On Apple's build** (the lead's Mac runs of 25 December) the first version of 451 changed the pixels of beasts at about 3 of 100 zoom sizes (WebKit scales the whole sheet when width and height shrink by the same factor). Corrected at `2a420f01`: 0 of 108 cells differ (run 51810559677) and all six zoom tests pass there (run 51808997119). Still to run there: 452 as corrected at `6b0b3c55` (run 51813198647 is queued).
+  452's one different pixel is WebKit's own noise; its test allows for it. Before and after on that Mac: the README, "On Apple's own engine".
+- **Next:** that run, section 10 of the lead's review, then Astra's look: the wide rule of 450 (coin or card, aiming) goes beyond A9, and the picture is a little soft while the zoom moves. Then the owner's word on a beta.
 - **At integration:** `450-first` has to stand between `445-webkit` and `447-wide` in `build.sh`. `tools/ci/merge.sh` puts new modules at the END of the list when `build.sh`
   conflicts, and with `449-shade` it does. tfirst450 fails at once when the order is wrong.
 - No version badge, no What's new line, no change to rules, dice, saves, artwork, helper or server.

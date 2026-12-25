@@ -82,22 +82,23 @@ a drawing that already has its scaled copy costs nothing more.
 beast that had been cut first, so one fighting lion (56 poses, about 13 MiB) could push out all the others. Now the one that was not drawn for the longest
 time goes first.
 
-**Before → after.** Safari's engine (WebKit 26.6 for Linux), Mac 1440 @2, Classic, two gladiators and all eleven beasts, both lions fallen. Three pairs of pages, with the switch set and without it, in turn; ten steps a gesture. All
-sizes are new in every gesture, as with a hand on a trackpad:
+**Before → after**, the corrected version (`6b0b3c55`). Safari's engine (WebKit 26.6 for Linux), Mac 1440 @2, Classic, two gladiators and all eleven beasts, both lions fallen. Four pages in turn (on, off, off, on), three rounds each, ten steps a gesture. All
+sizes are new in every gesture, as with a hand on a trackpad. Two figures are the two pages:
 
 | | Without 451 | With 451 |
 |---|---|---|
-| Longest step, zoom out | 689 · 931 · 883 ms | **189 · 176 · 209** ms |
-| Longest step, pinch out | 618 · 621 · 625 ms | **143 · 145 · 159** ms |
-| Longest step, zoom in | 256 · 242 · 268 ms | 269 · 251 · 285 ms (no difference) |
-| The frame that shows the sharp picture after the zoom in | 1162 · 449 · 522 ms | 478 · 362 · 455 ms |
-| Files unpacked in the three gestures (drawings of more than 15 ms) | 27 · 19 · 19 | **0 · 0 · 0** |
-| Beasts cut from their file in the three gestures | 121 each time | **0** |
+| Longest step, zoom in | 943 · 998 ms | **246 · 311** ms |
+| Longest step, zoom out | 649 · 675 ms | **176 · 186** ms |
+| Longest step, pinch out | 959 · 1238 ms | **210 · 181** ms |
+| Longest frame until sharp, after the zoom in | 387 · 521 ms | 464 · 404 ms (no difference) |
+| Beasts cut from their file, three rounds | 363 · 363 | **6 · 6**, all in the resting frame |
+| Of these, file unpacked (a drawing of more than 15 ms) | 69 · 75 | **2 · 2** |
 
-The middle step stays as it was (about 30 ms in, 110 to 130 out and in the pinch). At iPad size the experiment
+The six are one beast whose resting size after a zoom out and a pinch has equal factors: by the exception above it comes from its file there. While the view moves none does (tcells451). The first version, measured in three pairs, gave the same picture, except that its zoom in showed no difference (about 250 ms with and without).
+The middle step hardly changes (about 32 ms in, 110 to 135 out and in the pinch). At iPad size the experiment
 (E8) took a third off the one frame that shows the sharp picture (973 → 602 ms, WebKit for Linux); on a phone it changed nothing, the files are small there. On Apple's own engine, GitHub's Mac at Mac size, the beta unpacked up to nine
 beast files in one zoom step, 667 and 718 ms together, and with the experiments none ([run 51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615)). The module's own test counted no cut from a file during a zoom there
-either ([run 51798975134](https://github.com/Dsoto1/arena/actions/runs/51798975134), first version). The corrected version has not run there yet.
+either, and with the corrected version none of 108 cells differs at rest, and none at 31 sizes with equal factors ([run 51810559677](https://github.com/Dsoto1/arena/actions/runs/51810559677)).
 
 ## 452 · Classic: no wasted paint while the zoom moves
 
@@ -120,30 +121,53 @@ figure lands a moment after that frame.) The first version missed that frame whe
 
 In the last row one paint takes 100 ms on this machine, as long as the pause between two notches, so there is hardly time for a wasted one. A faster machine has the time, as in the first row.
 
-**When the figures are sharp again**, in ms after the last of eight notches (the lead's probe; four pages in turn, on, off, off, on; the middle zoom of each page, a notch in every frame / in every fourth):
+**When the figures are sharp again**, in ms after the last of eight notches (the lead's probe; four pages in turn, on, off, off, on; the middle zoom of each page, a notch in every frame / in every fourth; in brackets the zooms behind each number):
 
 | | Without 452 | With 452 |
 |---|---|---|
-| Chromium, a PC screen (3 zooms a figure) | 448 · 442 / 469 · 457 | 461 · 401 / **388 · 393** |
+| Chromium, a PC screen (3) | 448 · 442 / 469 · 457 | 461 · 401 / **388 · 393** |
 | WebKit for Linux, your own turn as Safari plays it (3) | 687 · 719 / 659 · 669 | 694 · 609 / 647 · 525 |
 | WebKit for Linux, every step painted (445 and 447 off), as while the others act (9) | 584 · 585 / 562 · 558 | **535 · 528 / 507 · 501** |
 
-Nowhere clearly later than without it, and 40 to 80 ms sooner in most rows. The spread is wide (single zooms from 350 to 1,200 ms). Not measured on Apple's build yet.
+In these three rows it is level or sooner, by about 50 ms where nine zooms stand behind a number. The spread is wide (single zooms from 350 to 1,200 ms), so the rows with three zooms show a direction, no more. **In one setup it came later:** Chromium made to take Safari's path, 554 to 619 ms with 452 against 509 to 577 without (three zooms a number). No player has that setup, but it is the same code as Safari's, so Apple's build decides; it is not measured there yet.
+
+## On Apple's own engine
+
+The same probes on GitHub's Mac (WebKit 26.0, an M1 as a virtual machine), page of `2a420f01`, the lead's [run 51810754321](https://github.com/Dsoto1/arena/actions/runs/51810754321). Without → with the module, all rounds together. Two pages each; for 450 one page with it, time ran out for the second.
+
+| | Middle step | Longest step | Steps over 50 ms |
+|---|---|---|---|
+| **450**, iPad size: after a move | 82 → **17** ms | 369 → 188 ms | 38 of 60 → 3 of 30 |
+| before coin or card | 52 → **17** | 340 → 173 | 32 of 60 → 4 of 30 |
+| while aiming | 48 → **17** | 225 → 186 | 27 of 60 → 4 of 30 |
+| two fingers apart | 27 → **18** | 575 → 176 | 17 of 60 → 4 of 30 |
+| **451**, Mac 1440 @2, Classic: zoom in | 18 → 21 | 777 → 605 | 14 → 17 of 60 |
+| zoom out | 56 → 50 | 1031 → 548 | 31 → 28 of 60 |
+| pinch | 54 → 41 | 756 → 553 | 30 → 27 of 60 |
+| **452**, Mac 1440 @2, Classic: wheel in | 20 → 19 | 73 → 41 | 4 → **0** of 48 |
+| wheel out | 37 → 28 | 350 → 73 | 17 → **5** of 48 |
+
+- **450** is the clear gain here too.
+- **451** does what it is for: 127 slow drawings of a file without it, 1 with it. The step gets shorter by less than in WebKit for Linux, and unevenly: one of the two pages without it unpacked almost nothing in its zooms out and had steps of about 200 ms, as with 451. The first page of the run, one with 451, was slow in everything.
+  Over all rounds the picture came to rest later with 451 (614 against 451 ms after a zoom out). That is this first page; the other one is level (442 to 514 against 417 to 549 on the page before it).
+- **452:** 66 and 86 paints → 48 and 63. When the figures are sharp again is not measured there yet for the last correction.
 
 ## Tests
 
 | What | Where | Result |
 |---|---|---|
 | Own tests: `tfirst450`, `tcells451`, `tsharp452` | Chromium and WebKit for Linux | pass |
-| 30 that reach the correction of 451: its own three, the zoom tests, every test that touches beasts, corpses or Safari's path, the minified build and the recorded matches | Chromium | pass; `tv111c` at its second try, a known race of the test itself |
+| 30 that reach the correction of 451 (at `2a420f01`): the three own tests, the zoom tests, every test that touches beasts, corpses or Safari's path, the minified build and the recorded matches | Chromium | pass; `tv111c` at its second try, a known race of the test itself |
+| After the correction of 452 (`6b0b3c55`): the three own tests, `tzoom444`, `tv103c`, `tv117min` | Chromium; the three own tests in WebKit for Linux too | pass |
 | `tcells451` and `tsharp452`, first version (`541d4532`) | **Apple's build** (GitHub's Mac, the lead's [run 51798975134](https://github.com/Dsoto1/arena/actions/runs/51798975134)) | every count holds, **the pixel check of each failed**: 451 for the reason above, corrected since; 452 with one pixel of 493,696 by 1 of 255, which the page without 452 shows against itself too ([run 51801523143](https://github.com/Dsoto1/arena/actions/runs/51801523143)), so the test allows for it now |
-| 450, and 451 and 452 as corrected | **Apple's build** | **not run yet** |
+| `tfirst450`, `tcells451`, `tsharp452`, `tzoom444`, `tzoom447`, `tcover448` at `2a420f01` (450 and 451 as they are now) | **Apple's build**, the lead's [run 51808997119](https://github.com/Dsoto1/arena/actions/runs/51808997119) | pass |
+| 452 as last corrected (`6b0b3c55`) | **Apple's build** | **not run yet** |
 | The zoom tests of v1.18: `tzoom444`, `tzoom447`, `tcover448`, `tv111c` | Chromium; 447 and 448 in WebKit too | pass |
 | 33 more that reach the changed code: beasts, figures, board layers, zoom, Safari's path, phones, the minified build, the rules in Node (`tnode101`) and the recorded matches (`treplay101`) | Chromium | pass; of all 40 none failed, none was flaky |
 | The picture at rest after the first zoom, against the next full drawing of the same view, every pixel (`rest-look.cjs`) | iPad, Mac and phone size, Enhanced and Classic, 36 zooms | 35 without a different pixel, one (Classic, iPad) with 140 pixels by 1 of 255 |
 | Every step of a zoom against a resting frame of the same view, whole pictures, looking for a shift (`near-place.cjs`, `FULL=1`) | the same three sizes, 66 steps, half of them with the panels rebuilt in the middle | no step out of place by a pixel |
 | `render()` calls inside a zoom of your own turn, six turns played with a moving pointer | Mac and iPad size, 192 steps each | one each. So ending the copy with every `render()` costs nothing |
-| The page merged with `449-shade` | Chromium | tfirst450, tshade449, tcells451, tsharp452, tcover448, tzoom447 pass |
+| The page merged with `449-shade`, at `6b0b3c55` | Chromium | tfirst450, tshade449, tcells451, tsharp452, tcover448, tzoom447, tv117min pass |
 
 `rest-look.cjs` and `near-place.cjs` are on the report branch (`wip/opus-fighter-perf`, `tools/plans/soldier-review/board/`); they take any built page as their argument.
 
