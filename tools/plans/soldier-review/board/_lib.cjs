@@ -12,6 +12,7 @@ const T=require(path.join(root,'tools/tests/_wait'));
 const serve=require(path.join(root,'tools/perf95/serve'));
 const SCREENS={
   phone:{name:'phone 390x844@3',viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true},
+  phoneL:{name:'phone on its side 844x390@3',viewport:{width:844,height:390},deviceScaleFactor:3,hasTouch:true,isMobile:true},
   ipad:{name:'iPad 820x1180@2',viewport:{width:820,height:1180},deviceScaleFactor:2,hasTouch:true,isMobile:true},
   retina:{name:'Mac 1440x900@2',viewport:{width:1440,height:900},deviceScaleFactor:2},
   desktop:{name:'desktop 1366x880@1',viewport:{width:1366,height:880},deviceScaleFactor:1},

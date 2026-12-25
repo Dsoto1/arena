@@ -8,7 +8,7 @@
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e13off')==='1'}catch{}
 if(off||HEADLESS||!window.E7||typeof p95Patch!=='function'||typeof morph95Kids!=='function'||typeof ResizeObserver!=='function')return;
   const E13=window.E13={on:true,patched:0,whole:0};let armed=false,held=null,W=0;const ro=new ResizeObserver(es=>{for(const e of es)if(e.target.id==='actions')W=e.target.offsetWidth}),seen=new WeakSet();
-  const want=()=>{try{if(!E13.on||!P95.on||P95.noPatch||!S||S.over||S.phase==='setup'||S.tutorial||innerWidth<700)return false;const p=cur();return !!(p&&p.cpu)}catch{return false}};
+  const want=()=>{try{if(!E13.on||!P95.on||P95.noPatch||!S||S.over||S.phase==='setup'||S.tutorial)return false;const p=cur();return !!(p&&p.cpu)}catch{return false}};
   const park=()=>{const live=document.getElementById('actions');if(!live||!live.parentNode)return null;if(!seen.has(live)){seen.add(live);ro.observe(live);W=live.offsetWidth}
     const rail=live.firstElementChild;if(!W||!rail||!rail.classList.contains('rail96')||live.contains(document.activeElement))return null;
     const twin=live.cloneNode(false),style=live.getAttribute('style');twin.style.cssText+=`;position:absolute;left:0;top:0;width:${W}px;visibility:hidden;pointer-events:none;will-change:auto`;
