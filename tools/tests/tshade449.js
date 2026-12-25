@@ -8,15 +8,23 @@
      2 NEW has no straight horizontal start of shade anywhere;
      3 the open landing is clear: nothing shaded on the board's axis, nothing at or above the old row inside the opening;
      4 firm contact at the stone: the arcaded wall is shaded right up to the gallery lip (above the old row too), nothing above the lip;
-     5 the game's far benches keep exactly their old shade, inside the opening and beside it;
+     5 the game's far benches keep exactly their old shade, inside the opening and beside it (on WebKit as Apple builds it:
+       within 1 of 255 a channel, see DITHER below);
      6 the walkway's shade runs out into the landing over the feather width and no further.
    Once, on the desktop: the kill switch page bakes exactly what OLD does; with the surround off 449 stays out (NEW = OLD); the seats
    above the lip are shaded again with SHADE449K.rows = 1; and the REAL canvas changes on the landing (the bake reaches the screen).
    Timing is never asserted. */
 const assert=require('node:assert/strict');
-const {chromium}=require('./_browser');
+const {chromium,engine}=require('./_browser');
 const T=require('./_wait');
 const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
+/* How far one gradient may differ when it is painted through two different shapes. Chromium and Linux WebKit paint it byte for byte
+   the same, so check 5 is exact there. WebKit on Apple's own drawing code DITHERS gradients: the same gradient through another
+   shape comes out 1 of 255 higher or lower in a channel in about a third of the pixels, as often up as down, and the same way
+   every time the same shape is painted (measured on GitHub's Mac runner with tools/ci/shadepix449.js, run 51696849356: of 1,574
+   bench pixels inside the opening 1,116 identical, 233 one lower, 225 one higher, none further off). Compared as stored
+   (premultiplied), because a read-back divides by the strength and turns 1 into 6 or more at these strengths. */
+const DITHER=engine==='webkit'&&process.platform==='darwin'?1:0;
 const RUNS=[
   {name:'desktop',ctx:{viewport:{width:1366,height:880},deviceScaleFactor:1},ls:{},extra:true},
   {name:'phone, Safari path',ctx:{viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true},ls:{flavius_v107safariforce:'1'}},
@@ -43,6 +51,9 @@ const probe=async o=>{
   const ax=isoFix(0,0).x,xL=shade449L(-(G.LH+G.vWall-G.cut),G.yFloor,G.vWall).x,xR=2*ax-xL,w=K.feather*TW;
   const at=(M,x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<W&&y<H?M[y*W+x]:-1};
   const same=(A,B,x,y)=>{const i=(Math.round(y)*W+Math.round(x))*4;return A[i]===B[i]&&A[i+1]===B[i+1]&&A[i+2]===B[i+2]&&A[i+3]===B[i+3]};
+  /* the largest difference between two bakes at one pixel, in the stored (premultiplied) bytes: strength and the three colours */
+  const apart=(A,B,x,y)=>{const i=(Math.round(y)*W+Math.round(x))*4,a=A[i+3],b=B[i+3];let m=Math.abs(a-b);
+    for(let k=0;k<3;k++)m=Math.max(m,Math.abs(Math.round(A[i+k]*a/255)-Math.round(B[i+k]*b/255)));return m};
   /* the longest run of "shade starts on this row" along any one row above the board's middle */
   const edge=M=>{let best=0,row=-1;for(let y=1;y<Math.min(H,Math.ceil(mid.y));y++){let n=0;for(let x=0;x<W;x++)if(M[y*W+x]&&!M[(y-1)*W+x])n++;if(n>best){best=n;row=y}}return {best,row}};
   const first=(M,x)=>{x=Math.round(x);for(let y=0;y<H;y++)if(M[y*W+x])return y;return H};
@@ -51,7 +62,7 @@ const probe=async o=>{
   /* the far benches: the middle of the lowest tread of each far section, once inside the opening (near the corner) and once beside it */
   const bench=[];for(let si=0;si<8;si++){const q=secQuad(si,1.35,1.82).map(([r,c])=>pt(r,c));if((q[0].y+q[1].y+q[2].y+q[3].y)/4>=mid.y)continue;
     for(const f of [0.2,0.5,0.8]){const x=(q[0].x+(q[1].x-q[0].x)*f+q[3].x+(q[2].x-q[3].x)*f)/2,y=(q[0].y+(q[1].y-q[0].y)*f+q[3].y+(q[2].y-q[3].y)*f)/2;
-      bench.push({x,y,in:x>xL+w+2&&x<xR-w-2,old:at(MO,x,y),on:at(MN,x,y),same:same(OLD,NEW,x,y)})}}
+      bench.push({x,y,in:x>xL+w+2&&x<xR-w-2,old:at(MO,x,y),on:at(MN,x,y),same:same(OLD,NEW,x,y),apart:apart(OLD,NEW,x,y)})}}
   /* the arcaded wall near each gallery's end: high on the wall, below the lip, and a point above the lip */
   const mir=p=>({x:2*ax-p.x,y:p.y});const wall=[];
   for(const side of [0,1]){const f=p=>side?mir(p):p;const a=f(shade449L(-4.6,1.3,G.vWall)),b=f(shade449L(-4.6,G.yLip+0.25,G.vLip)),c=f(shade449L(-4.6,0.5,G.vWall));
@@ -112,7 +123,7 @@ const probe=async o=>{
                assert.equal(wl.over,0,`${tag}: nothing shaded above the ${s} lip`)}
      /* 5 */ assert(r.bench.length>=6&&r.bench.some(b=>b.in)&&r.bench.some(b=>!b.in),tag+': bench samples inside the opening and beside it');
              for(const b of r.bench){assert.equal(b.old,1,tag+': 409 alone shades the far benches');
-               assert.equal(b.same,true,`${tag}: the far bench at ${Math.round(b.x)},${Math.round(b.y)} keeps exactly its shade (${b.in?'in the opening':'beside it'})`)}
+               assert(DITHER?b.apart<=DITHER:b.same,`${tag}: the far bench at ${Math.round(b.x)},${Math.round(b.y)} keeps ${DITHER?'its shade within '+DITHER+' of 255 (this engine dithers gradients)':'exactly its shade'} (${b.in?'in the opening':'beside it'}; apart by ${b.apart})`)}
      /* 6 */ for(const f of r.fe){assert.equal(f.in,true,tag+': the walkway shade runs into the landing (feather)');
                assert.equal(f.outBench,true,`${tag}: past the feather the landing is clear (${f.out} vs ${r.yT.toFixed(1)})`)}
      if(run.extra&&!night&&k===k0){
