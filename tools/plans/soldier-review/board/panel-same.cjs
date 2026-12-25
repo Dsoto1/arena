@@ -1,0 +1,18 @@
+// How much of a panel does a rebuild really change (REPORT 4.6)? Eight computer players for 12 seconds. For every write into the page: how often, how long.
+// For the finished panels after each render(): in how many rebuilds nothing changed, and how many of the innermost elements did.
+//   node panel-same.cjs <page> [screens]
+const L=require('./_lib.cjs'),page=L.path.resolve(process.argv[2]||'flavius-arena.html');
+(async()=>{const b=await L.chromium.launch(),url=await L.serve(page);try{for(const sk of (process.argv[3]||'ipad').split(',')){const {cx,p}=await L.open(b,url,L.SCREENS[sk],{init:[[L.GESTURES]]});
+ await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),close=()=>{if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null)};while(CUR_MODAL){close();await wait(120)}try{menuHide()}catch{}SETTINGS.briefing=false;try{POPPED.add('firstTurn');POPPED.add('mandata')}catch{}
+  startEvent({ev:'democritus',loc:6,seed:4242,seats:['soldier','hero','royalty','venatore','amazonia','veteranus','slave','damnatio'].map(c=>({cls:c,cpu:true})),opts:{}});for(let i=0;i<200;i++){await wait(100);close();if(S&&S.phase!=='setup'&&i>6)break}window.__closer=setInterval(close,300);SPEED='normal';await wait(2500)});
+ const r=await p.evaluate(async ms=>{
+  /* every write into the page while the match runs: who, how long, same text as before? */
+  const W=new Map(),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'),last=new WeakMap();
+  const key=e=>e.id?'#'+e.id:(e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''));
+  Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get:d.get,set(v){v=String(v);if(this.isConnected){const k=key(this),w=W.get(k)||{n:0,same:0,len:0};w.n++;if(last.get(this)===v)w.same++;w.len=Math.max(w.len,v.length);W.set(k,w);last.set(this,v)}d.set.call(this,v)}});
+  /* and the finished panels after a whole render(): text of the elements that stay in the page */
+  const st=new Map();let n=0;const b0=render;let deep=0;render=function(){if(deep)return b0.apply(this,arguments);deep=1;try{return b0.apply(this,arguments)}finally{deep=0;n++;for(const id of ['board','roster','log','status','hud','actions','side','stands','crowd','caption','phase','turn','panelR','panelL']){const e=document.getElementById(id);if(!e)continue;const h=e.innerHTML,s=st.get(id)||{n:0,same:0,last:'',kids:0,changed:0};s.n++;if(s.last===h)s.same++;else{const a=s.kidh||[],c=[...e.querySelectorAll('*')].filter(x=>!x.children.length).map(x=>x.outerHTML);let q=0;for(let i=0;i<Math.max(a.length,c.length);i++)if(a[i]!==c[i])q++;s.kids+=c.length;s.changed+=q;s.kidh=c}s.last=h;st.set(id,s)}}};
+  const t0=performance.now();await new Promise(r=>setTimeout(r,ms));render=b0;Object.defineProperty(Element.prototype,'innerHTML',d);const secs=(performance.now()-t0)/1000;
+  return {secs,n,W:[...W].sort((a,b)=>b[1].n*b[1].len-a[1].n*a[1].len).slice(0,24),st:[...st].map(([k,s])=>[k,s.n,s.same,s.kids,s.changed]),layout:[...document.querySelectorAll('main.layout > *')].map(e=>key(e)+' '+Math.round(e.getBoundingClientRect().top)+'+'+Math.round(e.getBoundingClientRect().height))}},12000);
+ console.log('== '+sk,'renders',(r.n/r.secs).toFixed(1)+'/s');console.log(r.layout.join(' · '));for(const [k,w] of r.W)console.log('  write',k.padEnd(22),(w.n/r.secs).toFixed(1).padStart(5)+'/s','same text',(100*w.same/w.n).toFixed(0).padStart(3)+'%','length',w.len);for(const x of r.st)console.log('  panel',x[0].padEnd(10),'rebuilds',x[1],'identical',x[2],'leaves changed',x[4],'of',x[3]);
+ await cx.close()}}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
