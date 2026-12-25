@@ -1,5 +1,21 @@
 # Arena handoff
 
+## C9-zoom18a · 2026-12-25 · specialist session (performance and rendering): three small fixes for zooming, on this branch only
+
+The owner, 2026-12-25: "Build the three fixes". Branch `wip/claude-zoom18a`, base `554b3e50`. **Not integrated, not in the beta, not deployed.** What gets better, the causes,
+the proof, what is not checked and how to repeat it: [docs/audits/claude/zoom18a/README.md](../../docs/audits/claude/zoom18a/README.md).
+
+| Module | Fix | Switch | Test |
+|---|---|---|---|
+| `src/board/450-first.js` | the first zoom of your own turn is laid from one copy of the board (Safari path) | `flavius_first450off` | tfirst450 |
+| `src/board/451-cells.js` + one line in 312 | a Classic beast is cut out of its picture file once (WebKit) | `flavius_cells451off` | tcells451 |
+| `src/board/452-sharp.js` | Classic asks for no paint while a zoom moves (every browser) | `flavius_sharp452off` | tsharp452 |
+
+- **Next:** the lead's review, then Astra's look: the wide rule of 450 (coin or card, aiming) goes beyond A9, and the picture is a little soft while the zoom moves. Then the owner's word on a beta.
+- **At integration:** `450-first` has to stand between `445-webkit` and `447-wide` in `build.sh`. `tools/ci/merge.sh` puts new modules at the END of the list when `build.sh`
+  conflicts, and with `449-shade` it does. tfirst450 fails at once when the order is wrong.
+- No version badge, no What's new line, no change to rules, dice, saves, artwork, helper or server.
+
 ## C5–C8 · 2026-12-24 · lead: the owner's eight picks ("Approve all picks"), built on four separate branches
 
 The eight decisions and his answer are in [decisions](../../docs/decisions.md) (2026-12-24). **Nothing below is on this branch, in the beta or deployed.** Each branch has its own baton and its own hand-off section at the top of its `tools/plans/HANDOFF.md`. Integrating any of them needs the owner.
