@@ -68,9 +68,16 @@ const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.len
      const o={on:typeof Sharp452!=='undefined'&&Sharp452.on,webkitPath:!!P107S.webkit,w445:typeof WK445!=='undefined'&&!!WK445.on,w447:typeof Wide447!=='undefined'&&!!Wide447.on,fast:[],slow:[]};
      for(let i=0;i<N;i++)o.fast.push(await one(1));
      for(let i=0;i<N;i++)o.slow.push(await one(4));
-     /* the picture at rest, as the player has it: nothing renewed */
+     /* the picture at rest, as the player has it: nothing renewed. Then what the figures' state is, a plain paint, and a paint of everything. */
      await quiet();
-     const d=ctx.getImageData(0,0,cv.width,cv.height).data;let s='';for(let i=0;i<d.length;i+=32768)s+=String.fromCharCode.apply(null,d.subarray(i,i+32768));o.picture=btoa(s);o.w=cv.width;
+     const grab=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data;let s='';for(let i=0;i<d.length;i+=32768)s+=String.fromCharCode.apply(null,d.subarray(i,i+32768));return btoa(s)};
+     const figs=()=>{const m=new Set();const u2=sh103Maybe;sh103Maybe=function(c,k){if(c&&k>V103C.sharpMin)m.add(c);return u2.apply(this,arguments)};try{draw()}finally{sh103Maybe=u2}
+       return [...m].map(c=>c.width+'x'+c.height+':'+(c._sh103||0)).join(' ')};
+     o.picture=grab();o.w=cv.width;o.h=cv.height;o.state={soft:last.soft,n:last.n,ago:Math.round(time()-last.t),pend:pend()};
+     o.figs=figs();await quiet();o.plain=grab();                       /* one more ordinary paint: does the picture change by itself? */
+     await new Promise(r=>setTimeout(r,1500));draw();await quiet();o.late=grab();o.figsLate=figs();
+     AR91.ver++;Z99.key='';Z99.cache=null;Z100.force=true;Z101.budget=99;try{draw()}finally{Z100.force=false}await quiet();
+     o.renewed=grab();o.figsRenewed=figs();
      sh103Maybe=up;draw=base;return o;
    },N);
    await cx.close();out.push({run,r});
@@ -78,13 +85,25 @@ const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.len
    console.log(`${run.name} on=${r.on} safariPath=${r.webkitPath} 445=${r.w445} 447=${r.w447}\n   a notch a frame   ${line('',r.fast)}\n   a notch in 4 frames${line('',r.slow)}`);
    console.log('   every paint after the last notch, last gesture (ms after the notch · ms it took · R = the resting frame · size = the size changed in it · paints since the size changed · enlarged figures: drawn, untouched, at the worker, sharp):\n      '+r.slow[r.slow.length-1].trace.map(v=>v.join(' ')).join('\n      '));
   }
-  const cmp=(a,b)=>{const A=Buffer.from(a,'base64'),B=Buffer.from(b,'base64');if(A.length!==B.length)return 'sizes differ';let n=0,max=0,big=0;
-    for(let i=0;i<A.length;i+=4){const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]));if(d){n++;if(d>max)max=d;if(d>24)big++}}
-    return `${n} of ${A.length/4} pixels differ (${(100*n/(A.length/4)).toFixed(3)} %), at most ${max} of 255, ${big} by more than 24`};
-  console.log('picture at rest, nothing renewed · 452 on (1) against kill switch (1): '+cmp(out[0].r.picture,out[1].r.picture));
-  console.log('picture at rest, nothing renewed · 452 on (2) against kill switch (2): '+cmp(out[3].r.picture,out[2].r.picture));
-  console.log('picture at rest, nothing renewed · kill switch against kill switch:    '+cmp(out[1].r.picture,out[2].r.picture));
-  console.log('picture at rest, nothing renewed · 452 on against 452 on:              '+cmp(out[0].r.picture,out[3].r.picture));
+  const W=out[0].r.w,buf=x=>Buffer.from(x,'base64');
+  const cmp=(a,b)=>{const A=buf(a),B=buf(b);if(A.length!==B.length)return {t:'sizes differ',n:-1};let n=0,max=0,big=0,x0=1e9,y0=1e9,x1=-1,y1=-1;
+    for(let i=0;i<A.length;i+=4){const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]));if(d){n++;if(d>max)max=d;if(d>24)big++;const q=i/4,x=q%W,y=(q-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    return {n,max,big,box:n?[x0,y0,x1,y1]:null,t:`${n} of ${A.length/4} pixels differ (${(100*n/(A.length/4)).toFixed(3)} %), at most ${max} of 255, ${big} by more than 24`+(n?`, inside x ${x0} to ${x1}, y ${y0} to ${y1}`:'')}};
+  /* how crisp a region is: the mean size of the brightness step between a pixel and its four neighbours (larger = crisper) */
+  const crisp=(a,bx)=>{const A=buf(a),L=(x,y)=>{const i=(y*W+x)*4;return 0.299*A[i]+0.587*A[i+1]+0.114*A[i+2]};let s=0,k=0;
+    for(let y=bx[1]+1;y<bx[3];y++)for(let x=bx[0]+1;x<bx[2];x++){s+=Math.abs(4*L(x,y)-L(x-1,y)-L(x+1,y)-L(x,y-1)-L(x,y+1));k++}return k?+(s/k).toFixed(2):0};
+  const name=i=>out[i].run.name.trim(),pair=(i,j,k)=>cmp(out[i].r[k],out[j].r[k]);
+  console.log('THE PICTURE AT REST, nothing renewed (as the player has it):');
+  for(const [i,j] of [[0,1],[3,2],[1,2],[0,3]])console.log(`   ${name(i)} against ${name(j)}: ${pair(i,j,'picture').t}`);
+  console.log('each page: its figures (size:state, 0 untouched, 1 or 2 done, 3 at the worker) · against one more plain paint · against a plain paint 1.5 s later · against a paint of everything:');
+  for(let i=0;i<out.length;i++){const r=out[i].r;
+    console.log(`   ${name(i)} · last paint before the picture: ${r.state.n} enlarged figures, ${r.state.soft} soft, ${r.state.ago} ms earlier · figures ${r.figs||'none drawn'} · later ${r.figsLate||'none drawn'} · after everything was painted anew ${r.figsRenewed||'none drawn'}`);
+    console.log(`      against a plain paint: ${cmp(r.picture,r.plain).t}\n      against a plain paint 1.5 s later: ${cmp(r.picture,r.late).t}\n      against a paint of everything: ${cmp(r.picture,r.renewed).t}`)}
+  console.log('after everything was painted anew:');
+  for(const [i,j] of [[0,1],[3,2],[1,2],[0,3]])console.log(`   ${name(i)} against ${name(j)}: ${pair(i,j,'renewed').t}`);
+  const far=[[0,1],[3,2],[1,2]].map(([i,j])=>pair(i,j,'picture')).filter(c=>c.n>200).sort((a,b)=>b.n-a.n)[0];
+  if(far){const bx=far.box;console.log(`how crisp the region x ${bx[0]} to ${bx[2]}, y ${bx[1]} to ${bx[3]} is (larger = crisper):`);
+    for(let i=0;i<out.length;i++)console.log(`   ${name(i)}: as the player has it ${crisp(out[i].r.picture,bx)} · 1.5 s later ${crisp(out[i].r.late,bx)} · everything painted anew ${crisp(out[i].r.renewed,bx)}`)}
   console.log('ERRS '+JSON.stringify(errs));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
