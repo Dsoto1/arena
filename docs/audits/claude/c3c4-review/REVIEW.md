@@ -621,3 +621,157 @@ frame at the end; "sharp later" is new for him and is in this round's report.** 
    old look as it ships" does not hold for the proposed set in R10; E15's "64 to 38 ms" holds for a still board, not for a running match; the
    limit "E15 does nothing in a match the player only watches" is closed at `5d863957`.
 5. **Nothing changes in v1.18.** The beta is untouched.
+
+## 10. The three modules on `wip/claude-zoom18a` (25 December, 17:20Z)
+
+The owner's "Build the three fixes" (as the specialist reports it in the queue) is built: **450-first** (E14), **451-cells** (E8), **452-sharp**
+(E9), each one module with its own switch and its own test. Reviewed at `6b0b3c55` (page `19074137…`), and on the way at `541d4532` (451 and 452
+only) and `2a420f01`. Review only: nothing is integrated, nothing deployed, the beta is untouched.
+
+### 10.1 Verdict
+
+- **451 (Classic beasts are cut from their file once): accepted.** The first version changed the picture of a beast at about 3 zoom sizes in 100 on
+  Apple's engine (10.3). The specialist corrected it; every compared cell is now the same there.
+- **452 (no wasted paint while a Classic zoom moves): accepted.** Counts and picture hold on Apple's engine. The sharp picture may come about
+  0.1 s later there after a slow wheel (10.4): noted, not a condition.
+- **450 (the first zoom of your turn): accepted as built, all six conditions of 9.3 met,** subject to Astra's answer on point 11 (it also serves
+  while aiming and before coin or card; `First450.all=false` takes exactly that back).
+- **Before integration:** Astra's look, the owner's go, and 10.7. A device has not shown any of the three yet.
+
+### 10.2 What I checked, and how
+
+1. **The branch.** A clean checkout builds to the committed page byte for byte at `541d4532`, `2a420f01` and `6b0b3c55`. Against the integration
+   base `554b3e50` the game changes only in the three modules, one line of `312-v100beasts.js` that got a name (`bst100Cut`, the same `drawImage`
+   call as before) and their places in build.sh. No rule, die, save, picture file or server file is touched.
+2. **The game's tests here** (Chromium, two at a time): at `541d4532` 28 that reach 451 and 452, 28 pass (tv102e once red beside another test, a
+   known flaky one, 2 of 2 alone on that page and on the beta's); at `2a420f01` 33 of 33; at `6b0b3c55` 12 of 12.
+3. **The tests on Apple's engine** (GitHub's Mac, WebKit 26.0, the `webkit-mac` job of the shade branch):
+
+   | Commit | Run | Result |
+   |---|---|---|
+   | `541d4532` | 51798975134 | tzoom444 pass; **tcells451 and tsharp452 fail** in their picture comparison, every count right |
+   | `2a420f01` | 51808997119 | tfirst450, tcells451, tsharp452, tzoom444, tzoom447, tcover448: all pass |
+   | `6b0b3c55` | 51813198647 | tcells451, tsharp452, tfirst450, tzoom444, tzoom447: all pass |
+
+4. **Before and after on Apple's engine** (the specialist's `tools/ci/zoom18a.js`, one page four times: module on, off, off, on): 10.6.
+5. **Diagnostics of my own**, in `probes/`; they read the commit under test from `c9.txt`: `cells-where.js` (which cells differ, where, and by
+   which step), `sharp-pairs.js` (four pages in turn, every pair compared), `sharp-when.js` and `sharp-when-full.js` (when the figures are sharp,
+   paint by paint; the second with Safari's modules 445 and 447 on, as a player has them), `first-play.js` and `first-play-mac.js` (real turns
+   with random zooms, 10.5). Mac runs 51801523143, 51806697077, 51808096435, 51810559677 and, at `6b0b3c55`, 51814598444.
+
+### 10.3 451: the picture on Apple's engine
+
+On the first version 3 of 108 compared cells differed there, all Zora's idle sheet at zoom 1 (232x261 to 80x90): about 31 % of the cell's pixels,
+by up to 161 of 255. The copy itself is exact (against the file at the sheet's own size 0 pixels differ), a wider margin or another kind of canvas
+does not help, and a copy of the WHOLE sheet gives 0. The three are the only cells of the 108 whose width and height shrink by exactly the same
+factor. At every zoom size where that happens (part 4 of the probe): 19 of 31 differ, and 0 of the 50 sizes beside them. WebKit's public source gives
+the reason (`Source/WebCore/platform/graphics/cg/GraphicsContextCG.cpp`, `shouldUseSubimage`): with unequal factors, or enlarged, the piece is cut
+out first and scaled alone; with equal factors the whole picture is scaled and clipped, so the result follows the whole sheet's pixel grid. WebKit
+for Linux scales differently, so the module's own test could not see it there.
+
+**The correction** (`2a420f01`): at rest such a size is cut from the file, as in the beta; while the view moves the copy serves, and the first
+drawing at rest throws those copies away. On Apple's engine (run 51810559677): **0 of 108 cells, 0 of the 31 equal-factor sizes and 0 of the 50
+beside them differ**, and the same again at `6b0b3c55`. The price is a file cut at rest for about 3 sizes in 100, which is what the beta does at every size.
+
+### 10.4 452: the counts, the picture, and when it is sharp
+
+- **Counts on Apple's engine:** 9 to 11 paints for eight notches of a wheel, 21 to 27 with the switch set. In Chromium 8 against 20.
+- **The picture at rest.** The one pixel that failed the first test is not 452's: with stone and sand renewed the shipped page differs from itself by
+  the same pixel (`sharp-pairs`, run 51801523143). Between pages whose figures had stopped in the same pose 0 or 1 pixel differs, on either side of
+  the switch. In some runs whole pages differ by 5,500 to 18,200 pixels in an area the size of one or two figures, kill switch against kill switch
+  as well, and also after a paint of everything: my reading is a beast that stopped in another pose when the probe paused the match. The test now
+  allows 20 pixels by 1 of 255 in WebKit and stays at exactly 0 in Chromium. That is right.
+- **When the figures are sharp.** On the first version, with Safari's path forced in Chromium, 40 to 60 ms later than the shipped page (medians 580
+  to 615 against 515 to 560). `sharp-when` showed why: 346 sees a new size one paint late, so in 444's resting frame the figures looked as if they
+  still moved, stayed untouched, and the sharpening began only after the heavy repaint. `6b0b3c55` sharpens in the resting frame itself.
+  **On Apple's engine** (run 51814598444, two pages each, medians, with 452 against the kill switch): the sharpening now starts 0.18 s after the
+  last notch instead of 0.36 to 0.44 s, **but it does not finish sooner.** As a player has it, a notch a frame: 490 and 640 ms against 508 and 481;
+  a notch in four frames: 551 and 617 against 461 and 470, so about 0.1 s later. With 445 and 447 off: 451 and 674 against 549 and 622; 542 and 826
+  against 588 and 552. The spread is wide and the steps themselves are smoother (10.6), so I set no condition. v1.19's second step (E2 with E1) is the
+  cure for the soft moment as a whole.
+
+### 10.5 450: the code, and a check of its own
+
+**The six conditions of 9.3:** (1) it stands directly before 447 in build.sh, and its test checks the order first and holds the near-place case ·
+(2) its copy ends with every `render()`, and the next step inwards takes a new one · (3) `First450.all`, on as measured, both settings in the test ·
+(4) the canvas is let go at the event's end, at the next event's start and when the page is hidden · (5) the test holds the busy match, a line in
+the log, a wound, a beast's wound, a net and a `render()` (each: the next step painted, the one after laid again) and no laid step when zooming
+out · (6) its own switch, its bullet, and tzoom444, tzoom447, tcover448 and tv111c green.
+
+**Read:** the log is never cut, so its length always notices a new line. While the view glides after a move the resting frame waits (it lays the
+copy and hands back to 321's step loop with `Z101.stale`), and the glide always ends, so the sharp picture always comes; with 321 switched off the
+glide's own last paints make it. 447's painting of the whole arena passes through and is neither a step nor a picture to copy.
+
+**`first-play.js`** plays real turns of the practice duel with two bears and zooms at random all the time: wheel and two fingers, in, out and both in
+one gesture, during the glide after a real move, before the coin, while aiming, in the computer's turn, with the panels rebuilt, a line in the log,
+another action chosen, the pointer moving or the page hidden in the middle, in both orientations of the screen. It does not use the module's key or
+notes: a digest of every plain field of every gladiator and beast, the sand, the marked tiles, phase, action, log and dice travels with each picture
+and with every copy of it.
+
+| | With 450 | Its switch set (control) |
+|---|---|---|
+| Runs: Chromium, Safari's path (4 at iPad size, 4 at Mac size) · Apple's engine (1 and 1) | 8 · 2 | 8 · 2 |
+| Own turns · moves · attacks | 39 · 61 · 20 | 41 · 66 · 18 |
+| Zooms · steps | 438 · 2,958 | 439 · 2,837 |
+| Laid by 450 · by 445 · by 447 | 952 · 2 · 320 | 0 · 345 · 317 |
+| Laid by 450 from another state of the match | 63, all of them only the ring under the mouse pointer | |
+| Laid steps compared with a fresh paint of the same view | 278, at most 3.1 % strongly different (softness) | |
+| Pictures at rest against a paint of everything | 357, 8 differ (all in Chromium) | 357, 8 differ (all in Chromium) |
+| Page errors, wrong layer order | 0 | 0 |
+
+Would it notice a fault? Two copies broken on purpose: with the key switched off it reported steps with an old log (2 of 117); with the picture laid
+60 pixels off, all 4 compared steps read 0.47 to 0.49.
+
+So: **no laid step showed another state of the match except the ring under a mouse pointer** (it stays where it was until the zoom rests; 445's key
+does not hold it either), none was out of place, and odd pictures at rest are as rare with 450 as without it (an area
+the size of a figure or two; cause not looked into). Limits: one duel, two bears, my own turns and the computer's; no missio, no items or Mandata on the sand, no final duel (450
+stands aside there), never a real device.
+
+### 10.6 Before and after on Apple's engine
+
+Run 51810754321, at `2a420f01` (450 and 451 as they are now; 452 before its last correction). Without → with the module:
+
+| | Middle step, ms | 95th, ms | Worst, ms | Steps over 50 ms |
+|---|---|---|---|---|
+| **450**, iPad size: after a move | 82 → **17** | 172 → 154 | 369 → 188 | 38 of 60 → 3 of 30 |
+| before coin or card | 52 → **17** | 206 → 145 | 340 → 173 | 32 of 60 → 4 of 30 |
+| while aiming | 48 → **17** | 217 → 143 | 225 → 186 | 27 of 60 → 4 of 30 |
+| two fingers apart | 27 → **18** | 259 → 146 | 575 → 176 | 17 of 60 → 4 of 30 |
+| **451**, Mac size, Classic: zoom in | 18 → 21 | 638 → 420 | 777 → 605 | 14 → 17 of 60 |
+| zoom out | 56 → 50 | 574 → 294 | 1031 → 548 | 31 → 28 of 60 |
+| pinch | 54 → 41 | 592 → 323 | 756 → 553 | 30 → 27 of 60 |
+| **452**, Mac size, Classic: wheel in | 20 → 19 | 54 → 32 | 73 → 41 | 4 → 0 of 48 |
+| wheel out | 37 → 28 | 101 → 61 | 350 → 73 | 17 → 5 of 48 |
+
+450 is the clear gain. 451 takes the slow reads of a picture file from 127 to 1, and with them the longest stalls; the middle step hardly moves. Over all
+pages the view came to rest later with 451 (614 against 451 ms after a zoom out); that comes from the first page of the run, which was slow in
+everything, and the later page with 451 is level with its neighbour. A repeat with the pages in another order is waiting for a free Mac
+(`zoom18a-order-451.js`, `-450.js`). All of this is one virtual Mac, not a device.
+
+### 10.7 Before integration (nothing of this is done now)
+
+1. **The order in build.sh.** `449-shade` is added at the same place, so build.sh conflicts, and `tools/ci/merge.sh` then puts every new module at the
+   end of the list: 450 would land behind 447. tfirst450 fails at once if it does. By hand: … `448-cover 450-first 447-wide 449-shade 451-cells
+   452-sharp 08-setup`; docs/modules.md needs both sides. Better: `merge.sh` keeps a new module behind the one it follows on its own branch. That
+   belongs to my test tooling branch, once question 10 is answered.
+2. **Rehearsed by me** in a scratch copy (nothing pushed): this branch's integration base as of `180a4e48` with the test tooling, helper v25, the shade edge
+   and the three modules, in that order by hand. Conflicts only in build.sh, the built page, docs/modules.md, tools/runreg.sh, tools/ci/webkit.txt and the
+   hand-off files. It builds, and 28 of the game's tests pass (tshade449, the zoom tests, saves, the recorded matches and the dice among them; tv117asave
+   failed once from a file, the known fault [R6] of this container's browser, then 3 of 3 over http and 1 of 1 from the file).
+3. **The Safari-engine list.** The three tests are on `tools/ci/webkit.txt` of the branch. If `wip/claude-tests` goes in first, its two lists win and
+   the three names go onto its must-pass list.
+4. **Astra** answers point 11 and looks at the three (point 14 below). **The owner** gives the go. Then one smart run on the merged tree, and the
+   three go into the v1.18a beta with the shade edge, for his iPhone, iPad and Mac.
+
+### 10.8 For Astra, one point more (after point 13)
+
+14. **A Classic beast during a zoom (451).** While the view moves, at about 3 zoom sizes in 100 a beast comes from a copy of its cell and not from
+    its file, and on Apple's engine a third of its pixels then differ slightly for one step. The resting frame puts the exact picture back. I expect
+    that nobody can see it in motion; please say so if you do.
+
+### 10.9 A side finding: who gets the Safari work at all
+
+406 switches Safari's path on by the browser's name and leaves out Chrome, Firefox and Edge on an iPhone or iPad (`CriOS`, `FxiOS`, `EdgiOS`),
+although they run on Apple's engine too. So all of it (406, 412, 417, 420, 422, 423, 428, 445, 447 and now 450 and 451) does nothing for a player
+who opens the game in Chrome on an iPhone. No document gives a reason; the pattern is as old as 406 (2026-10-19). Not a fault of this branch. A
+question to the owner for v1.19, with a measurement first.
