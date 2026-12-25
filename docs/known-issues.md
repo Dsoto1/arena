@@ -1,5 +1,14 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
+## 2026-12-25 · from C3-perf (branch wip/opus-fighter-perf, nothing integrated; causes and numbers in docs/audits/claude/perf-c3/REPORT.md)
+- **WebKit page deaths on Linux ("Target page … has been closed": tv100an, tv101z, probes) are not memory**, which was the lead below. The page process stood level with 10 GB free. The
+  kernel log names Skia's list of graphics textures, once from a WORKER thread. Suspect: 423 hands a canvas picture to its sharpening worker; not proven. Apple's WebKit does not draw with Skia,
+  so this says nothing about his devices (REPORT 5.6, tools/plans/soldier-review/board/ci/closed.js).
+- **MEDIUM · Classic, large screen, beasts**: WebKit unpacks the double-size beast files again inside a zoom step (up to 1.4 s with all eleven kinds, 40 to 170 ms a file). Experiment E8 removes it (REPORT 4.7).
+- **LOW · Classic paints more often than needed while a zoom lasts** (346 asks for a paint in every frame): half the paints between two mouse wheel notches are wasted, and the zoom button shows 8 pictures
+  where 12 would fit. Experiment E9 (REPORT 4.8).
+- **The ≈400 ms Retina zoom-out below has a cause**: a slow step looks like the end of the gesture, so 447 paints the home view a second time in the same step (REPORT 4.3). Experiment E3.
+
 ## 2026-12-19 · v1.18 Beta Arena Reforged (lead branch, beta not yet deployed)
 - FIXED in the beta: scenery gaps while the zoom moves out of a close-up (448-cover; docs/audits/claude/cover448). The "Version name" line below is settled (v1.18).
 - 2026-12-20 · his beta report (Mac Safari, page magnified): **a straight horizontal shade edge across the upper walls and floor** beside Flavius' banner (about 16 % down the board at home zoom). NOT new: pixel-identical in release/v1.17 and with 447/448 off (Chromium, Safari path, 1440×900@2). A shadow drawn with a screen-horizontal edge over iso walls — visual-direction item for Astra (queue A12-shade), not touched in the beta.

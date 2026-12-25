@@ -13,6 +13,7 @@ if(off||typeof AR91==='undefined'||HEADLESS)return;
     const t=performance.now();px=0;
     if(window.E2){for(const n in E2.home){drop(E2.home[n]);delete E2.home[n]}E2.wear=null;E2.shadows?.clear()}
     if(window.E3?.clear)E3.clear();
+    if(window.E8?.clear){px+=E8.bytes/4;E8.clear()}
     if(window.E1)for(const k in E1.slot){for(const f of ['comp','fc'])zero(E1.slot[k][f]);for(const e of E1.slot[k].ec||[])zero(e?.cv||e?.c||e);delete E1.slot[k]}
     for(const k in ZB101.alt)drop(ZB101.alt[k]);zero(ZB101.t96?.cv);zero(ZB101.wear?.cv);ZB101.drop();if(AR92.ref)ZB101.refMap.set(AR92.ref.id,AR92.ref); /* 330 second slots. drop() also forgets the reference frames; the one in use keeps its number, else the way back home finds a new one and paints every home layer again */
     for(const n in Cover448.home){drop(Cover448.home[n]);delete Cover448.home[n]}                                           /* 448 */

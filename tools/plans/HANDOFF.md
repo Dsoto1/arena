@@ -1,5 +1,35 @@
 # Arena handoff
 
+## C3-perf + C4-cast · 2026-12-24 · Opus, performance and rendering · reports delivered, for review
+
+Owner's brief of 24 December: check Astra's Soldier (Phase 1 `5560216`, Phase 1.5 `4de2b6f`), then board first, fighters second, whole cast third.
+Branch `wip/opus-fighter-perf` off `8ce7ba7`. **Documents and test tools only.** Against the base nothing differs in `src`, `assets`, the built page,
+`tools/deploy` or `server`; the page on this branch is the beta's to the byte (sha256 `62178f28ed408806…`). Nothing merged, nothing deployed.
+
+- **Read:** [summary for the owner](../../docs/audits/claude/perf-c3/README.md) · [board, C3](../../docs/audits/claude/perf-c3/REPORT.md) ·
+  [cast, C4](../../docs/audits/claude/perf-c3/CAST.md) · [device check for the owner](../../docs/audits/claude/perf-c3/DEVICE-CHECK.md) ·
+  [all zoom figures](../../docs/audits/claude/perf-c3/MATRIX.md) · [tools](soldier-review/README.md).
+- **Board, causes:** 15 of 100 zoom steps on phone and iPad and 58 on a 1440 Mac paint the whole scene, because no stored picture fills the screen (43 to
+  73 of 100 views between 1.2× and 1.6×). Outside Safari it is every step: 445 and 447 run only when `P107S.webkit`. 447 paints the home view inside the first step of a zoom-out; a step longer than `Z100.hold` (160 ms) makes the next one a new gesture, so
+  the home view is painted twice: that is the ≈395 ms Retina frame; 321's sharp repaint costs one long frame a layer; the gliding camera paints everything live.
+- **Board, only in Classic:** WebKit unpacks the double-size beast files again inside a zoom step (312 cuts from the whole sheet for every new size), up to 1.4 s with all
+  eleven kinds on a Mac. And 346 asks for a paint in every frame until the zoom rests: half the paints between two mouse wheel notches are wasted.
+- **Board, experiments** (`soldier-review/board/experiments/`, loaded by the tools after the page, each with its own off switch): E1 Amphitheatre picture in
+  both sizes, E2 sharp repaint in portions (few and large: the light layer's blur costs the same for a portion of any size), E3 three prepared pictures instead of 447, E4 the light seam, E5 release at the menu, E8 beasts cut once and kept (Classic, Safari's path), E9 no paints for soft figures
+  while the zoom moves (Classic). E6 (gliding camera) and E7 (panels) are designed, not built. None is in the game. E8 and E9 are small, change no pixel and could go into v1.18a.
+  `tzoom447` checks 447's own pictures and has to change with E3. `tv111c` is unsteady with E2/E3 (timing of the shot, not the pictures).
+- **Possibly in the beta:** v1.18's new panels have 126 blurred shadows in a match at iPad and Mac size, v1.17 had 7. WebKit on Linux drops to a fifth of
+  v1.17's frame rate. Apple paints shadows with other code. Only part D of the device check can tell. Not a claim about Safari.
+- **Soldier:** sizes, memory and pictures reproduce. Two of the reported weak points do not (Chromium's slower composing, the 2.5 s first walk). The
+  `willReadFrequently` suspicion from C2 is refuted by measurement. Preparing moves in thinking time takes the first strike from 246 to 11–14 ms.
+- **Cast:** about 51 MB for one quality level (32 to 100), 11 MiB of memory for eight fighters, about 22 MB for a first match fought to the end. The old
+  figures in the A12 assessment are marked REPLACED there.
+- **Verdict:** go for one more technical step, a Soldier in the game's own loader (436/437), off by default, own beta, after v1.19. No go yet for the
+  other seven classes.
+- **Waiting for:** the lead's and Astra's review, the owner's recordings (part D first) and decisions (point 8 of the summary).
+- **Do not:** load an experiment into the game, take E3 without rewriting `tzoom447`, or compare milliseconds from different tables. The rows C3-perf and
+  C4-cast stay mine until the review is through.
+
 ## A12-soldier-perf · 2026-12-20 · Phase 1.5 tested separately
 
 Owner authorized the Soldier performance pass only. Keep v1.18 beta untouched. The remaining cast, a new beta and integration need separate owner approval.

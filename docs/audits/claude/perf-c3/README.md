@@ -39,31 +39,35 @@ Of the two weak points Astra reported, neither shows up here: Chromium did not g
 
 | What you notice | Cause |
 |---|---|
-| Zooming stutters | A third of the steps paint the whole scene again, because the stored pictures do not fill the screen |
+| Zooming stutters | Some steps paint the whole scene again, because the stored pictures do not fill the screen: 15 of 100 on phone and iPad, over half on a 1440 Mac. In Chrome, Edge and Firefox it is every step, because the pictures exist only for Safari |
 | Zooming out begins with a stall | The game paints the whole arena view inside the first step |
 | Up to 0.4 s for one frame on Retina | A slow step looks like the end of the gesture, so the arena view is painted a second time |
 | A jolt when the zoom stops | Whole layers are repainted, one a frame |
 | The view stutters on its way to the next fighter, zoomed in | Every frame of that movement paints the scene |
 | **Possibly:** v1.18 slower than v1.17 in a whole match in Safari | The new panels carry 126 soft shadows instead of 7. Expensive in our WebKit, perhaps not in Apple's |
+| **Classic on a Mac, with beasts:** a zoom step stops for up to 1.4 s | Safari's engine has let go of the large beast files and unpacks them again in the middle of the step |
+| **Classic:** the zoom button's zoom looks choppy, the computer works for nothing | Until the zoom rests the board paints in every frame, also when nothing has changed |
 | First strike of an Enhanced Soldier waits 250 ms | Sheets are loaded, unpacked and assembled only when the move is asked for |
 
 (REPORT 4, CAST 5)
 
 ### 4. Experiments, before and after
 
-Five for the board, each a separate file with its own switch. Worst frame in ms while zooming out, Enhanced fighters and all eleven NPC kinds:
+Seven for the board, each a separate file with its own switch. Worst frame in ms while zooming out, Enhanced fighters and all eleven NPC kinds:
 
 | | as shipped | with the experiments |
 |---|---:|---:|
-| Phone size, WebKit | 176 | **21** |
-| iPad size, WebKit | 378 | **46** |
-| Mac 1440, WebKit | 173 | **60** |
-| iPad size, WebKit on GitHub's machine | 581 | **104** |
-| Mac 1440, WebKit on GitHub's machine | 874 | **146** |
-| Phone, iPad and Mac size, Chromium | 105 to 196 | **20 to 23** |
+| Phone size, WebKit | 176 | **32** |
+| iPad size, WebKit | 378 | **66** |
+| Mac 1440, WebKit | 173 | **55** |
+| iPad size, WebKit on GitHub's slower machine | 624 | **88** |
+| Mac 1440, WebKit on GitHub's slower machine | 874 | **176** |
+| Phone to Mac size, Chromium on the Safari path | 105 to 196 | **19 to 67** |
+| Phone to Mac size, Chromium as Chrome runs it | 49 to 305 | **19 to 60** |
 
-After the zoom, the longest frame falls from 300–500 to 100–160 ms. At the menu after a match the board gives back 130 MiB at iPad size. Two small
-visible faults of the beta are gone: an empty podium that travels with the zoom, and a thin dark line on the sand.
+After zooming in the picture is sharp again in 0.5 to 1 s instead of 0.9 to 1.7, in portions instead of long freezes. At the menu after a match the board
+gives back 130 MiB at iPad size. Two small visible faults of the beta are gone: an empty podium that travels with the zoom, and a thin dark line on the
+sand.
 
 **Not better:** the camera's way to the next fighter, and the frame rate of a whole match. (REPORT 6)
 
@@ -93,7 +97,7 @@ migration, nothing sent online. (CAST 8)
 
 1. **Your device check.** It puts the rest in order.
 2. **v1.19, the board:** the zoom pictures (E3 with E4), then the sharp picture in portions (E2 with E1), then the memory (E5), then the gliding camera (E6) as
-   its own piece of work. Six zoom modules become one along the way.
+   its own piece of work. Six zoom modules become one along the way. The two small fixes for Classic (E8, E9) change no pixel and could come earlier, in v1.18a.
 3. **v1.20, the Soldier in the game's own loader**, off by default, in a separate beta. First with the art that exists.
 4. **The other seven classes** only when that Soldier has passed on your three devices.
 
@@ -106,7 +110,7 @@ migration, nothing sent online. (CAST 8)
 | | Question | My pick |
 |---|---|---|
 | 1 | Device check, parts A to D? | Yes, part D first: it may concern the beta you are testing |
-| 2 | Is v1.19 as listed in point 7 right? | Yes, after the lead's and Astra's review |
+| 2 | Is v1.19 as listed in point 7 right, and may the two small Classic fixes come earlier, in v1.18a? | Yes to both, after the lead's and Astra's review |
 | 3 | Soldier in the game's loader after v1.19? | Yes, in a beta of its own |
 | 4 | Sharpness: today's Enhanced, or the finer one you judged in the study (1.6 times the download, twice the memory)? | Today's. Compare both on your iPad in that beta |
 | 5 | Keep the Ultra level? | For Aulus and Cassius only |

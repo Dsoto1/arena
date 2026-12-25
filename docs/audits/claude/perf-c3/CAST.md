@@ -12,7 +12,7 @@ None of them comes from an iPhone, iPad or Mac (section 2).
   34 poses the study leaves out.
 - **Go for one more step: a Soldier in the game's own loader, off by default, in a separate beta.** Not before v1.19 has fixed the board.
   **No go yet for the other seven classes**, until that Soldier has passed on the owner's iPhone, iPad and Mac.
-- **The library comes to about 50 MB for one quality level** (range 32 to 100; the assessment said 42, range 26 to 60). A gladiator needs his
+- **The library comes to about 50 MB for one quality level** (range 32 to 100; the assessment said 42, range 26 to 60). A gladiator needs
   equipment, and the equipment decides the size: drawn for every pose, as in the study, 61 items would take 42 MB for one body shape alone.
 - **Sharing equipment pictures between poses works** for swords, shields, helmets, heads and greaves: about 48 pictures an item instead of 552.
   The 16 the assessment proposed are too few. Straps and other soft pieces cannot be shared.
@@ -42,7 +42,8 @@ Linux, 4 cores, **no graphics chip**, Chromium 159 and WebKit 26.6 (Astra used C
 
 ## 4. The measurements, checked
 
-Astra's own `latency.cjs`, three runs per version and engine, medians. Phase 1 → Phase 1.5.
+Astra's own `latency.cjs`, three runs per version and engine, medians. Phase 1 → Phase 1.5. Astra's other checks pass here too: `verify.cjs` for both
+versions and `parity.cjs`, in Chromium 159 and WebKit 26.6.
 
 | | Astra | Here **[M]** | |
 |---|---:|---:|---|
@@ -52,6 +53,7 @@ Astra's own `latency.cjs`, three runs per version and engine, medians. Phase 1 �
 | the same with pictures being decoded | 9.21 MiB | 9.21 MiB | same |
 | Peak of the finished poses | 8.00 → 6.86 MiB | 7.99 → 6.86 MiB | same |
 | Poses built during a movement | 0 | 0 | same |
+| Phase 1 against Phase 1.5, 864 pictures: mean and largest difference of 255 | 1.53 · 53 | 1.53 · 53 in both browsers, none visibly large | same |
 | Chromium, building a pose, 95th percentile | 21.9 → **24.2** ms | 14.8 → 13.6 ms | **the slowdown does not reproduce** |
 | Chromium, drawing, 95th percentile | 6.8 → 1.2 ms | 1.6 → 0.5 ms | confirmed |
 | WebKit, building a pose, 95th percentile | 12 → 5 ms | 7 → 2 ms | confirmed |
@@ -93,7 +95,7 @@ First walk / first strike / first block in ms; the longest frame while preparing
 
 ¹ These come from the study's own walking scene in a browser without a graphics chip, not from the poses.
 
-- **Preparing ahead beats every optimisation.** A player thinks for seconds. The fighter whose turn it is needs his walk, his strike and his
+- **Preparing ahead beats every optimisation.** A player thinks for seconds. The fighter whose turn it is needs a walk, a strike and the
   opponent's block: about 0.6 MB, unpacked and built in 0.2 s.
 - On a 4G line (60 ms, 9 Mbit/s) the first strike takes 1.3 s and the first block 1.2 s. Asking for all files of a move at once saves 0.3 s each.
 - The worker is the better way in Chromium. In WebKit it is slower and holds 170 MiB more than the plain way. **Use the worker for
@@ -240,7 +242,7 @@ save / class / look / kit ──(read only)──► profile ──► parts lis
 the page cell each comes from, in 436's own cell form (`page, x, y, w, h, anchorX, anchorY, unit`). A sibling of `validate()` refuses a set
 unless every clip pose × 8 directions has every required layer, no page is wider than 2048 px or larger than 3 MiB, pinned pages plus the two
 largest fit the limit, and all mounting points are finite. Astra's exporter writes that form directly; the study's private index is not shipped.
-Changes: 436 (one validator, one actor kind), 437 (read a composed actor), her `pack.py` (output only).
+Changes: 436 (one validator, one actor kind), 437 (read a composed actor), Astra's `pack.py` (output only).
 
 **F2, two memory models → one.** A finished pose is kept in the same cache as the sheets, under the same limit, evicted by the same rule. Guards are pinned,
 as idle pages are today. A kit change drops that fighter's finished poses and nobody else's. `dispose()` at the end of an event frees all of it.
@@ -257,7 +259,7 @@ one set for each body shape. In front of both, a small patch of fingers and tors
 player draws in the Studio, keeps 446's flat picture on the same socket. That also closes finding B6 for all printed items. *Open: a rigid
 chest plate. The Soldier has none, so I could not measure one. Art request to Astra: one lorica on the chest bone.*
 
-**F5, art nobody else can rebuild → pinned.** I rebuilt it here, from her commit `4de2b6f` with the studio at `35522d4`, a C++ compiler with OpenMP,
+**F5, art nobody else can rebuild → pinned.** I rebuilt it here, from Astra's commit `4de2b6f` with the studio at `35522d4`, a C++ compiler with OpenMP,
 Pillow and ImageMagick. Two things to do before anything ships: the studio commit needs a branch or tag that nobody deletes, and one script
 must run the whole chain. The images of a shipped set go into Git under a versioned folder, as `fighters/v1` does.
 
