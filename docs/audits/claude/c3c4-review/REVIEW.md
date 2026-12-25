@@ -139,9 +139,29 @@ In both versions this gives eight computer seats in two teams and a match that p
 5. **For the roadmap:** a candidate for v1.18a if the owner's devices show the slowdown; E13 as a performance item of its own, since it helps the
    live game's look as well (old panels, Mac size: 21.4 → 38.9, 31.5 → 45.0, 24.2 → 37.0, 29.1 → 46.7 frames a second).
 
-### 8.4 For Astra, one point more (section 6 has seven)
+### 8.4 A new finding after the review: the first zoom of a turn
+
+Found by the specialist on 25 December (07:07Z), reproduced by me, measured on the Mac job (run 51746332056 at its `a9260480`). v1.18's zoom-in
+serves its steps from one stored copy of the board (445) and has none exactly when a player needs it: after a move (the view still glides to the
+fighter), after any action (every update of the panels drops the copy) and at the start of every two-finger pinch (every touch drops it; this one is
+checked through Chromium's touch input only). After a move all ten steps of the zoom are painted live at all three screen sizes: 17 of 30 frames
+over 50 ms at iPad size and 23 at Mac size on Apple's build, and half a second for the frame in which the sharp picture returns. It is not a step
+back from v1.17, where every step is live.
+
+The specialist's experiment **E14** (one small file, switch `flavius_e14off`) takes one copy of the canvas when a zoom in begins: 4 to 6 of 30 live
+steps after a move, the stall halved. Six of the game's tests pass on the beta's page with it loaded (tzoom444, tzoom447, tcover448, tv111c, tv91r,
+tv92p; my run in Chromium). The v1.19 zoom work removes the case altogether. **Not reviewed yet**; put to the owner as question 19 (v1.18a, v1.19 or
+v1.18 itself). My open questions to the specialist: what the copy's validity check does not see, which phases it serves, which tests ran with it on
+the shade page.
+
+Also from that run: E11 with layers for the six panels only does not take the dearer turn change at Mac size away.
+
+### 8.5 For Astra, two points more (section 6 has seven)
 
 8. The candidate of 8.3 touches the A8-ui panels without a visible change, by the specialist's check: the patched command bar equals a rebuilt one in
    every element and pixel in both engines, and all four experiments together differ from today's picture by at most 1 of 255 in WebKit. When the
    write-up is in, please look at it at Mac, iPad and phone size with each switch on and off (`flavius_e7off`, `flavius_e11off`, `flavius_e12off`,
    `flavius_e13off`), above all at what E11's layers do to the edges of shadows and to anything that overlaps a panel.
+9. E14 shows, for the first steps of a zoom after a move, the same kind of soft enlarged picture that 445 already shows when nothing has happened
+   since the last zoom. Please look at one such zoom with `flavius_e14off` set and unset when the write-up is in: is the soft start acceptable right
+   after a fighter has walked, where today the steps are sharp but slow?
