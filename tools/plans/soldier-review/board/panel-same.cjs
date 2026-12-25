@@ -1,4 +1,4 @@
-// How much of a panel does a rebuild really change (REPORT 4.6)? Eight computer players for 12 seconds. For every write into the page: how often, how long.
+// How much of a panel does an update really change (REPORT 4.6)? 230 and 405 write a hidden twin and patch in the differences; this counts both. Eight computer players for 12 seconds. For every write into the page: how often, how long.
 // For the finished panels after each render(): in how many rebuilds nothing changed, and how many of the innermost elements did.
 //   node panel-same.cjs <page> [screens]
 const L=require('./_lib.cjs'),page=L.path.resolve(process.argv[2]||'flavius-arena.html');

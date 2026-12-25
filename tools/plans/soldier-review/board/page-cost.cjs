@@ -26,7 +26,7 @@ const START=async z=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),close=()=>
 (async()=>{
   const browser=await L.chromium.launch(),url=await L.serve(page);
   try{const {cx,p}=await L.open(browser,url,SCREENS[sk],{ls,init:[[L.GESTURES]]});await p.evaluate(START,Z);
-    console.log(`== ${engine} ${browser.version()} · ${SCREENS[sk].name} · zoom ${Z}× · live match, 8 CPU fighters${E.LS?' · '+E.LS:''}`);
+    console.log(`== ${engine} ${browser.version()} · ${SCREENS[sk].name} · zoom ${Z}× · live match, 8 CPU fighters${E.LS?' · '+E.LS:''}${E.EXP?' · EXP '+E.EXP:''}`);
     const only=(E.ONLY||'').split(',').filter(Boolean),extra=E.CSS?{[E.CSS]:E.CSS}:{},list=Object.entries({...V,...extra}).filter(([k])=>!only.length||only.some(o=>k.includes(o))||k==='as it is'||k===E.CSS);
     for(let r=0;r<ROUNDS;r++)for(const [name,css] of list){
       const o=await p.evaluate(async([css,ms])=>{let st=document.getElementById('__cost');if(!st){st=document.createElement('style');st.id='__cost';document.head.appendChild(st)}st.textContent=css;

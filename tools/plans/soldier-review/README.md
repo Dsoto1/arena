@@ -29,7 +29,7 @@ gh workflow run webkit.yml -R Dsoto1/arena --ref wip/opus-fighter-perf -f tests=
 
 **On a Mac of GitHub's:** the lead's branch `wip/claude-shade` has an extra job in `webkit.yml` (input `mac=yes`) with WebKit as Apple builds it. It is not on this branch,
 because whether it stays is the owner's decision. Its input `at` takes the probes and the page of another commit. Seven files are made for it, each prints several probes under one name and stays below its time limit:
-`ci/mac-panels.js` (new panels against the old ones), `mac-retina.js`, `mac-ipad.js`, `mac-phone.js` (the zoom, shipped against experiments), `mac-pan.js` (the gliding camera, shipped against E10),
+`ci/mac-panels.js` (new panels, the same with E7, old panels), `mac-retina.js`, `mac-ipad.js`, `mac-phone.js` (the zoom, shipped against experiments), `mac-pan.js` (the gliding camera, shipped against E10),
 `mac-unpack.js`, `mac-settle.js`.
 
 ## board/
@@ -46,7 +46,7 @@ Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · 
 | How long until the picture is sharp again? | `settle.cjs`; on GitHub's machine: `ci/settle.js` |
 | How smooth is the camera's way to the next fighter? | `pan.cjs`; which stored picture was used, built or resting in each frame: `glide-rest.cjs`; are those pictures the same as the live drawing: `glide-parity.cjs` |
 | Are the stored pictures used as often as before? | `reuse-path.cjs`: the same camera path with and without an experiment |
-| And a whole match of eight computer players? | `match.cjs`; the page around the board: `page-cost.cjs`, `page-who.cjs`, `panel-render.cjs`, `panel-same.cjs` (how much of a panel a rebuild really changes) |
+| And a whole match of eight computer players? | `match.cjs`; the page around the board: `page-cost.cjs`, `page-who.cjs`, `panel-render.cjs`, `panel-same.cjs` (how much of a panel an update really changes), `panel-trace.cjs` (style, layout, paint and raster of an update, Chromium), `panel-parity.cjs` (every pixel and computed style with and without E7) |
 | Which cache holds how much memory? | `memory.cjs`; over many matches: `events.cjs` |
 | How much is painted per draw, in any browser? | `work.cjs`; which function: `profile.cjs` |
 | Why did the browser close by itself? | `ci/closed.js`: memory once a second, the browser's last words, the kernel's log. With and without 423's worker: `ci/closed-ship.js`, `ci/closed-nowk.js` |
