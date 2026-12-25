@@ -1,6 +1,6 @@
 # C9-zoom18a: three small fixes for zooming. Cause, fix, proof (2026-12-25, Claude, specialist session)
 
-For the lead's review, then Astra's look. The owner's go: "Build the three fixes" (2026-12-25). Branch `wip/claude-zoom18a`, base `554b3e50`
+**Accepted by the lead on 25 December** ([review, section 10](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/c3c4-review/REVIEW.md)); next Astra's look (points 11 and 14 there), then the owner's go. The owner's go: "Build the three fixes" (2026-12-25). Branch `wip/claude-zoom18a`, base `554b3e50`
 (the frozen beta page plus documents). **Not integrated, not deployed, not in the beta.** No rule, die, save, artwork or model changes. The board at rest
 is meant to look exactly as before; how far that is shown, engine by engine: [Tests](#tests).
 
@@ -129,7 +129,7 @@ In the last row one paint takes 100 ms on this machine, as long as the pause bet
 | WebKit for Linux, your own turn as Safari plays it (3) | 687 · 719 / 659 · 669 | 694 · 609 / 647 · 525 |
 | WebKit for Linux, every step painted (445 and 447 off), as while the others act (9) | 584 · 585 / 562 · 558 | **535 · 528 / 507 · 501** |
 
-In these three rows it is level or sooner, by about 50 ms where nine zooms stand behind a number. The spread is wide (single zooms from 350 to 1,200 ms), so the rows with three zooms show a direction, no more. **In one setup it came later:** Chromium made to take Safari's path, 554 to 619 ms with 452 against 509 to 577 without (three zooms a number). No player has that setup, but it is the same code as Safari's, so Apple's build decides; it is not measured there yet.
+In these three rows it is level or sooner, by about 50 ms where nine zooms stand behind a number. The spread is wide (single zooms from 350 to 1,200 ms), so the rows with three zooms show a direction, no more. **In one setup it came later:** Chromium made to take Safari's path, 554 to 619 ms with 452 against 509 to 577 without (three zooms a number). No player has that setup, but it is the same code as Safari's, so Apple's build decides: see "On Apple's own engine".
 
 ## On Apple's own engine
 
@@ -150,7 +150,7 @@ The same probes on GitHub's Mac (WebKit 26.0, an M1 as a virtual machine), page 
 - **450** is the clear gain here too.
 - **451** does what it is for: 127 slow drawings of a file without it, 1 with it. The step gets shorter by less than in WebKit for Linux, and unevenly: one of the two pages without it unpacked almost nothing in its zooms out and had steps of about 200 ms, as with 451. The first page of the run, one with 451, was slow in everything.
   Over all rounds the picture came to rest later with 451 (614 against 451 ms after a zoom out). That is this first page; the other one is level (442 to 514 against 417 to 549 on the page before it).
-- **452:** 66 and 86 paints → 48 and 63. When the figures are sharp again is not measured there yet for the last correction.
+- **452:** 66 and 86 paints → 48 and 63. **The figures are not sharp sooner there** (`6b0b3c55`, the lead's [run 51814598444](https://github.com/Dsoto1/arena/actions/runs/51814598444), medians of two pages, as a player has it): a notch in every frame 490 and 640 ms with 452 against 508 and 481 without; a notch in every fourth 551 and 617 against 461 and 470, about 0.1 s later. The sharpening starts earlier (0.18 s after the last notch instead of 0.36 to 0.44) but does not finish earlier. The spread is wide; the lead sets no condition.
 
 ## Tests
 
@@ -161,7 +161,7 @@ The same probes on GitHub's Mac (WebKit 26.0, an M1 as a virtual machine), page 
 | After the correction of 452 (`6b0b3c55`): the three own tests, `tzoom444`, `tv103c`, `tv117min` | Chromium; the three own tests in WebKit for Linux too | pass |
 | `tcells451` and `tsharp452`, first version (`541d4532`) | **Apple's build** (GitHub's Mac, the lead's [run 51798975134](https://github.com/Dsoto1/arena/actions/runs/51798975134)) | every count holds, **the pixel check of each failed**: 451 for the reason above, corrected since; 452 with one pixel of 493,696 by 1 of 255, which the page without 452 shows against itself too ([run 51801523143](https://github.com/Dsoto1/arena/actions/runs/51801523143)), so the test allows for it now |
 | `tfirst450`, `tcells451`, `tsharp452`, `tzoom444`, `tzoom447`, `tcover448` at `2a420f01` (450 and 451 as they are now) | **Apple's build**, the lead's [run 51808997119](https://github.com/Dsoto1/arena/actions/runs/51808997119) | pass |
-| 452 as last corrected (`6b0b3c55`) | **Apple's build** | **not run yet** |
+| The three own tests, `tzoom444`, `tzoom447` at `6b0b3c55` | **Apple's build**, the lead's [run 51813198647](https://github.com/Dsoto1/arena/actions/runs/51813198647) | pass |
 | The zoom tests of v1.18: `tzoom444`, `tzoom447`, `tcover448`, `tv111c` | Chromium; 447 and 448 in WebKit too | pass |
 | 33 more that reach the changed code: beasts, figures, board layers, zoom, Safari's path, phones, the minified build, the rules in Node (`tnode101`) and the recorded matches (`treplay101`) | Chromium | pass; of all 40 none failed, none was flaky |
 | The picture at rest after the first zoom, against the next full drawing of the same view, every pixel (`rest-look.cjs`) | iPad, Mac and phone size, Enhanced and Classic, 36 zooms | 35 without a different pixel, one (Classic, iPad) with 140 pixels by 1 of 255 |
