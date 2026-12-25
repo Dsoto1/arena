@@ -13,8 +13,8 @@ own Mac in October. His check of v1.18 is in [DEVICE-CHECK.md](DEVICE-CHECK.md).
    on a 1440 Mac, on Chrome's own path every step. The game keeps pictures of the board for zooming in Safari, but in 31 to 35 of 100 views
    they do not fill the screen.
 2. **That can be removed.** With my experiments no step paints the scene any more. Worst zoom-out frame in WebKit: iPad size 189 → 37 ms, Mac
-   size 216 → 47, and in Classic 295 → 55 and 785 → 57. **On GitHub's Macs, with WebKit as Apple builds it: Mac size 345 → 38 ms, iPad size 297 → 26, in Classic 531 → 25 and
-   537 → 34, and a steady 60 frames a second** (section 6.1).
+   size 216 → 47, and in Classic 295 → 55 and 785 → 57. **On GitHub's Macs, with WebKit as Apple builds it: Mac size 345 → 38 ms, iPad size 297 → 26, phone size
+   285 → 26, in Classic 531 → 25, 537 → 34 and 281 → 35, and a steady 60 frames a second** (section 6.1).
 3. **The stall at the start of a zoom-out** is the game painting the whole home view inside the first step, and at iPad size WebKit unpacking the Amphitheatre's
    picture files again. The experiments paint it earlier, while nothing happens, and keep it.
 4. **The ≈395 ms frame on Retina** is two full paints in one step. A slow step makes the game believe that a new gesture has begun, and it
@@ -455,17 +455,19 @@ online play.
 ### 6.1 Before and after
 
 **On Apple's own engine.** GitHub's Mac (a virtual M1 with three processor cores, WebKit 26.0 as Apple builds it), 2 fighters + 11 NPCs, three runs, median / 95th / worst ms, in
-brackets the share over 50 ms. As shipped → **with E1 to E5, E8 and E9** (runs [51713639116](https://github.com/Dsoto1/arena/actions/runs/51713639116) for the Mac size, [51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615) for the iPad size):
+brackets the share over 50 ms. As shipped → **with E1 to E5, E8 and E9** (runs [51713639116](https://github.com/Dsoto1/arena/actions/runs/51713639116) for the Mac size, [51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615) for the iPad size, [51726196247](https://github.com/Dsoto1/arena/actions/runs/51726196247) for the phone size):
 
 | | zoom in | zoom out | fast reversals | pinch out | longest frame until sharp, after the zoom in |
 |---|---|---|---|---|---:|
+| **Phone size**, Enhanced | 17 / 18 / 21 → **16 / 23 / 23** | 17 / 245 / 285 (12 %) → **17 / 21 / 26** | 18 / 150 / 165 (15 %) → **16 / 19 / 30** | 17 / 321 / 353 (9 %) → **16 / 22 / 27** | 235 → **93** |
+| Phone size, Classic | 17 / 28 / 113 (3 %) → **17 / 18 / 31** | 17 / 250 / 281 (12 %) → **17 / 18 / 35** | 17 / 131 / 157 (18 %) → **17 / 42 / 50 (3 %)** | 17 / 292 / 302 (12 %) → **16 / 20 / 21** | 352 → **60** |
 | **iPad size**, Enhanced | 17 / 77 / 134 (9 %) → **17 / 24 / 32** | 17 / 283 / 297 (12 %) → **17 / 26 / 26** | 17 / 304 / 406 (21 %) → **16 / 20 / 32** | 16 / 336 / 401 (15 %) → **16 / 21 / 23** | 470 → **116** |
 | iPad size, Classic | 17 / 31 / 35 → **17 / 24 / 63 (3 %)** | 17 / 366 / 537 (9 %) → **17 / 25 / 34** | 18 / 427 / 472 (26 %) → **17 / 20 / 20** | 17 / 355 / 555 (18 %) → **16 / 22 / 23** | 568 → **115** |
 | **Mac 1440 @2**, Enhanced | 20 / 155 / 323 (21 %) → **16 / 25 / 33** | 52 / 204 / 345 (55 %) → **17 / 33 / 38** | 42 / 199 / 200 (36 %) → **16 / 20 / 22** | 29 / 166 / 190 (36 %) → **16 / 23 / 35** | 296 → **81** |
 | Mac 1440 @2, Classic | 18 / 135 / 851 (24 %) → **17 / 21 / 21** | 61 / 400 / 531 (61 %) → **17 / 20 / 25** | 49 / 237 / 273 (49 %) → **16 / 20 / 23** | 51 / 293 / 679 (52 %) → **17 / 20 / 35** | 567 → **115** |
 
-**With the experiments the median is a steady 60 frames a second in every gesture, and of 552 frames one takes longer than 50 ms** (63 ms, Classic at iPad size). No step paints the scene any
-more; as shipped it is 21 and 18 of 123 steps at iPad size (Enhanced, Classic), 71 and 70 on the Mac, as here. Showing a changed canvas costs one display frame on that Mac, at every size (16 to 17 ms, `floor.cjs`), where this
+**With the experiments the median is a steady 60 frames a second in every gesture, and of 828 frames two take longer than 50 ms** (63 ms at iPad size, just over 50 at phone size, both in Classic).
+No step paints the scene any more; as shipped it is 18 of 123 steps at phone size, 21 and 18 at iPad size (Enhanced, Classic), 71 and 70 on the Mac, as here. Showing a changed canvas costs one display frame on that Mac, at every size (16 to 17 ms, `floor.cjs`), where this
 Linux machine needs 35 to 100. So the limits my WebKit rows below run into do not exist there.
 
 *Until the picture is sharp again after zooming in* (`settle.cjs`, the duel, three runs, same run as the iPad rows): Mac 0.9 to 1.2 s with a longest frame of 151 to 322 ms → **0.7 to 0.9 s and 46
@@ -595,7 +597,7 @@ fighter and NPC pages: small, within their limits, never evicted.
 
 | Target | Here |
 |---|---|
-| 60 frames a second where hardware permits | While zooming, with the experiments: yes in Chromium, and yes in Apple's WebKit on GitHub's Macs (median 16 to 17 ms, one frame of 552 over 50). While the camera glides, and in a match with the new panels: not yet |
+| 60 frames a second where hardware permits | While zooming, with the experiments: yes in Chromium, and yes in Apple's WebKit on GitHub's Macs (median 16 to 17 ms, two frames of 828 over 50). While the camera glides, and in a match with the new panels: not yet |
 | No visible flicker | Two small faults, both fixed in the experiments |
 | Fighters within 4 ms (median) | Chromium: yes, 4.3 to 4.9 ms for eight fighters and eleven NPCs together, about 2.6 of it for the fighters (from the difference to two fighters). WebKit without a graphics chip: no, 12 to 19 ms together, 6 to 9 for the fighters. With E3 a zoom step paints no figure at all, so there it no longer matters |
 | No frame above 50 ms because of fighters while zooming | Enhanced: met. The pictures already contain them. Classic with beasts on a Mac: no, up to 1.4 s as shipped here and 0.85 s on GitHub's Mac (4.7). E8 removes that |

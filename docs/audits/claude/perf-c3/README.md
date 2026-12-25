@@ -13,7 +13,7 @@ Nothing is merged or deployed. The beta, the live game, the rules, the saves and
 | [The tools](../../../../tools/plans/soldier-review/README.md) | To repeat any number |
 
 **Most times come from a Linux machine without a graphics chip.** They show what causes the work and what removes it, not how fast your devices are. Since 25 December there are
-also figures from **one of GitHub's Macs, with Safari's engine as Apple builds it** ([run 51713639116](https://github.com/Dsoto1/arena/actions/runs/51713639116)). They agree on the causes and on what helps. For your own Mac, iPhone and iPad it
+also figures from **GitHub's Macs, with Safari's engine as Apple builds it** (five runs through the lead's job, linked in REPORT 3 and 6.1). They agree on the causes and on what helps. For your own Mac, iPhone and iPad it
 takes your recordings.
 
 ## The eight points
@@ -60,14 +60,16 @@ Nine for the board, each a separate file with its own switch. Worst frame in ms 
 |---|---:|---:|
 | **Mac 1440, Safari's engine as Apple builds it (GitHub's Mac)** | **345** | **38** |
 | **iPad size, the same engine** | **297** | **26** |
+| **Phone size, the same engine** | **285** | **26** |
 | Mac 1440, the same engine, **Classic** figures | **531** | **25** |
 | iPad size, the same engine, **Classic** figures | **537** | **34** |
-| Phone size, WebKit | 190 | **28** |
-| iPad size, WebKit | 189 | **37** |
-| Mac 1440, WebKit | 216 | **47** |
-| Mac 1440, WebKit, **Classic** figures | 785 | **57** |
-| iPad size, WebKit on GitHub's slower machine | 624 | **88** |
-| Mac 1440, WebKit on GitHub's slower machine | 874 | **176** |
+| Phone size, the same engine, **Classic** figures | **281** | **35** |
+| Phone size, WebKit on our Linux machine | 190 | **28** |
+| iPad size, WebKit there | 189 | **37** |
+| Mac 1440, WebKit there | 216 | **47** |
+| Mac 1440, WebKit there, **Classic** figures | 785 | **57** |
+| iPad size, WebKit on GitHub's slower Linux machine | 624 | **88** |
+| Mac 1440, WebKit on the same | 874 | **176** |
 | Phone to large Mac, Chromium on the Safari path | 105 to 181 | **19 to 23** |
 | Phone to large Mac, Chromium as Chrome runs it | 50 to 261 | **20 to 59** |
 

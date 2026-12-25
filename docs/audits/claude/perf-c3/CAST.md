@@ -1,6 +1,6 @@
 # C4-cast: Astra's Soldier, checked, and what the whole cast would take
 
-Claude, specialist session for performance and rendering, 24 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`. Astra's files are unchanged. No art was
+Claude, specialist session for performance and rendering, 24 and 25 December 2026. For the owner, Claude (lead) and Astra. Branch `wip/opus-fighter-perf`. Astra's files are unchanged. No art was
 made or altered. Every number is marked: **[M]** measured here · **[C]** calculated from measurements · **[A]** assumption.
 None of them comes from an iPhone, iPad or Mac (section 2).
 
@@ -323,5 +323,5 @@ A12-cast stays **Proposed**. Nothing here starts phase 2.
 | 8 item 13: views an item | 16, ≤ 0.35 MiB | ≈ 48 chosen ones, ≤ 0.6 MiB at Enhanced |
 | 6.2: extra cache for finished poses | 8 MiB, 4 for Standard | none: one limit holds both |
 | 6.2: peak for eight fighters | 12–16 MiB + 8 | 11 MiB in all |
-| 6.3: composing a pose | unmeasured, 0.3–4 ms | 1.4 ms typical, 1.3 to 2 ms at the 95th percentile once sheets are read on arrival; Apple devices unknown |
+| 6.3: composing a pose | unmeasured, 0.3–4 ms | once sheets are read on arrival: 0.3 ms typical in Chromium, 1 in WebKit (its clock counts whole milliseconds), 95th percentile 1 to 2, worst 2; Apple devices unknown |
 | 8 item 7: AVIF | not recommended | recommended for the final set, with WebP as fallback |
