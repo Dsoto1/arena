@@ -25,6 +25,9 @@ on:
       mac_runner:
         description: "The macOS runner label for mac=yes (macos-latest, macos-15, macos-15-intel …). GitHub does not always have a machine of one kind free: a job that is never picked up ends after 15 minutes; try another label"
         default: 'macos-latest'
+      at:
+        description: "mac=yes only: a commit (full id), branch or tag of this repository whose TREE the job checks out: the names in tests and the committed page are then that commit's. For measuring another branch's probes and page without that branch carrying this job. Empty = this branch"
+        default: ''
   schedule:
     - cron: '0 6 * * 1'   # Monday 06:00 UTC
 concurrency:
@@ -109,9 +112,10 @@ jobs:
   webkit-mac:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.mac == 'yes'
     runs-on: ${{ github.event.inputs.mac_runner || 'macos-latest' }}   # the label macos-14 is no longer offered (run 51693456038: "configuration not supported")
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ github.event.inputs.at }}' }   # empty = the branch the job was started on
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: tools
@@ -120,7 +124,7 @@ jobs:
           npm i --no-save --prefix /tmp/ci playwright@1.56.1 >/dev/null 2>&1
           npx --prefix /tmp/ci playwright install webkit
       - name: probes (macOS WebKit, the committed page)
-        timeout-minutes: 18
+        timeout-minutes: 24   # three names of 420 s each must fit (21 min)
         env:
           NODE_PATH: /tmp/ci/node_modules
           PW_BROWSER: webkit
@@ -128,7 +132,7 @@ jobs:
         run: |
           set +e
           sw_vers | tr '\n' ' '; echo; sysctl -n machdep.cpu.brand_string; echo "memory $(( $(sysctl -n hw.memsize) / 1073741824 )) GB, $(sysctl -n hw.ncpu) CPUs"
-          ls -l flavius-arena.html
+          ls -l flavius-arena.html; echo "tree: $(git log -1 --format='%H %cI')"
           pass=0; fail=0
           for t in $INPUT_TESTS; do
             l=/tmp/wk_$(basename "$t").log; s=$(date +%s)
