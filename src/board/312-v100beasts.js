@@ -106,12 +106,14 @@ function bst100Pose(n,k,A,mode,now){const M=BEAST100_META[k];
   /* v1.01 (G6, his note): a standing beast holds its still cell — no breathing; only walks and actions animate */
   return {act:false,name:'idle0'}}
 /* bst100Cell — draws one cell of beast k at the base point (x, y = the base's bottom like the minis); returns the idle cell's top y */
+/* bst100Cut — the one cut from a sheet, only for a size that has no copy yet. 451 replaces it on WebKit. */
+let bst100Cut=(g,im,x,y,cw,ch,w,h)=>g.drawImage(im,x,y,cw,ch,0,0,w,h);
 /* bst100CellCanvas — one cell pre-scaled once (LRU BST100.cc ≤ CC_MAX): a software canvas rasterises a small 1:1 copy far cheaper than a
    down-scaled cut of the big sheet every frame. The scale is quantised to 3% steps (a zooming camera reuses the nearest copy). */
 function bst100CellCanvas(im,me,face,row,s){try{const q=Math.round(Math.log(s)*33),sq=Math.exp(q/33);const key=im.src.length+':'+im.src.slice(-40)+'|'+face+'|'+row+'|'+q;
   const C=BST100.cc;let e=C.get(key);if(e){C.delete(key);C.set(key,e);return e}
   const w=Math.max(1,Math.round(me[0]*sq)),h=Math.max(1,Math.round(me[1]*sq));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,face*me[0],row*me[1],me[0],me[1],0,0,w,h);e={c};C.set(key,e);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';bst100Cut(g,im,face*me[0],row*me[1],me[0],me[1],w,h,key);e={c};C.set(key,e);
   while(C.size>BST100.ccMax)C.delete(C.keys().next().value);return e}catch(x){return null}}
 function bst100Cell(k,face,pose,x,y,opt){const M=BEAST100_META[k];let im=null,me=null,row=-1;
   if(pose.act){im=bst100Img(k,1);if(im){me=M.aw;row=M.ar.indexOf(pose.name)}}

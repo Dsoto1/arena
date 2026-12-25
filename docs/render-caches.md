@@ -109,3 +109,11 @@ Wheel and pinch update the camera immediately. A pending paint belongs to one ma
 - Cause of the entrance-floor / blue-gap / vertical-cut flicker (owner + Astra's zoom447 review, 2026-12-19): 294's "last crisp layers, scaled" has only 208's 20% margin above 1.5×, so a zoom-out from 2.4 leaves the four stone layers short of the screen from scale 0.68 down; `sky` (destination-over) fills the hole. Independent of 447.
 - 448 holds `Cover448.home[name]` = that layer painted at `Z100.u` (unzoomed) with a margin, keyed by the look part of 192/208's key (fields after the five geometry fields) + canvas size + `Z100.u`. `ar91Blit` (outermost wrapper) draws it first, clipped to the canvas minus the scaled layer's box, with the same composite op. Freed on event start.
 - Measure: `node tools/tests/tcover448.js flavius-arena.html` prints, per gesture step, the share of the picture that differs strongly from a resting frame of the same camera (desktop: 7.6% without → under 1% with; phone Safari path + 447: under 2%).
+
+## A12 · Beast cells at the sheet's own size (451)
+
+- WebKit only. `Cells451.cells`: one canvas per (sheet, facing, row) that was drawn, 0.1 to 0.9 MiB each, 12 MiB in all. It sits between the picture file and #14 (`BST100.cc`, the scaled copies): 312 asks `bst100Cut` for a cut only when a size is new, and 451 answers from the cell. The first cut of a cell still reads the file.
+- Key: 312's own key without the size (length and tail of `im.src`, facing, row), so 410's swap between single and double sheets makes new cells and the old ones age out. Nothing to throw away by hand: a sheet never changes.
+- Order: when 12 MiB are full, the cell whose scaled copies were drawn longest ago goes first, read from the order of #14. Its canvas is set to 0 x 0 at once.
+- The cell is cut on a multiple of 16 sheet pixels with a margin of 16 to 31, because Skia scales down in halving steps. The canvases are made inside 401's and 405's wrappers, so they stay in memory (no read-back from the graphics chip).
+- Compare with `flavius_cells451off=1` before loading. `node tools/tests/tcells451.js flavius-arena.html` prints the cuts from a file during a zoom: 0, and 81 with the switch.
