@@ -30,8 +30,9 @@ gh workflow run webkit.yml -R Dsoto1/arena --ref wip/opus-fighter-perf -f tests=
 **On a Mac of GitHub's:** the lead's branch `wip/claude-shade` has an extra job in `webkit.yml` (input `mac=yes`) with WebKit as Apple builds it. It is not on this branch,
 because whether it stays is the owner's decision. Its input `at` takes the probes and the page of another commit. These files are made for it. Each prints several probes under one name and stays below its time limit:
 `ci/mac-panels.js` (new panels, the same with E7, old panels), `mac-retina.js`, `mac-ipad.js`, `mac-phone.js` (the zoom, shipped against experiments), `mac-pan.js` (the gliding camera, shipped against E10),
-`mac-unpack.js`, `mac-settle.js`, `mac-sample.js` (Apple's own profiler on a match, through `mac-sample.cjs`; Macs only), `mac-cost.js`, `mac-cost-ipad.js`, `mac-cost-old.js` (the panel experiments in turn
-in a running match), `mac-step.js`, `mac-step-ipad.js`, `mac-step-phone.js` (the same update again and again in a stopped match).
+`mac-unpack.js`, `mac-settle.js`, `mac-move.js`, `mac-move-ipad.js`, `mac-move-phone.js` (the first zoom of a turn), `mac-sample.js` (Apple's own profiler on a match, through `mac-sample.cjs`; Macs only), `mac-cost.js`,
+`mac-cost-ipad.js`, `mac-cost-old.js` (the panel experiments in turn in a running match), `mac-real.js` (the same in a match the menu can start), `mac-step.js`, `mac-step-ipad.js`, `mac-step-phone.js`, `mac-step2.js` (the same
+update again and again in a stopped match).
 
 ## board/
 
@@ -44,11 +45,12 @@ Screens: `phone` 390×844 @3 · `ipad` 820×1180 @2 · `retina` 1440×900 @2 · 
 | Which views can no stored picture fill? | `coverage.cjs` |
 | Which picture files are unpacked in the middle of a gesture, or in a match? | `unpack.cjs` (WebKit; `MATCH=60`) |
 | How often is the board painted, and which module asks for it? | `paints.cjs`: trackpad, mouse wheel, zoom button. A count, so it holds on any machine |
+| And the first zoom of a turn, right after a move or an attack? | `first-zoom.cjs` (`KINDS=again,action,move`, `ROUNDS`, `DIR=out`, `DETAIL`): steps painted live, worst frame, coming to rest. A pinch with two real fingers: `pinch.cjs` (Chromium). Is every picture of a gliding zoom in its place, frame by frame against a live one: `move-look.cjs` |
 | How long until the picture is sharp again? | `settle.cjs`; on GitHub's machine: `ci/settle.js` |
 | How smooth is the camera's way to the next fighter? | `pan.cjs`; which stored picture was used, built or resting in each frame: `glide-rest.cjs`; are those pictures the same as the live drawing: `glide-parity.cjs` |
 | Are the stored pictures used as often as before? | `reuse-path.cjs`: the same camera path with and without an experiment |
 | And a whole match of eight computer players? | `match.cjs`; the page around the board: `page-cost.cjs`, `page-who.cjs`, `panel-render.cjs`, `panel-same.cjs` (how much of a panel an update really changes), `panel-trace.cjs` (style, layout, paint and raster of an update, Chromium), `panel-parked.cjs` (are the styles worked out while the panels have no id, any browser), `panel-parity.cjs` (every pixel and computed style with and without E7) |
-| What do the panels cost, and what do E7 and E11 to E13 give back? | `panel-step.cjs` (one update, always the same, in a stopped match: the one to trust for small differences), `panel-cost.cjs` (a running match, all variants in turn after a warm-up). Is anything different to look at? `panel-parity.cjs` (every pixel and computed style at rest, `FILE=…`), `bar-parity.cjs` (E13: the patched command bar against one built anew, every element and pixel), `unseen-check.cjs` (E12: is a panel up to date in the frame that first shows it?) |
+| What do the panels cost, and what do E7 and E11 to E13 give back? | `panel-step.cjs` (one update, always the same, in a stopped match: the one to trust for small differences), `panel-cost.cjs` (a running match, all variants in turn after a warm-up; `EV=familia` is a match the menu can start). Is anything different to look at? `panel-parity.cjs` (every pixel and computed style at rest, `FILE=…`), `bar-parity.cjs` (E13: the patched command bar against one built anew, every element and pixel), `unseen-check.cjs` (E12: is a panel up to date in the frame that first shows it?), `hover-parity.cjs` (E11: tooltips and hover effects at up to 30 places) |
 | Which cache holds how much memory? | `memory.cjs`; over many matches: `events.cjs` |
 | How much is painted per draw, in any browser? | `work.cjs`; which function: `profile.cjs` |
 | Why did the browser close by itself? | `ci/closed.js`: memory once a second, the browser's last words, the kernel's log. With and without 423's worker: `ci/closed-ship.js`, `ci/closed-nowk.js` |

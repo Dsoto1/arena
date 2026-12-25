@@ -18,6 +18,10 @@ were any. The last column is the longest single frame while the sharp picture co
   size gave 100 to 147 ms for both. Only the single frames of 440 to 730 ms while zooming in are real: Chromium unpacks the beasts' files there too, but just once.
   **Compare rows of different figures only where they were measured in turn.**
 - **Chromium's own path paints in every step**, so its median is as high as its worst frames.
+- **These are the kind cases for zooming in.** Every zoom here starts at rest, with nothing happened since the last one. After a move, an attack or a touch of the screen the game has no stored picture
+  and paints steps live ([REPORT](REPORT.md), 3.5). That is also why one configuration appears with two figures: iPad, Chromium on the Safari path, 2 + 11, zooming in, is 17 / 20 / 20 in the first table and
+  17 / 64 / 78 under "With the experiments". There the first of the three runs painted its first three steps live (1.10× to 1.33×), because the panels had been rebuilt just before. The other two runs are alike in both. The
+  lead's own run (17 / 71 / 83) shows the same.
 
 Repeat: `sh tools/plans/soldier-review/board/matrix.sh <out dir>`, then `node tools/plans/soldier-review/board/table.cjs <out dir>`.
 

@@ -13,7 +13,7 @@ Nothing is merged or deployed. The beta, the live game, the rules, the saves and
 | [The tools](../../../../tools/plans/soldier-review/README.md) | To repeat any number |
 
 **Most times come from a Linux machine without a graphics chip.** They show what causes the work and what removes it, not how fast your devices are. Since 25 December there are
-also figures from **GitHub's Macs, with Safari's engine as Apple builds it** (five runs through the lead's job, linked in REPORT 3 and 6.1). They agree on the causes and on what helps. For your own Mac, iPhone and iPad it
+also figures from **GitHub's Macs, with Safari's engine as Apple builds it** (a dozen runs through the lead's job, linked in REPORT 3 and 6.1). They agree on the causes and on what helps. For your own Mac, iPhone and iPad it
 takes your recordings.
 
 ## The eight points
@@ -41,11 +41,12 @@ Of the two weak points Astra reported, neither shows up here: Chromium did not g
 | What you notice | Cause |
 |---|---|
 | Zooming stutters | Some steps paint the whole scene again, because the stored pictures do not fill the screen: 15 of 100 on phone and iPad, over half on a 1440 Mac. In Chrome, Edge and Firefox it is every step, because the pictures exist only for Safari |
+| **The first zoom after a move stutters most, and so does the start of every pinch** | Exactly then the game has no stored picture. It throws it away at every touch, and does not use it while the view glides to the fighter |
 | Zooming out begins with a stall | The game paints the whole arena view inside the first step |
 | Up to 0.4 s for one frame on Retina (0.35 on GitHub's Mac) | A slow step looks like the end of the gesture, so the arena view is painted a second time |
 | A jolt when the zoom stops | Whole layers are repainted, one a frame |
 | The view stutters on its way to the next fighter, zoomed in | The game gives up its stored pictures for this movement too early, and on a long way it paints the ground again in the middle |
-| **v1.18 slower than v1.17 in a whole match:** on GitHub's Macs 22 frames a second at iPad size instead of 30 with the old panels, 14 instead of 27 at Mac size | The new panels carry 126 soft shadows instead of 7. And three times a second the player board loses its look for an instant, unseen, so the browser paints all of it again instead of the few numbers that changed |
+| **A match with many computer players runs slower in v1.18 than in v1.17.** On GitHub's Macs, eight players: 16 frames a second instead of 23 at Mac size, 13 instead of 19 at iPad size. On a phone no difference | Three times a second the panels round the board are brought up to date. Safari's engine then paints whole boxes again instead of the few numbers that changed, and the new panels are dear to paint: 104 shadows in the player board instead of 2. One update costs two to five times as much as before. The command bar is even built anew every time, in v1.17 too |
 | **Classic on a Mac, with beasts:** a zoom step stops for up to 1.4 s (0.85 on GitHub's Mac) | Safari's engine has let go of the large beast files and unpacks up to nine of them again in the middle of the step |
 | **Classic:** the zoom button's zoom looks choppy, the computer works for nothing | Until the zoom rests the board paints in every frame, also when nothing has changed |
 | First strike of an Enhanced Soldier waits 250 ms | Sheets are loaded, unpacked and assembled only when the move is asked for |
@@ -54,7 +55,7 @@ Of the two weak points Astra reported, neither shows up here: Chromium did not g
 
 ### 4. Experiments, before and after
 
-Nine for the board, each a separate file with its own switch. Worst frame in ms while zooming out, with all eleven NPC kinds:
+Thirteen small files, each with its own switch. **Zooming:** worst frame in ms while zooming out, with all eleven NPC kinds:
 
 | | as shipped | with the experiments |
 |---|---:|---:|
@@ -81,8 +82,12 @@ gives back 130 MiB at iPad size. Two small visible faults of the beta are gone: 
 sand.
 
 **Half solved:** the camera's way to the next fighter. On GitHub's Mac E10 halves the number of frames over 50 ms. On a long way, far zoomed in, one or two of about 200 ms stay.
-**Not solved yet:** the panels. E7 takes one cause away without changing a pixel and got back about a fifth of the loss on GitHub's Mac. The cost is in bringing the panels up to date, not in the look standing
-there: with the updates switched off the match runs as fast as with the old panels (Mac size). What exactly is expensive, a profile on that Mac has to show. (REPORT 3.3 and 4.6)
+**The first zoom of a turn:** after a move every step painted the whole scene. With the experiments none does. On GitHub's Mac the worst frame falls from 181 to 21 ms at Mac size, from 156 to 23 at iPad size and from 113 to 21 at phone size, and the one
+frame of about half a second that follows while the picture comes to rest falls to 136, 76 and 48 ms. A small fix of its own (E14) already takes four of five of these steps away and halves that frame. (REPORT 3.5)
+
+**The panels:** four experiments keep the look and take most of the cost away. Eight computer players on GitHub's Macs, frames a second: 19 → 28 at Mac size, 23 → 43 at iPad size (twelve rounds each). They patch the command bar
+instead of building it anew, let the player board wait while it is out of sight, and keep the panels' styles and pictures through an update. I propose three of them first (E7, E12, E13): the fourth adds little and makes each
+change of turn dearer. (REPORT 3.3 and 4.6)
 
 For the Soldier, preparing moves while the player thinks takes the first strike from 246 to 11–14 ms, with identical pixels. (CAST 5)
 
@@ -109,7 +114,7 @@ migration, nothing sent online. (CAST 8)
 ### 7. What should come next
 
 1. **Your device check**, part D first. It puts the rest in order.
-2. **v1.18a, if part D agrees:** the panels, because v1.18 made them slower: E7, and what the profile finds. The two small fixes for Classic (E8, E9) change no pixel you can see and could come with it.
+2. **v1.18a:** three small fixes that change nothing at rest: the first zoom of a turn (E14) and two for Classic (E8, E9). If part D shows the panels' cost on your Mac too, the panel experiments (E7, E12, E13) with them.
 3. **v1.19, the board:** the zoom pictures (E3 with E4), then the sharp picture in portions (E2 with E1), then the memory (E5), then the gliding camera (E10, E6) as
    its own piece of work. Six zoom modules become one along the way.
 4. **v1.20, the Soldier in the game's own loader**, off by default, in a separate beta. First with the art that exists.
@@ -124,19 +129,21 @@ migration, nothing sent online. (CAST 8)
 | | Question | My pick |
 |---|---|---|
 | 1 | Device check, parts A to D? | Yes, part D first: it concerns the beta you are testing |
-| 2 | If part D shows the same: the panels and the two small Classic fixes (E8, E9) in v1.18a, the rest of point 7 in v1.19? | Yes, after the lead's and Astra's review |
+| 2 | The three small fixes (E14, E8, E9) in v1.18a, and the panels too if part D shows their cost on your Mac? The rest of point 7 in v1.19? | Yes, after the lead's and Astra's review |
 | 3 | Soldier in the game's loader after v1.19? | Yes, in a beta of its own |
 | 4 | Sharpness: today's Enhanced, or the finer one you judged in the study (1.6 times the download, twice the memory)? | Today's. Compare both on your iPad in that beta |
 | 5 | Keep the Ultra level? | For Aulus and Cassius only |
+| 6 | With Astra: may a phone set to Enhanced load the Standard sheets? Nobody can see the difference there, but it is less than the player chose | Not now. Only if memory gets short on phones |
 
 **Astra's**: whether 48 shared pictures an item look good enough at close zoom ([reuse.jpg](reuse.jpg)) · the bare head with four layers · the 34 missing
-poses · one rigid chest plate to measure · chest pieces for two or four body shapes · AVIF for the final library.
+poses · one rigid chest plate to measure · chest pieces for two or four body shapes · AVIF for the final library · the study's art exported once more at the game's
+sharpness for the next step, made or signed off by Astra · a look at the panel experiments, although no pixel moves.
 
 ## Sync report
 
 1. **What changed since my last session.** v1.17 is live. The v1.17a save fixes and the v1.18 beta were finished by Astra and the lead. The queue has a
    lead, claims and "done when" lists. My old branch `wip/v117a-saves` is superseded and should not be merged.
-2. **What is outstanding.** Lead's and Astra's review of these two reports. Your recordings. From my older work: the probe for the wrong snake and corpse
+2. **What is outstanding.** The lead has reviewed and accepted both reports (25 December, six notes, all worked in). Astra's review and your recordings are still to come. From my older work: the probe for the wrong snake and corpse
    pictures in Safari, which waits for your go.
 3. **What I own.** C3-perf and C4-cast, both delivered here. After approval: v1.19's board work and the engineering half of the Soldier.
 4. **Conflicts and blockers.** No conflict with another session. The lead's Mac job on GitHub lets us measure Safari's engine as Apple builds it. An iPhone, an iPad or your own Mac is still out

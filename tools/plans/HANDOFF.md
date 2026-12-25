@@ -12,31 +12,33 @@ Branch `wip/opus-fighter-perf` off `8ce7ba7`. **Documents and test tools only.**
 - **Board, causes:** 15 of 100 zoom steps on phone and iPad and 58 on a 1440 Mac paint the whole scene, because no stored picture fills the screen (43 to
   73 of 100 views between 1.2× and 1.6×). Outside Safari it is every step: 445 and 447 run only when `P107S.webkit`. 447 paints the home view inside the first step of a zoom-out; a step longer than `Z100.hold` (160 ms) makes the next one a new gesture, so
   the home view is painted twice: that is the ≈395 ms Retina frame; 321's sharp repaint costs one long frame a layer.
+- **Board, the first zoom of a turn** (found 25 December, not in the first version of the report): after a move all steps are painted live, because 445 and 447 do nothing while the view glides (`!CAM.raf`); after an attack and at the
+  start of every pinch the first steps are, because 445 drops its picture at `render` and at `pointerdown`. On GitHub's Mac ([run 51746332056](https://github.com/Dsoto1/arena/actions/runs/51746332056)) 30 of 30 steps, worst 113 to 181 ms; with E1 to E5, E8 and E9 none, worst 21 to 23; with E14 alone 4 to 6.
 - **Board, the camera gliding to the next fighter:** 423's two sliding pictures are given up without need (lit move tiles make a new Path2D in every draw; 420's rest rule counts a glide's misses; the
   slow end of the ease counts as "the camera holds"), and above 1.5× the stone layers are painted again once or twice on the way.
 - **Board, only in Classic:** WebKit unpacks the double-size beast files again inside a zoom step (312 cuts from the whole sheet for every new size), up to 1.4 s with all
   eleven kinds on a Mac. And 346 asks for a paint in every frame until the zoom rests: half the paints between two mouse wheel notches are wasted.
 - **Board, experiments** (`soldier-review/board/experiments/`, loaded by the tools after the page, each with its own off switch): E1 Amphitheatre picture in
   both sizes, E2 sharp repaint in portions (few and large: the light layer's blur costs the same for a portion of any size), E3 three prepared pictures instead of 447, E4 the light seam, E5 release at the menu, E8 beasts cut once and kept (Classic, Safari's path), E9 no paints for soft figures
-  while the zoom moves (Classic), E10 keeps 423's sliding pictures in use while the camera glides. E7 the panels keep their styles while they are brought up to date. E6 (the stone layers of a glide's goal, painted beforehand) is designed, not
-  built. None is in the game. E8 and E9 are small, change no pixel a player sees and could go into v1.18a. `tzoom447` checks 447's own pictures and has to change with E3; `tcover448` has to set `Z101.budget=99` for its
+  while the zoom moves (Classic), E10 keeps 423's sliding pictures in use while the camera glides. E14 the small way to the first zoom of a turn (one copy of the canvas; not needed with E3). For the panels: E7 they keep their styles while they are brought up to date, E11 layers of their own, E12 a panel out of sight
+  waits, E13 the command bar is patched instead of rebuilt. E6 (the stone layers of a glide's goal, painted beforehand) is designed, not built. None is in the game. E14, E8 and E9 are small, change nothing at rest and could go into v1.18a. `tzoom447` checks 447's own pictures and has to change with E3; `tcover448` has to set `Z101.budget=99` for its
   still pictures with E2. `tv111c` was unsteady because of the test itself (repaired on `wip/claude-tests`).
 - **On Apple's engine** (GitHub's Macs through the lead's job, runs [51713639116](https://github.com/Dsoto1/arena/actions/runs/51713639116), [51718884488](https://github.com/Dsoto1/arena/actions/runs/51718884488), [51722665615](https://github.com/Dsoto1/arena/actions/runs/51722665615),
   [51725300764](https://github.com/Dsoto1/arena/actions/runs/51725300764), [51726196247](https://github.com/Dsoto1/arena/actions/runs/51726196247)): 2 fighters + 11 NPCs, worst zoom frame as shipped 345 ms at Mac 1440 @2 (Classic 851), 406 at iPad size (Classic 555),
   353 at phone size (Classic 302); with the experiments 38, 32 and 30 (Classic 35, 63 and 50), median 16 to 17. Frames over 50 ms in a glide 100 → 48 of 622 with E10. So the stutter and the cure are confirmed there. All three sizes are done. 447 itself helps at phone size and costs time at desktop and Retina size (REPORT 4.1).
-- **In the beta: the new panels slow a match down.** Eight computer players, frames a second on GitHub's Macs: 22 at iPad size (old panels 30), 14 at Mac size (old panels 27). WebKit on Linux exaggerates this. It is the
-  updates that cost: without them the match is as fast as with the old panels at Mac size. Two causes found: 126 blurred shadows instead of 7, and 405 takes the visible panels' ids away while 440 hangs its styles
-  on `#board`, so the board is styled twice at every update. E7 removes the second one with no pixel changed, but gets back only about a fifth. **Next: a profile on GitHub's Mac** (`ci/mac-sample.js`). Part D
-  of the device check decides whether the panels go into v1.18a.
+- **In the beta: the new panels slow a match down.** One update of the panels (three a second while computer players act) costs 67 to 118 ms at Mac size and 50 to 96 at iPad size on GitHub's Macs, with the old panels 34 to 66 and 15 to 30; on a
+  phone there is no difference. Familia with eight computer players: 16 frames a second instead of 23, and 13 instead of 19. The causes are in REPORT 4.6. With E7, E11 and E13 the Mac size goes from 19 to 28 frames a second, with E12 as well the iPad size from 23
+  to 43 (twelve rounds each, one match). Proposed first: E7, E12 and E13; E11 adds little and makes a change of turn dearer. The graphics chip there is virtual, so part D of the device check decides whether the panels go into v1.18a. This replaces "22 against 30, 14 against 27, E7 gets back a fifth".
 - **Soldier:** sizes, memory and pictures reproduce. Two of the reported weak points do not (Chromium's slower composing, the 2.5 s first walk). The
   `willReadFrequently` suspicion from C2 is refuted by measurement. Preparing moves in thinking time takes the first strike from 246 to 11–14 ms.
 - **Cast:** about 51 MB for one quality level (32 to 100), 11 MiB of memory for eight fighters, about 22 MB for a first match fought to the end. The old
   figures in the A12 assessment are marked REPLACED there.
 - **Verdict:** go for one more technical step, a Soldier in the game's own loader (436/437), off by default, own beta, after v1.19. No go yet for the
   other seven classes.
-- **Waiting for:** the lead's and Astra's review, the owner's recordings (part D first) and decisions (point 8 of the summary).
+- **Reviewed and accepted by the lead on 25 December** (`docs/audits/claude/c3c4-review/REVIEW.md` on `wip/astra-oversight`), six notes, all worked in.
+- **Waiting for:** Astra's review, the owner's recordings (part D first) and decisions (point 8 of the summary). Nobody has the go to build E8, E9, E14, v1.19 or the Soldier's next step yet.
 - **Do not:** load an experiment into the game, take E3 without rewriting `tzoom447`, or compare milliseconds from different tables. The rows C3-perf and
-  C4-cast stay mine until the review is through.
+  C4-cast stay mine until Astra's review is through.
 
 ## A12-soldier-perf · 2026-12-20 · Phase 1.5 tested separately
 

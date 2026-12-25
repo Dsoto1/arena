@@ -21,7 +21,7 @@ On iPhone and iPad tap **Download**. The file lands in Files → Downloads.
 
 | | What to open | What to do while it records |
 |---|---|---|
-| **A** | Play Now → **Aulus vs Cassius** → play Aulus. Wait until it is your turn to move and nothing is moving. | Pinch (Mac: scroll) from the whole arena to a close-up, then out again. Go on, slowly at first, then fast. Change direction in the middle at least twice. |
+| **A** | Play Now → **Aulus vs Cassius** → play Aulus. Wait until it is your turn to move and nothing is moving. | With the whole arena in view, **walk your fighter one square, then pinch in** (Mac: scroll) to a close-up. That first zoom after a move is the hardest one. Then out again, and go on, slowly at first, then fast. Change direction in the middle at least twice. |
 | **B** | The same duel, zoomed in close | Walk your fighter four or five squares and attack once. |
 | **C** | Play Now → New event → **Familia** → **8** gladiators, you on the first seat → Begin Event. Wait for your turn. | The same as A. |
 
@@ -30,8 +30,9 @@ or a jump, write down which recording it was and roughly when.
 
 ## Part D: do the new panels slow a match down? (Mac; iPad too if you have the time)
 
-On GitHub's Macs, with Safari's own engine, the redesigned panels of v1.18 cost a match of eight a quarter of its frame rate at iPad size (22 frames a second instead of 30) and half of it at Mac size
-(14 instead of 27). Those Macs are small virtual ones, so yours may not mind. The live game still is v1.17, so you can compare the two directly. Keep the window the same size.
+While computer players act, the panels round the board are brought up to date three times a second. On GitHub's Macs, with Safari's own engine, one such update costs two to five times as much with the redesigned panels of v1.18
+as with the old ones. In exactly this match they showed 16 frames a second instead of 23 at Mac size, and 13 instead of 19 at iPad size. Those Macs are small virtual ones without a real graphics chip, so yours may not mind.
+The live game still is v1.17, so you can compare the two directly. Keep the window the same size.
 
 1. **Live game:** Play Now → New event → **Familia** → **8** gladiators → press **CPU** on the first seat (the others already are) → Begin Event → Enter the arena.
    Speed **Normal**, the whole arena in view. Switch the frame meter on there too.
@@ -60,5 +61,6 @@ identifies you: it holds frame times, the screen size, the browser and graphics 
 | Some frames over 50 ms, the time outside JavaScript | Copying and uploading pictures is the cost. E3 and E1 come first in v1.19. |
 | Some frames over 50 ms, the time inside `draw` | Repainting the scene is the cost. E2 and E3 come first in v1.19. |
 | The page reloads by itself | Memory. E5 comes first in v1.19. |
-| Part D: the beta much slower than the live game | The new panels. E7 comes first, already in v1.18a. |
-| Part D: both alike | The panels are fine in Safari. E7 is dropped. |
+| Part D: the beta clearly slower than the live game | The new panels. The panel experiments (E7, E12, E13, and E11 if it helps there) come first, already in v1.18a. |
+| Part D: both alike and smooth | The new look costs nothing you could notice. The panel experiments can wait. |
+| Part D: both alike and choppy | The updates cost too much in both versions. The panel experiments help both. |
