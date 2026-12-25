@@ -87,6 +87,13 @@ const GESTURES=()=>{
     wheel:d=>cv.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:d})),
     touch:(type,d)=>{const e=new Event(type,{bubbles:true,cancelable:true});
       Object.defineProperty(e,'touches',{value:d?[{clientX:100,clientY:300},{clientX:100+d,clientY:300}]:[]});cv.dispatchEvent(e)},
+    // The zoomed view follows whoever acts (camFocus, 86-v66, reads cur()). glide(k) passes the turn to fighter k and draws, as the game does, and the view eases
+    // there by itself. apart() first puts fighter 2 on a free tile 3.5 tile widths from fighter 1, across the screen (the practice board is turned by a quarter).
+    // Fighter 2 is the computer's: its tiles are not lit, those of fighter 1 are. No turn is played, no panel is built, nothing is saved.
+    apart:()=>{const a=S.players[0],b=S.players[1],free=(r,c)=>r>0&&c>0&&r<N-1&&c<N-1&&!pillarAt(r,c)&&![...S.players,...S.npcs].some(u=>u!==b&&u.r===r&&u.c===c);
+      for(const [dr,dc] of ROT89.k%2?[[3,4],[4,3],[-3,-4],[-4,-3]]:[[3,-4],[4,-3],[-3,4],[-4,3]])if(free(a.r+dr,a.c+dc)){b.r=a.r+dr;b.c=a.c+dc;draw();return tl(a.r,a.c)+' to '+tl(b.r,b.c)}
+      throw new Error('no free tile for the glide')},
+    glide:k=>{S.cur=k;draw()},
     home:async()=>{CAM.z=null;S.zoomIn=false;DUEL.on=false;DUEL.t0=-2000;DUEL.from=DUEL.z=1;draw();await __G.quiet()},
   };
 };

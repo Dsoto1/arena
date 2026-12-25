@@ -20,10 +20,10 @@ const PROBE=async([runs,notch])=>{const G=__G,out={};let rec=null,deep=0,fr=0,as
   const wheel=async(k,n,d,ms)=>{begin();for(let i=0;i<n;i++){const t0=performance.now();asked=t0;G.wheel(d);await G.frame();fr++;while(performance.now()-t0<ms-4){await G.frame();fr++}}add(k,rec);await rest()};
   const alone=async(k,f)=>{begin();f();late=null;const t0=performance.now();do{await G.frame();fr++}while((CAM.raf||DUEL.raf||performance.now()-t0<300)&&performance.now()-t0<9000);add(k,rec);await rest()};
   const btn=document.getElementById('btnZoom');
-  for(let i=0;i<=runs;i++){await G.home();await G.idle(1500);const w=i?'':'warm-up ';
+  G.glide(0);G.apart();for(let i=0;i<=runs;i++){await G.home();await G.idle(1500);const w=i?'':'warm-up ';
     await wheel(w+'trackpad in',10,-100,0);await wheel(w+'trackpad out',10,100,0);await G.home();await G.idle(900);
     await wheel(w+'mouse wheel in',8,-100,notch);await wheel(w+'mouse wheel out',8,100,notch);await G.home();await G.idle(900);
-    await alone(w+'button in',()=>btn.click());await alone(w+'follow',()=>{CAM.fr+=3.5;CAM.fc-=3.5;draw()});await alone(w+'button out',()=>btn.click())}
+    await alone(w+'button in',()=>btn.click());await alone(w+'follow',()=>G.glide(1));G.glide(0);await rest();await alone(w+'button out',()=>btn.click())}
   return out};
 (async()=>{const b=await L.chromium.launch(),url=await L.serve(page),M=L.modules(page),mod=l=>{const m=/:(\d+):(\d+)\)?$/.exec(l);return ((M&&m&&M([+m[1],+m[2]]))||l.replace(/^at /,'').slice(0,40)).replace(/^.*\//,'')};
   const med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0},px=E.PATHX||(engine==='webkit'?'webkit':'own');let head=0;

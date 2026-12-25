@@ -1,3 +1,4 @@
-// The camera on its way to the next fighter while zoomed in (REPORT 3.2 and 4.5), and what this machine needs at least to show a changed canvas.
-const {seq,ALL}=require('./_seq.js');
-seq('camera and floor',[['floor','floor.cjs',['phone,ipad,retina,big']],['camera · as it ships','pan.cjs',['ipad,retina','2.4']],['camera · with the experiments','pan.cjs',['ipad,retina','2.4'],{EXP:ALL}]]);
+// The camera on its way to the next fighter while zoomed in (REPORT 3.2 and 4.5): as it ships and with E10. Then what this machine needs at least to show a
+// changed canvas.
+const {seq}=require('./_seq.js'),pan=['pan.cjs',['ipad,retina','1.4,2.4']],E10={EXP:'e10-glide.js'};
+seq('camera and floor',[['camera · as it ships',...pan],['camera · with E10',...pan,E10],['floor','floor.cjs',['phone,ipad,retina,big']]]);
