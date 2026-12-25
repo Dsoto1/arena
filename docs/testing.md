@@ -241,7 +241,9 @@ found by the second full run over http). No game change, no assertion weakened, 
 | tv117asave | 3.5 s after the page loads the game fills the regular spectators up to 140, one saved row at a time (50-v48 `seedEmpireCrowd`). The 'restore' case compared the saved crowd before and after, and a restore that runs across the seeding is refused by its own "data changed" guard (435) | The case waits until the 140 are in the cache and every one is stored |
 | tv93a | An icon-only button of a rebuilt action bar gets its spoken name from the accessibility module up to 150 ms later (220, a timer after the nodes are added); the test scanned once | ONE in-page poll (up to 5 s) returns the first scan with every visible button named, or the last scan with the offenders; a wait followed by a separate scan still raced (1 in 20 on CI), because a turn change can rebuild the bar between the two |
 
-Not located, unchanged: tonl83u, tonl80r (several windows vote within a 20 s timer; under load they fail differently each time), tv96m
+**tv96m, located and repaired 2026-12-25** (check 8 "one fighter on a card clears it at once"; the "slow runner" reading of 12 December was wrong): the test cleared the card but not `night.auto95`, then pushed the first healthy fighter into the Undercard; 432's `v115bClean` rightly takes an auto-listed fighter rated over the band off again at the next redraw. It depends on the world drawn: 8 of 20 worlds failed. The test now picks a bout whose band takes the fighter: 66 of 66 worlds, 9 of 9 runs. No assertion changed.
+
+Not located, unchanged (tv96m, named below, is the paragraph above): tonl83u, tonl80r (several windows vote within a 20 s timer; under load they fail differently each time), tv96m
 (0 failures in 20 local runs). No recent failure on record: tv91r, tv86, tv91n.
 
 Rules for a new test, from these:
