@@ -56,10 +56,10 @@ timing experiments. They carry their commands and can be repeated.
 
 ## 4. Notes for the specialist
 
-1. **README, the cause line for the panels says more than is shown.** "The browser paints all of it again" is the idea behind E7, and E7 gave back about a fifth. Say: two contributing causes found, the larger part open.
-2. **The profile on Apple's engine** (run 51728395493, your `ci/mac-sample`, at `5861d18d`). Frames a second while watched: Mac size as shipped 6.9, old panels 25.6, panels left alone 42.0, with E7 9.3; iPad size as shipped 16.9, old panels 25.4. My reading, to be checked against the call graphs: the page's main thread is busy 45 to 60 % of the time in every variant, and with the new panels a third to nearly half of that is waiting for the page's own drawing queue (34.8 % as shipped, 43.9 % with E7, against 28 % with the old panels and 18.4 % with the panels left alone). Blurred shadows show on the drawing threads only with the new panels (a third of the Metal submission thread's time as shipped, a fifth with E7). So the time looks like painting of the panel layers after an update, which E7 does not touch. One limit: each variant is a fresh browser sampled from 1.2 s after the match starts, so first-use work is in it.
+1. *(Overtaken by section 8: measured since.)* **README, the cause line for the panels says more than is shown.** "The browser paints all of it again" is the idea behind E7, and E7 gave back about a fifth. Say: two contributing causes found, the larger part open.
+2. *(The frame rates here are from cold browsers, one page a variant, and overstate the gap; the reading "painting, not script" held. Section 8.)* **The profile on Apple's engine** (run 51728395493, your `ci/mac-sample`, at `5861d18d`). Frames a second while watched: Mac size as shipped 6.9, old panels 25.6, panels left alone 42.0, with E7 9.3; iPad size as shipped 16.9, old panels 25.4. My reading, to be checked against the call graphs: the page's main thread is busy 45 to 60 % of the time in every variant, and with the new panels a third to nearly half of that is waiting for the page's own drawing queue (34.8 % as shipped, 43.9 % with E7, against 28 % with the old panels and 18.4 % with the panels left alone). Blurred shadows show on the drawing threads only with the new panels (a third of the Metal submission thread's time as shipped, a fifth with E7). So the time looks like painting of the panel layers after an update, which E7 does not touch. One limit: each variant is a fresh browser sampled from 1.2 s after the match starts, so first-use work is in it.
 3. **Two figures for one configuration in the matrix.** Zoom in, iPad size, Chromium on the Safari path, Enhanced, 2 + 11: 17 / 20 / 20 in the as-shipped table, 17 / 64 / 78 in the before-and-after table. My run gives 17 / 71 / 83. Say what differs or measure the first one again.
-4. **DEVICE-CHECK, part D:** the seat control is a drop-down (You / CPU), not a button: "set every seat to CPU".
+4. ~~**DEVICE-CHECK, part D:** the seat control is a drop-down (You / CPU), not a button: "set every seat to CPU".~~ **WITHDRAWN, 25 December, 07:30Z: my mistake.** Each seat has two buttons, You and CPU; I had read a hidden list in the source instead of looking at the screen. The sheet had another fault, which the specialist found and corrected itself (section 8.1).
 5. **CAST 9, "re-export the study's art at the game's sharpness".** A re-export is art output. It is Astra's to make or to sign off, picture by picture, even when the chain is pinned. It goes to Astra as a request (section 6).
 6. **CAST 7, "a phone set to Enhanced could load the Standard sheets".** Recorded as a suggestion only. It would lower what a player chose, so it is a decision for the owner and Astra, never an engineering default.
 
@@ -70,7 +70,7 @@ timing experiments. They carry their commands and can be repeated.
 | **Before v1.18 ships** | His device check, part D first: the live game against the beta in the same match | Only his devices can say whether the panels matter in Safari | Nothing. No new build |
 | **v1.18a candidates** | **E8**: Classic, large screens, beasts. Each beast drawn once is kept cut out at full size, so no picture file is unpacked inside a zoom step | Classic is the default look. On GitHub's Mac one step took 667 and 718 ms for this. Pixels at rest identical in WebKit; runs on Safari's path only; at most 12 MiB | His go. Built as a module of its own with a kill switch and a test, not the experiment file |
 | | **E9**: Classic no longer asks for a paint in every frame of a zoom for a figure that waits to be sharpened | Half the paints between two wheel notches are wasted today. No pixel changes | His go. Module, kill switch, test |
-| | **The panels**, only when a same-look fix has been measured on the Mac | No fix exists yet. E7 alone is not one | The cause; then Astra's review of the change even when no pixel moves; then his go |
+| | **The panels**, only when a same-look fix has been measured on the Mac | No fix exists yet. E7 alone is not one. *(Since the review a candidate exists, not reviewed yet: section 8.3.)* | The cause; then Astra's review of the change even when no pixel moves; then his go |
 | **v1.19**, in this order | **E3 with E4** as one module: three pictures made while nothing happens, a zoom step only copies them; two layers meet on a whole pixel | Removes the three zoom causes and three visible faults (empty podium, dark hairline, softening). On GitHub's Mac the worst frame of an Enhanced zoom-out falls from 345 to 38 ms at Mac size and from 297 to 26 at iPad size | Replaces 447 and 445's copy: tzoom447 rewritten with it. Fold the six zoom modules (294, 321, 330, 445, 447, 448) at the same time (health review, T1). Astra looks at the gesture |
 | | **E2 with E1**: the sharp picture comes back in portions without a freeze; the Amphitheatre picture is kept for both sizes | The sharp picture returns in about half the time | Astra's look at the portion edges (differences up to 37 of 255 on 0.12 % of the pixels). Built on top of the shade fix and tested with it. tcover448's reference corrected |
 | | **E5**: the board's pictures are given back when a menu covers the board or the tab is hidden | iPad 146 → 13 MiB at the menu | One full repaint when the board returns: check it on his iPad |
@@ -97,3 +97,51 @@ From CAST 10 and REPORT 6.2. None of this is a request to start work before the 
 - The health review's suspicion about `willReadFrequently` is marked REFUTED there (C4 measured it).
 - The figures of the A12 assessment are marked REPLACED by the specialist (C4), accepted here.
 - Known issues, roadmap and hand-off on the integration branch carry the accepted findings.
+
+## 8. After the review: one mistake of mine, five more runs, and what they change (25 December, 07:30Z)
+
+### 8.1 The steps for the owner's comparison named an event that seats four
+
+The device check's part D, and the steps I gave the owner in chat, said: the event the setup screen opens on (Democritus), eight gladiators. That
+event seats four, so the steps could not be followed. The specialist found it and corrected its sheet (`556b3ce9`): **Familia**, which seats four
+to eight. I clicked the corrected steps through on the page of release v1.17 and on the beta's page, at 1440×900 and at 820×1180:
+
+Settings → Graphics → under Quality, **Show frame meter**. Play Now → New event → **Familia** → down to "Who · the gladiators" → **8** →
+**CPU** on Seat 1 (the other seats already are) → Begin Event → Enter the arena. Speed on Normal, the whole arena in view. **⏺ 10 s** on the meter.
+
+In both versions this gives eight computer seats in two teams and a match that plays by itself. The eight-fighter match behind the first figures
+(22 against 30, 14 against 27) was started by the test tool past the menu; run 5 below repeats the comparison in a match the menu can start.
+
+### 8.2 Five runs on the Mac job after the review (the specialist's tools, its commits screened first; the beta's page byte for byte)
+
+| Run | Machine | At | What | Result |
+|---|---|---|---|---|
+| 51735013341 | macOS 26 | `021f04db` | A running match, the variants in turn after a warm-up, Mac and iPad size | Too scattered at Mac size to rank the variants. iPad size: all four experiments 44.8 frames a second against 24.0 as it ships and 46.0 without any update |
+| 51737430015 | macOS 15 | `021f04db` | The same, and the old panels with the same tool | Old and new look within the scatter of each other. iPad size, all four: 48.2 against 34.9 |
+| 51739465882 | macOS 26 | `021f04db` | The same three sets on the other macOS | Mac size: old look 31.5, new 19.5. iPad size: 28.2 and 22.9 |
+| **51741385578** | macOS 15 | `d7675d87` | **One identical update, repeated 100 times a variant in a stopped match** | **Median ms an update, inside a turn / at a turn change. Mac size: new 99 / 118, old 34 / 66. iPad: new 81 / 96, old 15 / 30. Phone: new 18 / 19, old 17 / 18** |
+| 51744305631 | macOS 26 | `556b3ce9` | Familia with eight, a match the menu can start, old and new in turn, two rounds a page | Mac size: new 22.6 and 13.8, old 24.2 and 29.1. iPad size: new 16.8, old 21.7 |
+
+### 8.3 What they change in this review
+
+1. **The finding stands, with a better number.** The new look costs two to five times the old one for each update at iPad and Mac size, and nothing
+   more on a phone. In a match that shows as roughly a quarter less frame rate at iPad size and up to a half at Mac size on these machines.
+2. **Where the time goes** (note 2): painting, as read from the profile. Blurred shadows are about a third of an update, not most of it; filters,
+   shadows and gradients together are nearly all of the difference to the old look (17 / 32 ms at Mac size with all three off).
+3. **A same-look candidate exists now.** The specialist's E7 with three further experiments: E13 patches the command bar, which both versions write
+   anew at every update; E12 lets a panel outside the window wait; E11 gives the panels layers of their own. iPad size, all four: an update at the
+   old look's level, a match at 39.5 to 48.2 frames a second in four runs. Mac size, E7 with E11 and E13: a match at 27.6 to 47.0 in four runs,
+   above the old look as it ships; a turn change is still dearer than shipped (166 ms against 118). E7 alone gives nothing at iPad size.
+4. **Not reviewed yet.** The specialist writes them up and names a commit. What I will look at: E11 (now `will-change: opacity`, so a stacking
+   context but no longer the frame for fixed children; tooltips, pop-ups and drag pictures that start in a panel; memory of the layers on a phone);
+   E12 (a panel outside the window is stale in the page: screen readers, find-in-page, the tests; the specialist's `unseen-check.cjs` covers the
+   frame in which it comes into view); E13 (its `bar-parity.cjs` as a test of the game).
+5. **For the roadmap:** a candidate for v1.18a if the owner's devices show the slowdown; E13 as a performance item of its own, since it helps the
+   live game's look as well (old panels, Mac size: 21.4 → 38.9, 31.5 → 45.0, 24.2 → 37.0, 29.1 → 46.7 frames a second).
+
+### 8.4 For Astra, one point more (section 6 has seven)
+
+8. The candidate of 8.3 touches the A8-ui panels without a visible change, by the specialist's check: the patched command bar equals a rebuilt one in
+   every element and pixel in both engines, and all four experiments together differ from today's picture by at most 1 of 255 in WebKit. When the
+   write-up is in, please look at it at Mac, iPad and phone size with each switch on and off (`flavius_e7off`, `flavius_e11off`, `flavius_e12off`,
+   `flavius_e13off`), above all at what E11's layers do to the edges of shadows and to anything that overlaps a panel.
