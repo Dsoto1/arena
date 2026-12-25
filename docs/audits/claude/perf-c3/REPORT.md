@@ -190,7 +190,7 @@ The causes and what helps: 4.6.
 16 and 13 frames a second, with the old panels 23 and 19. On another machine the shipped panels reached 28 at both sizes in the same match (run 51755663024, eight rounds each, 19 to 36 and 14 to 32), so
 only figures of one run can be compared.
 
-**The new panels cost something without any update too, at iPad size.** Familia again, iPad size, one Mac, the pages in this order: new, old, old, new; four rounds of four seconds each ([run 51788609780](https://github.com/Dsoto1/arena/actions/runs/51788609780)). Frames a second, middle (the rounds):
+**The new panels cost something without any update too.** Familia again, the pages in this order on one Mac: new, old, old, new; four rounds of four seconds each. Frames a second, middle (the rounds). iPad size ([run 51788609780](https://github.com/Dsoto1/arena/actions/runs/51788609780)):
 
 | | new panels | old panels | old panels | new panels |
 |---|---:|---:|---:|---:|
@@ -199,9 +199,18 @@ only figures of one run can be compared.
 | no update at all | 38 (41, 34, 42, 33) | 52 (53, 47, 58, 50) | 50 (52, 43, 50, 50) | 29 (23, 31, 27, 43) |
 | one update costs, ms | 200, with the three 41 | 108 | 72 | 127, with the three 49 |
 
-With the three experiments an update costs less than with the old panels, and the match reaches nine tenths of what it reaches without any update. But without any update the new panels get to 38 and 29 frames, the old ones to 52 and 50. My first table shows the same at iPad size (38 against 51) and nothing of it at Mac
-size (51 against 53). **So the three bring back most of what was lost at iPad size, not all of it.** I have not looked for the cause of the rest. In that block only `render()` stands still; the log, the captions and the board go on. My guess: a new line in the log makes Apple's engine paint the panels
-beside it as well (4.6, point 1), and the new ones are dear to paint (point 4).
+Mac 1440 size ([run 51791439193](https://github.com/Dsoto1/arena/actions/runs/51791439193)):
+
+| | new panels | old panels | old panels | new panels |
+|---|---:|---:|---:|---:|
+| as shipped | **28** (25, 30, 40, 14) | 39 (38, 53, 39, 38) | 45 (47, 51, 43, 40) | **33** (26, 43, 39, 21) |
+| with E7, E12 and E13 (E12 has nothing to do there) | 30 (28, 43, 27, 31) | | | 34 (39, 33, 35, 30) |
+| no update at all | 39 (42, 34, 36, 56) | 54 (54, 53, 59, 44) | 56 (56, 56, 59, 55) | 49 (35, 54, 44, 56) |
+| one update costs, ms | 130, with the three 73 | 71 | 68 | 113, with the three 102 |
+
+**So the three experiments bring back most of what was lost at iPad size, and little at Mac size.** At iPad size an update then costs less than with the old panels, and the match reaches nine tenths of what it reaches without any update.
+And without any update the new panels are still slower than the old ones, four times out of four: 38 and 29 against 52 and 50 frames, 39 and 49 against 54 and 56. My first table shows it at iPad size (38 against 51) and not at Mac size (51 against 53). I have not looked for the cause. In that block only `render()` stands
+still; the log, the captions and the board go on. My guess: a new line in the log makes Apple's engine paint the panels beside it as well (4.6, point 1), and the new ones are dear to paint (point 4).
 
 These figures replace two earlier tables (22 against 30 and 14 against 27 frames a second; E7 "a fifth of the loss"). There every variant was a fresh browser, watched from its first seconds, with
 all the work of a first start in it.
@@ -306,7 +315,18 @@ the longest frame until sharp, middle (worst):
 | | with the experiments | 76 / 380 / 411 | 107 / 348 / 426 | 399 (673) | 32 of 88 |
 
 (The 20 seconds are one single stop of that browser. I do not know its cause.) While the others act, the middle step takes a third less with everything loaded and the wait for the sharp picture half as long. In a match nobody here plays, the middle step of a zoom in and that wait get shorter; the slow steps hardly do.
-At Mac size there is only the earlier run with the older E15 so far ([51758524389](https://github.com/Dsoto1/arena/actions/runs/51758524389), the others act, middle / worst, as shipped → with the experiments → with the panels' three as well): in 112 / 271 → 73 / 240 → 85 / 273, out 84 / 329 → 116 / 337 → 106 / 296. It hardly helps there.
+
+Mac 1440 size ([run 51791439193](https://github.com/Dsoto1/arena/actions/runs/51791439193)):
+
+| | | zoom in | zoom out | until sharp | steps painted live |
+|---|---|---|---|---:|---:|
+| the others act | as shipped | 79 / 195 / 212 | 86 / 176 / 207 | 224 (388) | 105 of 110 |
+| | with the experiments | 97 / 250 / 302 | 66 / 179 / 235 | 194 (268) | 25 of 110 |
+| | and the panels' E7, E12, E13 | 67 / 206 / 332 | 106 / 232 / 288 | 228 (494) | 33 of 110 |
+| nobody here plays | as shipped | 135 / 251 / 256 | 137 / 605 / 854 | 481 (644) | 84 of 88 |
+| | with the experiments | 82 / 423 / 452 | 64 / 339 / 936 | 256 (664) | 38 of 88 |
+
+**At Mac size I read no gain there while the others act.** The scenery is not painted any more in three of four steps, but the figures, the effects and the panels' updates are, and they fill the step. In a match nobody here plays the middle step takes about half as long, and the slowest ones do not get better.
 Without E15 the other experiments change nothing in these turns.
 
 **A phone on its side stutters more than an upright one.** The game asks players to turn the phone and then shows every match in the zoom button's close-up, 1.4× (`86-v66.js`). None of my other tables covers that. WebKit 26.6 for Linux, 844×390 @3, 2 fighters + 11 NPCs, three runs, median / 95th / worst ms:
@@ -388,10 +408,26 @@ slow here: four, and three with the experiments and for v1.17 at iPad size (5.6)
 | | after three zooms out | 43, 28, 19 · 80, 478, 19 | 97, 89, 220 · 120, 93, 99 |
 | the others act | zoom in | 121 / 667 / 1,948 · 173 / 828 / 884 | **82 / 392 / 990 · 89 / 341 / 493** |
 | | zoom out | 135 / 483 / 596 · 135 / 627 / 885 | **101 / 374 / 390 · 68 / 366 / 689** |
+| | longest frame until sharp, middle, worst | 425, 477 · 238, 357 | 501, 988 · 246, 1,174 |
 | until it is sharp | after zooming in | **426, 678** | 764, 822 |
 | | after zooming out | 227, 919 | 320, 296 |
 
-So it holds on Apple's engine as well: the beta's steps are quicker (the middle step of a zoom in, in your turn, 30 and 41 ms against 96 and 162), and after a zoom in the picture gets sharp later. After a zoom out I can read no difference there.
+The same at Mac 1440 size ([run 51791439193](https://github.com/Dsoto1/arena/actions/runs/51791439193)):
+
+| | | live game, v1.17 | beta, v1.18 |
+|---|---|---:|---:|
+| your turn | zoom in | 173 / 459 / 572 · 122 / 325 / 401 | **46 / 229 / 372 · 58 / 261 / 410** |
+| | zoom out | 106 / 523 / 582 · 88 / 412 / 414 | **52 / 235 / 264 · 64 / 260 / 419** |
+| | longest frame until sharp, after three zooms in | 286, 442, 161 · 249, 319, 153 | 362, 87, 129 · 278, 173, 95 |
+| | after three zooms out | 48, 143, 19 · 33, 97, 40 | 103, 111, 143 · 126, 85, 187 |
+| the others act | zoom in | 163 / 428 / 495 · 118 / 376 / 528 | **77 / 328 / 451 · 91 / 393 / 669** |
+| | zoom out | 136 / 425 / 526 · 119 / 341 / 400 | 92 / 501 / 509 · 155 / 347 / 349 |
+| | longest frame until sharp, middle, worst | **270, 434 · 241, 295** | 923, 1,432 · 471, 638 |
+| until it is sharp | after zooming in | **472, 513** | 751, 674 |
+| | after zooming out | 228, 1,204 | 1,537, 416 |
+
+So it holds on Apple's engine as well: the beta's steps are quicker (the middle step of a zoom in, in your turn, 30 to 58 ms against 96 to 173), and after a zoom in the picture gets sharp later. While the others act at Mac size, the frame in which the zoom comes to rest is two to four times as long as in the live game.
+After a zoom out I can read no difference.
 
 So the end of a zoom is worse in the beta than in the live game: on a phone the picture gets sharp two to two and a half times as late, at iPad size after zooming out up to four times. The zoom itself is better. With E1 and E2 it is about as early as in the live game or earlier, and without the stop in the middle.
 Two exceptions: after zooming in on a phone in WebKit (1.1 s against 0.6), and after zooming out at iPad size in Chromium (0.18 s against 0.10).
