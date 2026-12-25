@@ -6,6 +6,8 @@
      2 controls: the file cut twice, the copy twice (does either differ from itself?), and the copy against the file at 1:1 (is the copy exact?)
      3 the same cut by other routes, for the cells that differ most: a copy without margin, with a wide margin, an ImageBitmap of the cell
        instead of a canvas, a canvas that is not kept in main memory
+     4 (added after the first Mac run, 51801523143: the three cells that differed were the only ones scaled by exactly the same factor in
+       width and height) every zoom size at which a kind's cell has equal factors, and the size beside each, the file cut against the copy
    It fetches the commit under test by itself, so it can run from any tree of this repository:
      node cells-where.js            C9=<commit of wip/claude-zoom18a> (default 541d4532), or C9DIR=<an existing checkout of it>
      PW_BROWSER=webkit on a Mac is the run that counts; in Chromium the two scalers differ by design. */
@@ -72,7 +74,7 @@ const page=DIR+'/flavius-arena.html';
     /* 1 */
     for(const c of list){const a=via(fileCut,c.im,c.me,c.face,c.row,c.s),g=seen,b=via(modCut,c.im,c.me,c.face,c.row,c.s);if(!a||!b){o.rows.push({id:c.k+(c.act?'+':''),none:1});continue}
       const q=cmp(a,b);c.q=q;c.g=g;
-      o.rows.push({id:c.k+(c.act?'+':'')+' f'+c.face+' r'+c.row+' z'+c.z,cell:g.cw+'x'+g.ch,to:g.w+'x'+g.h,k:+(g.w/g.cw).toFixed(3),diff:q.diff,over:q.over,max:q.max,edge:q.edge,alpha:q.alpha,box:q.diff?[q.x0,q.y0,q.x1,q.y1]:null})}
+      o.rows.push({id:c.k+(c.act?'+':'')+' f'+c.face+' r'+c.row+' z'+c.z,cell:g.cw+'x'+g.ch,to:g.w+'x'+g.h,k:+(g.w/g.cw).toFixed(3),eq:g.w*g.ch===g.h*g.cw,diff:q.diff,over:q.over,max:q.max,edge:q.edge,alpha:q.alpha,box:q.diff?[q.x0,q.y0,q.x1,q.y1]:null})}
     /* 2 */
     const worst=list.filter(c=>c.q&&c.q.diff).sort((x,y)=>y.q.diff-x.q.diff),pick=(worst.length?worst.slice(0,6):list.slice(0,3));
     const sum=q=>({diff:q.diff,over:q.over,max:q.max,edge:q.edge});let f2={diff:0,over:0,max:0,edge:0},c2={diff:0,over:0,max:0,edge:0},e1={diff:0,over:0,max:0,edge:0};
@@ -103,6 +105,19 @@ const page=DIR+'/flavius-arena.html';
       /* the whole sheet as a canvas, where it is small enough (under 24 MiB) */
       if(im.naturalWidth*im.naturalHeight*4<24*2**20)tryIt('wholeSheet',()=>{const k=document.createElement('canvas');k.width=im.naturalWidth;k.height=im.naturalHeight;k.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0);return {k,l:0,t:0}});
       o.alt.push(row)}
+    /* 4: 312 makes a copy at exp(q/33) of the cell (346 has multiplied the board's ratio in); sizes from a fifth of the cell to the cell itself */
+    o.eq=[];const ds=ds103();
+    for(const k of Object.keys(BEAST100_META))for(const act of [0,1]){
+      const im=BST100.img[k+(act?'_act':'')],M=BEAST100_META[k],me=act?M.aw:M.iw;if(!im?._ok||!(im.naturalWidth*im.naturalHeight>C.min))continue;
+      const size=q=>{const sq=Math.exp(q/33);return [Math.max(1,Math.round(me[0]*sq)),Math.max(1,Math.round(me[1]*sq))]},equal=q=>{const [w,h]=size(q);return w*me[1]===h*me[0]};
+      const row={id:k+(act?'+':''),cell:me[0]+'x'+me[1],eqN:0,eqDiff:0,eqOver:0,eqMax:0,eqShare:0,nbN:0,nbDiff:0,sizes:[]};
+      for(let q=Math.round(Math.log(0.2)*33);q<=0;q++){if(!equal(q))continue;
+        const one=(qq)=>{const s=Math.exp(qq/33)/ds,a=via(fileCut,im,me,0,0,s),g=seen,b=via(modCut,im,me,0,0,s);return a&&b?{q:cmp(a,b),g}:null};
+        const e=one(q);if(!e)continue;row.eqN++;if(e.q.diff){row.eqDiff++;row.eqOver+=e.q.over;if(e.q.max>row.eqMax)row.eqMax=e.q.max;row.eqShare=Math.max(row.eqShare,+(e.q.diff/e.q.n).toFixed(3))}
+        if(row.sizes.length<6)row.sizes.push(e.g.w+'x'+e.g.h+(e.q.diff?'*':''));
+        for(const nb of [q-1,q+1])if(nb<=0&&!equal(nb)){const n=one(nb);if(n){row.nbN++;if(n.q.diff)row.nbDiff++}}
+      }
+      o.eq.push(row)}
     V103C.off=sharpOff;C.on=true;BST100.cc.clear();draw();return o;
   });
   await cx.close();
@@ -110,11 +125,16 @@ const page=DIR+'/flavius-arena.html';
   console.log(`451 on ${r.on} · Safari path ${r.webkitPath} · ${r.ua} · board ratio ${r.ds} · largest sheet ${r.big} MiB`);
   console.log(`cells compared ${rows.length} · with any differing pixel ${bad.length} · pixels ${all} · differ ${bad.reduce((t,x)=>t+x.diff,0)} (${(100*bad.reduce((t,x)=>t+x.diff,0)/all).toFixed(3)} %) · by more than 24: ${bad.reduce((t,x)=>t+x.over,0)} (${(100*bad.reduce((t,x)=>t+x.over,0)/all).toFixed(3)} %) · within 2 px of the cell's border: ${bad.reduce((t,x)=>t+x.edge,0)} · alpha differs: ${bad.reduce((t,x)=>t+x.alpha,0)}`);
   console.log('by scale (scaled size / cell size): '+['<0.25','0.25-0.5','0.5-1','>1'].map((n,i)=>{const f=x=>[x.k<0.25,x.k>=0.25&&x.k<0.5,x.k>=0.5&&x.k<=1,x.k>1][i],a=rows.filter(f),b=a.filter(x=>x.diff);return `${n}: ${b.length} of ${a.length} cells`}).join(' · '));
+  console.log(`cells scaled by exactly the same factor in width and height: ${rows.filter(x=>x.eq).length}, of which differ ${rows.filter(x=>x.eq&&x.diff).length} · the other ${rows.filter(x=>!x.eq).length}: differ ${rows.filter(x=>!x.eq&&x.diff).length}`);
   console.log('the cells that differ (at most 24 lines):');
   for(const x of bad.sort((a,b)=>b.diff-a.diff).slice(0,24))console.log(`   ${x.id.padEnd(22)} cell ${x.cell} -> ${x.to} (x${x.k}) · differ ${x.diff} · >24: ${x.over} · max ${x.max} · border ${x.edge} · alpha ${x.alpha} · box ${JSON.stringify(x.box)}`);
   console.log('controls · the file cut twice '+JSON.stringify(r.ctl.fileTwice)+' · the copy twice '+JSON.stringify(r.ctl.copyTwice)+' · the copy against the file at the sheet\'s own size '+JSON.stringify(r.ctl.copyAtFullSize));
   console.log('other routes, each against the cut from the file:');
   for(const x of r.alt)console.log('   '+x.id+' '+Object.entries(x).filter(([k])=>k!=='id').map(([k,v])=>k+' '+(typeof v==='string'?v:`${v.diff}/${v.over}/${v.max}`)).join(' · ')+'   (differ / >24 / max)');
+  console.log('every zoom size with equal factors (from a fifth of the cell to the cell itself), facing 0, row 0; * = differs:');
+  for(const x of r.eq)console.log(`   ${x.id.padEnd(10)} cell ${x.cell} · sizes with equal factors ${x.eqN}, of which differ ${x.eqDiff} (largest share of a cell ${x.eqShare}, by more than 24: ${x.eqOver} pixels, max ${x.eqMax}) · the sizes beside them ${x.nbN}, of which differ ${x.nbDiff} · ${x.sizes.join(' ')}`);
+  const E=r.eq.reduce((t,x)=>({n:t.n+x.eqN,d:t.d+x.eqDiff,nb:t.nb+x.nbN,nd:t.nd+x.nbDiff}),{n:0,d:0,nb:0,nd:0});
+  console.log(`together: equal factors ${E.n} sizes, differ ${E.d} · beside them ${E.nb} sizes, differ ${E.nd}`);
   console.log('ERRS '+JSON.stringify(errs));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
