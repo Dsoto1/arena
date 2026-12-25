@@ -29,6 +29,7 @@ if(typeof bst100Cut==='function'&&P107S.webkit&&!P107S.off&&!HEADLESS){
   const drop=id=>{const e=C.cells.get(id);C.cells.delete(id);C.bytes-=e.bytes;e.c.width=e.c.height=0;C.stats.out++};
   /* 312's key is sheet|facing|row|size: without the size it names the cell */
   const cell=key=>key.slice(0,key.lastIndexOf('|'));
+  C.clear=()=>{for(const id of [...C.cells.keys()])drop(id)};   /* gives all the memory back; the next cut of a beast reads its file */
   const trim=keep=>{
     if(C.bytes<=C.max)return;
     const last=new Map();let n=0;

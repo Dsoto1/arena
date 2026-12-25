@@ -8,3 +8,6 @@ tv108x
 tv110a
 tv116b
 tv117idb
+tfirst450
+tcells451
+tsharp452

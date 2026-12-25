@@ -103,6 +103,7 @@ const RUNS=[{name:'on',ls:{}},{name:'kill switch',ls:{flavius_cells451off:'1'},o
        for(let row=4;row<10;row++)for(let face=0;face<8;face++){bst100CellCanvas(im,M.iw,face,row,bst100Scale(M));top=Math.max(top,C.bytes);if(face%4===3)draw()}
        o.walk={out:C.stats.out-out,top:+(top/2**20).toFixed(2),cap:C.max/2**20,sum:[...C.cells.values()].reduce((t,e)=>t+e.c.width*e.c.height*4,0)===C.bytes};
        await quiet();o.after=await zoom();
+       C.clear();o.cleared=!C.cells.size&&!C.bytes;draw();
      }
      P.drawImage=di;o.same=before===sig();o.errors=LAYERS93.orderErr;return o;
    },!run.off);
@@ -116,7 +117,7 @@ const RUNS=[{name:'on',ls:{}},{name:'kill switch',ls:{flavius_cells451off:'1'},o
      assert(r.pixels.cells>90&&!r.pixels.odd);if(WK)assert.equal(r.pixels.copy.max,0,'WebKit: the same pixels');
      assert(r.pixels.copy.over24*10<r.pixels.oneOff.over24,'only the known difference on outlines, a tenth of a cut one pixel off at most');
      assert(r.walk.out>0&&r.walk.top<=r.walk.cap&&r.walk.sum,'the cap holds and the count of bytes is right');
-     assert.equal(r.after,0,'the standing and the fallen kept their cells');
+     assert.equal(r.after,0,'the standing and the fallen kept their cells');assert(r.cleared,'clear() gives the memory back');
    }
    await cx.close();
   }

@@ -2,7 +2,7 @@
    the test looks whether 346 has asked for another one (V103C.frame.raf), which is what kept the board painting.
    A PC screen, Chromium's own path (the figures are drawn larger than their sheet from 1.4x on, so they need sharpening), Classic, two gladiators and two bears.
    1 eight wheel notches with frames between them: no paint asks for the next one; with the kill switch paints do (proves that the test sees it)
-   2 once the zoom rests every figure on the board is sharp, and the picture is the one of the kill switch, pixel by pixel. WebKit has a rounding
+   2 the first resting frame leaves no figure waiting (it is sharp, or in 423's worker on Safari's path). Once the zoom rests every one is sharp, and the picture is the one of the kill switch, pixel by pixel. WebKit has a rounding
      noise of its own: on a Mac the page without 452 shows one pixel by 1 of 255 against itself (run 51801523143), so there 20 such pixels pass
    3 a figure left soft when nothing else follows gets its one paint. */
 const assert=require('node:assert/strict');
@@ -42,16 +42,17 @@ const RUNS=[{name:'on',ls:LIVE},{name:'kill switch',ls:{...LIVE,flavius_sharp452
      const wheel=d=>cv.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:d}));
      const sig=()=>JSON.stringify([S.phase,S.turnNo,S.cur,S.players.map(q=>[q.r,q.c,q.hp,q.ap,q.mv]),S.npcs.map(n=>[n.r,n.c,n.hp]),RNG?.s]);
      const clean=()=>{AN100CC.clear();BST100.cc.clear()},F=V103C.frame,before=sig(),o={on:Sharp452.on};
-     const drawn=new Set(),up=sh103Maybe;sh103Maybe=function(c,k){if(c&&k>V103C.sharpMin)drawn.add(c);return up.apply(this,arguments)};
-     let rec=null;const base=draw;draw=function(){const v=base.apply(this,arguments);if(rec)rec.push({again:!!F.raf,moving:zoom103Moving()});return v};
+     let rec=null,now=null;const drawn=new Set(),up=sh103Maybe;sh103Maybe=function(c,k){if(c&&k>V103C.sharpMin){drawn.add(c);now?.add(c)}return up.apply(this,arguments)};
+     const base=draw;draw=function(){const mine=!now;if(mine)now=new Set();const v=base.apply(this,arguments);
+       if(mine){if(rec)rec.push({again:!!F.raf,moving:zoom103Moving(),rest:Z100.force,n:now.size,wait:[...now].filter(c=>!c._sh103).length});now=null}return v};
      const home=async()=>{for(let i=0;i<14;i++){wheel(100);await frame()}await quiet()};
      const soft=()=>{drawn.clear();draw();return {drawn:drawn.size,soft:[...drawn].filter(c=>c._sh103!==1).length}};
      await home();clean();
      /* 1: a notch, then frames in which nothing changes */
-     rec=[];for(let i=0;i<8;i++){wheel(-100);for(let k=0;k<4;k++)await frame()}
-     const moved=rec.filter(d=>d.moving);o.paints=rec.length;o.moving=moved.length;o.again=moved.filter(d=>d.again).length;rec=null;
+     let last=0;rec=[];for(let i=0;i<8;i++){last=rec.length;wheel(-100);for(let k=0;k<4;k++)await frame()}
+     const moved=rec.filter(d=>d.moving);o.paints=rec.length;o.moving=moved.length;o.again=moved.filter(d=>d.again).length;
      /* 2 */
-     await quiet();o.z=+(CAM.z||1).toFixed(2);o.rest=soft();await quiet();
+     await quiet();o.first=rec.slice(last).find(d=>d.rest);rec=null;o.z=+(CAM.z||1).toFixed(2);o.rest=soft();await quiet();
      /* stone and sand keep the last sharp picture that still fits, so they depend on the way here (up to 9 of 255, without 452 as well): new ones for both */
      AR91.ver++;Z99.key='';Z99.cache=null;Z100.force=true;Z101.budget=99;try{draw()}finally{Z100.force=false}await quiet();
      const d=ctx.getImageData(0,0,cv.width,cv.height).data;o.picture='';for(let i=0;i<d.length;i+=32768)o.picture+=String.fromCharCode.apply(null,d.subarray(i,i+32768));o.picture=btoa(o.picture);
@@ -66,6 +67,7 @@ const RUNS=[{name:'on',ls:LIVE},{name:'kill switch',ls:{...LIVE,flavius_sharp452
   const [on,off]=await Promise.all(RUNS.map(one));
   for(const r of [on,off]){assert(r.same,'the match state is untouched');assert(!r.errors);assert(r.z>1.8&&r.moving>=6,'the zoom moved');
     assert(r.rest.drawn>=2&&!r.rest.soft,'every enlarged figure is sharp at rest');assert(!r.end.soft,'and after the change of size')}
+  assert(on.first?.n>=2&&!on.first.wait,'the first resting frame leaves no figure waiting');
   assert(on.on&&on.asks>0);assert.equal(on.again,0,'no paint of a moving zoom asks for the next one');
   assert(!off.on&&off.again>0&&off.asks===0,'without 452 the test sees the asked-for paints: '+off.again);
   const A=Buffer.from(on.picture,'base64'),B=Buffer.from(off.picture,'base64');let differ=0,by=0;assert.equal(A.length,B.length);

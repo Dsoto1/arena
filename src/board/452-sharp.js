@@ -5,8 +5,8 @@
    painted in every frame for as long as a zoom lasted, also when nothing had changed. 444 already paints once for every
    change: the extra paint was wasted between two notches of a mouse wheel (17 paints for 8 notches), and in the zoom
    button's own zoom it came on top of the needed one, in the same frame.
-   FIX: while the zoom moves a soft figure asks for nothing. The resting frame that ends the zoom sharpens it, as before.
-   When no paint comes by itself, one does it once everything is still. What is drawn does not change.
+   FIX: while the zoom moves a soft figure asks for nothing. The resting frame that ends the zoom sharpens it (346 waited
+   three paints more). When no paint comes by itself, one does it once everything is still. What is drawn does not change.
    Every browser, Classic figures and beasts (Enhanced has nothing to sharpen).
    Kill switch: localStorage flavius_sharp452off=1 (before load). Stats Sharp452.stats. Test tsharp452. */
 var Sharp452=(()=>{
@@ -33,8 +33,8 @@ if(typeof sh103Maybe==='function'&&typeof zoom103Moving==='function'&&typeof V10
   };
   sh103Maybe=function(c,up){
     if(!M.on||HEADLESS||V103C.off||!c||c._sh103||!(up>V103C.sharpMin)||!zoom103Moving())return base.apply(this,arguments);
-    /* 444's resting frame, at a size that was painted before: sharpen now */
-    if(Z100.force&&F.twAt<F.n){rested();return base.apply(this,arguments)}
+    /* 444's resting frame: sharpen now. 346 notices a new size one paint late, so by its count the view still moves here */
+    if(Z100.force&&!DUEL.raf){rested();return base.apply(this,arguments)}
     V103C.st.sharpSkip++;M.stats.asks++;at=F.n;later();
     return c;
   };

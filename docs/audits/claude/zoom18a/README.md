@@ -104,10 +104,11 @@ either ([run 51798975134](https://github.com/Dsoto1/arena/actions/runs/517989751
 **Cause.** 346 sharpens an enlarged Classic figure once, but not while the zoom moves. Every figure it had to leave soft asked for a whole new board in the
 next frame, which left it soft again and asked again. Report: 4.8.
 
-**Fix.** While the zoom moves a soft figure asks for nothing. The resting frame that ends every zoom sharpens it, as before. If no paint comes by itself, the
+**Fix.** While the zoom moves a soft figure asks for nothing. The resting frame that ends every zoom sharpens it. If no paint comes by itself, the
 module asks for one, once, when everything is still.
 
-**Better than the experiment:** no wrapper of `draw` (it reads 346's own paint counter), and the figures are sharp in the resting frame itself instead of one paint later.
+**Better than the experiment:** no wrapper of `draw` (it reads 346's own paint counter), and the figures are sharpened in the resting frame itself instead of one paint later. (On Safari's path a worker does it, 423, and the sharp
+figure lands a moment after that frame.) The first version missed that frame when it followed the last notch directly, and waited 90 ms more. The lead's check showed it (`sharp-when.js`); corrected, and tsharp452 holds it.
 
 **Before → after.** Classic, the practice duel with two bears. Eight notches of a mouse wheel, 100 ms apart, four times in and four times out on each side; two pages with the module and two with its switch set, in turn:
 
@@ -119,13 +120,24 @@ module asks for one, once, when everything is still.
 
 In the last row one paint takes 100 ms on this machine, as long as the pause between two notches, so there is hardly time for a wasted one. A faster machine has the time, as in the first row.
 
+**When the figures are sharp again**, in ms after the last of eight notches (the lead's probe; four pages in turn, on, off, off, on; the middle zoom of each page, a notch in every frame / in every fourth):
+
+| | Without 452 | With 452 |
+|---|---|---|
+| Chromium, a PC screen (3 zooms a figure) | 448 · 442 / 469 · 457 | 461 · 401 / **388 · 393** |
+| WebKit for Linux, your own turn as Safari plays it (3) | 687 · 719 / 659 · 669 | 694 · 609 / 647 · 525 |
+| WebKit for Linux, every step painted (445 and 447 off), as while the others act (9) | 584 · 585 / 562 · 558 | **535 · 528 / 507 · 501** |
+
+Nowhere clearly later than without it, and 40 to 80 ms sooner in most rows. The spread is wide (single zooms from 350 to 1,200 ms). Not measured on Apple's build yet.
+
 ## Tests
 
 | What | Where | Result |
 |---|---|---|
 | Own tests: `tfirst450`, `tcells451`, `tsharp452` | Chromium and WebKit for Linux | pass |
+| 30 that reach the correction of 451: its own three, the zoom tests, every test that touches beasts, corpses or Safari's path, the minified build and the recorded matches | Chromium | pass; `tv111c` at its second try, a known race of the test itself |
 | `tcells451` and `tsharp452`, first version (`541d4532`) | **Apple's build** (GitHub's Mac, the lead's [run 51798975134](https://github.com/Dsoto1/arena/actions/runs/51798975134)) | every count holds, **the pixel check of each failed**: 451 for the reason above, corrected since; 452 with one pixel of 493,696 by 1 of 255, which the page without 452 shows against itself too ([run 51801523143](https://github.com/Dsoto1/arena/actions/runs/51801523143)), so the test allows for it now |
-| The corrected 451, and 450 | **Apple's build** | **not run yet** |
+| 450, and 451 and 452 as corrected | **Apple's build** | **not run yet** |
 | The zoom tests of v1.18: `tzoom444`, `tzoom447`, `tcover448`, `tv111c` | Chromium; 447 and 448 in WebKit too | pass |
 | 33 more that reach the changed code: beasts, figures, board layers, zoom, Safari's path, phones, the minified build, the rules in Node (`tnode101`) and the recorded matches (`treplay101`) | Chromium | pass; of all 40 none failed, none was flaky |
 | The picture at rest after the first zoom, against the next full drawing of the same view, every pixel (`rest-look.cjs`) | iPad, Mac and phone size, Enhanced and Classic, 36 zooms | 35 without a different pixel, one (Classic, iPad) with 140 pixels by 1 of 255 |
@@ -139,8 +151,8 @@ What the own tests hold:
 - **tfirst450:** after a real move, after a `render()`, before the coin, while aiming and at the rim at most three of nine steps are painted (without 450 all nine after a move). Every step shows what a resting
   frame shows. A line in the log, a wound, a beast's wound, a net and a `render()` each end the copy: the next step is painted, the one after it laid again. Nothing is laid while the match is busy, when you
   zoom out, and with `First450.all=false` before the coin and while aiming. The canvas is let go. The order in `build.sh`.
-- **tcells451:** no beast is cut from a file during a zoom (81 cuts without 451). 129 cells compared, 21 of them at sizes with equal factors: no different pixel in WebKit for Linux. Such a size comes from the copy while the view moves and from the file at rest. 12 MiB is never passed, and a walking lion pushes out only its own old poses.
-- **tsharp452:** eight notches of the wheel paint the board 8 times in Chromium (20 without 452) and 10 times in WebKit (27), and at rest no pixel of 492,800 differs in either.
+- **tcells451:** no beast is cut from a file during a zoom (81 cuts without 451). 129 cells compared, 21 of them at sizes with equal factors: no different pixel in WebKit for Linux. Such a size comes from the copy while the view moves and from the file at rest. 12 MiB is never passed, and a walking lion pushes out only its own old poses. `Cells451.clear()` gives all of it back.
+- **tsharp452:** eight notches of the wheel paint the board 8 times in Chromium (20 without 452) and, on a machine that does nothing else, 10 times in WebKit (27). The first resting frame leaves no figure waiting, and at rest no pixel of 492,800 differs in either.
 - All three: the match itself stays the same (places, hit points, dice), and with the switch set the old behaviour is back.
 
 ## Not checked
