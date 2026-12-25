@@ -165,3 +165,93 @@ Also from that run: E11 with layers for the six panels only does not take the de
 9. E14 shows, for the first steps of a zoom after a move, the same kind of soft enlarged picture that 445 already shows when nothing has happened
    since the last zoom. Please look at one such zoom with `flavius_e14off` set and unset when the write-up is in: is the soft start acceptable right
    after a fighter has walked, where today the steps are sharp but slow?
+
+### 8.6 A seventh run: the cost of one update with the same two fighters (25 December, 09:00Z)
+
+The specialist found that its single-update probe had stopped the match at different fighters from block to block, and that the cost depends on
+which two fighters the stopped match shows. It pinned the pair and let old and new panels take turns twice. Run
+[51755663024](https://github.com/Dsoto1/arena/actions/runs/51755663024), macOS 15.8.3, WebKit 26.0, its tree `d38cd9e8` (screened: six tool
+files, the beta's page byte for byte), 4 of 4 passed. Two tries before it waited 15 minutes each without a machine.
+
+Median ms of one update, inside a turn / when the turn passes, the blocks in the order they ran:
+
+| | new | old | old | new |
+|---|---|---|---|---|
+| Mac size, as it ships | 102 / 153 | 35 / 50 | 50 / 66 | 131 / 152 |
+| Mac size, E13 | 34 / 104 | 1 / 35 | 1 / 51 | 33 / 133 |
+| Mac size, E7 E11 E13 | 15 / 234 | | | 17 / 200 |
+| iPad size, as it ships | 70 / 100 | 33 / 50 | 17 / 34 | 50 / 83 |
+| iPad size, E7 E12 E13 | 34 / 51 | 17 / 35 | 17 / 17 | 16 / 35 |
+| iPad size, all four | 1 / 17 | | | 1 / 17 |
+
+Familia with eight, frames a second in each of four rounds of 4 s, two matches a size:
+
+| | first match | second match |
+|---|---|---|
+| iPad size, as it ships | 14.3, 31.2, 19.7, 27.7 | 25.4, 29.5, 28.4, 32.0 |
+| iPad size, E7 E12 E13 | 22.5, 29.4, 35.1, 33.0 | 26.0, 36.7, 19.8, 41.2 |
+| iPad size, all four | 25.4, 31.2, 29.7, 27.4 | 42.2, 38.8, 39.0, 49.1 |
+| iPad size, no updates at all | 21.8, 39.1, 37.2, 38.6 | 22.8, 49.1, 43.4, 22.6 |
+| Mac size, as it ships | 29.4, 19.7, 31.9, 36.1 | 27.0, 30.9, 18.8, 24.3 |
+| Mac size, E13 | 28.7, 44.6, 25.7, 35.7 | 24.8, 33.4, 34.2, 28.9 |
+| Mac size, E7 E11 E13 | 35.3, 34.6, 35.5, 43.2 | 40.1, 42.8, 26.2, 30.9 |
+| Mac size, no updates at all | 41.4, 57.6, 47.1, 37.4 | 32.3, 41.5, 48.4, 39.7 |
+
+What it changes:
+
+1. **The new look costs two to three times the old one for an update at Mac and iPad size**, not "two to five times" (8.2, run 51741385578, whose
+   blocks did not all show the same pair). Known issues, the roadmap and the hand-off carry the new figure; the owner is told.
+2. **The set the specialist now proposes first, E7 with E12 and E13**, brings an update at iPad size to what the old look costs as shipped
+   (34 / 51 and 16 / 35 against 33 / 50 and 17 / 34). E11 on top nearly removes it (1 / 17).
+3. **At Mac size it is E11 that makes the turn change dearer** (234 and 200 ms against 153 and 152 as shipped); E13 alone is better than shipped
+   in both columns. That supports holding E11 back. Not measured: E7 with E13 as a set at Mac size, and the set without E11 against the old look
+   in one running match. Asked of the specialist for its text.
+4. The match tool prints the upper of the two middle rounds as its figure when there are four. The rounds lie far apart, so I quote the rounds.
+
+### 8.7 A second finding after the review: the stored zoom pictures serve only the walking phase (25 December, 08:39Z)
+
+My question (b) to the specialist about E14 was which phases of a turn it serves. Its answer is a finding about the beta itself: modules 445 and
+447 use their stored pictures only while the player may walk (`src/board/445-webkit.js:74`, `src/board/447-wide.js:30`:
+`S.phase==='action'&&S.mode==='move'&&humanTurn()`), and `docs/render-caches.md` says so ("Aiming, online play, CPU turns and combat stay
+live"). At the start of a turn, while aiming and in every computer player's turn each step of a zoom is painted live. In a match with computer
+players that is most of the time. The experiments E3 and E14 had taken the same rule over, so **the E3 I accepted in section 5 as the heart of
+v1.19's zoom work would not have helped there either. My review did not see this; neither did the specialist's report.** The limit itself was
+written down by the module's author; what was missing is its weight in a whole match.
+
+What I checked myself:
+
+- The source lines above and the note in `docs/render-caches.md`.
+- The specialist's `first-zoom.cjs` at its `b27cac53` on the beta's page, Chromium on the Safari path, iPad size, two zooms of ten steps a
+  case. Steps painted live · worst frame of each zoom: own turn at rest 0 of 20 · 19, 19 ms; start of the turn 20 of 20 · 61, 57; aiming 20 of
+  20 · 81, 60; a computer player's turn 20 of 20 · 80, 76. `ERRS []`.
+- **Against the live game**, which the specialist's report does not compare here: its `match-zoom.cjs` on the page of release v1.17 (sha256
+  `45863116cdc58c5c`) and on the beta's page, three runs each in turn, Chromium on the Safari path, Familia with eight at Normal speed, the wheel
+  turned in and out all the time.
+
+  | | v1.17 page | beta page |
+  |---|---|---|
+  | iPad size, a zoom-in step, median (95th) ms | 69 (404), 82 (417), 78 (410) | 60 (91), 55 (87), 49 (92) |
+  | iPad size, longest frame while the picture comes to rest, median (worst) | 139 (238), 137 (174), 127 (195) | 347 (555), 429 (489), 301 (483) |
+  | Mac size, a zoom-in step, median (95th) | 83 (262), 91 (242), 91 (238) | 71 (127), 66 (122), 58 (121) |
+  | Mac size, longest frame while the picture comes to rest | 159 (184), 146 (190), 152 (188) | 203 (295), 172 (267), 166 (212) |
+
+  So in the others' turns the beta's steps are quicker and much steadier than the live game's, and **the one frame in which the picture comes
+  back sharp is two to three times as long as the live game's at iPad size** (a little longer at Mac size). One engine, this machine. The
+  specialist's report says the panels are the only item v1.18 made worse than v1.17; I asked it whether this is a second one on Apple's build.
+
+What the specialist changed for it, at `b27cac53` (tools and documents only; the page there is the beta's byte for byte): E3 and E14 now serve the
+whole own turn, with phase and chosen action in the picture's key, and a new E15 lays the scenery from a stored picture under figures drawn live,
+for the others' turns. **None of the three is reviewed in this form.** Section 5's acceptance of E3 holds for E3 as it stood at `5861d18d`. I
+review E3, E14 and E15 at the commit its write-up names. Two questions sent ahead for E15: what tells it that the stored scenery is still right
+while others act (the stands, doors and tunnel, marks on the sand, a turn of the arena), and that anything of the scenery drawn in front of a
+figure today stays in front.
+
+Mac run [51758524389](https://github.com/Dsoto1/arena/actions/runs/51758524389) with the specialist's probes for this (`ci/mac-turns*`,
+`ci/mac-match-zoom*`) was queued at 08:53Z; its figures are added to known issues on the integration branch.
+
+For the plan: nothing changes in v1.18. v1.19's zoom work has to cover the whole match. Question 19 to the owner (E14 for v1.18a) stays open;
+the E14 described to him served the walking phase only.
+
+**For Astra, one point more (10):** E15 shows stored scenery under live figures during the others' turns. When the write-up is in, please look
+at a zoom while a computer player acts with `flavius_e15off` set and unset (if that is its switch's name; the write-up will say): is the scenery
+as soft as 445's enlarged picture, and does anything of it sit wrongly against a moving figure?
