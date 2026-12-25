@@ -113,8 +113,8 @@ its drawing costs on the same machine on an empty page. The reason is not unders
 timer around the calls (`V108.st.dayMs`). Painted, the unchanged pass is 3 to 10 ms on Chromium here and roughly 10 to 130 ms on the
 Linux WebKit machines, by size and by machine. In the game since v1.08, not a v1.18 change; passed to the performance work (C3) with the probes.
 
-*macOS WebKit, GitHub's Mac runner* (WebKit as Apple builds it, with Apple's drawing code; macOS 26, a virtual Apple M1, 3
-processors, 7 GB; run 51693540928). The first measurement of this project on Apple's code, and it reads like Chromium, not like
+*macOS WebKit, GitHub's Mac runner* (WebKit as Apple builds it, with Apple's drawing code; a virtual Apple M1, 3 processors,
+7 GB; macOS 26 in run 51693540928, macOS 15 in the later ones). The first measurement of this project on Apple's code, and it reads like Chromium, not like
 the Linux machine:
 
 - On an empty page (`canvasunit`), at iPad and Mac Retina size, a gradient over the whole canvas costs 0.13 to 0.25 ms (Linux
@@ -137,6 +137,20 @@ the Linux machine:
 build), and the Linux WebKit figure is that machine's, not Safari's.** The third paint stays: it is exact at the opening's edges
 and the cheapest on both. The second is kept as text (`tools/ci/shade449old/paint2.txt`) and `shadecost449x` ranks the three in
 one page on any engine.
+
+*A zoom gesture on the Mac runner* (`shadeprobe449`, run 51704189904: ten wheel steps in, a rest, twelve out; the fix on and
+off, twice each, taking turns; at phone, desktop and Mac Retina size, with 447's wide-zoom pictures on and off). The median frame
+is 17 to 18 ms in 17 of the 24 gestures, with the fix and without (the other seven 19 to 39 ms, six of them at Mac Retina size).
+Every gesture has two or three long frames, with the fix and without (the longest 160 to 280 ms in 22 gestures). What they
+are is not established; they are the board's, not this module's (known issues on the integration branch, for the performance work). The whole draw of a forced re-bake has medians of 17 to
+26 ms with the fix and 17.5 to 22 ms without: 1 ms apart on average over the six set-ups.
+The first gesture of a page is slower than the later ones (in the two worst a median of 21 and 39 ms and a longest frame of 515
+and 430 ms), and in that run the first gesture was always one WITH the fix. Each page's second pair compares like with like:
+there the fix has the lower median in two set-ups, the higher in one and the same in three, and its longest frame is the longer
+one in three and the shorter one in three. Turned round (`shadeprobe449o`: the fix OFF first), the slow first gesture is the one
+WITHOUT the fix: on Chromium here, at phone size, its longest frame is 405 to 412 ms against 319 to 383 ms for the three after
+it. So the slow first gesture is the page warming up, not the fix. (The same turned-round run on the Mac runner was waiting
+for a free machine when this was written.)
 
 *Not measured:* an iPhone, an iPad, or Safari itself on his Mac. The Mac runner is a virtual machine with Apple's WebKit build,
 not Safari on his devices, and a phone has another graphics chip and far less memory. His look at the built page stays the check
@@ -194,7 +208,10 @@ that counts.
   shows no bands, laid differently when the same gradient is painted through another shape. On Chromium the same comparison
   gives 0 for every bench pixel. Nothing a picture can show (one step of 255 in a 15 % shade). The test now allows that one
   step on WebKit/macOS and stays byte-exact on the other engines (`5419bd4f`; Chromium run 51700008025 on that commit: tshade449,
-  tcover448, tzoom447, tv91r, tv92p pass, none flaky). The changed test's own run on the Mac runner: waiting for a free machine (GitHub had none in two tries).
+  tcover448, tzoom447, tv91r, tv92p pass, none flaky). **With that allowance the Mac runner
+  passes all of it** (run 51704189904, macOS 15): `tshade449` twice (every turn of the board, day and night, desktop and phone
+  size, the kill-switch page), `tcover448`, its twin with the fix switched off, `tzoom447`, `tzoom444` and `tv91r`: 8 of 8, no
+  page lost.
   *A consequence for the test tooling, beyond this fix:* any test that asserts "the cached picture equals the live one, pixel
   for pixel" can fail on Apple's WebKit build wherever a gradient is painted through two different shapes, for this reason and
   not because of a fault. Read a Mac-runner failure of such a test with that in mind.
@@ -217,5 +234,7 @@ switched off, for a same-page comparison) · `shadeprobe449` (frame times of a z
 
 **The Mac runner** (`.github/workflows/webkit.yml`, input `mac=yes`, job `webkit-mac`): added on this branch to measure the fix on
 WebKit as Apple builds it. It runs only when asked for, uses the committed page, and is free on this public repository. GitHub
-does not always have such a machine free (one of the first three runs was never picked up). It is an addition beyond the approved
-items: the owner decides whether it stays.
+does not always have such a machine free: of six tries with the label `macos-latest` three were never picked up (such a job
+ends after 15 minutes); `macos-15` was picked up within eight minutes. The label is an input (`mac_runner`). A second start on
+the same branch cancels one that is still waiting. It is an addition beyond the approved items: the owner decides whether it
+stays.
