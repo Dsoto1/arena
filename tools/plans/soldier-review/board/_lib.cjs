@@ -14,6 +14,7 @@ const SCREENS={
   phone:{name:'phone 390x844@3',viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true},
   phoneL:{name:'phone on its side 844x390@3',viewport:{width:844,height:390},deviceScaleFactor:3,hasTouch:true,isMobile:true},
   ipad:{name:'iPad 820x1180@2',viewport:{width:820,height:1180},deviceScaleFactor:2,hasTouch:true,isMobile:true},
+  ipadL:{name:'iPad on its side 1180x820@2',viewport:{width:1180,height:820},deviceScaleFactor:2,hasTouch:true,isMobile:true},
   retina:{name:'Mac 1440x900@2',viewport:{width:1440,height:900},deviceScaleFactor:2},
   desktop:{name:'desktop 1366x880@1',viewport:{width:1366,height:880},deviceScaleFactor:1},
   big:{name:'Mac 2560x1440@2',viewport:{width:2560,height:1440},deviceScaleFactor:2},
