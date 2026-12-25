@@ -599,3 +599,19 @@ routes and new optional fields only (an older page simply never asks for them). 
   (an older server would grow ratings again and allow class changes).
 - reopen (v1.15, FSH_VER 19): `bash flavius.sh reopen` makes the budget switch's {"reopen":true} call by hand (the same as its monthly rule on the 1st at 00:05 UTC), says if it was already open, and checks the arena's concurrency afterwards; status's red "arena open?" now points at it.
 - Game page compression (v1.16a, FSH_VER 20, his 1a): the page (~10.6 MB) is over CloudFront's 10 000 000-byte automatic-compression limit, so `flavius.sh` compresses it itself — `put_page` (Brotli q11 via node's zlib, ~25 s; fallback `gzip -9`, then a plain upload with a warning) uploads play/index.html and play-beta/index.html with `Content-Encoding: br`. `status` shows "page on the wire" (green = br/gzip and under 5 MB) and reads the page through `page_text`, which decompresses. Rollback: an older flavius.sh uploads the page plain again, which still works.
+- Helper v25 (FSH_VER 25, his 2a of 2026-12-24; on `wip/claude-helper25` until it is integrated):
+  - **Free space from measured need.** `bash tools/ci/release-rehearsal.sh <commit> [live version] [helper]` rehearses a release with
+    the commit's REAL content in a dry run: the real sparse clone (this repository stands in for GitHub), the real standalone build
+    and zip, the real plan; aws and curl are fakes, nothing is uploaded. It prints every upload the release would make and the peak
+    size of the helper's home. Measured 2026-12-24: v1.18 needs **583 MB with helper v24** and **432 MB with v25**; a v1.17-sized
+    release (the fall-back build) 379 MB and 295 MB. A real release writes about 13 MB more than the rehearsal: the server step,
+    which a dry run only prints, builds the Ranked rules (9 MB, kept in the checkout) and zips the server's code (3.5 MB). Helper v24 asked for 250 MB free, so a home with 250 to 600 MB free would have
+    passed its check and then filled up mid-release. v25 asks for `NEED_RELEASE_MB` 520 before a release, `NEED_AFTER_FETCH_MB`
+    200 after the fetch ("Nothing was deployed" when short) and `NEED_BETA_MB` 350 before a beta. REPLACES the 250 MB check.
+    `tools/ci/deploy-branches.test.sh` fails when the art grows past what the constants cover; the deploy-scripts workflow runs
+    the rehearsal on every change of the helper, the art or the server.
+  - **Art uploaded from the checkout.** `game_dir <staging> <art folder>`: the release no longer copies `assets/` into its staging
+    folder (that copy was 150 MB of the peak).
+  - **Older than live.** A release numbered below the live game prints a red warning and asks for the number to be typed: browsers
+    that have run the newer version refuse to save on it (109-v761). The recovery for a page problem is the fall-back build
+    (the older game under a higher number, `wip/claude-fallback`), not `release <older>`.

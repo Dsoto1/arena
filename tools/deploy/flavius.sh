@@ -3,7 +3,7 @@
 #
 #   bash flavius.sh betaurl                                 prints the beta address again (no deploy)
 #   bash flavius.sh release [1.02]                          EVERYTHING, straight from GitHub (no uploads): the newest release branch
-#                                                           release/vX.YY on the repo (or the version named = a rollback) → server (only when it changed) → game →
+#                                                           release/vX.YY on the repo (or the version named; one OLDER than the live game makes browsers that ran the newer one refuse to save — the script warns and asks) → server (only when it changed) → game →
 #                                                           download → status. The GitHub token is asked once (hidden), kept in
 #                                                           ~/.flavius.conf. A named release ignores all local uploads, including privacy.html.
 #                                                           With no version, uploaded zips take priority:
@@ -41,13 +41,21 @@
 # Nothing is ever deleted from the bucket. DRY=1 bash flavius.sh … prints the commands instead of running them.
 # Your alert e-mail is asked once and kept in ~/.flavius.conf (never in this file).
 set -euo pipefail
+# v25: free-space figures measured (release 520 MB, beta 350 MB, 200 MB left after the fetch); the art is uploaded from the checkout, no third copy;
+#      a second space check right after the fetch; an older-than-live release prints a warning and asks for the version number typed.
 # this script's own version: a release only swaps in its copy when that copy is NEWER (a rollback never brings back an old script)
-FSH_VER=24
+FSH_VER=25
 # Keep beta and update on the team's integration branch even when audit notes or a work in progress were pushed more recently.
 INTEGRATION_BRANCH="claude/flavius-game-improvements-yg8qx0"
 BUCKET="flaviusrule.com"
 STACK="flavius-arena"
 REGION="us-east-1"
+# v25: measured 2026-12-24 for v1.18 with 149 MB of art: the partial clone holds the art twice (git objects + checkout); after the fetch a release
+# still writes about 166 MB (the download 64, its zip twice 78, the page 9, the server package about 15). Rule of thumb: release = 2 x art + 200,
+# beta = 2 x art + 30. tools/ci/deploy-branches.test.sh fails when assets/ outgrows these numbers.
+NEED_RELEASE_MB=520
+NEED_BETA_MB=350
+NEED_AFTER_FETCH_MB=200
 # v1.14a (2026-10-28): no AWS identifiers live in this public file. They are looked up when a command needs them (never at start-up, so
 # `bash flavius.sh` with no arguments and `betaurl`-style commands do not fail for unrelated reasons) and cached for the run.
 _DIST=""; _POOL=""; _GID=""
@@ -116,12 +124,12 @@ dl_from_game(){ local d v; d=$(unpack "$1"); [ -f "$d/tools/mkshare.py" ] || { r
   (cd "$d/b" && python3 tools/mkshare.py "$v" | tail -1 && cd share && zip -q -9 flavius-rule-arena.zip "flavius-rule-arena-v$v.html") || die "building the download failed"
   put "$d/b/share/flavius-rule-arena.zip" "play/flavius-rule-arena.zip"; clear_cdn "/play/flavius-rule-arena.zip"; rm -rf "$d"; }
 UPLOADED_VERSION=""
-game_dir(){ local p="$1"
+game_dir(){ local p="$1" art="${2:-$1/assets}"   # v25: art = the folder to upload (the release passes its checkout, no staging copy)
   [ -f "$p/index.html" ] && [ -f "$p/version.json" ] || die "That zip has no play/index.html + play/version.json — is it a game update?"
   local v; v=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$p/version.json")
   [[ "$v" =~ ^[0-9]+\.[0-9]+[a-z]?$ ]] || die "Invalid game version in version.json"
   say "Game update v$v"
-  if [ -d "$p/assets" ]; then say "New art first (old files are kept)"; run aws s3 sync "$p/assets" "s3://$BUCKET/play/assets/" --only-show-errors; ok "play/assets synced"; fi
+  if [ -d "$art" ]; then say "New art first (old files are kept)"; run aws s3 sync "$art" "s3://$BUCKET/play/assets/" --only-show-errors; ok "play/assets synced"; fi
   put_page "$p/index.html" "play/index.html"
   [ -f "$p/flavius-rule-arena.zip" ] && put "$p/flavius-rule-arena.zip" "play/flavius-rule-arena.zip"
   [ -f "$p/arena_shot.webp" ] && put "$p/arena_shot.webp" "play/arena_shot.webp"   # the advert shot on play.html, retaken every release
@@ -129,7 +137,7 @@ game_dir(){ local p="$1"
   UPLOADED_VERSION="$v"
   [ -f "$p/online.json" ] && printf '   (play/online.json in the zip was NOT uploaded — use: bash flavius.sh online …)\n'
   local cl=("/play/" "/play/index.html" "/play/version.json" "/play/flavius-rule-arena.zip" "/play/arena_shot.webp")
-  [ -d "$p/assets" ] && cl+=("/play/assets/*")   # art that kept its name (arena.jpg, lang_*.js, card backs) must not be served from the old cache
+  [ -d "$art" ] && cl+=("/play/assets/*")   # art that kept its name (arena.jpg, lang_*.js, card backs) must not be served from the old cache
   clear_cdn "${cl[@]}"
   [ "${DRY:-}" = 1 ] || { local live; live=$(curl -s "$SITE/play/version.json?x=$RANDOM" | sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p'); [ "$live" = "$v" ] && ok "live: v$live" || printf '   live version reads "%s" — give it a minute and run: bash flavius.sh status\n' "$live"; }; }
 
@@ -395,17 +403,21 @@ gh_pick(){
 # changes the game redeploys the stack so the verifier always holds the build the players run (matches on another build are only skipped)
 srv_hash(){ (cd "$1" && cat server/template.yaml server/deploy.sh server/src/*.js server/src/*.json server/verify/*.js tools/node/*.js flavius-arena.html 2>/dev/null | sha256sum | cut -c1-16); }
 # room for a release in CloudShell's 1 GB home: old clones/temp dirs, filed zips beyond the newest 3, npm caches
-free_space(){ rm -rf "$HOME/.npm/_cacache" "$HOME/.cache/pip" "$HOME/server/node_modules" 2>/dev/null || true
+room_mb(){ df -Pm "$HOME" 2>/dev/null | awk 'NR==2{print $4}' || true; }   # empty when df cannot be read: the checks then pass
+# v25: free_space <need_mb> <what>: no need (or 0) = only report, never die (clean is the remedy)
+free_space(){ local need="${1:-0}" what="${2:-}"; rm -rf "$HOME/.npm/_cacache" "$HOME/.cache/pip" "$HOME/server/node_modules" 2>/dev/null || true
   # A fresh CloudShell has no filed zips. An unmatched glob would fail the pipeline before beta could clone.
   if compgen -G "$HOME/flavius-done/*.zip" >/dev/null; then
     ls -t "$HOME"/flavius-done/*.zip 2>/dev/null | tail -n +4 | xargs -r rm -f
   fi
-  local av; av=$(df -Pm "$HOME" | awk 'NR==2{print $4}'); ok "free space in your home: ${av:-?} MB"
-  [ "${av:-999}" -ge 250 ] || die "Only ${av} MB free in your home (a release needs ~250 MB). See what is big: du -sh ~/* ~/.[!.]* | sort -h | tail"; }
+  local av; av=$(room_mb); ok "free space in your home: ${av:-?} MB"
+  [ "$need" -eq 0 ] || [ "${av:-999999}" -ge "$need" ] || die "Only ${av} MB free in your home ($what needs about $need MB). Run: bash flavius.sh clean — then see what is big: du -sh ~/* ~/.[!.]* | sort -h | tail"; }
+# v25: true when version $1 is strictly older than $2 (the order gh_pick uses: 1.17 < 1.18 < 1.18a < 1.19)
+ver_older(){ [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k2,2 | head -1)" = "$1" ]; }
 fsh_ver(){ [ -f "$1" ] || { echo 0; return 0; }; sed -n 's/^FSH_VER=\([0-9]*\).*/\1/p' "$1" | head -1; }
 # swap in the release's flavius.sh only when it is newer than this one
 fsh_newer(){ local a b; a=$(fsh_ver "$1"); b=$(fsh_ver "$0"); [ "${a:-0}" -gt "${b:-0}" ]; }
-cmd_clean(){ rm -rf "$SRC" "$HOME"/.flavius-????; free_space; }
+cmd_clean(){ rm -rf "$SRC" "$HOME"/.flavius-????; free_space 0; }
 release_status(){
   if [ "${DRY:-}" = 1 ]; then say "Dry run complete. Live checks skipped."; return 0; fi
   cmd_status || die "Uploads finished but live checks failed. Review the errors above and recheck with bash flavius.sh status."
@@ -413,7 +425,7 @@ release_status(){
 cmd_gitrelease(){ local want="${1:-}"; gh_token
   local br v; if [ -n "${FLAVIUS_SRC_OK:-}" ] && [ -d "$SRC/.git" ]; then br=$(git -C "$SRC" rev-parse --abbrev-ref HEAD); v=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$SRC/version.json")
   else say "Looking for the release on GitHub"; local pk; pk=$(gh_pick "$want") || exit 1; read -r br v <<< "$pk"; [ -n "$br" ] || die "No release found on GitHub."; ok "v$v on $br"
-    say "Fetching v$v (only what a release needs, ~60 MB)"; rm -rf "$SRC" "$HOME"/.flavius-????; free_space
+    say "Fetching v$v (only what a release needs: the page, the art, the server and the site)"; rm -rf "$SRC" "$HOME"/.flavius-????; free_space "$NEED_RELEASE_MB" "a release"
     # CloudShell's home is 1 GB and the repo's tools/plans (screenshots) alone is ~700 MB: a partial, sparse clone takes only the
     # page, version.json, assets/, server/, site/ and tools/ (its files + tools/deploy + tools/node: the verifier's rules bundler) — nothing else is ever downloaded
     local gauth; gauth="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
@@ -427,19 +439,27 @@ cmd_gitrelease(){ local want="${1:-}"; gh_token
   [[ "$v" =~ ^[0-9]+\.[0-9]+[a-z]?$ && "$br" = "release/v$v" && "$packaged" = "$v" && ( -z "$want" || "$want" = "$v" ) ]] ||
     die "Release mismatch. Git branch $br carries v$packaged. No files were uploaded."
   if fsh_newer "$SRC/tools/deploy/flavius.sh"; then cp "$SRC/tools/deploy/flavius.sh" "$0"; ok "flavius.sh updated from the release — continuing with the new one"; FLAVIUS_SRC_OK=1 exec bash "$0" release "$want"; fi
+  local av2; av2=$(room_mb)   # v25: what is left after the fetch must still hold the download, its zip and the server package
+  [ "${av2:-999999}" -ge "$NEED_AFTER_FETCH_MB" ] || die "Only ${av2} MB free after fetching v$v (the rest of a release needs about $NEED_AFTER_FETCH_MB MB). Nothing was deployed. See what is big: du -sh ~/* ~/.[!.]* | sort -h | tail"
   [ -f "$CONF" ] && . "$CONF"; local sh; sh=$(srv_hash "$SRC"); local live; live=$(curl -s -m 10 "$SITE/play/version.json?x=$RANDOM" | sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p')
   local dosrv=0; [ "$sh" != "${SERVER_HASH:-}" ] && dosrv=1
   say "Release plan (from GitHub, $br)"; echo "  1 server   : $([ $dosrv = 1 ] && echo "deploy — its code or the game's rules changed since the last server deploy from here (the Ranked verifier replays with this build)" || echo 'unchanged — skipped')"
   echo "  2 game     : v$v   (live now: v${live:-?})"; echo "  3 download : the standalone v$v (built here)"; echo "  4 site     : the pages in site/ (only when they changed)"
+  if [[ "$live" =~ ^[0-9]+\.[0-9]+[a-z]?$ ]] && ver_older "$v" "$live"; then   # v25
+    printf '\033[1;31m  ! v%s is OLDER than the live game (v%s).\033[0m\n' "$v" "$live"
+    echo "    Browsers that have run v$live open v$v but refuse to SAVE on it: the game protects saves made by a newer version."
+    echo "    The way back is the older game released under a HIGHER number (the fall-back build), not this command."
+    if [ "${DRY:-}" != 1 ]; then local sure; read -r -p "    Type $v to release it anyway: " sure; [ "$sure" = "$v" ] || die "Stopped — nothing changed."; fi
+  fi
   if [ "${DRY:-}" != 1 ]; then read -r -p "Go? [y/N] " ok; case "$ok" in y|Y|yes) ;; *) die "Stopped — nothing changed.";; esac; fi
   if [ $dosrv = 1 ]; then local email="${ALERT_EMAIL:-}"
     if [ -z "$email" ]; then read -r -p "Budget alert e-mail (asked once, kept in ~/.flavius.conf): " email; email=$(printf '%s' "$email" | tr -d '\r\n\t '); conf_set ALERT_EMAIL "$email"; fi
     say "Server (from the release)"; server_dir "$SRC/server" "$email"; [ "${DRY:-}" = 1 ] || conf_set SERVER_HASH "$sh"; cd "$HOME"; say "Server done — now the game, the download and the site"; fi
   local P; P=$(mktemp -d "$HOME/.flavius-XXXX"); mkdir -p "$P/play"; cp "$SRC/flavius-arena.html" "$P/play/index.html"; cp "$SRC/version.json" "$P/play/"
-  [ -f "$SRC/tools/deploy/arena_shot.webp" ] && cp "$SRC/tools/deploy/arena_shot.webp" "$P/play/"; cp -r "$SRC/assets" "$P/play/assets"
+  [ -f "$SRC/tools/deploy/arena_shot.webp" ] && cp "$SRC/tools/deploy/arena_shot.webp" "$P/play/"   # v25: the art is uploaded from $SRC/assets, no staging copy
   say "The standalone download (built here from the release)"; (cd "$SRC" && python3 tools/mkshare.py "$v" | tail -1 && rm -f share/flavius-rule-arena.zip && cd share && zip -q -9 flavius-rule-arena.zip "flavius-rule-arena-v$v.html") || die "building the download failed"
   cp "$SRC/share/flavius-rule-arena.zip" "$P/play/flavius-rule-arena.zip"
-  game_dir "$P/play"; rm -rf "$P" "$SRC/share"; site_git "$SRC/site"; release_status
+  game_dir "$P/play" "$SRC/assets"; rm -rf "$P" "$SRC/share"; site_git "$SRC/site"; release_status
   [ "${DRY:-}" != 1 ] || return 0
   say "Release v$v done: server $([ $dosrv = 1 ] && echo deployed || echo unchanged) · game ✓ · download ✓ · site ✓"; }
 # the public site pages from the release's site/ folder (in git since 2026-10-11) — only when they changed since the last site deploy from here
@@ -460,7 +480,7 @@ cmd_update(){ gh_token; local t; t=$(mktemp)
 
 # ---- beta: the work in progress on its OWN address (CloudFront's own domain = another origin → its own saves, never the players')
 cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
-  ok "beta from $br"; rm -rf "$SRC" "$HOME"/.flavius-????; free_space
+  ok "beta from $br"; rm -rf "$SRC" "$HOME"/.flavius-????; free_space "$NEED_BETA_MB" "a beta"
   local gauth; gauth="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
   git -c http.extraHeader="$gauth" clone -q --depth 1 --filter=blob:none --sparse --branch "$br" "https://github.com/$REPO.git" "$SRC" || die "git clone failed"
   git -C "$SRC" -c http.extraHeader="$gauth" sparse-checkout set assets tools/deploy || die "git sparse checkout failed (disk full? run: bash flavius.sh clean)"
