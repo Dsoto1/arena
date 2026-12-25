@@ -5,7 +5,8 @@
    that copy. The copy starts on a multiple of 16 pixels of the sheet and has a margin: Chromium scales down in halving steps, and only then do the steps
    fall on the same pixels as with the whole sheet. Off: localStorage flavius_e8off=1 */
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e8off')==='1'}catch{}
-/* Safari's path only: there the pixels are the same. Chromium scales a picture file and a canvas differently (up to 54 of 255 on the beasts' outlines). */
+/* Safari's path only: in WebKit for Linux the pixels are the same. On Apple's build they are not where width and height shrink by exactly the same factor
+   (about 3 zoom sizes in 100: it scales the whole sheet then); the module made from this, 451-cells on wip/claude-zoom18a, cuts those from the file at rest. Chromium scales a picture file and a canvas differently (up to 54 of 255 on the beasts' outlines). */
 if(!off&&typeof bst100CellCanvas==='function'&&typeof P107S!=='undefined'&&P107S.webkit){const E8=window.E8={on:true,max:12*2**20,min:5e5 /* smaller sheets unpack in no time */,bytes:0,cells:new Map(),cut:0,hit:0,out:0};
   const size=c=>c.width*c.height*4,base=bst100CellCanvas;
   bst100CellCanvas=function(im,me,face,row,s){

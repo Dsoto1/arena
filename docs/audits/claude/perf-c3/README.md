@@ -119,7 +119,8 @@ migration, nothing sent online. (CAST 8)
 ### 7. What should come next
 
 1. **Your device check**, part D first. It puts the rest in order.
-2. **v1.18a:** three small fixes that change nothing at rest: zooming in your own turn (E14) and two for Classic (E8, E9). If part D shows the panels' cost on your Mac too, the panel experiments (E7, E12, E13) with them.
+2. **v1.18a:** three small fixes that change nothing at rest: zooming in your own turn (E14) and two for Classic (E8, E9). **Built on 25 December** after your "Build the three fixes", on a branch of their own (`wip/claude-zoom18a`,
+   [what they do and how they were checked](https://github.com/Dsoto1/arena/blob/wip/claude-zoom18a/docs/audits/claude/zoom18a/README.md)). They are not in the beta; the lead's review and Astra's look come first. If part D shows the panels' cost on your Mac too, the panel experiments (E7, E12, E13) with them.
 3. **v1.19, the board:** the zoom pictures (E3 with E4 and E15), then the sharp picture in portions (E2 with E1), then the memory (E5), then the gliding camera (E10, E6) as
    its own piece of work. Six zoom modules become one along the way.
 4. **v1.20, the Soldier in the game's own loader**, off by default, in a separate beta. First with the art that exists.
@@ -134,7 +135,7 @@ migration, nothing sent online. (CAST 8)
 | | Question | My pick |
 |---|---|---|
 | 1 | Device check, parts A to D? | Yes, part D first: it concerns the beta you are testing |
-| 2 | The three small fixes (E14, E8, E9) in v1.18a, and the panels too if part D shows their cost on your Mac? The rest of point 7 in v1.19? Who builds it? | Yes, after the lead's and Astra's review. I can build it on a branch of its own, the lead integrates |
+| 2 | The three small fixes (E14, E8, E9): **answered, "Build the three fixes"**, built. Still open: the panels too, if part D shows their cost on your Mac? The rest of point 7 in v1.19? Who builds it? | Yes, after the lead's and Astra's review. I can build it on a branch of its own, the lead integrates |
 | 3 | Soldier in the game's loader after v1.19? | Yes, in a beta of its own |
 | 4 | Sharpness: today's Enhanced, or the finer one you judged in the study (1.6 times the download, twice the memory)? | Today's. Compare both on your iPad in that beta |
 | 5 | Keep the Ultra level? | For Aulus and Cassius only |

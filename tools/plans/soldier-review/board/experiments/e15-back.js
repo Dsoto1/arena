@@ -8,6 +8,8 @@
    When a zoom leaves the home view the picture is painted in its first step, from the layers the game still has at this scale: it shows the crowd as it is at this moment, nothing in
    it can be out of date, and whoever does not zoom pays nothing. A zoom that starts from a close-up uses the last picture. If the scenery has changed since (key), it is made again at
    the next moment in which nothing moves.
+   When it changes in the middle of a zoom (a beast falls and the marking of its area goes: seven times a minute in a full match), the picture is painted again in that very step, as in
+   the first one, at most four times a second. Before 25 December, 14:00, all the steps that were left of the zoom were painted live (the lead's run 51791439193: 20 to 36 of 88 to 110).
    The price: for as long as a zoom runs, the scenery is as soft as in E3's steps, from a close-up at once, and the crowd holds its pose.
    Day arenas with stands, as E3; not in the final duel's zone, not at Fast, not while a dead spectator is carried away (55 draws that with the stands). E3 makes its border in your
    own turn, or between the others' moves in a match that nobody here plays. Until it is there the steps that show scenery beyond the home view are painted live,
@@ -15,8 +17,8 @@
    Memory: one canvas (iPad 4 MiB, Mac 8) besides E3's.   Off: localStorage flavius_e15off=1 */
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e15off')==='1'}catch{}
 if(off||HEADLESS)return;
-  const BACK=new Set(['rim','stands','tiles','walls']),E15=window.E15={on:true,bare:false /* the canvas holds the scenery alone: never at the end of a frame */,stats:{steps:0,live:0,made:0,first:0,ms:[],why:{} /* what a live step was missing */}},image=document.createElement('canvas');image.width=image.height=0;
-  let back=null,only=false,soft=false,timer=0,atHome=false /* the last draw was the home view */,armed=true /* one picture for each zoom that leaves it */,same=false /* still the zoom it was made in */;
+  const BACK=new Set(['rim','stands','tiles','walls']),E15=window.E15={on:true,bare:false /* the canvas holds the scenery alone: never at the end of a frame */,stats:{steps:0,live:0,made:0,first:0,again:0,ms:[],why:{} /* what a live step was missing */}},image=document.createElement('canvas');image.width=image.height=0;
+  let back=null,only=false,soft=false,timer=0,atHome=false /* the last draw was the home view */,armed=true /* one picture for each zoom that leaves it */,same=false /* still the zoom it was made in */,redo=0 /* when it was last painted again in the middle of a zoom */;
   const may=()=>E15.on&&window.E3?.on&&S&&!S.over&&S.phase!=='setup'&&!S.ed94&&!S.snap&&!S.clean&&!isNaum()&&!isChariot()&&!LAYERS93.dbg.size&&cv.width>0&&!duelZoneOn();
   /* the scenery's own look (E3), whom each spectator is for (sash and flag), and what the sand shows: 235's own key
      without its first sixteen values and the third from the end, which only say where the view stands. A flag is a plain cloth until its picture has loaded (321) */
@@ -62,6 +64,7 @@ if(off||HEADLESS)return;
     /* a zoom is about to leave the home view (the wheel and the pinch set CAM.z, the button S.zoomIn), and it is not your turn (E3 has its own pictures there) */
     const away=S&&(CAM.z>1||S.zoomIn),defer=p95Defer;let shot=false;
     if(atHome&&armed&&away&&SPEED!=='fast'&&may()&&!E3.tools.mine())try{if(key()){armed=false;shot=same=true;E3.hold(shoot);E15.stats.first++}}catch(e){console.error(e);only=false}
+    else if(!atHome&&away&&back&&zoom444Active()&&performance.now()-redo>250&&SPEED!=='fast'&&may()&&!Z100.force&&!E3.tools.mine())try{const k=key();if(k&&back.key!==k){redo=performance.now();shot=same=true;E3.hold(shoot);E15.stats.again++}}catch(e){console.error(e);only=false}
     let r;if(shot)p95Defer=()=>false;
     try{r=paint.apply(this,arguments)}finally{if(shot)p95Defer=defer}
     atHome=!!window.E3?.tools.isHome({tw:TW});if(atHome&&!away)armed=true;
