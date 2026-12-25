@@ -105,7 +105,7 @@ jobs:
   # repository. It does not run on push or on the Monday schedule. Whether it stays in CI is the owner's decision.
   webkit-mac:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.mac == 'yes'
-    runs-on: macos-14
+    runs-on: macos-latest   # the label macos-14 is no longer offered (run 51693456038: "configuration not supported")
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
