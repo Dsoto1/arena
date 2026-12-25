@@ -4,6 +4,10 @@ Claude, 2026-12-20. For the owner and Astra. **Assessment only**: no game code, 
 Queue row: A12-cast (stays **Proposed**). Proposal assessed: `docs/QUEUE.md` → "A12 cast proposal" (Astra, `55cd00bb`, ownership `a386cb4d`).
 Code read at `claude/flavius-game-improvements-yg8qx0` (page commit `42f06fd4`, v1.18 beta). No earlier assessment existed.
 
+> **24 December 2026 · figures marked REPLACED below are no longer valid.** Astra's Soldier study could be measured, and the C4 report took over
+> those figures. The value to use is in [C4](https://github.com/Dsoto1/arena/blob/wip/opus-fighter-perf/docs/audits/claude/perf-c3/CAST.md), sections 7 and 11. Struck text is kept only to show what was
+> assumed. Everything not marked still stands.
+
 Every number carries one of four labels:
 **[M]** measured on the existing build or files · **[C]** calculated from existing assets · **[P]** projected · **[U]** unknown until an approved prototype.
 
@@ -14,7 +18,8 @@ Every number carries one of four labels:
 1. **The proposal is technically sound and fits the code we already have.** The page cache built for Aulus and Cassius (436/437) already shares
    one decoded page among every fighter that uses it and already counts pending decodes. Four shared bodies cap body memory at four bodies no
    matter how many gladiators stand on the sand. That is the right foundation.
-2. **The 26 MB target is optimistic. Plan for about 42 MB, with a hard ceiling of 60 MB**, for one quality level. Three things in the proposal
+2. **The 26 MB target is optimistic.** ~~Plan for about 42 MB, with a hard ceiling of 60 MB, for one quality level.~~ **REPLACED (C4): about 51 MB, range
+   32 to 100, one quality level.** Three things in the proposal
    cost more than budgeted: a posture per class (a posture is new poses, and poses are pictures), more than one attack family, and bodies that
    must be split into depth layers so armour can sit between a far arm and the torso. Section 4 shows where each megabyte comes from and what
    Astra can decide to stay near 26.
@@ -22,7 +27,8 @@ Every number carries one of four labels:
    full eight-gladiator event with different gear is projected at 3–6 MB to start and 6–10 MB over the match [P]. The app's first download does
    not grow.
 4. **Memory fits the existing limits (10 / 20 / 36 MiB humans, 14 MiB NPCs) if equipment is composed once per pose and cached**, not redrawn
-   piece by piece every frame for every fighter. One new small cache (about 8 MiB) is needed for equipment and composites [P].
+   piece by piece every frame for every fighter. ~~One new small cache (about 8 MiB) is needed for equipment and composites [P].~~
+   **REPLACED (C4): no extra cache, one limit holds pages and finished poses.**
 5. **Cost is not a constraint.** At this project's scale the cast adds about nothing to the AWS bill and needs no new service (figures in
    Appendix A). One deploy change is needed later: fighter files must be uploaded as "never changes" so returning players do not re-ask
    for them (section 7).
@@ -137,27 +143,27 @@ Astra's targets are for **one quality level at Enhanced resolution**. That must 
 
 | Line | Astra | Finding | Revised expected | Range |
 |---|---:|---|---:|---:|
-| Four bodies, 69 poses × 8 | 16–18 MB | **Realistic for flat bodies**: the two empty-hand bodies measure 3.84 and 4.13 MB [M]. Not realistic once bodies are split into depth layers (4.4). | 22 MB | 16–26 |
-| Class detailing | 0.8 MB | **Underestimated if "posture" means poses.** As palette + trim data it is right. A class guard (idle + 11 stance frames × 8) is ≈0.5 MB a class [C]. | 4 MB | 0.8–16 |
-| Faces, hair, palettes | 1 MB | **Plausible**: ≈25 head/hair pieces at 8–16 views. Skin tone by tint, not by extra heads. | 1.5 MB | 1–3 |
-| Modular equipment | 4 MB | **Tight.** 61 items; chest pieces differ per body family. Holds only with ≤16 views an item or vector pieces. | 7 MB | 4–10 |
-| Extra animation / attachment | 2 MB | **Underestimated.** One attack family is 19 % of a body ≈ 0.75 MB [M]. Five families on four bodies = +12 MB. | 7 MB | 2–12 |
+| Four bodies, 69 poses × 8 | 16–18 MB | **Realistic for flat bodies**: the two empty-hand bodies measure 3.84 and 4.13 MB [M]. Not realistic once bodies are split into depth layers (4.4). | ~~22 MB~~ **REPLACED (C4): 21** | ~~16–26~~ 18.5–23.6 |
+| Class detailing | 0.8 MB | **Underestimated if "posture" means poses.** As palette + trim data it is right. A class guard (idle + 11 stance frames × 8) is ~~≈0.5 MB a class [C]~~ **REPLACED (C4): 0.8 to 1.0 MB.** | ~~4 MB~~ **REPLACED (C4): 6.2** | ~~0.8–16~~ 3.2–8.2 |
+| Faces, hair, palettes | 1 MB | **Plausible**: ≈25 head/hair pieces at 8–16 views. Skin tone by tint, not by extra heads. | ~~1.5 MB~~ **REPLACED (C4): 0.4** | ~~1–3~~ 0.4–3.0 |
+| Modular equipment | 4 MB | **Tight.** 61 items; chest pieces differ per body family. ~~Holds only with ≤16 views an item or vector pieces.~~ | ~~7 MB~~ **REPLACED (C4): 14.8**, chest pieces 9.4 of them | ~~4–10~~ 10–48.5 |
+| Extra animation / attachment | 2 MB | **Underestimated.** One attack family is 19 % of a body ≈ 0.75 MB [M]. Five families on four bodies = +12 MB. | ~~7 MB~~ **REPLACED (C4): 8.0** | ~~2–12~~ 0–15.4 |
 | Sockets, order, manifests | (in the 2) | 14 mounts × 4 bodies × ~100 poses: ≈0.5 MB as JSON, less as binary [C]. | 0.5 MB | 0.3–0.8 |
-| **Total, one level** | **26 MB** | | **42 MB** | **26–60** |
+| **Total, one level** | **26 MB** | | ~~42 MB~~ **REPLACED (C4): 50.9 MB** | ~~26–60~~ **32–100** |
 | Optional Standard level (derived by downscaling) | — | Standard is 56 % of Enhanced bytes today [M]. | +15–20 MB | |
 
 ### 4.2 What 26 MB requires (decisions for Astra and the owner)
 
 26 MB is reachable only with **all** of: one quality level · shared posture (class identity through palette, trim, kit and head) · the base
-attack and block plus at most one more family · equipment at ≤16 views or vector · no depth-layered bodies.
+attack and block plus at most one more family · ~~equipment at ≤16 views or vector~~ (REPLACED, C4: 16 views are visibly wrong, about 48 chosen ones are needed) · no depth-layered bodies.
 Each of these is a visible trade-off, so they are choices, not engineering.
 
 ### 4.3 Posture per class — the largest hidden cost
 
 "Squared shoulders", "forward lean", "long open stride" are different poses. On pre-rendered bodies a different pose is a different picture.
 - A full posture per class = a body set per class: 8 × 4 MB = 32 MB — and 128 MB if every class must exist on all four bodies.
-- **Recommended:** a class owns only its **guard** (idle + stance, 12 poses × 8 directions ≈ 0.5 MB) on its one canonical body. Walk, strike,
-  block and hit stay shared. Generated gladiators use the body's default guard with the class palette and trim. ≈4 MB for eight classes.
+- **Recommended:** a class owns only its **guard** (idle + stance, 12 poses × 8 directions, ~~≈ 0.5 MB~~ **REPLACED, C4: 0.8 to 1.0 MB**) on its one canonical body. Walk, strike,
+  block and hit stay shared. Generated gladiators use the body's default guard with the class palette and trim. ~~≈4 MB for eight classes.~~ **REPLACED (C4): 6.2 MB.**
 
 ### 4.4 Depth — the second hidden cost
 
@@ -169,7 +175,7 @@ cannot be drawn "between". Options:
   Acceptable for helmets, chest pieces and near-side pieces; visibly wrong for the far arm and far leg in side views.
 - **Hand overlays**: small finger sprites drawn over a shaft so the hand closes over it (Astra's requirement). Cheap: a few kB a pose.
 
-Recommended: depth-layered bodies + hand overlays. This is why the body line moves from 16–18 to about 22 MB.
+Recommended: depth-layered bodies + hand overlays. This is why the body line moves from 16–18 to about 21 MB (C4).
 
 ### 4.5 Colour variation
 
@@ -182,7 +188,7 @@ fixed). As a second small page set it adds ≈15–25 % of body bytes [P]; it is
   soft cloth inside the four bodies, tinted; reserve separate soft layers for at most one or two signature garments.
 - **Lost limbs**: Enhanced is switched off today for a maimed fighter. With depth-layered bodies a far or near limb layer can be left out, which
   covers most cases; a limb-stump mask is extra art. Until then: Classic fallback for that fighter.
-- **Left/right asymmetry and stacking** (padded under plate, belts): doubles the fitted views for arm and leg pieces; counted in the 7 MB.
+- **Left/right asymmetry and stacking** (padded under plate, belts): doubles the fitted views for arm and leg pieces; counted in the equipment line.
 - **Directions**: eight is right; the board never shows more. Mirroring left/right facings would save ≈35 % but breaks asymmetric gear and
   shield arms — not recommended.
 
@@ -203,13 +209,13 @@ that a player only downloads the pages a match shows.
 
 | Footprint | Today [M] | Projected for the cast [P] |
 |---|---|---|
-| Compressed library on the server | 62 MB humans + 8 MB NPCs | +42 MB (26–60), one level |
+| Compressed library on the server | 62 MB humans + 8 MB NPCs | ~~+42 MB (26–60)~~ **REPLACED (C4): +51 MB (32–100)**, one level |
 | Initial application download | page 2.4 MB (Brotli) + art | **unchanged**: nothing of the cast loads before an Enhanced event starts |
-| First match, to playable | 0.17 MB (duel) | 2 fighters ≈1–2 MB · 4 ≈2–4 MB · 8 with different gear ≈3–6 MB (manifests ≈0.25, idle bodies ≤0.3, the rest is gear and heads) |
-| First match, whole | 1.5 MB after a walk and a strike | 6–10 MB expected, ≤22 MB if every body, action and direction is touched |
+| First match, to playable | 0.17 MB (duel) | 2 fighters ≈1–2 MB · 4 ≈2–4 MB · 8 with different gear ≈3–6 MB (manifests ≈0.25, idle bodies ≤0.3, the rest is gear and heads). **Confirmed (C4): 0.9 · 1.7 · 3.3 MB; 1.2 for eight if an item's guard views get their own sheet** |
+| First match, whole | 1.5 MB after a walk and a strike | ~~6–10 MB expected, ≤22 MB if every body, action and direction is touched~~ **REPLACED (C4): about 22 MB** when eight different classes fight to the end (72 % of each shared body's pictures shown, two matches measured), at most 29 |
 | Subsequent matches | ≈0 when the HTTP cache holds | ≈0–1 MB (new gear, new directions); see the cache-header finding in 7.1 |
-| Decoded image memory | 2.7 MiB at rest, 12 MB peak (Astra) | bodies 9–13 MiB peak (section 6.2), inside the 20 MiB limit |
-| Temporary rendering memory | none for fighters | composites + equipment cache ≈8 MiB, new limit |
+| Decoded image memory | 2.7 MiB at rest, 12 MB peak (Astra) | ~~bodies 9–13 MiB peak (section 6.2)~~ **REPLACED (C4): 11 MiB for eight fighters, everything included**, inside the 20 MiB limit |
+| Temporary rendering memory | none for fighters | ~~composites + equipment cache ≈8 MiB, new limit~~ **REPLACED (C4): inside the same limit** |
 | CPU / GPU | 1 `drawImage` a fighter | 1 `drawImage` an idle fighter; ≈13–15 for a fighter that is being composed (section 6.3) |
 | Persistent browser cache | HTTP cache only | ≈10–20 MB after a few events, ≤ the library; no IndexedDB needed |
 
@@ -221,7 +227,7 @@ that a player only downloads the pages a match shows.
 |---|---|---|---|---|
 | Visual fidelity | Highest (today's Aulus / Cassius) | High; seams at joints if depth is weak | Lowest of the four: device-side toon render, the Classic look | High; same as B, plus tints |
 | Keeps Astra's style | Fully | Largely | No — it is the Classic renderer | Largely; everything is Astra's baked art |
-| Storage / transfer | 4–5 MB **per gladiator and per kit**: unbounded | ≈42 MB total, on demand | Almost none | ≈42 MB total, on demand |
+| Storage / transfer | 4–5 MB **per gladiator and per kit**: unbounded | ~~≈42~~ ≈51 MB total (REPLACED, C4), on demand | Almost none | ~~≈42~~ ≈51 MB total (REPLACED, C4), on demand |
 | CPU / GPU a frame | 1 draw a fighter | 13–15 draws **a fighter, every frame** | 1 draw after seconds of rendering | 1 draw an idle fighter; composition only when a pose is first shown |
 | Memory | Explodes with roster size | Bounded bodies; every item of every fighter must stay decoded | Sheets per fighter in memory + IndexedDB | Bounded bodies + small composite cache; gear needed only while composing |
 | Phones / Safari | Good to draw, bad to load | Risky: 8 × 15 transformed draws a frame during zoom | Seconds of work per new look on a phone | Best chance: the frame cost equals today's |
@@ -255,6 +261,9 @@ two pictures ≈2–10 MB; the stone layers themselves.
 
 ### 6.2 Decoded memory by scenario [C from today's page sizes, depth-layered bodies assumed at 1.5×]
 
+**REPLACED (C4, section 7).** Calculated from the study's measured pictures: 10.5, 10.6 and 11.0 MiB for 2, 4 and 8 fighters during a strike and a
+walk, finished poses and shared equipment included, at Enhanced. Standard 4.6 to 4.9 MiB. The table, the new 8 MiB cache and the 0.35 MiB an item below are the earlier estimate.
+
 The game is turn-based: one gladiator moves or strikes at a time. So the peak is "everyone idle + one exchange", not "everyone animating".
 
 | Scenario | Pinned idle bodies | One mover (stride page) | One exchange (attack + block or recover) | **Body peak** | Fits |
@@ -271,10 +280,11 @@ equipment cache.
 to fewer simultaneous pages; (2) the largest layered page stays ≤3 MiB decoded so that "pinned idles + two largest pages" always fits.
 Ultra (36 MiB) is viable only if Ultra art exists; otherwise it should show Enhanced art.
 
-New cache [P]: equipment pieces and per-pose composites, **≈8 MiB Enhanced, 4 MiB Standard**. An item must stay ≤0.35 MiB decoded
-(for example 16 views of 72×72) or the cache cannot hold one exchange of two fully armoured fighters.
+~~New cache [P]: equipment pieces and per-pose composites, ≈8 MiB Enhanced, 4 MiB Standard.~~ REPLACED (C4): none needed. ~~An item must stay ≤0.35 MiB decoded
+(for example 16 views of 72×72) or the cache cannot hold one exchange of two fully armoured fighters.~~ REPLACED (C4): ≤0.6 MiB, about 48 views.
 
-Peak fighter-related memory, Enhanced [P]: best 15 MiB · expected 25–30 MiB · worst 42 MiB (20 + 14 + 8, every cache full).
+Peak fighter-related memory, Enhanced [P]: ~~best 15 MiB · expected 25–30 MiB · worst 42 MiB (20 + 14 + 8, every cache full)~~ REPLACED (C4): about 20 MiB
+with eleven NPCs, worst 34 (20 + 14).
 With the board's own pictures the page's graphics peak is ≈40–85 MiB [C+P], which is inside what the game already uses at 2× art.
 
 ### 6.3 Frame cost
@@ -282,8 +292,8 @@ With the board's own pictures the page's graphics peak is ≈40–85 MiB [C+P], 
 | Step | Status | Estimate |
 |---|---|---|
 | Idle composed fighter | [P], equals today's measured path | 1 `drawImage`: ≈0.1–0.4 ms a fighter in Chromium; 8 gladiators ≈ the 1.5–4 ms fighter layer measured today on the phone and Retina layouts, scaled ×2–4 |
-| Composing a pose (3 body layers + ~10 pieces + tint) | [P], unmeasured | ≈0.3–1 ms desktop, 1–4 ms phone, once per new pose of the one or two animating fighters; a 15-frame strike = 15 compositions unless cached from an earlier strike |
-| Decode of a new page | [M] today 100–150 ms on the main thread before 401; now off-thread | first walk or strike of a body in a direction shows the previous pose for 1–3 frames, as today |
+| Composing a pose (3 body layers + ~10 pieces + tint) | ~~[P], unmeasured~~ | ~~≈0.3–1 ms desktop~~ **REPLACED (C4), measured on the study: 1.4 ms typical, 1.3 to 2 ms at the 95th percentile once sheets are read on arrival.** Phones stay unmeasured (estimate 1–4 ms), once per new pose of the one or two animating fighters; a 15-frame strike = 15 compositions unless cached from an earlier strike |
+| Decode of a new page | [M] today 100–150 ms on the main thread before 401; now off-thread | ~~first walk or strike of a body in a direction shows the previous pose for 1–3 frames, as today~~ **REPLACED (C4): 250 to 310 ms unprepared, 10 to 14 ms when prepared in thinking time** |
 | Equipment change mid-match | [P] | one fighter's composites dropped and rebuilt: one frame of ≈2–5 ms on a phone; no other fighter touched |
 | Zoom, pinch, reversal, tracking | [M] for today's pair | unchanged by design (composites are zoom-independent); the 444–448 path sees the same single draw per fighter |
 
@@ -350,8 +360,8 @@ These are constraints proposed by engineering. Where one forces an artistic comp
 6. Material mask per body (skin / cloth / fixed), same layout as the colour page, 8-bit.
 
 **Pages and images**
-7. Format: WebP, lossy colour with alpha (quality as in `pack-variants.py` today); masks lossless. AVIF is not recommended: slower to decode
-   on phones for no size the budget needs.
+7. Format: WebP, lossy colour with alpha (quality as in `pack-variants.py` today); masks lossless. ~~AVIF is not recommended: slower to decode
+   on phones for no size the budget needs.~~ **REPLACED (C4): AVIF recommended for the final set, 18 to 27 % smaller, WebP as fallback.**
 8. Page ≤2048 px on each side (already enforced); **decoded page ≤3 MiB** (4 × w × h), so pinned idles plus two pages always fit 20 MiB.
 9. Cell height at Enhanced: as today (bodies rasterised at widths 320 / 368 / 416). A derived Standard level at ≈0.65× linear is produced by
    the packer, not by hand. **[owner decision]** whether an Ultra level of the cast exists (≈4× the bytes).
@@ -365,8 +375,9 @@ These are constraints proposed by engineering. Where one forces an artistic comp
     **[art decision]** a full posture per class is 4–5.5 MB a class.
 
 **Equipment**
-13. Every item is its own piece set: rigid, mounted on one bone. Views: 8 yaw × 2 pitch = **16 views**, ≤72 px on the long side at Enhanced
-    (long weapons ≤160 px on the long axis, narrow). **Decoded ≤0.35 MiB an item, compressed ≤80 kB (shields and chest pieces ≤120 kB).**
+13. Every item is its own piece set: rigid, mounted on one bone. ~~Views: 8 yaw × 2 pitch = 16 views, ≤72 px on the long side at Enhanced
+    (long weapons ≤160 px on the long axis, narrow). Decoded ≤0.35 MiB an item, compressed ≤80 kB (shields and chest pieces ≤120 kB).~~
+    **REPLACED (C4): about 48 chosen views, ≤0.6 MiB an item at Enhanced. Astra judges 48 against 96. Belts and straps are drawn per pose.**
 14. Chest pieces: up to four fits (one per body family); every other piece one fit, scaled by the socket.
 15. Sockets: 12 numbers (3×3 + origin, as `hands1/sockets.json`) for each of ≈14 mounts — head, chest, pelvis, upper and lower arm L/R, hand
     L/R, shield, thigh and shin L/R — per pose and body; all finite, |n| < 5 (existing check).
@@ -377,15 +388,16 @@ These are constraints proposed by engineering. Where one forces an artistic comp
 20. Custom (player-drawn) items get no fitted art: the game projects the flat drawing on the hand or bone socket.
 
 **Variation**
-21. Faces and hair: head pieces on the head socket, ≤16 views, ≤40 kB each; **≤24 heads and ≤12 hair shapes** at launch.
+21. Faces and hair: head pieces on the head socket, ~~≤16 views~~ **REPLACED (C4): 32 to 48 views**, ≤40 kB each; **≤24 heads and ≤12 hair shapes** at launch.
 22. Skin, hair, cloth and house colours are palette entries applied through the material mask — never separate art.
 23. Generated gladiators: body, head, hair and palette are a pure function of the existing identity (`mgrGid` / `glad.look`), with no new
     saved field and no call to the seeded RNG.
 
 **Budgets and acceptance**
-24. Library ceiling, one level: **42 MB target, 60 MB hard ceiling**; first playable for eight different gladiators ≤6 MB.
+24. Library ceiling, one level: ~~42 MB target, 60 MB hard ceiling~~ **REPLACED (C4): 51 MB expected, 60 MB ceiling kept, 40 MB for the eight printed
+    classes**; first playable for eight different gladiators ≤6 MB.
 25. Memory per visible fighter: ≤1.1 MiB pinned while idle (shared per body, not per fighter); ≤0.5 MiB of composites; the event's fighter
-    caches never exceed their limits (10 / 20 / 36 + 14 + the new 8 MiB), pending decodes included.
+    caches never exceed their limits (10 / 20 / 36 + 14 ~~+ the new 8 MiB~~, REPLACED by C4), pending decodes included.
 26. Performance acceptance, measured on the owner's iPhone, iPad and Retina Mac and in CI: eight Enhanced gladiators + NPCs — fighter layer
     ≤4 ms median on a phone canvas, no frame over 50 ms caused by fighters during zoom, pinch or reversal; one composition ≤4 ms on a phone;
     memory back to baseline after 20 consecutive events; Classic unchanged; Animations Off and Reduce motion keep an Off path.
@@ -402,7 +414,7 @@ Astra's to estimate; the volume is what can be stated.
 | Work | Owner | Volume / effort | Depends on |
 |---|---|---|---|
 | Art: four bodies | Astra | ≈2,200 cells (69 × 8 × 4), ×3 depth layers, + masks; + ≈450–900 cells for two extra attack families | spec agreed; bake time [U] |
-| Art: 61 items × 16 views, chest ×4 | Astra | ≈1,400 small renders | sockets frozen |
+| Art: 61 items ~~× 16 views~~, chest ×4 | Astra | ~~≈1,400 small renders~~ **REPLACED (C4): about 48 chosen views for each rigid piece, 96 for a chest plate, every pose for belts and straps** | sockets frozen |
 | Art: heads, hair, class guards, palettes | Astra | ≈36 head/hair pieces, 8 guards (≈770 cells) | bodies |
 | Loader and manifests: profiles → bodies, identity mapping | Claude | 3–4 sessions | spec |
 | Composition + cache + invalidation on kit change | Claude | 5–7 sessions | prototype art |
@@ -451,7 +463,7 @@ Suggested order of gates:
 
 ## 11. Recommendation and decisions needed
 
-**Proceed — in gates, with D (shared baked bodies, modular equipment, per-pose cached composition), and with a budget of about 42 MB rather than 26.**
+**Proceed — in gates, with D (shared baked bodies, modular equipment, per-pose cached composition), and with a budget of ~~about 42 MB~~ about 51 MB (REPLACED, C4) rather than 26.**
 The architecture is sustainable, cost is not a factor, and the code base already contains the hard parts (shared page cache, sockets, kit-change
 handling, identity that needs no save change). What is not yet known is whether Apple devices draw it fast enough, and that can be learned
 with a tenth of the art.
@@ -468,7 +480,7 @@ Questions for Astra:
 2. Depth-layered bodies or flat bodies with order lists?
 3. Can chest pieces be limited to four fits and every other piece to one?
 4. Which garments, if any, must be separate soft layers?
-5. Are 16 views a piece enough for your quality bar at close-up zoom?
+5. ~~Are 16 views a piece enough for your quality bar at close-up zoom?~~ REPLACED (C4): 16 are not enough. Are 48?
 
 ---
 
@@ -518,7 +530,7 @@ CI: the repository is public, standard runners are free; a larger asset tree add
 |---|---:|---:|---:|
 | New player, first sessions (a few events, default gear) | 3 MB | 10 MB | 25 MB |
 | Returning player, cache intact | 0 | 0.5 MB | 2 MB |
-| Player seeing many different events in a month | 8 MB | 20 MB | 42 MB (the whole library) |
+| Player seeing many different events in a month | 8 MB | 20 MB | ~~42~~ 51 MB (REPLACED, C4: the whole library) |
 | Major art update (changed files only, versioned folder) | 5 MB | 20 MB | 60 MB |
 | **Planning figure per monthly active player** | **3 MB** | **12 MB** | **45 MB** |
 
