@@ -23,7 +23,7 @@ On iPhone and iPad tap **Download**. The file lands in Files → Downloads.
 |---|---|---|
 | **A** | Play Now → **Aulus vs Cassius** → play Aulus. Wait until it is your turn to move and nothing is moving. | Pinch (Mac: scroll) from the whole arena to a close-up, then out again. Go on, slowly at first, then fast. Change direction in the middle at least twice. |
 | **B** | The same duel, zoomed in close | Walk your fighter four or five squares and attack once. |
-| **C** | Any event with **eight** gladiators, on your turn | The same as A. |
+| **C** | Play Now → New event → **Familia** → **8** gladiators, you on the first seat → Begin Event. Wait for your turn. | The same as A. |
 
 After each recording, look at the box: it shows one line such as `58 fps · slowest 41 ms · 0 long tasks`. If you saw a flicker, a blank patch
 or a jump, write down which recording it was and roughly when.
@@ -33,10 +33,12 @@ or a jump, write down which recording it was and roughly when.
 On GitHub's Macs, with Safari's own engine, the redesigned panels of v1.18 cost a match of eight a quarter of its frame rate at iPad size (22 frames a second instead of 30) and half of it at Mac size
 (14 instead of 27). Those Macs are small virtual ones, so yours may not mind. The live game still is v1.17, so you can compare the two directly. Keep the window the same size.
 
-1. **Live game:** Play Now → New event → Democritus → **8** gladiators → press **CPU** on every seat → type `4242` in **Dice seed** → Begin Event.
-   Speed Normal, the whole arena in view. Switch the frame meter on there too.
+1. **Live game:** Play Now → New event → **Familia** → **8** gladiators → press **CPU** on the first seat (the others already are) → Begin Event → Enter the arena.
+   Speed **Normal**, the whole arena in view. Switch the frame meter on there too.
 2. When everybody is walking and fighting, press **⏺ 10 s**. This is recording **D1**.
-3. **Beta:** exactly the same. This is **D2**.
+3. **Beta:** exactly the same. This is **D2**. Names and classes will be different, that does not matter.
+
+(Corrected on 25 December. An earlier version of this page said Democritus with eight, but Democritus seats only four. The steps above were run through in both versions.)
 
 The box shows the frames a second. **If the beta's number is clearly lower than the live game's, tell us right away**, even without the files.
 

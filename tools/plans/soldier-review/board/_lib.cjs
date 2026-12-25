@@ -79,6 +79,11 @@ async function crowd(p,n=8,npcs=true){
     return {players:S.players.length,npcs:S.npcs.length,roles:S.players.map(v=>Fitted437.sample(v)?.role||'classic')};
   },[n,npcs]);
 }
+// The match of the panel tools. Democritus with eight is the one of REPORT 3.3: the menu seats only four there, so a player cannot choose it. EV=familia is an eight-fighter
+// match as the menu starts it (New event, Familia, 8 gladiators, CPU on the first seat): two teams, Thysdrus. EV=democritus4 is the printed event with its four.
+const CLS=['soldier','hero','royalty','venatore','amazonia','veteranus','slave','damnatio'];
+const MATCH=(ev=>({ev:ev==='familia'?'familia':'democritus',loc:ev==='familia'?5:6,seed:4242,seats:CLS.slice(0,ev==='democritus4'?4:8).map((cls,i)=>({cls,cpu:true,...(ev==='familia'?{team:i%2?'B':'A'}:{})})),opts:{}}))(process.env.EV||'democritus');
+const MATCHNAME={familia:'Familia, eight computer players in two teams',democritus4:'Democritus, four computer players'}[process.env.EV]||'eight computer players';
 // in-page helpers for gestures; call once per page
 const GESTURES=()=>{
   const frame=()=>new Promise(requestAnimationFrame),time=()=>performance.now();
@@ -103,4 +108,4 @@ const GESTURES=()=>{
 function modules(page){try{const m=JSON.parse(fs.readFileSync(path.join(path.dirname(page),'flavius-arena.mods.json'),'utf8'));
   const src=fs.readFileSync(page,'utf8'),start=src.indexOf('<script>\n',src.lastIndexOf('</style>'))+9,lines=[0];for(let i=0;i<src.length;i++)if(src.charCodeAt(i)===10)lines.push(i+1);
   return ([line,col])=>{const at=(lines[line-1]??-1)+col-1-start,r=m.mods.find(x=>at>=x[1]&&at<x[2]);return r?r[0].replace(/^src\//,''):null}}catch{return null}}
-module.exports={modules,EXP,root,path,fs,chromium,engine,T,serve,SCREENS,sum,open,duel,leave,crowd,GESTURES};
+module.exports={modules,EXP,root,path,fs,chromium,engine,T,serve,SCREENS,sum,open,duel,leave,crowd,GESTURES,MATCH,MATCHNAME};

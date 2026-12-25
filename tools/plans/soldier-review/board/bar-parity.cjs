@@ -5,7 +5,7 @@ const L=require('./_lib.cjs'),fs=require('node:fs');
 const {path,SCREENS,engine}=L,E=process.env,page=path.resolve(process.argv[2]||'flavius-arena.html'),STOPS=+(E.STOPS||12),X=f=>fs.readFileSync(path.join(__dirname,'experiments',f),'utf8');
 const {START}=require('./panel-cost.cjs');
 (async()=>{const browser=await L.chromium.launch(),url=await L.serve(page);
-  try{for(const sk of (process.argv[3]||'retina,ipad').split(',')){const {cx,p}=await L.open(browser,url,SCREENS[sk],{init:[[L.GESTURES]]});await p.evaluate(START);
+  try{for(const sk of (process.argv[3]||'retina,ipad').split(',')){const {cx,p}=await L.open(browser,url,SCREENS[sk],{init:[[L.GESTURES]]});await p.evaluate(START,L.MATCH);
     await p.evaluate(X('e7-panels.js'));await p.evaluate(X('e13-bar.js'));await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}'});
     let unseen=0;const snap=()=>p.evaluate(()=>[...document.querySelectorAll('#actions,#actions *')].map(e=>{let t='';for(const n of e.childNodes)if(n.nodeType===3)t+=n.nodeValue;return e.tagName+' '+[...e.attributes].filter(a=>a.name!=='data-e7').map(a=>a.name+'='+a.value).sort().join(' ')+' | '+t.trim()}));
     const pic=async()=>{const b=await p.evaluate(()=>{const r=document.getElementById('actions').getBoundingClientRect(),x=Math.max(0,Math.floor(r.left)-2),y=Math.max(0,Math.floor(r.top)-2);return {x,y,width:Math.min(innerWidth,Math.ceil(r.right)+2)-x,height:Math.min(innerHeight,Math.ceil(r.bottom)+2)-y}});

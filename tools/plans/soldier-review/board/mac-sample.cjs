@@ -36,7 +36,7 @@ const show=(title,T)=>{for(const t of T.map(t=>({...t,idle:sum([...t.self].filte
 module.exports={parse,show,tree};
 if(require.main===module)(async()=>{if(process.platform!=='darwin'&&!E.DRY){console.log('needs a Mac');return}
   const browser=await L.chromium.launch(),url=await L.serve(page),dir=fs.mkdtempSync(path.join(os.tmpdir(),'sample-'));
-  try{const {cx,p}=await L.open(browser,url,SCREENS[sk],{ls,init:[[L.GESTURES]]});await p.evaluate(START);await LOAD(p);const t0=Date.now();await p.waitForTimeout(WARM*1000);
+  try{const {cx,p}=await L.open(browser,url,SCREENS[sk],{ls,init:[[L.GESTURES]]});await p.evaluate(START,L.MATCH);await LOAD(p);const t0=Date.now();await p.waitForTimeout(WARM*1000);
     for(const k of (E.VARS||(E.FROZEN?'no updates at all':'as it ships')).split(',')){const v=V[k];if(!v){console.log('no such variant: '+k);continue}
       await p.evaluate(v=>{__set(v);if(window.__rb){render=__rb;window.__rb=null}if(v.frozen){window.__rb=render;render=function(){}}},v);await p.waitForTimeout(900);
       const P=procs(),A=path.join(dir,'page.txt'),B=path.join(dir,'gpu.txt');for(const f of [A,B])fs.rmSync(f,{force:true});

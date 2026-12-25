@@ -4,7 +4,7 @@
 //   node unseen-check.cjs <page> [screens]      PW_BROWSER=webkit · STOPS=6
 const L=require('./_lib.cjs'),{START,LOAD}=require('./panel-cost.cjs'),{path,SCREENS,engine}=L,E=process.env,page=path.resolve(process.argv[2]||'flavius-arena.html'),STOPS=+(E.STOPS||6);
 (async()=>{const browser=await L.chromium.launch(),url=await L.serve(page);
-  try{for(const sk of (process.argv[3]||'ipad').split(',')){const {cx,p}=await L.open(browser,url,SCREENS[sk],{init:[[L.GESTURES]]});await p.evaluate(START);await LOAD(p);await p.evaluate(()=>__set({e7:1,e11:1,e12:1,e13:1}));
+  try{for(const sk of (process.argv[3]||'ipad').split(',')){const {cx,p}=await L.open(browser,url,SCREENS[sk],{init:[[L.GESTURES]]});await p.evaluate(START,L.MATCH);await LOAD(p);await p.evaluate(()=>__set({e7:1,e11:1,e12:1,e13:1}));
     let n=0,stale=0,late=[],bad=0,waited0=await p.evaluate(()=>E12.waited);
     for(let i=0;i<STOPS;i++){await p.evaluate(()=>{scrollTo(0,0);SPEED='normal'});await p.waitForTimeout(2600+i*170);
       const o=await p.evaluate(async()=>{const b=document.getElementById('board'),text=()=>b.innerText.replace(/\s+/g,' ');
