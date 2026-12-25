@@ -215,8 +215,10 @@ My question (b) to the specialist about E14 was which phases of a turn it serves
 `S.phase==='action'&&S.mode==='move'&&humanTurn()`), and `docs/render-caches.md` says so ("Aiming, online play, CPU turns and combat stay
 live"). At the start of a turn, while aiming and in every computer player's turn each step of a zoom is painted live. In a match with computer
 players that is most of the time. The experiments E3 and E14 had taken the same rule over, so **the E3 I accepted in section 5 as the heart of
-v1.19's zoom work would not have helped there either. My review did not see this; neither did the specialist's report.** The limit itself was
-written down by the module's author; what was missing is its weight in a whole match.
+v1.19's zoom work would not have helped there either. My review did not see this; neither did the specialist's report.** Where the rule comes from: 445 is
+Astra's A9-webkit of 18 December, and its notes state the rule as a deliberate caution (a stored picture is trusted only when nothing on the
+board can change); 447 is my own module of the same day, and I took the rule over without weighing it. What was missing is its weight in a
+whole match, and that is mine to have carried to the owner.
 
 What I checked myself:
 
