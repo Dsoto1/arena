@@ -131,11 +131,12 @@ the Linux machine:
 
   Against 409 alone in the same round the built paint is +0, +0 and +1 ms, then +0, −1 and +1 ms; the on/off probe (24 pairs a
   size) reads 0, +1 and +1 ms. WebKit's clock ticks in whole milliseconds, so "nothing to one millisecond" is all it can say.
-  The built paint is level with or cheaper than the two older ones there. No steps: the pass stays between 4 and 13 ms.
+  Round by round the built paint is 1 ms cheaper than the second in four of the six set-ups, level in one and 3 ms dearer in
+  one (Mac Retina size, second probe: slower in 6 of 12 rounds, no clear direction). No steps: the pass stays between 4 and 13 ms.
 
 **So the fix costs about half a millisecond to one millisecond a bake where the drawing is what costs (Chromium, Apple's WebKit
-build), and the Linux WebKit figure is that machine's, not Safari's.** The third paint stays: it is exact at the opening's edges
-and the cheapest on both. The second is kept as text (`tools/ci/shade449old/paint2.txt`) and `shadecost449x` ranks the three in
+build), and the Linux WebKit figure is that machine's, not Safari's.** The third paint stays: it is exact at the opening's edges,
+the cheapest on Chromium and not measurably different from the second on Apple's build. The second is kept as text (`tools/ci/shade449old/paint2.txt`) and `shadecost449x` ranks the three in
 one page on any engine.
 
 *A zoom gesture on the Mac runner* (`shadeprobe449`, run 51704189904: ten wheel steps in, a rest, twelve out; the fix on and
@@ -144,13 +145,16 @@ is 17 to 18 ms in 17 of the 24 gestures, with the fix and without (the other sev
 Every gesture has two or three long frames, with the fix and without (the longest 160 to 280 ms in 22 gestures). What they
 are is not established; they are the board's, not this module's (known issues on the integration branch, for the performance work). The whole draw of a forced re-bake has medians of 17 to
 26 ms with the fix and 17.5 to 22 ms without: 1 ms apart on average over the six set-ups.
-The first gesture of a page is slower than the later ones (in the two worst a median of 21 and 39 ms and a longest frame of 515
-and 430 ms), and in that run the first gesture was always one WITH the fix. Each page's second pair compares like with like:
-there the fix has the lower median in two set-ups, the higher in one and the same in three, and its longest frame is the longer
-one in three and the shorter one in three. Turned round (`shadeprobe449o`: the fix OFF first), the slow first gesture is the one
-WITHOUT the fix: on Chromium here, at phone size, its longest frame is 405 to 412 ms against 319 to 383 ms for the three after
-it. So the slow first gesture is the page warming up, not the fix. (The same turned-round run on the Mac runner was waiting
-for a free machine when this was written.)
+The first gesture of a page is slower than the later ones, and in that run the first gesture was always one WITH the fix. So
+the probe got a switch for which goes first (`shadeprobe449o`) and both orders ran on the Mac runner (run 51708743557, macOS 26:
+18 pages, 72 gestures):
+
+- Measured by a gesture's 95th-percentile frame (about its third-longest), the first gesture is the slowest of its four in
+  18 of 18 pages, whichever goes first: 274 ms (median of six pages) when the fix goes first, 254 ms (twelve pages) when it
+  does not. The page warming up, not the fix.
+- The gestures after the first, with the fix (30) and without (24): median frame 17 ms and 17 ms; 95th-percentile frame 100 ms
+  and 94 ms; longest frame 152 ms and 162 ms. By size, 95th-percentile frame with and without: phone 60 and 66 ms, desktop 102
+  and 99 ms, Mac Retina 127 and 120 ms. No difference one can measure.
 
 *Not measured:* an iPhone, an iPad, or Safari itself on his Mac. The Mac runner is a virtual machine with Apple's WebKit build,
 not Safari on his devices, and a phone has another graphics chip and far less memory. His look at the built page stays the check
@@ -160,7 +164,8 @@ that counts.
 - New test `tshade449` (desktop and 390 px phone on the Safari path; every turn of the board; day and night): the old pass
   starts its shade on one row across the whole picture (896 of 896 px; 388 of 388 on the phone) — the new one has no straight start of
   shade anywhere (longest run 16–21 px: where diagonal edges cross a row); nothing is shaded on the board's axis (old: 21–34 rows of the
-  landing); the walls are shaded up to the lip and nothing above it; the far benches keep exactly their pixels; past the feather the landing
+  landing); the walls are shaded up to the lip and nothing above it; the far benches keep exactly their pixels (within one step of 255 on
+  Apple's WebKit build, below); past the feather the landing
   is clear; the kill-switch page bakes byte for byte what 409 alone bakes; with the surround off 449 stays out; the real canvas gets
   brighter on the landing below the old row (92.6 → 107.9) and does not change above it.
 - **Chromium, GitHub's machines** (run 51680853258 on the final commit `668a41a6`; 51673331653 on `a09f8122` before it, the same
@@ -204,8 +209,8 @@ that counts.
   the same thing twice gives the same picture, pixel for pixel; but where 409's bake and 449's both shade, the strengths differ
   by exactly −1, 0 or +1 of 255: of the 1,574 bench pixels inside the opening 1,116 are identical, 233 one lower and 225 one
   higher, none further off; beside the opening 3,572 identical, 660 lower, 627 higher; the same thirds over the whole shaded
-  area. As often up as down, everywhere, and only by one: the fine noise Apple's drawing code adds to a gradient so that it
-  shows no bands, laid differently when the same gradient is painted through another shape. On Chromium the same comparison
+  area. As often up as down, everywhere, and only by one: that is what dithering looks like (fine noise laid over a gradient
+  so that it shows no bands), laid differently when the same gradient is painted through another shape. On Chromium the same comparison
   gives 0 for every bench pixel. Nothing a picture can show (one step of 255 in a 15 % shade). The test now allows that one
   step on WebKit/macOS and stays byte-exact on the other engines (`5419bd4f`; Chromium run 51700008025 on that commit: tshade449,
   tcover448, tzoom447, tv91r, tv92p pass, none flaky). **With that allowance the Mac runner
@@ -234,7 +239,7 @@ switched off, for a same-page comparison) · `shadeprobe449` (frame times of a z
 
 **The Mac runner** (`.github/workflows/webkit.yml`, input `mac=yes`, job `webkit-mac`): added on this branch to measure the fix on
 WebKit as Apple builds it. It runs only when asked for, uses the committed page, and is free on this public repository. GitHub
-does not always have such a machine free: of six tries with the label `macos-latest` three were never picked up (such a job
-ends after 15 minutes); `macos-15` was picked up within eight minutes. The label is an input (`mac_runner`). A second start on
-the same branch cancels one that is still waiting. It is an addition beyond the approved items: the owner decides whether it
+does not always have such a machine free: about half of the tries on 2026-12-25 were never picked up, with the label
+`macos-latest` and with `macos-15` alike (such a job ends after 15 minutes: start it again). The label is an input
+(`mac_runner`). A second start on the same branch cancels one that is still waiting. It is an addition beyond the approved items: the owner decides whether it
 stays.
