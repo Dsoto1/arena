@@ -4,6 +4,8 @@
    The render writes its twin as always (rules, texts and other modules see what they always saw). Only the last step, carrying the differences over into the
    visible panel, waits. When the panel comes within 400 px of the window it is brought up to date at once. The browser reports that (IntersectionObserver)
    only after the frame has been painted, which is early enough for scrolling but not for a jump, so the scroll event is asked too: it comes before the painting.
+   The keyboard's focus moving into a waiting panel brings it up to date as well.
+   Only while a computer player acts, as E13: on a person's own turn every panel is current, seen or not (a screen reader may read what lies below the window).
    Panels that are not shown at all (a closed tab) are treated as today: they cost no painting.
    Off: localStorage flavius_e12off=1 */
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e12off')==='1'}catch{}
@@ -14,8 +16,10 @@ if(off||HEADLESS||typeof p95Patch!=='function'||typeof morph95Kids!=='function'|
   const io=new IntersectionObserver(es=>{for(const e of es){out.set(e.target,!e.isIntersecting&&e.boundingClientRect.height>0);if(e.isIntersecting)wake(e.target)}},{rootMargin:'400px 0px'});
   const look=()=>{for(const el of [...stale]){const r=el.getBoundingClientRect();if(r.height&&r.top<innerHeight+400&&r.bottom>-400&&r.left<innerWidth&&r.right>0)wake(el)}};
   addEventListener('scroll',look,{passive:true,capture:true});addEventListener('resize',look,{passive:true});
-  const away=el=>E12.on&&out.get(el)===true;
+  addEventListener('focusin',e=>{for(const el of [...stale])if(el.contains(e.target))wake(el)},true);
+  const cpuActs=()=>{try{if(!S||S.over||S.phase==='setup'||S.tutorial)return false;const p=cur();return !!(p&&p.cpu)}catch{return false}};
+  const away=el=>E12.on&&out.get(el)===true&&cpuActs();
   {const base=p95Patch;p95Patch=function(ids){for(const id of ids){const e=document.getElementById(id);if(e&&!seen.has(e)){seen.add(e);io.observe(e)}}return base.apply(this,arguments)}}
   {const base=morph95Attrs;morph95Attrs=function(o,n){if(away(o))return;return base.apply(this,arguments)}}
-  {const base=morph95Kids;morph95Kids=function(o,n){if(away(o)){stale.add(o);E12.waited++;return}return base.apply(this,arguments)}}
+  {const base=morph95Kids;morph95Kids=function(o,n){if(away(o)){stale.add(o);E12.waited++;return}stale.delete(o);return base.apply(this,arguments)}}
 })();

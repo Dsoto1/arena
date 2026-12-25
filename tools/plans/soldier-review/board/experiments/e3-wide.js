@@ -10,10 +10,13 @@
      near    the canvas when a zoom starts zoomed in (447's, feathered in place the first time a step leaves it).
    A step is one to three cropped blits. No step repaints the scene. Replaces 447 and 445's copy; day arenas with stands only, else the
    game's own path. Two canvases are kept and reused: no canvas is made per gesture.
+   After a move the first zoom also glides: zoomed in, the view follows the fighter, and it still stands where the last zoom left it (86 camFocus, about 20 draws).
+   445 and 447 use no picture while it glides, so that every step of the first zoom of a turn is painted live. The glide only moves the view: the same pictures
+   serve it, laid where the view is (E3.glide=false: as they do).
    Memory: border 2.1 screens + home 1 + near 1.   Off: localStorage flavius_e3off=1 */
 (()=>{let off=false;try{off=localStorage.getItem('flavius_e3off')==='1'}catch{}
 if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
-  const M={l:.28,r:.28,t:.13,b:.21},NAMES=['under','deco','top','light'],E3=window.E3={on:true,M,stats:{steps:0,live:0,strips:0,near:0,homeFree:0,homeDrawn:0,borders:0,stages:0,maxStage:0}};
+  const M={l:.28,r:.28,t:.13,b:.21},NAMES=['under','deco','top','light'],E3=window.E3={on:true,glide:true,M,stats:{steps:0,live:0,strips:0,near:0,homeFree:0,homeDrawn:0,borders:0,stages:0,maxStage:0}};
   const st=E3.stats,want={},dpr=()=>window.devicePixelRatio||1;
   const wasWide=Wide447.on;E3.set=v=>{E3.on=v;Wide447.on=v?false:wasWide;if(!v)drop()};Wide447.on=false;
   let seen=null,near=null,home=null,border=null,fresh=false,making=0,job=null,timer=0;const pool=[];
@@ -22,11 +25,12 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
   const tiny=document.createElement('canvas');tiny.width=tiny.height=1;const tg=tiny.getContext('2d',{willReadFrequently:true});
   let can=true;const finish=c=>{if(!can||!c?.width)return;try{tg.drawImage(c,0,0,1,1,0,0,1,1);tg.getImageData(0,0,1,1)}catch{can=false}};E3.finish=finish;
   const eligible=()=>E3.on&&S&&!S.over&&!S.busy&&!S.ed94&&!S.onl&&!S.sim&&!S.tutorial&&!S.snap&&!S.clean&&!CUR_MODAL&&!document.hidden&&
-    S.phase==='action'&&S.mode==='move'&&humanTurn()&&!CAM.raf&&!DUEL.raf&&!FX.length&&!FXL.length&&!HITFX.length&&!PUSH100.raf&&!LAYERS93.dbg.size&&
+    S.phase==='action'&&S.mode==='move'&&humanTurn()&&(!CAM.raf||E3.glide&&moving())&&!DUEL.raf&&!FX.length&&!FXL.length&&!HITFX.length&&!PUSH100.raf&&!LAYERS93.dbg.size&&
     !(typeof duelZoneOn==='function'&&duelZoneOn())&&cv.width>0;
   const signature=()=>[S.turnNo,S.cur,ROT89.k,STANDS,cur().mv,cur().focusRoll,cv.width,cv.height,S.log?.length,(S.blood||[]).length,(S.rubble||[]).length,(S.pillars||[]).length,
     ...S.players.map(p=>[p.r,p.c,p.alive,p.exited,p.hp,p.wR?.key,p.wL?.key]),...S.npcs.map(p=>[p.r,p.c,p.alive,p.out,p.hp])].join('|');
-  const moving=()=>zoom444Active()||!!window.E2?.run;
+  /* the glide outlasts the zoom by a few draws: until the settle begins (its timer is Z100.st) they are laid from the same pictures */
+  let soft=false;const moving=()=>zoom444Active()||!!window.E2?.run||E3.glide&&soft&&!!Z100.st;
   const spare=()=>{let c=pool.find(c=>c!==near?.image&&c!==home?.image);if(!c){c=document.createElement('canvas');pool.push(c)}return c};
   const copy=()=>{const c=spare();if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}
     const g=c.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(cv,0,0);g.globalCompositeOperation='source-over';return c};
@@ -68,12 +72,12 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
             }else blit(p,v,0,0,cv.width,cv.height);
           }
           if(home?.box&&TW<=home.tw*1.05){const v=place(home),b=home.box;ctx.drawImage(b.image,v.x+b.x*v.k,v.y+b.y*v.k,b.image.width*v.k,b.image.height*v.k)}
-          st.steps++;seen={game:S,tw:TW,ox:OX,oy:OY,w:cv.width,h:cv.height};return;
+          st.steps++;soft=true;seen={game:S,tw:TW,ox:OX,oy:OY,w:cv.width,h:cv.height};return;
         }finally{ctx.restore()}
       }
       st.live++;
     }
-    const r=layers.apply(this,arguments);
+    soft=false;const r=layers.apply(this,arguments);
     seen=S?{game:S,tw:TW,ox:OX,oy:OY,w:cv.width,h:cv.height,sharp:Z100.force||!moving()}:null;
     return r};
   const input=Zoom444.manual;
@@ -134,7 +138,7 @@ if(!off&&Zoom444.on&&Z100.on&&!HEADLESS&&typeof zb101Point==='function'){
     finish(image);border={image,key,tw:u.tw,ox:u.ox,oy:u.oy,px,py};st.borders++;
   }
   const calm=()=>eligible()&&!moving()&&!Z100.st&&!Z101.raf&&!window.E2?.run&&performance.now()-(PERF92.lastInput||0)>400&&!(WALKS91.get(S)&&!WALKS91.get(S).done);
-  E3.hold=fn=>{const s=seen,o=E3.on;E3.on=false;try{return fn()}finally{E3.on=o;seen=s}}; /* tests: draw something else, then go on */
+  E3.hold=fn=>{const s=seen,o=E3.on,q=soft;E3.on=false;try{return fn()}finally{E3.on=o;seen=s;soft=q}}; /* tests: draw something else, then go on */
   const needBorder=()=>usable()&&border?.key!==look(),needHome=()=>CAM.z&&home?.key!==signature();
   function ask(){if(timer||!E3.on)return;timer=1;const go=()=>{timer=0;try{idle()}catch(e){console.error(e);making=0;ring=null;job=null}};typeof requestIdleCallback==='function'?requestIdleCallback(go,{timeout:1500}):setTimeout(go,120)}
   function idle(){

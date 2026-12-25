@@ -182,8 +182,8 @@ How wide one tile is on the screen, in real pixels, against what each level is d
 | Mac 2560 | 102 | 164 | 245 | Enhanced up to 1.4×, stretched 1.7 times at the closest |
 | **Drawn for** | Standard 94 | Enhanced 141 | Ultra 188 | the study: 202 |
 
-- **On a phone more than Standard cannot be seen.** Enhanced costs a phone more than twice the pixels for nothing. A suggestion for the owner, not a
-  change: a phone set to Enhanced could load the Standard sheets.
+- **On a phone more than Standard cannot be seen.** Enhanced costs a phone more than twice the pixels for nothing. A phone set to Enhanced could therefore load the
+  Standard sheets. But that is less than the player chose, so it is a question for the owner and Astra, never something the engineering decides by itself.
 - The study is as sharp as a Mac can show at the closest zoom. It costs 1.56 times the download and twice the memory of Enhanced.
 - The three levels can stay as they are. One more level would not pay.
 
@@ -280,14 +280,14 @@ none to spare: 60 to 74 MiB on a phone, 210 to 260 on an iPad or Mac (REPORT.md,
 
 | Step | What | Gate to the next one |
 |---|---|---|
-| **2a. Soldier in the loader** (v1.20 candidate, separate beta) | The composed kind in 436/437; the study's art re-exported at the game's sharpness; the missing poses; any helmet, shield, sword or greave as shared pieces; the bare head with four traits; prepared at match load and in thinking time | On the owner's iPhone, iPad and Mac: first figure ≤ 1 s after the match opens on Wi-Fi; first strike ≤ 50 ms once prepared; fighters ≤ 4 ms a frame; no frame over 50 ms because of a fighter while zooming; memory back to the start after 20 events; Astra signs the look; the owner approves |
+| **2a. Soldier in the loader** (v1.20 candidate, separate beta) | The composed kind in 436/437; the study's art re-exported at the game's sharpness (that is art: Astra makes the export or signs it off); the missing poses; any helmet, shield, sword or greave as shared pieces; the bare head with four traits; prepared at match load and in thinking time | On the owner's iPhone, iPad and Mac: first figure ≤ 1 s after the match opens on Wi-Fi; first strike ≤ 50 ms once prepared; fighters ≤ 4 ms a frame; no frame over 50 ms because of a fighter while zooming; memory back to the start after 20 events; Astra signs the look; the owner approves |
 | **2b. Generated Soldiers** | Manager recruits and opponents of the Soldier class, from the saved look | The same person in every event, in Classic and Enhanced, before and after a kit change, and after leaving a match and resuming it. No Enhanced fighter has ever been through that: the practice duel, the only place they exist today, writes no save. Saves written before and after are byte-equal |
 | **3. The eight printed classes** | Four body shapes, guards, 25 items | Astra's art milestone; ≤ 40 MB for the set; the 2a gates again with eight fighters and all NPC kinds |
 | **4. The rest of the 61 items, further attack families** | Item art in batches | ≤ 60 MB for the library |
 
-**Smallest next step:** 2a with the art that exists, on an isolated branch: re-export the study in 436's form, one composed Soldier in the
-practice duel, behind a switch. It needs no new art, no beta and no decision about the rest of the cast, and it replaces every calculated figure
-in section 7 with a measured one. It should start after the owner has approved v1.19's scope.
+**Smallest next step:** 2a with the art that exists, on an isolated branch: the study re-exported in 436's form, one composed Soldier in the
+practice duel, behind a switch. Astra makes the export or signs it off, picture by picture, even though the tool chain is pinned. It needs no new drawings, no beta and no decision
+about the rest of the cast, and it replaces every calculated figure in section 7 with a measured one. It should start after the owner has approved v1.19's scope.
 
 **Tests that come with 2a**: manifest refused when a pose is missing · composed picture against the true render within the agreed limit · identity through 20
 kit changes · the same after a match is left and resumed · saves byte-equal · memory back to the start after 20 events · off switch gives Classic, pixel for pixel · no write to `S`, the
@@ -303,12 +303,14 @@ A12-cast stays **Proposed**. Nothing here starts phase 2.
 2. The bare head with four trait layers, the 34 missing poses, one rigid chest plate for a measurement.
 3. How many body shapes should a chest piece be drawn for: two or four?
 4. AVIF for the final library, if it passes your eye at quality 75 to 80.
+5. For step 2a: the study's art exported once more at the game's sharpness. Yours to make, or yours to sign off.
 
 **The owner**
 1. Step 2a after v1.19, yes or no.
 2. The sharpness you judged in the study is finer than today's Enhanced level. Keep it for close-ups on iPad and Mac (library about 79 MB instead of
    51, memory 22 MiB instead of 11) or use today's level? My pick: today's level, decided by looking at both on your iPad in 2a's beta.
 3. Whether the Ultra level continues. My pick: keep it for Aulus and Cassius only.
+4. Together with Astra, and only if memory gets short on phones: may a phone set to Enhanced load the Standard sheets (section 7)? My pick: not now.
 
 ## 11. Figures this replaces in the assessment (`docs/audits/claude/a12-cast/ASSESSMENT.md`)
 

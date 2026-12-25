@@ -91,7 +91,7 @@ if(!off&&zb101Ok()&&Z101.on&&Zoom444.on){
     if(E2.run&&!zoom444Active())return;
     if(Z100.st&&zoom444Active())return;
     stop();if(Z100.st)clearTimeout(Z100.st);
-    Z100.st=setTimeout(()=>{Z100.st=0;let ok=false;try{ok=begin()}catch(e){console.error(e);stop()}if(!ok)base()},Z100.hold)}}
+    Z100.st=setTimeout(()=>{Z100.st=0;if(CAM.raf&&window.E3?.glide){z100Settle();return}/* the view still glides to its fighter: the sharp picture is made where it stops */let ok=false;try{ok=begin()}catch(e){console.error(e);stop()}if(!ok)base()},Z100.hold)}}
   {const base=Zoom444.manual;Zoom444.manual=function(){stop();return base.apply(this,arguments)}}
   BUS.on('event.start',()=>{stop();for(const n in E2.home){free(E2.home[n]);delete E2.home[n]}E2.wear=null;E2.shadows?.clear()});
 }})(); /* a function scope: a helper declared in a bare block would replace a game function of the same name */
