@@ -40,6 +40,7 @@ Branch `wip/opus-fighter-perf` off `8ce7ba7`. **Documents and test tools only.**
 - **Verdict:** go for one more technical step, a Soldier in the game's own loader (436/437), off by default, own beta, after v1.19. No go yet for the
   other seven classes.
 - **Reviewed and accepted by the lead on 25 December** (`docs/audits/claude/c3c4-review/REVIEW.md` on `wip/astra-oversight`), six notes, all worked in. **Changed after that review:** E3 and E14 (the whole of your turn, the automatic close-up), E15 (new), and the panels' E11 to E13. The lead looks at them again.
+- **Panels without any update** (REPORT 3.3): a moderate cost on Apple's engine, none in Chromium, no single cause found (run 51824487354). No further search before the owner's device check.
 - **Waiting for:** Astra's review, the owner's recordings (part D first) and decisions (point 8 of the summary). The owner's go of 25 December covers E14, E8 and E9 only (450 to 452 on `wip/claude-zoom18a`, not integrated). Nobody has the go to build v1.19, the panels' E7, E12, E13 or the Soldier's next step yet.
 - **Do not:** load an experiment into the game, take E3 without rewriting `tzoom447`, or compare milliseconds from different tables. The rows C3-perf and
   C4-cast stay mine until Astra's review is through.
