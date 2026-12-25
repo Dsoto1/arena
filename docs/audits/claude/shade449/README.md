@@ -117,8 +117,10 @@ Linux WebKit machines, by size and by machine. In the game since v1.08, not a v1
 processors, 7 GB; run 51693540928). The first measurement of this project on Apple's code, and it reads like Chromium, not like
 the Linux machine:
 
-- On an empty page (`canvasunit`) a gradient over the whole canvas costs 0.1 to 0.25 ms and a block of the kind 449 paints about
-  1 ms at every size: fifteen to thirty times faster than the Linux WebKit machine.
+- On an empty page (`canvasunit`), at iPad and Mac Retina size, a gradient over the whole canvas costs 0.13 to 0.25 ms (Linux
+  WebKit machine: 3.0 to 3.6 ms), a gradient through a polygon clip 0.25 to 0.4 ms (4.5 to 5.3 ms) and a block of the kind 449
+  paints about 1 ms (6.3 to 7.9 ms): 6 to 24 times faster, by operation. At phone size the gap is smaller (the block 0.9 ms
+  against 2.6 to 3.0 ms). The likely reason (not verified on the runner): Apple's build draws canvases with the graphics chip, and the Linux machine has none.
 - The light pass, painted, 409 alone and the three paints in one page (`shadecost449x`, the probe ran twice, both medians):
 
   | The light pass, painted, median ms. macOS WebKit | 409 alone | first paint | second paint | third paint (built) |
