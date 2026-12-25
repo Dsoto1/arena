@@ -117,3 +117,11 @@ Wheel and pinch update the camera immediately. A pending paint belongs to one ma
 - Order: when 12 MiB are full, the cell whose scaled copies were drawn longest ago goes first, read from the order of #14. Its canvas is set to 0 x 0 at once.
 - The cell is cut on a multiple of 16 sheet pixels with a margin of 16 to 31, because Skia scales down in halving steps. The canvases are made inside 401's and 405's wrappers, so they stay in memory (no read-back from the graphics chip).
 - Compare with `flavius_cells451off=1` before loading. `node tools/tests/tcells451.js flavius-arena.html` prints the cuts from a file during a zoom: 0, and 81 with the switch.
+
+## A13 · The first zoom of your turn (450)
+
+- Safari path only. One canvas the size of the board, copied from the board when a zoom begins in your own turn, at whatever moment of it: 445 and 447 have no picture after a `render()`, after a touch, while the view glides, before coin or card and while you aim.
+- Key: turn, seat, phase, `S.mode`, rotation, stands, moves, attacks, focus, canvas size, number of lines in `S.logLines`, `RNG.s`, every gladiator's place, state, weapons and hit points by body part, every beast's place, state and hit points. Checked at every step. A `render()` ends the copy whatever the key says, so a change that the key does not know costs one painted step, not a wrong picture. What the canvas holds (`held`) outlives a `render()`, because a `render()` does not paint the board: that is what makes the first step after an attack cheap.
+- Order: 445 < 450 < 447. 447 notes after every pass what the canvas holds (`seen`) and copies it for its zoom out, so 450 has to be inside of it. 447's painting of the whole arena (`Z100.force`, camera at 1) passes through 450 and is neither a step nor a board to copy.
+- While `CAM.raf` runs, the resting frame lays the copy again and asks for another turn (`Z101.stale=1`), so the sharp layers are painted once, where the view ends.
+- Freed (0 x 0) at `event.over`, at `event.start` and when the page is hidden. Compare with `flavius_first450off=1` before loading.
