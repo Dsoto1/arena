@@ -786,7 +786,7 @@ question to the owner for v1.19, with a measurement first.
 
 ## 11. Point 11 B: 450 only while you may walk (26 December, `997af3e7`)
 
-**Accepted from this side; the run on Apple's engine is still waiting for a free Mac.** In the game one switch changes, `First450.all` from true to false; the rest is comments, the
+**Accepted.** On Apple's engine (GitHub's Mac, run 52024867990) tfirst450, tcells451, tsharp452, tzoom444 and tzoom447 pass. In the game one switch changes, `First450.all` from true to false; the rest is comments, the
 test and notes. The page rebuilds byte for byte (`e32d1a5eed376f13`). Here in Chromium tfirst450, tzoom444, tzoom447, tcells451 and tsharp452 pass. The test now
 moves the pointer in the middle of a zoom and reads from the pixels which tile the outline is on, step by step: before a coin or card and while aiming it follows
 (old, old, new, new, new). That is Astra's finding, cured.
