@@ -13,7 +13,7 @@ the proof, what is not checked and how to repeat it: [docs/audits/claude/zoom18a
 
 - **On Apple's build** (the lead's Mac runs of 25 December) the first version of 451 changed the pixels of beasts at about 3 of 100 zoom sizes (WebKit scales the whole sheet when width and height shrink by the same factor). Corrected at `2a420f01`: 0 of 108 cells differ (run 51810559677) and all six zoom tests pass there (run 51808997119). At `6b0b3c55` the three own tests, tzoom444 and tzoom447 pass there too (run 51813198647). 452's figures get sharp about 0.1 s later there after a slow wheel; no condition.
   452's one different pixel is WebKit's own noise; its test allows for it. Before and after on that Mac, measured twice: the README, "On Apple's own engine".
-- **Accepted by the lead** (review section 10). **Next:** then Astra's look: the wide rule of 450 (coin or card, aiming) goes beyond A9, and the picture is a little soft while the zoom moves. Then the owner's word on a beta.
+- **Accepted by the lead** at `6b0b3c55` (review section 10). **Owner's 11 B (25 December, relayed by Astra):** 450 serves the walking phase only; built on 26 December (`First450.all=false`). **Next:** the lead's review and Mac run of that version; point 14 (a Classic beast in motion, 451) on a real Apple Safari; then the owner's word on a beta.
 - **At integration:** `450-first` has to stand between `445-webkit` and `447-wide` in `build.sh`. `tools/ci/merge.sh` puts new modules at the END of the list when `build.sh`
   conflicts, and with `449-shade` it does. tfirst450 fails at once when the order is wrong.
 - No version badge, no What's new line, no change to rules, dice, saves, artwork, helper or server.

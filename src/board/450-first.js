@@ -2,8 +2,7 @@
    docs/audits/claude/perf-c3/REPORT.md 3.5, 4.2 and 6.2 on wip/opus-fighter-perf).
    CAUSE: for a zoom in, 445 lays one copy of the board instead of painting the scene for every step. It had no copy when a player needs it most:
      · after a move the view still glides to the fighter while it zooms (86 camFocus, about 20 paints), and 445 waits for the end of the glide;
-     · every render() and every touch of the screen made it forget the last board, so the first steps after an attack, and of every pinch, were painted;
-     · before coin or card and while you aim it stands aside.
+     · every render() and every touch of the screen made it forget the last board, so the first steps after an attack, and of every pinch, were painted.
    A glide only moves the view, and neither a render() nor a finger changes the canvas.
    FIX: one copy of the canvas when a zoom begins, whatever happened before, laid where the view is. A step it does not cover goes the usual way (447,
    445, painted). While the view still glides the resting frame waits, so the sharp picture is made once, where the view ends.
@@ -12,13 +11,14 @@
    Your own turn in a local match only. Never while anything moves on the sand, in the final duel's zone, online, in lessons, replays or the editor, or
    above 3 MP. The copy ends with every render(), as 445's and 447's do, and when its key changes: a line in the log, a die, a hit point, a place, the
    chosen action. The next step is painted then and the one after it takes a new copy.
-   First450.all: the whole of your own turn, coin or card and aiming included (so measured). false = only while you may walk, 445's and 447's rule.
+   Only while you may walk, 445's and 447's rule (owner, 2026-12-25: 11 B). Before coin or card and while you aim every step is painted: the outline
+   of the tile under the pointer is part of the copy and would stay behind. First450.all=true takes the copy there too (built and measured first).
    Memory: one canvas (iPad 4 MiB, Mac 8), kept for the next gesture, let go when the event ends and when the page is hidden; 445 makes no copy then.
    Safari path only. Kill switch: localStorage flavius_first450off=1 (before load). Stats First450.stats. Test tfirst450. */
 var First450=(()=>{
   let on=true;
   try{on=localStorage.getItem('flavius_first450off')!=='1'}catch{}
-  return {on,all:true,stats:{views:0,steps:0,waits:0,px:0}};
+  return {on,all:false,stats:{views:0,steps:0,waits:0,px:0}};
 })();
 if(P107S.webkit&&!P107S.off&&!HEADLESS){
   const F=First450,stats=F.stats,pic=document.createElement('canvas');

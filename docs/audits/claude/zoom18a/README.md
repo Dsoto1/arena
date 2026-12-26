@@ -6,7 +6,7 @@ is meant to look exactly as before; how far that is shown, engine by engine: [Te
 
 | Module | What gets better | Where | Switch |
 |---|---|---|---|
-| **450-first** (experiment E14) | The first zoom of your turn is laid from a copy of the board, as the later ones are, and not painted in every step: after a move or an attack, before you take coin or a card, while you aim, and at the start of a pinch | Safari on a Mac, an iPhone and an iPad (406's Safari path; Chrome, Firefox and Edge on an iPhone or iPad were never on it). Your own turn in a local match | `flavius_first450off` |
+| **450-first** (experiment E14) | The first zoom of your turn is laid from a copy of the board, as the later ones are, and not painted in every step: after a move or an attack, and at the start of a pinch, while you may walk | Safari on a Mac, an iPhone and an iPad (406's Safari path; Chrome, Firefox and Edge on an iPhone or iPad were never on it). Your own turn in a local match | `flavius_first450off` |
 | **451-cells** (E8) | With Classic figures and beasts on the sand no picture file is unpacked in the middle of a zoom any more: those were its longest frames | The same, with Classic figures | `flavius_cells451off` |
 | **452-sharp** (E9) | With Classic figures the board is painted once for each notch of a mouse wheel, no longer twice and more | Every browser, Classic | `flavius_sharp452off` |
 
@@ -19,7 +19,7 @@ Each is one module with its own switch and its own test, and each works without 
 needs it most:
 - after a move the view still glides to the fighter while it zooms, and 445 waits for the end of the glide;
 - every `render()` and every touch of the screen made it forget what the canvas shows, so the first steps after an attack, and of every pinch, were painted in full;
-- before coin or card and while you aim it stands aside.
+- before coin or card and while you aim it stands aside (left so, below).
 
 A glide only moves the view, and neither a `render()` nor a finger changes the canvas. Report: [3.5, 3.6, 4.2 and 6.2](https://github.com/Dsoto1/arena/blob/wip/opus-fighter-perf/docs/audits/claude/perf-c3/REPORT.md).
 
@@ -34,8 +34,11 @@ the editor. In computer turns nothing changes.
 the middle of a zoom that began close up and then went out, the last steps showed 23 to 32 % of the picture out of place. The module shows 0.6 to 1.8 % there, as
 the beta does, and that is softness.
 
-**The wide rule** (coin or card, and aiming) goes beyond what 445 was allowed (A9: "never for aiming or gameplay"). It is on, as measured. `First450.all=false` turns only
-this part off. It waits for Astra's word before integration.
+**The wide rule** (coin or card, and aiming) goes beyond what 445 was allowed (A9: "never for aiming or gameplay"). **REPLACED, owner's choice 11 B of 25 December (relayed by Astra in the queue): it is off.** Reason, found by Astra: the white outline of the tile under
+the pointer is part of the copy, so while you aimed it stayed on the old tile until the zoom rested. Now every step is painted before coin or card and while aiming, as in the beta. `First450.all=true` brings the wide rule back for a comparison. All figures below for "before coin or card" and "while aiming" were measured
+with it on; those moments gain nothing now.
+
+**The outline in the walking phase still stays behind** when the pointer moves in the middle of a zoom, and is right when the zoom rests. The beta does the same there (with 450 switched off 445 lays its own copy): in the test the outline is on the old tile in every step after the pointer moved, with 450 and without. With a finger there is no such outline to follow.
 
 **What it does not do.** Zooming OUT before you walk or while you aim is painted as before. With a fighter at the rim one to three of ten steps are still painted: the view
 moves aside faster than the copy grows. During the zoom the picture is a little soft, and
@@ -174,12 +177,18 @@ The same probes on GitHub's Mac (WebKit 26.0, an M1 as a virtual machine), page 
 `rest-look.cjs` and `near-place.cjs` are on the report branch (`wip/opus-fighter-perf`, `tools/plans/soldier-review/board/`); they take any built page as their argument.
 
 What the own tests hold:
-- **tfirst450:** after a real move, after a `render()`, before the coin, while aiming and at the rim at most three of nine steps are painted (without 450 all nine after a move). Every step shows what a resting
+- **tfirst450:** after a real move, after a `render()`, at the rim, and with `First450.all=true` before the coin and while aiming, at most three of nine steps are painted (without 450 all nine after a move). Every step shows what a resting
   frame shows. A line in the log, a wound, a beast's wound, a net and a `render()` each end the copy: the next step is painted, the one after it laid again. Nothing is laid while the match is busy, when you
-  zoom out, and with `First450.all=false` before the coin and while aiming. The canvas is let go. The order in `build.sh`.
+  zoom out, and, by default, before the coin and while aiming; there the outline follows a pointer that moves in mid-zoom, read from the pixels (the check fails with `First450.all=true`). The canvas is let go. The order in `build.sh`.
 - **tcells451:** no beast is cut from a file during a zoom (81 cuts without 451). 129 cells compared, 21 of them at sizes with equal factors: no different pixel in WebKit for Linux. Such a size comes from the copy while the view moves and from the file at rest. 12 MiB is never passed, and a walking lion pushes out only its own old poses. `Cells451.clear()` gives all of it back.
 - **tsharp452:** eight notches of the wheel paint the board 8 times in Chromium (20 without 452) and, on a machine that does nothing else, 10 times in WebKit (27). The first resting frame leaves no figure waiting, and at rest no pixel of 492,800 differs in either.
 - All three: the match itself stays the same (places, hit points, dice), and with the switch set the old behaviour is back.
+
+## The walking-only version
+
+Page of the commit "450: walking only". `tfirst450` passes in Chromium and WebKit for Linux; `tzoom444`, `tzoom447`, `tcover448`, `tcells451`, `tsharp452`, `tv100z`, `tv101f`, `tv103c`, `tv111c`, `tv111s`, `tv117min` and `treplay101` (recorded matches) pass in Chromium.
+`tv107s` fails in its part "a suggested tile … the pulse ring shows". On 26 December it fails here in the same way on the page before this change (4 of 4) and on the frozen beta's page, so it does not come from this branch; the cause is not looked into. On 25 December it passed.
+Not run on Apple's build yet.
 
 ## Not checked
 
@@ -187,8 +196,6 @@ What the own tests hold:
   how long a step takes on a real device. The counts (steps painted, paints, cuts from a file) hold everywhere. The probe below runs on the lead's Mac job too.
 - The whole regression run. That belongs to the integration.
 - Firefox (452 is the only one of the three that is active there).
-- Whether you see the softness of a zoom begun while aiming. It is the softness every zoom of the beta has after its first steps, now from the first one on. That is a question for the owner's
-  eyes and for Astra.
 
 ## Repeat it
 
