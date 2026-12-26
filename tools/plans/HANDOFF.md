@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A12-soldier-2a · Astra · 2026-12-26 UTC · tested offline, owner visual review next
+
+The owner approved the Soldier **art** work only. Based on integration `be110e2`, commit `0af143a` brings forward the unchanged 1.5 study and `86e9c4c` supplies the full art, tools and tests. Scope is `tools/plans/soldier/` only, apart from this note and the branch baton. The shared queue is on `wip/astra-oversight`.
+
+- [Art review and C4 recommendations](soldier/PHASE2A.md) and [rebuild](soldier/README.md). Decimus, two generated examples, four modular traits, scaled lorica, 69 pose keys × 8 directions. Original card, avatar and equipment files intact. The review floor is isolated.
+- Two outputs for Claude to inspect offline. The proposed layered manifest needs a new loader. The separate fixed Decimus + scutum control passed the current 436 validator. Never publish the proof or the study viewer in game assets.
+- All 552 fixed views compared, Chromium and Linux WebKit study checks passed, game rebuilt byte-identical, tfitArt and tfitDuel passed (local HTTP), offline helper passed. Slow initial composition remains, device Safari open.
+- Owner reviews the art first. Claude can read the engineering handoff now. No authorization here for a game merge, loader work, rollout to other classes, new beta or deployment. Keep performance work first on the approved roadmap.
+
 ## C5–C8 · 2026-12-24 · lead: the owner's eight picks ("Approve all picks"), built on four separate branches
 
 The eight decisions and his answer are in [decisions](../../docs/decisions.md) (2026-12-24). **Since 2026-12-25 rows 2a and 3a (helper v25, test tooling) are merged into this branch by his go ("Merge tests and helper"); the page is byte for byte the beta's. The rest is not on this branch, and nothing is in the beta or deployed.** Each branch has its own baton and its own hand-off section at the top of its `tools/plans/HANDOFF.md`. Integrating any of them needs the owner.
