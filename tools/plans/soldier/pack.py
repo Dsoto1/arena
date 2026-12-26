@@ -165,7 +165,13 @@ def order(layers, votes):
                        for i, other in enumerate(parts))
         at = min(range(len(parts), -1, -1), key=error)
         parts.insert(at, item)
-    return layers[:3] + [layers[k] for k in parts]
+    labels = layers[:3] + [layers[k] for k in parts]
+    # The rear rim of the belt can win the vote against the low scales in
+    # foreshortened views. Tuck it behind the plate without moving the hands.
+    if "lorica" in labels and "belt" in labels and labels.index("belt") > labels.index("lorica"):
+        labels.remove("belt")
+        labels.insert(labels.index("lorica"), "belt")
+    return labels
 
 
 def split_plinth(poses):
@@ -225,7 +231,7 @@ def reuse(groups, aliases):
                     aliases.append((c, seen[sig]))
                     continue
                 seen[sig] = c
-                suffix = "-kit" if c.layer in ("greaves", "shield", "pugio") else ""
+                suffix = "-kit" if c.layer in ("greaves", "shield", "pugio", "lorica") else ""
                 by_page.setdefault(group+suffix, {}).setdefault(key, []).append(c)
     return by_page
 

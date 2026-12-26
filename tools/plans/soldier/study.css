@@ -23,7 +23,7 @@ button:not(:disabled):active{transform:translateY(1px)}
 main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,413px);gap:20px;min-height:clamp(610px,81vh,920px)}
 #stage,aside,dialog{border:1px solid #c49c61;outline:1px solid #6a4934;outline-offset:3px;background:#251716;box-shadow:0 12px 25px #10080699;position:relative}
 #stage,aside{display:flex;flex-direction:column}
-#scene{flex:1;position:relative;isolation:isolate;overflow:hidden;background:#6c5039}
+#scene{flex:1;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#311d18,#4a3021 60%,#301b16)}
 #scene:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#27110880,transparent 19%,transparent 85%,#23110865),radial-gradient(ellipse,transparent 52%,#310d0138);box-shadow:inset 0 0 26px #29100c87}
 #board,#sand{position:absolute;top:0;left:0;display:block;user-select:none}
 #sand{pointer-events:none;width:auto;height:auto;max-width:none}
@@ -136,3 +136,56 @@ footer{font-size:9px;letter-spacing:.05em}
 #timing p{font-size:15px;margin:10px 0 0}
 #timing{overflow:auto;overscroll-behavior:contain}
 @media(max-width:400px){#timing{padding:18px 14px}#timing .row{font-size:15px}}
+
+/* Art inspection controls stay clear of the miniatures and their bases. */
+[hidden]{display:none!important}
+#home{position:absolute;pointer-events:none;user-select:none;max-width:none}
+#views{pointer-events:auto;display:flex;gap:7px}
+#traits:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);padding:7px;background:#361b1a;gap:5px}
+#traits button{font-size:16px;min-height:36px;color:#f1dcb7;border:1px solid #956349}
+#traits [aria-pressed=true]{background:#fac980;color:#431c19}
+#names{position:absolute;left:50%;top:11%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,var(--stride));text-align:center;pointer-events:none;color:#fff2cf;font:400 clamp(15px,2vw,24px) Roman,serif;text-shadow:0 1px 3px #200b0a,0 2px 7px #250807}
+#names>*{justify-self:center;background:#301712d9;border-bottom:2px solid #ba8446;padding:3px 13px 5px}
+#names strong{background:#741f17f0;border-color:#ffdf92;font-weight:400}
+#moves{grid-template-columns:repeat(6,minmax(0,1fr))}
+#moves button{min-width:0;font-size:clamp(15px,1.2vw,19px);gap:4px}
+#scrub{pointer-events:auto;align-self:center;z-index:1;background:#251715ee;color:var(--cream);padding:0 10px;border:1px solid #cda666;align-items:center;gap:9px;width:41%;min-width:206px}
+#scrub:not([hidden]){display:flex}
+#rail{flex:1;min-width:0;accent-color:#eabd70;cursor:pointer}
+#frame{font-variant-numeric:tabular-nums;font-size:16px;text-transform:capitalize;min-width:72px}
+#pause{min-height:42px;width:32px;font-size:15px;color:var(--gold)}
+#kit{grid-template-columns:repeat(4,1fr);gap:6px}
+#kit button[data-part]{font-size:15px}
+#kit [data-part=lorica]{grid-column:span 2}
+#sheet img{height:clamp(43px,6.6vh,71px)}
+#weapons img{height:clamp(38px,5.8vh,60px)}
+@media(max-width:1250px){
+  #bottom:has(#scrub:not([hidden])) #spin{display:none}
+  #scrub{flex:1;margin-right:10px;width:auto;min-width:0}
+  #moves svg{display:none}
+}
+@media(max-width:760px){
+  #moves button{font-size:14px;min-height:43px;padding:0 2px}
+  #scrub{height:40px;gap:4px;padding:0 6px}
+  #frame{font-size:14px;min-width:59px}
+  #pause{width:24px;min-height:36px}
+  #names{top:17%;font-size:14px}
+  #names>*{padding:3px 5px}
+  #kit button[data-part]{font-size:14px}
+  #mode{letter-spacing:.1em}
+  #sheet img{height:52px}
+}
+@media(max-width:412px){
+ #mode{font-size:9px}
+ #views{gap:5px}
+ #scene #views button{padding:0 8px}
+ #kit button[data-part]{font-size:13px}
+}
+
+
+#scene #scrub #pause{font-size:16px;min-height:36px;padding:0;background:none;border:none;box-shadow:none}
+#scrub input{min-height:36px;margin:0}
+#bottom{gap:6px}
+@media(max-width:490px){#names>*{font-size:12px;padding:3px 4px}}
+
+#pause[aria-label="Play animation"]::before{content:"";width:0;height:0;border-left:11px solid var(--gold);border-top:7px solid transparent;border-bottom:7px solid transparent}

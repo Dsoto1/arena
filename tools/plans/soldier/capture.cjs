@@ -31,7 +31,7 @@ const serve=require(path.resolve(process.env.ARENA_SERVE ?? 'tools/perf95/serve.
     });
     console.log(state);
     const metadata={};
-    for(const [name,T,r,c] of [['near',438,1.5,1.5]]){
+    for(const [name,T,r,c] of [['near',438,1.5,1.5],['home',134,5.5,5.5]]){
       const {data,...info}=await p.evaluate(({T,r,c})=>{
         const d=devicePixelRatio;
         CAM.z=T/(d*Z100.u.tw);

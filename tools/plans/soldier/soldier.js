@@ -100,7 +100,9 @@ async function buildSoldier(T,faces){
   stoneBase(T,api,kit,true);
   aulusBoots(T,api);
   for(const s of ['L','R'])b['k'+s].getObjectByName('Greave '+s).userData.layer='greaves';
-  for(const [i,look] of faces.entries())soldierHead(T,api,i,look);
+  soldierHead(T,api,0,faces[0]);
+  soldierTraits(T,api);
+  soldierLorica(T,api,kit);
   const galea=group(b.he,'helmet');galea.position.y=.024;
   centurion(T,galea,kit);
   const circle=(p,m,r,t,y)=>add(p,new T.TorusGeometry(r,t,6,40).rotateX(Math.PI/2),m,0,y);

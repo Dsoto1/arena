@@ -11,6 +11,7 @@ armor(){
   convert "$src/armor2.webp" -crop "$2" +repage -define webp:lossless=true "$dest/$1.webp"
 }
 armor helmet 133x302+758+1004   # centurion, 29
+armor lorica 198x294+2703+18    # scaled chest armor, 8
 armor belt 216x150+387+1080     # balteus, 28
 armor wraps 178x296+1393+348    # wraps, 13
 armor tassets 123x300+434+675   # legwrapsU, 19

@@ -4,9 +4,15 @@ const $=id=>document.getElementById(id);
 const board=$('board'), ctx=board.getContext('2d'), stamp=document.createElement('canvas'),detailStamp=document.createElement('canvas');
 const MB=1024*1024, reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const debug={starts:[],sourcePeak:0,liveMisses:0,compositions:[],draws:[],requested:new Set(),bytes:0};
-const defaults=()=>({weapon:'gladius',helmet:true,belt:true,wraps:true,tassets:true,greaves:false,shield:false});
+const defaults=()=>({weapon:'gladius',helmet:true,belt:true,wraps:true,tassets:true,greaves:false,shield:false,lorica:false});
 const kit=[defaults(),defaults(),defaults()];
-const UI={who:0,dir:1,close:false,move:'idle',pair:false};
+const traits=['beard','longhair','scar','paint'];
+function loadout(who){
+  const g=defaults(),f=art.faces[who];
+  if(who)Object.assign(g,{helmet:false,beard:f.beard,longhair:f.long,scar:f.scar,paint:f.paint});
+  return g;
+}
+const UI={who:0,dir:1,close:false,lineup:false,move:'idle',pair:false};
 let art,detail,current,sequence=0,enabled=false,animating=false;
 const store=(limit,dispose)=>({
   entries:new Map(),used:0,peak:0,
@@ -55,7 +61,10 @@ function layer(part,unit){
   const {who,gear}=unit;
   switch(part){
     case 'plinth':case 'base':case 'skin':case 'tunic':return true;
-    case 'straps':return gear.belt;
+    case 'straps':return gear.belt&&!gear.lorica;
+    case 'head':case 'hair':return who!==0;
+    case 'beard':case 'longhair':case 'scar':case 'paint':
+      return who!==0&&(gear[part]??art.faces[who][part==='longhair'?'long':part]);
     case 'gladius':case 'pugio':return gear.weapon===part;
     default:return part.startsWith('face')?part==='face'+who:gear[part];
   }
@@ -65,7 +74,8 @@ const keyOf=(set,id)=>set.folder+'/'+id;
 // Canonical gear order avoids a cache miss when the user restores a kit.
 function poseKey(set,{who,dir,gear:g},f){
   const bits=(+g.helmet)|g.belt<<1|g.wraps<<2|g.tassets<<3|g.greaves<<4|g.shield<<5;
-  return [set.folder,set.aliases?.[f]||f,dir,who,bits,g.weapon].join('/');
+  const features=traits.map(k=>+layer(k,{who,gear:g})).join('');
+  return [set.folder,set.aliases?.[f]||f,dir,who,bits,g.weapon,!!g.lorica,features].join('/');
 }
 function collect(set,units){
   const needed=new Map();
@@ -127,6 +137,16 @@ function paint(target,img,x,y,w,h,dx,dy,color,mask){
   const g=mask.getContext('2d',{willReadFrequently:mask===stamp});
   g.clearRect(0,0,w,h);
   g.drawImage(img,x,y,w,h,0,0,w,h);
+  if(color==='silver'){
+    // Preserve shading on the grey recruit's curls and beard. Work only on
+    // this tiny crop while preparing a pose, never on the live board.
+    const buf=g.getImageData(0,0,w,h),a=buf.data;
+    for(let i=0;i<a.length;i+=4){
+      const v=Math.min(245,1.58*a[i]+.34*a[i+1]+18);
+      a[i]=v;a[i+1]=v*.96;a[i+2]=v*.9;
+    }
+    g.putImageData(buf,0,0);target.drawImage(mask,0,0,w,h,dx,dy,w,h);return;
+  }
   g.globalCompositeOperation='multiply';g.fillStyle=color;g.fillRect(0,0,w,h);
   g.globalCompositeOperation='destination-in';g.drawImage(img,x,y,w,h,0,0,w,h);
   g.globalCompositeOperation='source-over';
@@ -154,7 +174,9 @@ function compose(set,unit,frame,crop){
     if(dx>=x1||dy>=y1||dx+w<=x0||dy+h<=y0)continue;
     const img=pages.get(keyOf(set,id));
     if(!img)throw Error('Missing source '+id);
-    const tint=k==='skin'?[null,'#925f46','#fff3e6'][who]:k==='tunic'?[null,'#467f87','#98322b'][who]:null;
+    const tint=k==='skin'||k==='head'?[null,'#925f46','#fff3e6'][who]:
+      ['hair','beard','longhair'].includes(k)?[null,'silver','#c4c2d1'][who]:
+      k==='tunic'?[null,'#467f87','#98322b'][who]:null;
     paint(out,img,x,y,w,h,Math.round(dx-x0),Math.round(dy-y0),tint,set===detail?detailStamp:stamp);
   }
   sample(debug.compositions,performance.now()-t);
@@ -176,15 +198,20 @@ function controls(){
   document.querySelectorAll('[data-part]').forEach(b=>press(b,g.weapon===b.dataset.part||g[b.dataset.part]));
   document.querySelectorAll('[data-face]').forEach(b=>press(b,+b.dataset.face===who));
   document.querySelectorAll('[data-move]').forEach(b=>press(b,b.dataset.move===move));
-  press($('spar'),pair);press($('closer'),close);
-  $('closer').querySelector('span').textContent=close?'1.4×':'1×';
+  press($('spar'),pair);press($('compare'),UI.lineup);press($('closer'),close);
+  $('traits').hidden=!who;
+  for(const b of document.querySelectorAll('[data-trait]'))press(b,g[b.dataset.trait]);
+  $('names').hidden=!UI.lineup;
+  $('names').querySelector('strong').textContent=art.faces[who].name.split(' ')[0];
+  $('mode').textContent=UI.lineup?'Ultra · matched scale':'Practice arena';
+  $('closer').querySelector('span').textContent=UI.lineup?(close?'Close':'Board'):close?'1.4×':'1×';
   for(const id of ['prev','next'])$(id).disabled=pair;
   $('direction').innerHTML=Array.from({length:8},(_,i)=>i===(pair?2:dir)?'<i class="on"></i>':'<i></i>').join('');
   $('note').textContent=(who?'Generated Soldier':JSON.stringify(g)===JSON.stringify(defaults())?'Class loadout':'Custom loadout')
     +' · '+(g.shield?'Scutum equipped':'Left hand empty');
 }
 function renderMenu(){
-  for(const [id,name] of Object.entries({gladius:'Gladius',pugio:'Pugio',helmet:'Helmet',belt:'Belt II',wraps:'Arm wraps',tassets:'Tassets',greaves:'Greaves',shield:'Scutum'})){
+  for(const [id,name] of Object.entries({gladius:'Gladius',pugio:'Pugio',helmet:'Helmet',belt:'Belt II',wraps:'Arm wraps',tassets:'Tassets',greaves:'Greaves',shield:'Scutum',lorica:'Scale armor'})){
     const b=document.createElement('button');
     b.dataset.part=id;b.innerHTML='<img alt="" src="thumbs/'+id+'.webp">'+name;
     b.onclick=()=>{
@@ -195,6 +222,10 @@ function renderMenu(){
     };
     $(id==='gladius'||id==='pugio'?'weapons':'kit').append(b);
   }
+  for(const b of document.querySelectorAll('[data-trait]'))b.onclick=()=>{
+    const g=kit[UI.who],key=b.dataset.trait;
+    g[key]=!g[key];g.helmet=false;play('idle');
+  };
   art.faces.forEach(({name},i)=>{
     const b=document.createElement('button');
     b.dataset.face=i;b.innerHTML='<canvas width="156" height="156"></canvas>'+name.split(' ')[0];
@@ -206,12 +237,12 @@ function heads(set){
   const view=set.cells['0'][0];
   document.querySelectorAll('[data-face]').forEach(b=>{
     const who=Number(b.dataset.face);
-    const [,,,w,h,x,y]=view['face'+who];
+    const [,,,w,h,x,y]=view[who?'head':'face0'];
     const g=b.firstChild.getContext('2d'),k=106/h;
     g.clearRect(0,0,156,156);
     const half=Math.ceil(78/k)+3,cx=Math.floor(x+w/2);
     const crop=[cx-half,y-10,cx+half,y+2*half];
-    const {c,x:left,y:top}=compose(set,{who,dir:0,gear:{...defaults(),helmet:false}},'0',crop);
+    const {c,x:left,y:top}=compose(set,{who,dir:0,gear:{...kit[who],helmet:false}},'0',crop);
     g.drawImage(c,78-(x-left+w/2)*k,6-(y-top)*k,c.width*k,c.height*k);
   });
 }
@@ -229,14 +260,22 @@ function layout(){
   if(current&&current.ticket===sequence)draw(current);
 }
 function draw(state){
-  const {set,units,index,travel,impact}=state,pair=units.length>1;
+  const {set,units,index,travel,impact,beats,lineup}=state,pair=units.length>1;
+  const beat=beats[index],home=lineup&&!UI.close;
   const w=board.width,h=board.height;
-  const z=Math.max(w/2040,h/1400,Math.min(h/(pair?1040:965),w/(pair?925:580))*(UI.close?1.4:1));
-  const baseY=pair?784:893.5;
+  // The widest Aulus swing reaches 324 plate pixels past the outer
+  // plinth. Keep its tip in frame, even on a narrow portrait screen.
+  const z=lineup?Math.min(h/(home?1300:1200),w/(home?1230:1610)):
+    Math.max(w/2040,h/1400,Math.min(h/(pair?1040:965),w/(pair?925:580))*(UI.close?1.4:1));
+  const baseY=home?763.8:lineup?1003:pair?784:893.5;
+  const worldScale=home?134/438:1;
+  const stride=lineup?(home?268:438)*z:0;
+  if(lineup)$('names').style.setProperty('--stride',stride*board.clientWidth/w+'px');
   const a=units[0].dir*Math.PI/4;
-  const vx=travel*Math.sin(a),vy=.5*travel*Math.cos(a);
-  const ax=snap(1020+vx*.82,w/(2*z),2040-w/(2*z));
-  const ay=snap(baseY-195+vy*.82,h/(2*z),1400-h/(2*z));
+  const vx=travel*Math.sin(a)*worldScale,vy=.5*travel*Math.cos(a)*worldScale;
+  const ax=w>2040*z?1020:snap(1020+vx*(lineup?1:.90),w/(2*z),2040-w/(2*z));
+  const focus=baseY-195*worldScale+vy*(lineup?1:.90);
+  const ay=h>1400*z?700:snap(focus,h/(2*z),1400-h/(2*z));
   const dx=w/2-z*ax,dy=h/2-z*ay;
   const camera=[dx,dy,z].join();
   const tick=[camera,index,impact,travel].join();
@@ -244,7 +283,8 @@ function draw(state){
   lastDraw=tick;
   if(camera!==lastCamera){
     const px=board.clientWidth/w,py=board.clientHeight/h;
-    Object.assign($('sand').style,{left:dx*px+'px',top:dy*py+'px',width:2040*z*px+'px',height:1400*z*py+'px'});
+    $('sand').hidden=!!home;$('home').hidden=!home;
+    Object.assign($(home?'home':'sand').style,{left:dx*px+'px',top:dy*py+'px',width:2040*z*px+'px',height:1400*z*py+'px'});
     lastCamera=camera;
   }
   const start=performance.now(),next=[];
@@ -253,24 +293,30 @@ function draw(state){
   // contact silhouettes meet in views 2/6 without sliding the feet.
   const reach=knife?192:201;
   for(const [i,unit] of units.entries()){
-    const frames=set.clips[unit.action];
-    const frame=frames[index%frames.length];
-    const pic=compose(set,unit,frame);
-    const s=z*unitScale/pic.ppm;
+    const {actor,frame}=sampleUnit(unit,beat,set);
+    const pic=compose(set,actor,frame);
+    const s=z*unitScale*worldScale/pic.ppm;
     const sign=i===0?-1:1;
     const x=dx+z*(1020+sign*(pair?reach:0)+vx),y=dy+z*(baseY+vy);
     next.push({x,y,s,pic});
+    if(lineup){
+      const sides=lineup.shots.get(frame+'/'+actor.dir);
+      for(const [side,[file,sx,sy,sw,sh,offX,offY]] of sides.entries()){
+        next.push({x:x+(side?stride:-stride),y,s:z*unitScale*worldScale/lineup.ppm,
+          pic:{c:lineup.images.get(file),x:offX,y:offY,sx,sy,sw,sh}});
+      }
+    }
   }
   ctx.clearRect(0,0,w,h);
   for(const {x,y} of next){
-    ctx.save();ctx.translate(x+12*z,y+9*z);ctx.scale(1,.5);
-    const r=z*214,shadow=ctx.createRadialGradient(0,0,0,0,0,r);
+    ctx.save();ctx.translate(x+12*z*worldScale,y+9*z*worldScale);ctx.scale(1,.5);
+    const r=z*214*worldScale,shadow=ctx.createRadialGradient(0,0,0,0,0,r);
     shadow.addColorStop(0,'#321303dc');shadow.addColorStop(.75,'#3d1d0ba0');shadow.addColorStop(1,'#33190a00');
     ctx.fillStyle=shadow;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
   }
   for(const {x,y,s,pic} of next){
-    const {c}=pic;
-    ctx.drawImage(c,x+s*pic.x,y+s*pic.y,c.width*s,c.height*s);
+    const {c,sx=0,sy=0,sw=c.width,sh=c.height}=pic;
+    ctx.drawImage(c,sx,sy,sw,sh,x+s*pic.x,y+s*pic.y,sw*s,sh*s);
   }
   if(impact>0&&pair){
     const dir=units[0].action==='attack'?1:-1;
@@ -284,25 +330,12 @@ function draw(state){
   }
   visible=next;sample(debug.draws,performance.now()-start);
 }
-function animate(set,units,ticket){
-  const move=units[0].action,walk=move==='walk';
-  const frameAt=[0,80,159,223,281,328,372,468,513,559,618,682,756,849,947];
-  const duration=walk?1500:970;
-  const begin=performance.now();
-  animating=true;
-  function tick(t){
-    if(ticket!==sequence)return;
-    const elapsed=Math.max(0,t-begin),p=snap(elapsed/duration,0,1);
-    const index=walk?Math.floor(16*Math.min(p,1-p))%8:frameAt.reduce((v,n,i)=>elapsed>=n?i:v,0);
-    // A little dolly movement while walking, followed by a settled guard.
-    const travel=walk&&!reduced.matches?(1-Math.cos(p*2*Math.PI))*116:0;
-    const impact=!walk&&!reduced.matches?snap(1-(elapsed-372)/128,0,1)*Number(elapsed>=372):0;
-    current={ticket,set,units,index,travel,impact};
-    draw(current);
-    if(p<1)requestAnimationFrame(tick);
-    else play('idle');
-  }
-  requestAnimationFrame(tick);
+// Each actor owns its hand, guard and timing. A paired exchange follows
+// the opposite contact track, then both return to their own stances.
+function sampleUnit(unit,beat,set){
+  const action=beat.action==='attack'||beat.action==='block'?unit.action:beat.action;
+  const actor={...unit,action,dir:(unit.dir+beat.turn)%8};
+  return {actor,frame:set.clips[action][beat.i]};
 }
 function fail(e){
   enabled=animating=false;
@@ -312,11 +345,12 @@ function fail(e){
 async function play(move){
   if(!enabled)return;
   const ticket=++sequence;
+  $('scrub').hidden=true;
   animating=false;
   if(move==='block')kit[UI.who].shield=true;
-  if(move==='walk')UI.pair=false;
+  if(!['idle','attack','block'].includes(move))UI.pair=false;
   UI.move=move;controls();
-  const set=move==='idle'?detail:art;
+  const set=move==='idle'&&!UI.lineup?detail:art;
   const units=party();
   const start=performance.now();
   $('message').textContent='';
@@ -324,36 +358,42 @@ async function play(move){
   try{
     if(!set.clips)await ensureIndex(set);
     if(ticket!==sequence)return;
-    // Touch every hit first. The complete two-person exchange fits in the
-    // cache, so only unrelated older entries can be evicted during warmup.
-    const work=units.map(u=>{
-      const frames=new Set(set.clips[u.action]);
-      return [...frames].filter(f=>!poses.get(poseKey(set,u,f)));
-    });
-    for(const [i,u] of units.entries()){
-      if(!work[i].length)continue;
-      // One fighter's sources at a time, even in a two-person exchange.
-      await prepare(set,[u],ticket);
-      if(ticket!==sequence)return;
-      let slice=performance.now();
-      for(const f of work[i]){
-        compose(set,u,f);
-        if(move!=='idle'&&performance.now()-slice>=4){
-          await new Promise(requestAnimationFrame);
-          if(ticket!==sequence)return;
-          slice=performance.now();
+    const beats=rehearsal(move,set.clips);
+    const lineup=UI.lineup?await loadLineup(beats,units[0].dir,ticket):null;
+    if(ticket!==sequence)return;
+    // Reserve one action and facing at a time. Decode and compose all
+    // misses before playing so a pose never loads in a zoom or scrub.
+    let slice=performance.now();
+    for(const unit of units){
+      const batches=new Map();
+      for(const beat of beats){
+        const {actor,frame}=sampleUnit(unit,beat,set),k=actor.action+'/'+actor.dir;
+        if(!batches.has(k))batches.set(k,{actor,frames:new Set()});
+        batches.get(k).frames.add(frame);
+      }
+      for(const {actor,frames} of batches.values()){
+        const misses=[...frames].filter(f=>!poses.get(poseKey(set,actor,f)));
+        if(!misses.length)continue;
+        await prepare(set,[actor],ticket);
+        if(ticket!==sequence)return;
+        for(const f of misses){
+          compose(set,actor,f);
+          if(move!=='idle'&&performance.now()-slice>=5){
+            await new Promise(requestAnimationFrame);
+            if(ticket!==sequence)return;
+            slice=performance.now();
+          }
         }
       }
     }
-    $('message').textContent='';
-    lastDraw='';
-    if(move==='idle'){
-      current={ticket,set,units,index:0,travel:0,impact:0};
-      draw(current);
-    }else{
-      sample(debug.starts,performance.now()-start);
-      animate(set,units,ticket);
+    for(const u of units)for(const beat of beats){
+      const {actor,frame}=sampleUnit(u,beat,set);
+      if(!poses.get(poseKey(set,actor,frame)))throw Error('Sequence exceeds pose budget');
     }
+    $('message').textContent='';
+    lastCamera=lastDraw='';
+    if(move!=='idle')sample(debug.starts,performance.now()-start);
+    animate({ticket,set,units,beats,lineup});
   }catch(e){if(ticket===sequence)fail(e)}
   finally{clearTimeout(wait)}
 }
@@ -378,9 +418,10 @@ function metrics(){
 }
 function bind(){
   $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
-  $('reset').onclick=()=>{kit[UI.who]=defaults();play('idle')};
-  $('spar').onclick=()=>{UI.pair=!UI.pair;play(UI.pair?'attack':'idle')};
-  $('closer').onclick=()=>{UI.close=!UI.close;controls();if(current?.ticket===sequence)draw(current)};
+  $('reset').onclick=()=>{kit[UI.who]=loadout(UI.who);play('idle')};
+  $('compare').onclick=()=>{UI.pair=false;UI.lineup=!UI.lineup;UI.close=UI.lineup;play('idle')};
+  $('spar').onclick=()=>{UI.lineup=false;UI.pair=!UI.pair;play(UI.pair?'attack':'idle')};
+  $('closer').onclick=()=>{UI.close=!UI.close;lastCamera=lastDraw='';controls();if(current?.ticket===sequence)draw(current)};
   $('reference').onclick=()=>{$('print').src='card.webp';$('paper').showModal()};
   $('run').onclick=measureSoldiers;
   $('bench').onclick=()=>{metrics();$('timing').showModal()};
@@ -406,10 +447,14 @@ async function boot(){
   }
   [detail]=await Promise.all([index('detail'),$('sand').decode()]);
   art={folder:'art',faces:detail.faces};
+  for(const i of [0,1,2])kit[i]=loadout(i);
   renderMenu();bind();layout();
-  await prepare(detail,[0,1,2].map(who=>({action:'idle',dir:0,who,gear:defaults()})),sequence);
+  await prepare(detail,[0,1,2].map(who=>({action:'idle',dir:0,who,gear:kit[who]})),sequence);
   heads(detail);
   enabled=true;
+  const options=new URLSearchParams(location.search);
+  if(options.has('lineup'))UI.lineup=UI.close=true;
+  if(options.get('kit')==='full')Object.assign(kit[0],{lorica:true,greaves:true,shield:true});
   await play('idle');
 }
 boot().catch(fail);

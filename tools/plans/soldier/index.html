@@ -30,26 +30,33 @@
 <main>
 <section id="stage" aria-label="Soldier movement study">
 <div id="scene">
+<img id="home" hidden src="home.webp" alt="" draggable="false">
 <img id="sand" src="sand.webp" alt="" draggable="false">
 <canvas id="board" aria-label="Soldier on the arena floor. Drag to rotate the miniature."></canvas>
-<div id="top"><span>Practice arena</span><button id="spar" aria-pressed="false"><svg><use href="#swords"/></svg> Spar</button></div>
+<div id="top"><span id="mode">Practice arena</span><div id="views"><button id="compare" aria-pressed="false">Lineup</button><button id="spar" aria-pressed="false"><svg><use href="#swords"/></svg> Spar</button></div></div>
+<div id="names" hidden><span>Aulus</span><strong>Decimus</strong><span>Cassius</span></div>
 <div id="bottom"><div id="spin">
 <button id="prev" aria-label="Rotate left"><svg><use href="#left"/></svg></button>
 <span id="direction"></span>
 <button id="next" aria-label="Rotate right"><svg style="transform:scaleX(-1)"><use href="#left"/></svg></button></div>
+<div id="scrub" hidden><button id="pause" aria-label="Pause animation">Ⅱ</button><output id="frame" for="rail"></output><input aria-label="Inspect pose" id="rail" type="range" min="0" max="1" value="0"></div>
 <button id="closer" aria-pressed="false" aria-label="Change zoom"><svg><use href="#zoom"/></svg><span>1×</span></button></div>
 <div id="message" role="status">Preparing the arena…</div></div>
 <div id="moves" aria-label="Preview animation">
 <button data-move="idle" aria-pressed="true"><svg><use href="#standing"/></svg>Idle</button>
 <button data-move="walk"><svg><use href="#walking"/></svg>Walk</button>
+<button data-move="plant"><svg><use href="#left"/></svg>Turn</button>
 <button data-move="attack"><svg><use href="#blade"/></svg>Strike</button>
-<button data-move="block" title="Equips the scutum for blocking"><svg><use href="#wall"/></svg>Block</button></div>
+<button data-move="block" title="Equips the scutum for blocking"><svg><use href="#wall"/></svg>Block</button>
+<button data-move="hit"><svg><use href="#stats"/></svg>Hit</button></div>
 </section>
 <aside>
 <div id="roster">
 <div class="overline"><i></i>Soldier<i></i></div>
 <h1 id="name">Decimus Triarius</h1>
 <div id="faces" aria-label="Choose a Soldier"></div></div>
+<div id="traits" hidden aria-label="Generated features">
+<button data-trait="beard">Beard</button><button data-trait="longhair">Long hair</button><button data-trait="scar">Scar</button><button data-trait="paint">Paint</button></div>
 <div id="sheet">
 <div class="row"><h2>Equipment</h2><button id="reset" title="Return to class loadout"><svg><use href="#left"/></svg>Reset</button></div>
 <div id="weapons" aria-label="Right hand"></div>
@@ -58,13 +65,14 @@
 </div>
 </aside>
 </main>
-<footer><span>Soldier study <b>·</b> Phase 1.5</span><span>Art prototype <b>·</b> No saves</span></footer>
+<footer><span>Soldier study <b>·</b> Phase 2A</span><span>Art prototype <b>·</b> No saves</span></footer>
 <dialog id="paper"><button aria-label="Close" class="close">×</button><img alt="Decimus Triarius, original Soldier class card" id="print"></dialog>
-<dialog id="timing"><button aria-label="Close" class="close">×</button><h2>Performance</h2><small>Soldier · Phase 1.5</small><div id="numbers"></div><p>Timings cover JavaScript on this device. Memory estimates cover fighter sheets and poses. The live arena, game logic and GPU are excluded.</p>
+<dialog id="timing"><button aria-label="Close" class="close">×</button><h2>Performance</h2><small>Soldier · Phase 2A</small><div id="numbers"></div><p>Timings cover JavaScript on this device. Memory estimates cover fighter sheets and poses. Reference fighters, arena, game logic and GPU are excluded.</p>
 <button id="run">Run 2, 4 and 8 Soldier test</button>
 <canvas id="sample" hidden></canvas><div id="results" aria-live="polite"></div>
 </dialog>
 <noscript>Enable JavaScript for the Soldier study.</noscript>
 <script src="measure.js"></script>
+<script src="motion.js"></script>
 <script src="study.js"></script>
 </body></html>

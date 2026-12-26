@@ -18,8 +18,12 @@ cp assets/cls_soldier.webp "$here/card.webp"
 sh "$here/extract.sh" assets "$here/thumbs"
 node "$here/capture.cjs" "$tmp"
 convert "$tmp/near.png" -quality 88 "$here/sand.webp"
+convert "$tmp/home.png" -quality 88 "$here/home.webp"
+node "$here/references.js"
 g++ -std=c++17 -O3 -fopenmp "$here/raster.cpp" -lz -o "$tmp/raster"
 node "$here/bake.js" "$studio" "$tmp/raster" "$tmp/render"
-python3 "$here/pack.py" "$tmp/render" "$here/art" --scale .75 --compact
+python3 "$here/pack.py" "$tmp/render" "$here/art" --scale 1 --compact
+node "$here/handoff.cjs" "$tmp/render/sockets.json"
+python3 "$here/print-proof.py"
 node "$here/bake.js" "$studio" "$tmp/raster" "$tmp/inspect" detail
 python3 "$here/pack.py" "$tmp/inspect" "$here/detail" --scale 1

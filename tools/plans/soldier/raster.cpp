@@ -41,7 +41,7 @@ struct Mesh {
   std::vector<Vec> stone;
   std::vector<uint8_t> layer;
   // One depth test for the body, one per optional part.
-  std::array<std::vector<uint32_t>,16> batches;
+  std::array<std::vector<uint32_t>,32> batches;
   void split(size_t count){
     layer.reserve(v.size());
     for(auto& p:v){
@@ -271,7 +271,7 @@ struct Accumulator {
     p[3]=(n*255+available/2)/available;
   }
 };
-using Votes=std::array<std::array<int,16>,16>;
+using Votes=std::array<std::array<int,32>,32>;
 bool draw(const Mesh& mesh,int column,int size,float ppm,float anchorY,std::vector<Bytes>& out,Votes& front){
   const float yaw=column*pi*.25f;
   const int width=size*samples;
@@ -293,6 +293,10 @@ bool draw(const Mesh& mesh,int column,int size,float ppm,float anchorY,std::vect
   // option. Collect pairwise overlap votes for a compact per-view draw order.
   struct Link {int id;float depth;int next;};
   std::vector<Link> stack;
+  // The generated scalp and its independent features share a depth field.
+  // Discard the far cheek, rear hair and ears behind the generated skull.
+  // The printed head is an alternative. It must never occlude a recruit.
+  std::vector<float> skull(width*width,-100.f);
   std::vector<int> heads(width*width,-1);
   for(int id=0;id<int(out.size());id++){
     if(mesh.batches[id].empty())continue;
@@ -308,6 +312,8 @@ bool draw(const Mesh& mesh,int column,int size,float ppm,float anchorY,std::vect
           const int index=(y*samples+j)*width+x*samples+i;
           const Sample& hit=image[index];
           if(hit.depth==-100||(id&&hit.depth<=body[index].depth))continue;
+          if(id==4)skull[index]=hit.depth;
+          if(id>=5&&id<=9&&hit.depth<=skull[index])continue;
           if(id){
             for(int k=heads[index];k>=0;k=stack[k].next){
               const auto& last=stack[k];
@@ -379,7 +385,7 @@ void png(const std::string& path,int w,int h,const Bytes& pixels){
 
 int main(int argc,char** argv){
   try{
-    if(argc<9||argc>22)throw std::runtime_error(
+    if(argc<9||argc>38)throw std::runtime_error(
       "Usage: raster input.bin|- outPrefix size pixelsPerMeter anchorY base skin tunic [gear ...]");
     const int size=std::stoi(argv[3]);
     const float ppm=std::stof(argv[4]),anchor=std::stof(argv[5]);
@@ -393,6 +399,9 @@ int main(int argc,char** argv){
         throw std::runtime_error("Invalid layer name");
       layers.push_back(name);
     }
+    if(layers.size()<10 || !std::equal(layers.begin(),layers.begin()+10,
+        std::array<std::string,10>{"base","skin","tunic","face0","head","hair","beard","longhair","scar","paint"}.begin()))
+      throw std::runtime_error("Soldier layer order mismatch");
     std::ifstream file;
     if(std::string(argv[1])!="-"){
       file.open(argv[1],std::ios::binary);

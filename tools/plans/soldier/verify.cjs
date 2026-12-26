@@ -1,17 +1,17 @@
 // Scoped viewer tests. Serve the generated study from a loopback-only static directory.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),{join}=require('node:path');
-const url=process.argv[2]||'http://127.0.0.1:3000/soldier-fast/';
+const url=process.argv[2]||'http://127.0.0.1:3000/soldier-2a/';
 const engine=process.argv[3]||'chromium';
 assert.equal(new URL(url).hostname,'127.0.0.1');
 function validate(dir,n){
   const {pages,cells,layers,clips,aliases}=require('./'+dir+'/index.json');
-  if(aliases){
+  if(dir==='art'){
     const raw=fs.readFileSync(join(__dirname,dir,'index.json'));
     const packed=fs.readFileSync(join(__dirname,dir,'index.gz'));
     assert.ok(require('node:zlib').gunzipSync(packed).equals(raw));
-    for(const [f,key] of Object.entries(aliases))assert.deepEqual(cells[f],cells[key]);
-    assert.deepEqual(Object.values(clips).map(frames=>frames.length),[1,8,15,15]);
+    for(const [f,key] of Object.entries(aliases||{}))assert.deepEqual(cells[f],cells[key]);
+    assert.deepEqual(Object.values(clips).map(frames=>frames.length),[1,6,8,8,8,11,15,15,8]);
   }
   assert.equal(Object.keys(cells).length,n);
   for(const {file,w,h,bytes} of Object.values(pages)){
@@ -23,6 +23,7 @@ function validate(dir,n){
     for(const view of views){
       assert.deepEqual(Object.keys(view).filter(k=>k!=='plinth').slice(0,3),['base','skin','tunic']);
       for(const item of new Set([...layers,...Object.keys(view)])){
+        if(!view[item]&&['paint','scar'].includes(item))continue;
         const [id,x,y,w,h,dx,dy]=view[item];
         assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=pages[id].w&&y+h<=pages[id].h);
         assert.ok(isFinite(dx)&&isFinite(dy));
@@ -31,11 +32,13 @@ function validate(dir,n){
   }
 }
 async function run(){
-  validate('art',35);validate('detail',1);
+  validate('art',69);validate('detail',1);
   const browser=await require('playwright')[engine].launch();
   try{
     const p=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
     const errors=[],requests=[];
+    p.setDefaultTimeout(90000);
+    p.on('console',m=>{if(m.type()==='error')console.error(m.text())});
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>requests.push(r.url()));
     p.on('response',r=>{if(!r.ok()&&r.status()!==304)errors.push(r.status()+': '+r.url())});
@@ -49,10 +52,26 @@ async function run(){
     const part=async name=>button('[data-part="'+name+'"]');
     const face=async i=>button('[data-face="'+i+'"]');
     await face(1);
-    await part('helmet');await part('pugio');await part('shield');
+    await part('helmet');await part('lorica');await part('pugio');await part('shield');
     await face(2);await part('greaves');
     await face(1);
-    assert(await p.evaluate(()=>kit[1].weapon==='pugio'&&kit[1].shield&&!kit[1].helmet&&kit[2].greaves&&!kit[0].shield));
+    assert(await p.evaluate(()=>kit[1].weapon==='pugio'&&kit[1].shield&&kit[1].helmet&&kit[1].lorica&&kit[2].greaves&&!kit[0].shield));
+    await button('[data-trait=paint]');
+    await button('[data-trait=longhair]');
+    await p.waitForFunction(()=>current?.ticket===sequence);
+    assert(await p.evaluate(()=>!kit[1].helmet&&kit[1].longhair&&kit[1].paint&&kit[1].beard));
+    const traits=await p.evaluate(async()=>{
+      const seen=new Set(),urls=new Set();
+      await prepare(detail,[{...party()[0],action:'idle',dir:0}],sequence);
+      for(let mask=0;mask<16;mask++){
+        const unit=party()[0];unit.dir=0;
+        for(const [i,k] of ['beard','longhair','scar','paint'].entries())unit.gear[k]=!!(mask&(1<<i));
+        seen.add(poseKey(detail,unit,'0'));
+        urls.add(compose(detail,unit,'0').c.toDataURL());
+      }
+      return [seen.size,urls.size];
+    });
+    assert.deepEqual(traits,[16,16]);
     await button('#reset');await face(0);
     await button('#reference');await p.locator('#paper .close').click();
     await button('#bench');await p.locator('#timing .close').click();
@@ -67,6 +86,27 @@ async function run(){
     assert(await p.evaluate(()=>visible.length===2&&kit[0].shield));
     await button('#spar');
     await p.waitForFunction(()=>visible.length===1);
+    await button('#compare');
+    await p.waitForFunction(()=>current?.ticket===sequence&&visible.length===3);
+    const sequenceViews=await p.evaluate(async()=>{
+      const posesSeen=new Set();
+      for(const move of ['walk','plant','hit','attack','block']){
+        await play(move);
+        if(!enabled||!animating)throw Error('Unable to run '+move);
+        for(let i=0;i<current.beats.length;i++){
+          $('rail').value=i;$('rail').oninput();
+          const beat=current.beats[i];posesSeen.add(beat.frame);
+          if(current.index!==i||animating||visible.length!==3)throw Error('Bad scrub');
+          if(visible.some(v=>Math.abs(v.s-visible[0].s)>.00001))throw Error('Scale mismatch');
+          if(beat.turn&&move!=='plant')throw Error('Unexpected turn');
+        }
+      }
+      $('closer').click();
+      if($('home').hidden||visible.length!==3)throw Error('Incorrect home plate');
+      return posesSeen.size;
+    });
+    assert.equal(sequenceViews,69);
+    await button('#compare');await p.waitForFunction(()=>current.ticket===sequence&&visible.length===1);
     const device=await p.evaluate(async()=>{
       $('timing').showModal();
       const output=await measureSoldiers();
@@ -116,7 +156,7 @@ async function run(){
     }else assert(result.pagePeak<=20*1024**2&&result.posePeak<=8*1024**2);
     assert.deepEqual(result.usedStorage,[0,0]);assert.deepEqual(errors,[]);
     assert(requests.every(u=>u.startsWith(url)||u.startsWith('data:')));
-    console.log(JSON.stringify({engine,version:browser.version(),cold,device,...result}));
+    console.log(JSON.stringify({engine,version:browser.version(),cold,traits,sequenceViews,device,...result}));
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
