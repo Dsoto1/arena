@@ -783,3 +783,19 @@ All of this is one virtual Mac, not a device.
 although they run on Apple's engine too. So all of it (406, 412, 417, 420, 422, 423, 428, 445, 447 and now 450 and 451) does nothing for a player
 who opens the game in Chrome on an iPhone. No document gives a reason; the pattern is as old as 406 (2026-10-19). Not a fault of this branch. A
 question to the owner for v1.19, with a measurement first.
+
+## 11. Point 11 B: 450 only while you may walk (26 December, `997af3e7`)
+
+**Accepted from this side; the run on Apple's engine is still waiting for a free Mac.** In the game one switch changes, `First450.all` from true to false; the rest is comments, the
+test and notes. The page rebuilds byte for byte (`e32d1a5eed376f13`). Here in Chromium tfirst450, tzoom444, tzoom447, tcells451 and tsharp452 pass. The test now
+moves the pointer in the middle of a zoom and reads from the pixels which tile the outline is on, step by step: before a coin or card and while aiming it follows
+(old, old, new, new, new). That is Astra's finding, cured.
+
+**What stays:** while you may walk, the outline stays on the old tile until the zoom rests. The specialist reports the same with 450 off, because 445 lays its copy there:
+the beta's behaviour, now from the first zoom after a move on. My own play check (10.1) had seen it: 63 stale steps, all in the hover ring. The orange tiles you may walk to are
+right in every step. A cure would paint steps while the pointer moves; a choice for the v1.19 zoom work, not for this module.
+
+**tv107s**, which the specialist found red on the beta's page too, is the test's own fault: a panel refresh after late-loaded portraits clears the tile it placed by hand.
+Repaired on the integration branch (`0152b1db`).
+
+**Point 14** stays open. The owner gets a single-file page of `997af3e7` that starts a match with beasts on Classic and swaps 451 on and off with one button.
