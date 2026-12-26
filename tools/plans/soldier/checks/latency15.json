@@ -1,0 +1,154 @@
+{
+  "chromium": {
+    "phase1": {
+      "phases": [
+        {
+          "name": "walk",
+          "ready": 163.7,
+          "bytes": 298504,
+          "count": 8,
+          "p95": 3.1,
+          "after": 0
+        },
+        {
+          "name": "attack",
+          "ready": 553.5,
+          "bytes": 1287212,
+          "count": 28,
+          "p95": 39.2,
+          "after": 2
+        },
+        {
+          "name": "attack",
+          "ready": 1,
+          "bytes": 0,
+          "count": 0,
+          "p95": null,
+          "after": 0
+        },
+        {
+          "name": "block",
+          "ready": 411.4,
+          "bytes": 993672,
+          "count": 27,
+          "p95": 36.2,
+          "after": 1
+        }
+      ],
+      "motionMisses": null
+    },
+    "fast": {
+      "phases": [
+        {
+          "name": "walk",
+          "ready": 103,
+          "bytes": 219188,
+          "count": 8,
+          "p95": 19.4,
+          "after": 0
+        },
+        {
+          "name": "attack",
+          "ready": 434.2,
+          "bytes": 980720,
+          "count": 25,
+          "p95": 13.8,
+          "after": 2
+        },
+        {
+          "name": "attack",
+          "ready": 2.5,
+          "bytes": 0,
+          "count": 0,
+          "p95": null,
+          "after": 0
+        },
+        {
+          "name": "block",
+          "ready": 513.7,
+          "bytes": 794970,
+          "count": 24,
+          "p95": 4.9,
+          "after": 1
+        }
+      ],
+      "motionMisses": 0
+    }
+  },
+  "webkit": {
+    "phase1": {
+      "phases": [
+        {
+          "name": "walk",
+          "ready": 2725,
+          "bytes": 298504,
+          "count": 8,
+          "p95": 2,
+          "after": 0
+        },
+        {
+          "name": "attack",
+          "ready": 451,
+          "bytes": 1287212,
+          "count": 28,
+          "p95": 3,
+          "after": 2
+        },
+        {
+          "name": "attack",
+          "ready": 2,
+          "bytes": 0,
+          "count": 0,
+          "p95": null,
+          "after": 0
+        },
+        {
+          "name": "block",
+          "ready": 573,
+          "bytes": 993672,
+          "count": 27,
+          "p95": 4,
+          "after": 1
+        }
+      ],
+      "motionMisses": null
+    },
+    "fast": {
+      "phases": [
+        {
+          "name": "walk",
+          "ready": 2468,
+          "bytes": 219188,
+          "count": 8,
+          "p95": 2,
+          "after": 0
+        },
+        {
+          "name": "attack",
+          "ready": 435,
+          "bytes": 980720,
+          "count": 25,
+          "p95": 4,
+          "after": 2
+        },
+        {
+          "name": "attack",
+          "ready": 0,
+          "bytes": 0,
+          "count": 0,
+          "p95": null,
+          "after": 0
+        },
+        {
+          "name": "block",
+          "ready": 440,
+          "bytes": 794970,
+          "count": 24,
+          "p95": 3,
+          "after": 1
+        }
+      ],
+      "motionMisses": 0
+    }
+  }
+}

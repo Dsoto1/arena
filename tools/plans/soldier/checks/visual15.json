@@ -1,0 +1,144 @@
+{
+  "chromium": {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "views": 288,
+    "frames": 864,
+    "changed": 816,
+    "pixels": 21103888,
+    "different": 15157423,
+    "meanAbsRGBA": 1.5265,
+    "maxChannel": 53,
+    "maxCoverage": 0,
+    "detailPeak": 0,
+    "large": 0,
+    "worst": [
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "15",
+        "mean": 2.37279,
+        "peak": 41,
+        "delta": 20213,
+        "count": 21304,
+        "high": 7
+      },
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "19",
+        "mean": 2.3688,
+        "peak": 38,
+        "delta": 20283,
+        "count": 21483,
+        "high": 6
+      },
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "21",
+        "mean": 2.35366,
+        "peak": 39,
+        "delta": 20324,
+        "count": 21504,
+        "high": 4
+      },
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "17",
+        "mean": 2.34888,
+        "peak": 39,
+        "delta": 20183,
+        "count": 21443,
+        "high": 4
+      },
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "18",
+        "mean": 2.34562,
+        "peak": 45,
+        "delta": 20316,
+        "count": 21483,
+        "high": 4
+      }
+    ]
+  },
+  "webkit": {
+    "engine": "webkit",
+    "version": "26.5",
+    "views": 288,
+    "frames": 864,
+    "changed": 840,
+    "pixels": 21103888,
+    "different": 15402403,
+    "meanAbsRGBA": 1.530066,
+    "maxChannel": 53,
+    "maxCoverage": 1,
+    "detailPeak": 2,
+    "large": 0,
+    "worst": [
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "15",
+        "mean": 2.37234,
+        "peak": 41,
+        "delta": 20217,
+        "count": 21304,
+        "high": 7
+      },
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "19",
+        "mean": 2.36836,
+        "peak": 38,
+        "delta": 20290,
+        "count": 21483,
+        "high": 6
+      },
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "21",
+        "mean": 2.35383,
+        "peak": 39,
+        "delta": 20332,
+        "count": 21504,
+        "high": 4
+      },
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "17",
+        "mean": 2.34834,
+        "peak": 39,
+        "delta": 20187,
+        "count": 21443,
+        "high": 4
+      },
+      {
+        "clip": "block",
+        "dir": 1,
+        "who": 0,
+        "id": "18",
+        "mean": 2.34545,
+        "peak": 45,
+        "delta": 20318,
+        "count": 21483,
+        "high": 4
+      }
+    ]
+  }
+}
