@@ -27,6 +27,8 @@ const START=async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const close=
 const SUG=async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));let t=null;
   for(let r=4;r<9&&!t;r++)for(let c=4;c<9&&!t;c++){const occ=[...S.players,...S.npcs].some(x=>x.alive!==false&&x.r===r&&x.c===c);const tile=S.board&&S.board[r]&&S.board[r][c];if(!occ&&(!tile||!tile.pillar))t={r,c}}
   for(let i=0;i<60&&typeof CURTAIN!=='undefined'&&performance.now()-CURTAIN.t0<CURTAIN.dur+300;i++)await W8(100);   /* 16's curtain opening (a 2.6-s draw loop of its own) */
+  /* a panel refresh that is still due (the guide then works the tile out anew and clears this one) comes first: 1.5 s without a render() */
+  {let last=performance.now();const rb=render;render=function(){last=performance.now();return rb.apply(this,arguments)};for(let i=0;i<150&&performance.now()-last<1500;i++)await W8(100);render=rb}
   S.sugTile=t;draw();await W8(300);let n=0;const d=draw;draw=function(){n++;return d.apply(this,arguments)};await W8(1000);draw=d;
   const el=document.getElementById('sug107');return {t,n,raf:GUIDE.raf,shown:!!(el&&!el.hidden),box:el?[el.style.width,el.style.height]:null}};
 try{

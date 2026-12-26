@@ -243,6 +243,8 @@ found by the second full run over http). No game change, no assertion weakened, 
 
 **tv96m, located and repaired 2026-12-25** (check 8 "one fighter on a card clears it at once"; the "slow runner" reading of 12 December was wrong): the test cleared the card but not `night.auto95`, then pushed the first healthy fighter into the Undercard; 432's `v115bClean` rightly takes an auto-listed fighter rated over the band off again at the next redraw. It depends on the world drawn: 8 of 20 worlds failed. The test now picks a bout whose band takes the fighter: 66 of 66 worlds, 9 of 9 runs. No assertion changed.
 
+**tv107s, located and repaired 2026-12-26** (W2 "a suggested tile does not redraw the board every frame; the pulse ring shows"; found by the specialist session, fails on the frozen beta's page too): the test puts a suggested tile on the board by hand; the panel refresh that follows late-loaded portraits (`p95Patch` → `render` → `guideAfterRender`) then works the tile out anew and clears it, as in the game. 8 of 9 runs failed in this container on 26 December. The test now waits for 1.5 s without a `render()` first: 6 of 6. No assertion changed.
+
 Not located, unchanged (tv96m, named below, is the paragraph above): tonl83u, tonl80r (several windows vote within a 20 s timer; under load they fail differently each time), tv96m
 (0 failures in 20 local runs). No recent failure on record: tv91r, tv86, tv91n.
 
