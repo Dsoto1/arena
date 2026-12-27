@@ -37,6 +37,18 @@ function sq105Place(){try{const b=document.getElementById('mClose')||SQ105.btn;c
 {const st=document.createElement('style');st.textContent=`
 #mgrBody .tabrow #mClose.sq105{position:static!important;float:none!important;display:block;width:100%!important;height:auto!important;min-height:34px;margin:11px 0 0!important;padding:6px 10px!important;border-radius:5px!important;font-size:13px;font-weight:600;white-space:normal;line-height:1.2;text-align:center}
 #mgrBody .tabrow #mClose.sq105[hidden]{display:none}
-@media (max-width:700px){#modal.full .railwrap #mClose.sq105{width:auto!important;flex:0 0 auto;margin:0 0 0 6px!important;min-height:0;font-size:12px;padding:6px 8px!important;white-space:nowrap}}`;
+/* The vertical rail starts at 900. Until then reserve space for
+   both actions and let the rooms scroll along one touch-friendly row. */
+@media(min-width:601px) and (max-width:899px){
+  #mgrBody .tabrow .mtabs{min-width:0;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain}
+  #modal.full #mgrBody .tabrow .railgrp{display:contents}
+  #modal.full #mgrBody .tabrow .railhd{display:none}
+  #modal.full #mgrBody .tabrow .railgrp.shut>button[data-mg=tab]{display:block}
+  #mgrBody .tabrow .mtabs button{flex:0 0 auto;white-space:nowrap;min-height:40px;padding-inline:10px}
+  /* In a single column the name track fills the space above the portrait. */
+  #mgrBody .r104 .r104rows{grid-template-columns:22px 24px minmax(0,1fr) 30px 26px 38px 34px 38px 22px 30px}
+  #mgrBody .tabrow .btn.endwk{flex:none;width:auto;margin:0;white-space:nowrap;align-self:center}
+}
+@media (max-width:899px){#modal.full .railwrap #mClose.sq105{width:auto!important;flex:0 0 auto;margin:0 0 0 6px!important;min-height:0;font-size:12px;padding:6px 8px!important;white-space:nowrap}}`;
   document.head.appendChild(st)}
 }

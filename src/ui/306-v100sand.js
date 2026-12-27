@@ -118,5 +118,5 @@ ${skin}
   st.textContent=sd100CSS(G)+sd100CSS(R,'@media (min-width:601px)')+`
 html.sd100on #mBtns > .btn.sd100{flex:1 1 160px}
 html.sd100on .ask76bg .acts{display:flex;flex-wrap:wrap;gap:10px}html.sd100on .ask76bg .acts .btn.sd100{flex:1 1 140px}
-@media (min-width:601px){html.sd100on:is(#sd100i,html) #mgrBody .tabrow .btn.endwk[data-mg="endask"]{width:100%;margin-top:8px;white-space:normal}}`;
+@media (min-width:900px){html.sd100on:is(#sd100i,html) #mgrBody .tabrow .btn.endwk[data-mg="endask"]{width:100%;margin-top:8px;white-space:normal}}`;
   document.head.appendChild(st)}catch(e){console.error(e)}})();
