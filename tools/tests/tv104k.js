@@ -30,10 +30,11 @@ await pn.evaluate(async()=>{for(let i=0;i<5&&CUR_MODAL;i++){CUR_MODAL.done(null)
 await pn.waitForSelector('#mBody .pn100 .pn98go',{timeout:20000});await pn.waitForTimeout(800);
 out.pn=await pn.evaluate(()=>{const r=e=>e.getBoundingClientRect();const d=r(document.querySelector('.pn98go .pn98dice')),g=r(document.getElementById('goBtn')),h=r(document.getElementById('mClose'));
   const top=document.elementFromPoint(h.x+h.width/2,h.y+h.height/2);
-  return {dh:d.height,gh:g.height,hh:h.height,dg:g.x-(d.x+d.width),gh2:h.x-(g.x+g.width),dy:d.y,gy:g.y,hy:h.y,bg:getComputedStyle(document.querySelector('.pn98go .pn98dice')).backgroundImage,homeOnTop:!!(top&&top.closest('#mClose'))}});
+  return {skin:document.documentElement.classList.contains('fr452'),dh:d.height,gh:g.height,hh:h.height,dg:g.x-(d.x+d.width),gh2:h.x-(g.x+g.width),dy:d.y,gy:g.y,hy:h.y,bg:getComputedStyle(document.querySelector('.pn98go .pn98dice')).backgroundImage,homeOnTop:!!(top&&top.closest('#mClose'))}});
 ok(Math.abs(out.pn.dh-out.pn.gh)<=1&&Math.abs(out.pn.hh-out.pn.gh)<=1&&Math.abs(out.pn.dy-out.pn.gy)<=1&&Math.abs(out.pn.hy-out.pn.gy)<=1,'B29 same height, same line '+JSON.stringify(out.pn));
 ok(out.pn.dg>=6&&out.pn.dg<=14&&Math.abs(out.pn.dg-out.pn.gh2)<=3,'B29 small equal gaps '+JSON.stringify(out.pn));
-ok(/radial-gradient/.test(out.pn.bg)&&out.pn.homeOnTop,'B29 sandstone dice tile, Home on top '+JSON.stringify(out.pn));
+const diceSkin=out.pn.skin?out.pn.bg==='linear-gradient(175deg, rgb(32, 51, 48), rgb(20, 35, 32))':/radial-gradient/.test(out.pn.bg);
+ok(diceSkin&&out.pn.homeOnTop,'B29 secondary dice tile, Home on top '+JSON.stringify(out.pn));
 const B39=()=>pn.evaluate(()=>{const d=document.querySelector('.pn98go .pn98dice'),g=document.getElementById('goBtn'),h=document.getElementById('mClose');const row=d.closest('.pn-top');
   let sc=d.parentElement;while(sc&&!(sc.scrollHeight>sc.clientHeight+2&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;const st=sc.getBoundingClientRect().top;const t=e=>e.getBoundingClientRect().top;
   return {sc:st,d:t(d),g:t(g),h:t(h),inRow:row.contains(h),pos:getComputedStyle(h).position}});

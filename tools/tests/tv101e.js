@@ -163,9 +163,9 @@ const A=await ctx.newPage();A.on('pageerror',e=>errs.push('A:'+e.message));await
 await A.evaluate(async()=>{if(CUR_MODAL)CUR_MODAL.done(null);menuHide();ONL.acct=await NET.req('auth.signin',{name:'Alpha'});await NET.req('domus.create',{name:'Domus Alpha'});await NET.req('lanista.name',{name:'Lanista Alpha'});ONL.char=await NET.req('char.create',{name:'Alpha the Bold',cls:'hero'})});
 A.evaluate(()=>{onlineOpen('lobby')}).catch(()=>{});await A.waitForSelector('#onl',{timeout:30000});await A.evaluate(()=>{ONL.tab='lobby';onlRedraw()});await A.waitForSelector('#onl .onl-lbtop .lb100-jb',{timeout:15000}).catch(()=>{});
 const g16=await A.evaluate(()=>{const top=document.querySelector('#onl .onl-lbtop');const jb=top&&top.querySelector('.lb100-jb');const acts=top&&top.querySelector('.acts');if(!jb||!acts)return {none:1};const a=acts.getBoundingClientRect(),j=jb.getBoundingClientRect();
-  const btn=acts.querySelector('[data-onl="mkroom"]:not(.primary)');const cs=getComputedStyle(btn);const sub=jb.querySelector('button[type=submit]');return {jbRight:j.left>=a.right-1,w:Math.round(j.width),btnColor:cs.color,btnBg:/svg|gradient/.test(cs.backgroundImage),sub:sub.className,jbH:Math.round(j.height),on:document.documentElement.classList.contains('sd100on')}});
+  const btn=acts.querySelector('[data-onl="mkroom"]:not(.primary)');const cs=getComputedStyle(btn);const sub=jb.querySelector('button[type=submit]');return {jbRight:j.left>=a.right-1,w:Math.round(j.width),skin:document.documentElement.classList.contains('fr452'),btnColor:cs.color,btnBg:/svg|gradient/.test(cs.backgroundImage),sub:sub.className,jbH:Math.round(j.height),on:document.documentElement.classList.contains('sd100on')}});
 ok(!g16.none&&g16.jbRight&&g16.w<=330,'G16 Join by code/FID sits right of the buttons and is small '+JSON.stringify(g16));
-ok(g16.on?(g16.btnBg&&g16.btnColor==='rgb(58, 36, 16)'):true,'G16 the other buttons are sandstone '+JSON.stringify(g16));ok(!/primary/.test(g16.sub||''),'G16 the Join ▸ button is quiet');
+ok(g16.on?(g16.btnBg&&g16.btnColor===(g16.skin?'rgb(255, 241, 207)':'rgb(58, 36, 16)')):true,'G16 the other buttons use the secondary style '+JSON.stringify(g16));ok(!/primary/.test(g16.sub||''),'G16 the Join ▸ button is quiet');
 if(SHOT)await A.screenshot({path:SHOT+'/g16.png'});await ctx.close()}
 
 /* ---- G2 · the lessons' coach ---- */

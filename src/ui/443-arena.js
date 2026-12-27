@@ -5,9 +5,12 @@
   if(typeof document==='undefined')return;
   let off=false;
   try{off=localStorage.getItem('flavius_ui443off')==='1'}catch{}
+  let original=false;
+  try{original=localStorage.getItem('flavius_ui452off')==='1'}catch{}
   const sync=()=>{
     const base=['ink','panel','panel2','bone','gold','gold2','muted','line2','blood','blood2'].every(k=>THEME[k]===BASE_THEME[k]);
     document.documentElement.classList.toggle('bronze440',base&&!off);
+    document.documentElement.classList.toggle('fr452',base&&!off&&!original);
   };
   const apply=applyTheme;
   applyTheme=function(){const result=apply.apply(this,arguments);sync();return result};

@@ -77,30 +77,39 @@ ok(/^Extra/.test(s3.txt)&&!s3.name&&!s3.lbl,'S3 the ability box says Extra, no a
 const s5=await pg.evaluate(async()=>{try{df99MemSet('chars','token')}catch(e){}ST.tab='names';studioRedraw();await new Promise(r=>setTimeout(r,700));const u=document.querySelector('#studio [data-nm77use]');if(!u)return {noBtn:1};u.click();await new Promise(r=>setTimeout(r,900));
   const on=document.querySelector('#studio .df99tabs [data-df99t].on');return {tab:ST.tab,on:on&&on.dataset.df99t,name:ST.draft&&ST.draft.name}});
 ok(s5.tab==='chars'&&s5.on==='basics','S5 ✎ Use opens the character designer on Basics '+JSON.stringify(s5));
-/* S7 + G4 (Studio closer) */
-const cs=()=>pg.evaluate(()=>{const m=document.getElementById('mClose'),c=getComputedStyle(m),r=m.getBoundingClientRect();return {cls:m.className,txt:m.textContent.trim().slice(0,30),bg:c.backgroundImage.slice(0,60),col:c.color,w:Math.round(r.width),h:Math.round(r.height),br:c.borderRadius,bd:c.borderTopWidth}});
-const sc=await cs();ok(/saveq/.test(sc.cls)&&/url|linear/.test(sc.bg)&&sc.col==='rgb(58, 36, 16)'&&sc.h>=32,'S7 Exit Creator Studio is a sandstone slab '+JSON.stringify(sc));await shot(pg,'studio_top');
+/* S7 + G4 (Studio closer). 452 changes the ink and face of the same
+   controls. 306 and 334 still define their roles and compact sizes. */
+const skin452=await pg.evaluate(()=>document.documentElement.classList.contains('fr452'));
+const secondaryInk=skin452?'rgb(255, 241, 207)':'rgb(58, 36, 16)';
+const warningInk=skin452?'rgb(255, 179, 156)':'rgb(240, 138, 112)';
+const cs=()=>pg.evaluate(()=>{const m=document.getElementById('mClose'),c=getComputedStyle(m),r=m.getBoundingClientRect();return {cls:m.className,txt:m.textContent.trim().slice(0,30),bg:c.backgroundImage.slice(0,60),fill:c.backgroundColor,col:c.color,w:Math.round(r.width),h:Math.round(r.height),br:c.borderRadius,bd:c.borderTopWidth}});
+const sc=await cs();ok(/saveq/.test(sc.cls)&&/url|linear/.test(sc.bg)&&sc.col===secondaryInk&&sc.h>=32,'S7 Exit Creator Studio is secondary '+JSON.stringify(sc));await shot(pg,'studio_top');
 await closeAll(pg);
 
 /* ---- G4 · one stone ✕ ---- */
 const stud={};
 for(const [k,fn] of [['settings',"openSettings()"],['hub',"savesHub76('matches')"],['rules',"showRules()"],['gen',"modal('Hello','<p>x</p>',[{label:'OK',value:1}],{close:null})"]]){
   await pg.evaluate(f=>{(0,eval)(f)},fn);await W(pg,1800);stud[k]=await cs();await shot(pg,'closer_'+k);await closeAll(pg)}
-for(const [k,v] of Object.entries(stud))ok(/radial-gradient/.test(v.bg)&&v.bd==='0px'&&v.col==='rgb(74, 46, 20)'&&v.br==='9px','G4 '+k+' ✕ is the stone stud (square since v1.03) '+JSON.stringify(v));
-await pg.evaluate(()=>{openHall()});await W(pg,1500);const hl=await cs();ok(/saveq/.test(hl.cls)&&/url|linear/.test(hl.bg),'G4 Annals closer = sandstone slab '+JSON.stringify(hl));await closeAll(pg);
+for(const [k,v] of Object.entries(stud)){
+  const closeStyle=skin452
+    ? v.bg==='none'&&v.fill==='rgb(21, 37, 34)'&&v.bd==='1px'&&v.col==='rgb(219, 177, 113)'&&v.br==='9px'
+    : /radial-gradient/.test(v.bg)&&v.bd==='0px'&&v.col==='rgb(74, 46, 20)'&&v.br==='9px';
+  ok(closeStyle,'G4 '+k+' ✕ uses the shared close style '+JSON.stringify(v));
+}
+await pg.evaluate(()=>{openHall()});await W(pg,1500);const hl=await cs();ok(/saveq/.test(hl.cls)&&/url|linear/.test(hl.bg),'G4 Annals closer is secondary '+JSON.stringify(hl));await closeAll(pg);
 
 /* ---- G1 / G2 · saves ---- */
 await pg.evaluate(async()=>{await Store.put('mgrCareers','c1',{id:'c1',ludus:'Ludus Test',name:'Marcus',season:1,week:3,fame:20,coin:300,wins:2,bouts:3,updated:'2026-10-10 12:00'});savesHub76('careers')});
 ok(await until(pg,()=>document.querySelector('#hub76 .hub76card'),8000),'G2 Saves window with a career row');await W(pg,500);
 const g2=await pg.evaluate(()=>{const card=document.querySelector('#hub76 .hub76card'),cs=getComputedStyle(card),pri=document.querySelector('#hub76 .hub76card .btn.primary'),sec=document.querySelector('#hub76 [data-hubmgr="manage"]');
-  return {bl:cs.borderLeftWidth,priBg:pri?getComputedStyle(pri,'::before').backgroundImage.slice(0,30):'',secBg:sec?getComputedStyle(sec).backgroundImage.slice(0,30):'',secH:sec?sec.getBoundingClientRect().height:0}});
-ok(g2.bl==='4px'&&/gradient/.test(g2.priBg)&&/url|gradient/.test(g2.secBg)&&g2.secH>=36,'G2 card row + porphyry Continue + sandstone buttons '+JSON.stringify(g2));await shot(pg,'saves_hub');
+  return {bl:cs.borderLeftWidth,priBg:pri?getComputedStyle(pri,document.documentElement.classList.contains('fr452')?null:'::before').backgroundImage:'',secBg:sec?getComputedStyle(sec).backgroundImage.slice(0,30):'',secH:sec?sec.getBoundingClientRect().height:0}});
+ok(g2.bl==='4px'&&(skin452?g2.priBg.includes('rgb(181, 59, 41)')&&g2.priBg.includes('rgb(104, 30, 21)'):/gradient/.test(g2.priBg))&&/url|gradient/.test(g2.secBg)&&g2.secH>=36,'G2 card row, primary Continue and secondary buttons '+JSON.stringify(g2));await shot(pg,'saves_hub');
 await pg.evaluate(()=>{hubRedraw76('backups')});await W(pg,600);ok(await pg.evaluate(()=>/gradient|url/.test(getComputedStyle(document.querySelector('#hub76 [data-hubbk="export"]')).backgroundImage)),'G2 backups tab buttons are slabs');
 await closeAll(pg);
 await pg.evaluate(()=>{MGR.view='manage';MGR.world=null;openManager()});ok(await until(pg,()=>document.querySelector('#mgrBody [data-mg="dlcareer"]'),10000),'G1 Manage saves view');await W(pg,500);
 const g1=await pg.evaluate(()=>{const d=document.querySelector('#mgrBody [data-mg="dlcareer"]'),x=document.querySelector('#mgrBody [data-mg="delcareer"]'),bk=document.querySelector('#mgrBody [data-mg="back"]'),row=document.querySelector('#mgrBody .lrow'),u=document.querySelector('#mgrBody .upsave');
   const bg=e=>e?getComputedStyle(e).backgroundImage.slice(0,40):'';return {d:bg(d),x:bg(x),bk:bg(bk),u:bg(u),rowW:row.getBoundingClientRect().width,bl:getComputedStyle(row).borderLeftWidth,del:x&&getComputedStyle(x).color}});
-ok(/url|gradient/.test(g1.d)&&/gradient/.test(g1.x)&&/url|gradient/.test(g1.bk)&&/url|gradient/.test(g1.u)&&g1.rowW>320&&g1.bl==='4px'&&g1.del==='rgb(240, 138, 112)','G1 Manage saves: slabs, carbon Delete, card rows '+JSON.stringify(g1));await shot(pg,'manage_saves');
+ok(/url|gradient/.test(g1.d)&&/gradient/.test(g1.x)&&/url|gradient/.test(g1.bk)&&/url|gradient/.test(g1.u)&&g1.rowW>320&&g1.bl==='4px'&&g1.del===warningInk,'G1 Manage saves, warning Delete and card rows '+JSON.stringify(g1));await shot(pg,'manage_saves');
 await closeAll(pg);
 
 /* ---- Online: O1 Season banner, O5 closer, G7 armor art ---- */
@@ -114,9 +123,9 @@ const o1=await pg.evaluate(()=>{const R=document.querySelector('#onl .sb102'),h=
   return {slab:!!document.querySelector('#onl div.sb100'),sameRow:Math.abs((h.top+h.height/2)-(nv.top+nv.height/2))<24,wrapH:R.getBoundingClientRect().height,subCr:sub?cr(getComputedStyle(sub).color,panel):0,titCr:cr(getComputedStyle(R.querySelector('h3')).color,panel),
     prevBtn:getComputedStyle(R.querySelector('[data-b100s]')).backgroundImage.slice(0,20),over:document.documentElement.scrollWidth>innerWidth+1}});
 ok(!o1.slab&&o1.sameRow&&o1.wrapH>80&&o1.subCr>=4.5&&o1.titCr>=4.5&&!o1.over,'O1 season banner laid out, readable '+JSON.stringify(o1));await shot(pg,'season');
-const o5=await cs();ok(/saveq/.test(o5.cls)&&/Leave the Online arena/.test(o5.txt)&&/url|linear/.test(o5.bg)&&o5.col==='rgb(58, 36, 16)','O5 Leave the Online arena is a sandstone slab '+JSON.stringify(o5));
+const o5=await cs();ok(/saveq/.test(o5.cls)&&/Leave the Online arena/.test(o5.txt)&&/url|linear/.test(o5.bg)&&o5.col===secondaryInk,'O5 Leave the Online arena is secondary '+JSON.stringify(o5));
 const bar=await pg.evaluate(()=>{const mk=(mode)=>{const x=document.createElement('button');x.id='btnOnlLeave';x.className='btn';x.dataset.mode=mode;x.textContent='🚪 Test';document.body.appendChild(x);const c=getComputedStyle(x),r={bg:c.backgroundImage.slice(0,30),col:c.color,h:x.getBoundingClientRect().height};x.remove();return r};return {leave:mk('leave'),ab:mk('abandon')}});
-ok(/url|linear/.test(bar.leave.bg)&&bar.leave.col==='rgb(58, 36, 16)'&&bar.leave.h<=40&&/url|linear/.test(bar.ab.bg)&&bar.ab.col==='rgb(240, 138, 112)','O5 #btnOnlLeave sandstone (Abandon = carbon) '+JSON.stringify(bar));
+ok(/url|linear/.test(bar.leave.bg)&&bar.leave.col===secondaryInk&&bar.leave.h<=40&&/url|linear/.test(bar.ab.bg)&&bar.ab.col===warningInk,'O5 #btnOnlLeave secondary, Abandon warning '+JSON.stringify(bar));
 /* G7: a square art in a skewed box shrinks to its short side; the real tiles are square */
 const g7=await pg.evaluate(()=>{const d=document.createElement('div');d.style.cssText='display:block;width:220px;height:120px';d.innerHTML=cardHTML('a:legwraps','md');const e=d.firstElementChild;e.style.cssText+=';width:100%!important;height:100%!important';document.getElementById('onl').appendChild(d);
   const r0=e.getBoundingClientRect();g7Fit(document.getElementById('onl'));const r1=e.getBoundingClientRect();d.remove();return {before:[Math.round(r0.width),Math.round(r0.height)],after:[Math.round(r1.width),Math.round(r1.height)]}});
