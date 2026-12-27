@@ -134,7 +134,9 @@ document.addEventListener('input',e=>{const t=e.target;if(typeof ST==='undefined
   if(t.dataset.lnf){ST.lnd[t.dataset.lnf]=t.value;if(t.dataset.lnf==='color'||t.dataset.lnf==='name')lnRefreshFace()}
   if(t.dataset.lnp){ST.lnd.p[t.dataset.lnp]=+t.value;if(t.nextElementSibling)t.nextElementSibling.textContent=t.value}});
 document.addEventListener('change',e=>{const t=e.target;if(typeof ST==='undefined'||ST.tab!=='lanistas'||!ST.lnd||!t.dataset||!t.dataset.lnpt)return;
-  const f=t.dataset.lnpt;const P=ST.lnd.portrait=ST.lnd.portrait||{};let v=t.value;if(f==='fem'||f==='smile')v=v==='1';if(f==='bs')P.beard=false;if(f==='hs')P.long=false;if(f==='mark'){P.scar=false;P.paint=false}P[f]=v;lnRefreshFace()});
+  const f=t.dataset.lnpt;const P=ST.lnd.portrait=ST.lnd.portrait||{};let v=t.value;if(f==='fem'||f==='smile')v=v==='1';if(f==='bs')P.beard=false;if(f==='hs')P.long=false;if(f==='mark'){P.scar=false;P.paint=false}P[f]=v;
+  if(f==='fem'){if(v)clearPortraitBeard(P);return studioRedraw()}
+  lnRefreshFace()});
 
 /* ---------- Manager mode: start from a Studio lanista, or save yours to the Studio ---------- */
 function lanistasForPicker(){const all=(CUSTOM.lanistas||[]).filter(x=>x.rolls!==false);const R=NEWMGR&&NEWMGR.roster&&typeof rosterById==='function'?rosterById(NEWMGR.roster):null;const pick=R&&R.sel&&R.sel.lanistas;return pick&&pick.length?all.filter(x=>pick.includes(x.id)):all}

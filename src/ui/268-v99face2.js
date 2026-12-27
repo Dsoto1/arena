@@ -592,7 +592,7 @@ const FACE2={on:!FACE99.off&&typeof face99==='function',base:typeof face99==='fu
 if(FACE2.on){
   if(!FACE99_KEYS.includes('fx'))FACE99_KEYS.push('fx');
   /* faceNorm99 carries fx: the stored one, a loose-key draft, or the roll of a generated look */
-  {const nb=faceNorm99;faceNorm99=function(p){if(p&&typeof p==='object'&&N99.has(p))return p;const o=nb(p);if(!o||typeof o!=='object')return o;const src=p&&typeof p==='object'?p:{};
+  {const nb=faceNorm99;faceNorm99=function(p){if(p&&typeof p==='object'&&readyFace99(p))return p;const o=nb(p);if(!o||typeof o!=='object')return o;const src=p&&typeof p==='object'?p:{};
     let fx=src.fx!=null?fx99Clean(src.fx):'';
     if(src.fx==null){const loose={};let any=false;for(const k of FX99_KEYS)if(typeof src[k]==='string'&&src[k]){loose[k]=src[k];any=true}
       if(any)fx=fx99Pack(loose);else if(!FACE2.noRoll&&isGen99(src))fx=fx99Gen(src)}
@@ -672,7 +672,7 @@ if(FACE2.on){
     return s};
   portraitSVG=function(pt,color){return face99(pt,{color:color===undefined?'#c0433a':color,frame:'bust'})};
   portraitHTML=function(who,size){size=size||'md';const [w,h]=PORTRAIT_SIZES[size]||PORTRAIT_SIZES.md;who=who||{};
-    return `<span class="portrait" style="width:${w}px;height:${h}px" role="img" aria-label="${esc(who.name||_T('Custom gladiator'))}">${face99(who.portrait,{color:who.color===undefined?'#c0433a':who.color,frame:'bust',size:w})}</span>`};
+    return `<span class="portrait" style="width:${w}px;height:${h}px" role="img" aria-label="${esc(who.name||_T('Custom gladiator'))}">${face99(portraitOf(who),{color:who.color===undefined?'#c0433a':who.color,frame:'bust',size:w})}</span>`};
   face99Spect=function(look,o){o=o||{};const px=o.px||20;const f=o.spec||fromSpect99(look,o.mantle,o.city);
     return face99(f,{frame:px>=FACE99.CHIP_PX?'chip':'head',size:Math.max(px,o.raster||0),cls:'sface',w:px,color:f.color})};
   if(typeof onlPatronFace82==='function')onlPatronFace82=function(p,sz){return face99Spect(p||{},{px:sz||20,spec:fromPatron99(p||{})})};
