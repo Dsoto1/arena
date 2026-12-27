@@ -3,7 +3,26 @@
 
 ## A12 + A13 integration · 2026-12-27 · under test, NOT deployed
 
-Owner's go of 27 December, integration and testing only ([decisions](../../docs/decisions.md), last line). Base `44433f90` (page `62178f28ed408806`, the frozen beta's). Nine commits with `cherry-pick -x`, no conflict: A12 `4ab0afc7` `183b6db2` `63a35851` · A13-menus `542d0f6c` `764b6e17` `419b6abb` · A13-departments `9b6a9f2b` `db4f9869` · A13-interactions `1a0dc35c`. Rebuilt page `15c8f3b6994f8872`, byte for byte the page Astra tested. Assets 204,428,062 bytes (guard 210 MiB); deploy helper v26 (620 MB for a release, 450 MB for a beta). **Until the owner decides on the next beta, do not run `bash flavius.sh beta`: it would replace the frozen beta with this.** Results follow here.
+Owner's go of 27 December, integration and testing only ([decisions](../../docs/decisions.md), last line). Base `44433f90` (page `62178f28ed408806`, the frozen beta's). Nine commits with `cherry-pick -x`, no conflict: A12 `4ab0afc7` `183b6db2` `63a35851` · A13-menus `542d0f6c` `764b6e17` `419b6abb` · A13-departments `9b6a9f2b` `db4f9869` · A13-interactions `1a0dc35c`. Rebuilt page `15c8f3b6994f8872`, byte for byte the page Astra tested. Assets 204,428,062 bytes (guard 210 MiB); deploy helper v26 (620 MB for a release, 450 MB for a beta). **Until the owner decides on the next beta, do not run `bash flavius.sh beta`: it would replace the frozen beta with this.**
+
+**State:** integration page `158074a7732658bc` at `e1f48448` (later commits are notes). Two repairs on top of Astra's nine commits, neither changes the art or the design:
+1. `5d170bd0` · the Studio's Insignia tab read "Banners" again under the new menus (452 wrapped the tabs before ins100 renamed them); tv106c follows Astra's phone banner.
+2. `e1f48448` · on Apple's engine every new log line was slow under the new look (57 ms a frame instead of 17). One clear outer shadow on the command bar's frame in 454, `@supports (-webkit-hyphens:none)`; found by the specialist session; 0 of 5,184,000 pixels differ on the Mac; guard in tzoom444. **Keep that rule when the frame is restyled.**
+
+| Check | Result |
+|---|---|
+| Smart GitHub regression, all 459 tests | `35a30d4d` run 52120522265: 453 at once, 3 on a second try, 3 fail (tv106c, tv100in: the repairs above; tv104h: older, intermittent) · `5d170bd0` run 52123848073 green, 457 at once (tv103c, tv105a second try) · `e1f48448` run 52141796336 green, 457 at once (tv100f, tv100fh second try) |
+| Linux WebKit | run 52120522225 on `35a30d4d`: green, two tests on a second try (tv91r, tcover448) |
+| Apple's engine, functional | run 52120589285 on `35a30d4d`: 8 of 8. The same on `e1f48448`: see the queue row |
+| Saves | a career saved by the baseline page opens with identical stored data; tv117asave passes. A save made in the middle of a match was not carried from page to page |
+| Palettes, reduced motion | contrast, marble, deut, imperial keep the earlier look; no endless animation in Manager |
+| Deployment helper, assets | rehearsal and deploy checks green; 204,428,062 bytes against the guard of 210 MiB |
+| Speed | [the specialist's report](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/a13-perf/REPORT.md). Zoom at rest, loading, memory, own turn: no loss found. Computer turns on Apple's engine were slower before repair 2 (iPad size 34.5 against 41.7 frames a second). **Whether the repaired page is back at the old speed is still being measured** (Mac sets C31 to C35) |
+
+**No physical Apple device has seen this build.** Everything above is automated, on GitHub's virtual Macs or Linux.
+
+**For Astra:** the Infirmary banner is 161 px tall on phones (110 before) · the arrangement of the Manager's room row on upright tablets (known issues, HIGH, older than this work) · module number 452 is used twice: `452-interface` here, `452-sharp` on `wip/claude-zoom18a` (that one gets a new number when it is integrated).
+**For the owner:** a go for the tablet repair in Manager (601 to 899 px wide; also in the live game) · the next beta.
 
 ## C5–C8 · 2026-12-24 · lead: the owner's eight picks ("Approve all picks"), built on four separate branches
 
