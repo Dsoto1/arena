@@ -135,21 +135,29 @@ function lu100Desk(R,w,pm){const D=R.querySelector('#desk99');if(!D)return;D.cla
 /* ---------- 3 · the tiles ---------- */
 function lu100Tile(o){return `<${o.tag||'button'} ${o.tag==='div'?'':'type="button" '}class="lu100t${o.cls?' '+o.cls:''}" ${o.attr||''}><span class="art">${o.art||''}<span class="st">${(o.chips||[]).filter(Boolean).join('')}</span>${o.extra||''}</span>
   <span class="cap"><i class="em">${o.ic}</i><span class="ct"><b>${o.t}${o.cnt?` <i class="cnt">${o.cnt}</i>`:''}</b><span>${o.sub}</span></span>${o.tag==='div'?'':'<i class="chev">›</i>'}</span></${o.tag||'button'}>`}
+// The advisor upgrade (297) replaces the School tile. Both paths use the same art.
+function lu100DeskArt(key){
+  if(typeof document==='undefined'||!document.documentElement.classList.contains('fr452')||
+    !document.getElementById('departments456'))return scene100(key);
+  // SC100H is the same Romanised house inscription used in the old forum.
+  const titulus=key==='promote'?'<span class="house456" aria-hidden="true">'+SC100H()+'</span>':'';
+  return '<img class="sc100" src="'+assetURL('ludus456_'+key+'.webp')+'" alt="" draggable="false" decoding="async">'+titulus;
+}
 function lu100Tiles(w,pm,council){const ros=rosterOf(pm);const on=lu100Bouts(w,pm).filter(x=>x.g).length;const hurt=ros.filter(g=>g.inj&&!g.inj.war).length,worn=ros.filter(g=>gFat(g)>60).length;
   const ch=(t,c)=>`<span${c?` class="${c}"`:''}>${t}</span>`;
-  const team=lu100Tile({cls:'k-team',attr:'data-mg="tab" data-id="roster"',art:scene100('team'),ic:'🛡',t:_T('Your Team'),sub:_T('The people: roster, ward, yard'),
+  const team=lu100Tile({cls:'k-team',attr:'data-mg="tab" data-id="roster"',art:lu100DeskArt('team'),ic:'🛡',t:_T('Your Team'),sub:_T('The people: roster, ward, yard'),
     chips:[ch(ros.length===1?_T('1 fighter'):_T`${ros.length} fighters`),w.night&&!w.night.bye?ch(_T`${on} on the card`):'',hurt?ch(hurt===1?_T('1 hurt'):_T`${hurt} hurt`,'w'):'',worn?ch(worn===1?_T('1 worn'):_T`${worn} worn`,'w'):'']});
   let prog=0;try{prog=((pm.prog84||[]).filter(p=>!p.done&&(p.until==null||p.until>=w.week))).length}catch(e){}
-  const promote=lu100Tile({cls:'k-promote',attr:'data-mg="run" data-id="promote"',art:scene100('promote'),ic:'📯',t:_T('Promote'),sub:_T('Feast, sponsors, criers, programmata'),
+  const promote=lu100Tile({cls:'k-promote',attr:'data-mg="run" data-id="promote"',art:lu100DeskArt('promote'),ic:'📯',t:_T('Promote'),sub:_T('Feast, sponsors, criers, programmata'),
     chips:[ch(_T`Fame ${pm.fame||0} · ${mgrTier(pm.fame||0)}`),prog?ch(_T`${prog} programmata up`):'']});
   const KS=['yard','barracks','valet','kitchen','shrine','stands'].filter(k=>FAC[k]);const g=ludusGrade(pm);
   let nx=null;for(const k of Object.keys(FAC)){const l=facLvl(pm,k);if(l<3&&(!nx||l<nx.l))nx={k,l}}
   const busy=pm.facWk===w.week;
   const pips=`<span class="pips">${KS.map(k=>{const l=facLvl(pm,k);return `<span title="${esc(FAC[k].n)} ${l?['I','II','III'][l-1]:'—'}"><em>${esc(LU100_FAC()[k]||FAC[k].n)}</em>${[0,1,2].map(i=>`<i${i<l?' class="on"':''}></i>`).join('')}</span>`}).join('')}</span>`;
-  const school=lu100Tile({cls:'k-school',attr:'data-mg="run" data-id="fac"',art:scene100('school'),extra:pips,ic:'🏛',t:_T('Upgrade School'),
+  const school=lu100Tile({cls:'k-school',attr:'data-mg="run" data-id="fac"',art:lu100DeskArt('school'),extra:pips,ic:'🏛',t:_T('Upgrade School'),
     sub:busy?_T('The builders are busy this week'):nx?_T`The buildings · next: ${esc(_T(FAC[nx.k].n))} ${['I','II','III'][nx.l]} · ${coinAmt87(FAC_COST[nx.l])}`:_T('Every building is finished'),chips:[ch(_T`Grade ${g}`)]});
   let sh=0,fix=0;try{const S=(pm.arm94&&pm.arm94.sh)||[];sh=S.length;fix=S.filter(p=>p.dmg||p.st==='damaged').length}catch(e){}
-  const armory=lu100Tile({cls:'k-armory',attr:'data-mg="tab" data-id="armory"',art:scene100('armory'),ic:'⚒',t:_T('Armory'),sub:_T('Better gear. Shelf, repairs, the stalls'),
+  const armory=lu100Tile({cls:'k-armory',attr:'data-mg="tab" data-id="armory"',art:lu100DeskArt('armory'),ic:'⚒',t:_T('Armory'),sub:_T('Better gear. Shelf, repairs, the stalls'),
     chips:[ch(_T`${sh} on the shelf`),fix?ch(fix===1?_T('1 to repair'):_T`${fix} to repair`,'w'):'']});
   return `<div class="lu100tiles">${team}${promote}${school}${armory}${council}</div>`}
 

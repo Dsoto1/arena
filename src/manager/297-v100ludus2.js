@@ -77,7 +77,7 @@ function lu2PopExtra(w,pm,k){
 {const base=lu100Tiles;lu100Tiles=function(w,pm,council){let h=base.apply(this,arguments);try{if(!lu2On())return h;const i=h.indexOf('<button type="button" class="lu100t k-school"');const j=h.indexOf('<button type="button" class="lu100t k-armory"');if(i<0||j<i)return h;
     const KS=['yard','barracks','valet','kitchen','shrine','stands'].filter(k=>FAC[k]);const busy=lu2Busy(w,pm);const nx=lu2Next(w,pm);const C=council83(w);const who=k=>{const a=C.find(x=>x.k===k);return a?esc(String(a.name).split(' ')[0]):''};
     const pips=`<span class="pips">${KS.map(k=>{const l=facLvl(pm,k);return `<span title="${esc(FAC[k].n)} ${l?LU2_RN[l-1]:'—'}"><em>${esc(LU100_FAC()[k]||FAC[k].n)}</em>${[0,1,2].map(n=>`<i${n<l?' class="on"':''}></i>`).join('')}</span>`}).join('')}</span>`;
-    const t=lu100Tile({cls:'k-school',attr:`data-lu100adv="consilium" title="${esc(_T('Each advisor runs his own buildings'))}"`,art:scene100('school'),extra:pips,ic:'🏛',t:_T('Upgrade School'),
+    const t=lu100Tile({cls:'k-school',attr:`data-lu100adv="consilium" title="${esc(_T('Each advisor runs his own buildings'))}"`,art:lu100DeskArt('school'),extra:pips,ic:'🏛',t:_T('Upgrade School'),
       sub:busy?_T('The builders are busy this week'):nx?_T`Each advisor runs his buildings · next: ${esc(FAC[nx].n)} ${LU2_RN[facLvl(pm,nx)]} with ${who(lu2Owner(nx))}`:_T('Each advisor runs his buildings'),chips:[`<span>${_T`Grade ${ludusGrade(pm)}`}</span>`]});
     h=h.slice(0,i)+t+h.slice(j)}catch(e){console.error(e)}return h}}
 
