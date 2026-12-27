@@ -1,6 +1,6 @@
 /* Live navigation with a disposable career. Covers decorative painting requests,
    compact layouts and the original identity, status and action elements. */
-const {chromium}=require('./_browser'),T=require('./_wait'),serve=require('../perf95/serve');
+const {chromium,engine}=require('./_browser'),T=require('./_wait'),serve=require('../perf95/serve');
 const path=require('node:path'),assert=require('node:assert/strict');
 const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','practice','night','exch','news','league','sched','imp','trophy','me'];
 (async()=>{
@@ -8,6 +8,9 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
   const browser=await chromium.launch();
   try{
     const p=await browser.newPage({viewport:{width:1440,height:940}}),errors=[],files=new Set();
+    // Software WebKit can spend longer than the standard 15 s settling
+    // accessibility focus after opening a career. Still wait for the real sync.
+    const drawn=selector=>T.mgrDrawn(p,selector,engine==='webkit'?90000:undefined);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>{
       const file=new URL(r.url()).pathname.split('/').pop();
@@ -21,7 +24,7 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
       while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}
       menuHide();openManager();
     });
-    assert(await T.mgrDrawn(p,'#mgrBody [data-mg=create]'));
+    assert(await drawn('#mgrBody [data-mg=create]'));
     const check=async key=>{
       const state=await p.evaluate(async key=>{
         const intro=key==='start';
@@ -45,7 +48,7 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
     };
     await check('start');assert.deepEqual([...files],['start']);
     await p.evaluate(()=>{newWorld({type:'pre',key:'crispus'});W_().welc99=1;MGR.view=null;MGR.tab='ludus';MGR_REDRAW()});
-    assert(await T.mgrDrawn(p,'.slate442 .entry442'));
+    assert(await drawn('.slate442 .entry442'));
     for(const width of [1440,390]){
       await p.setViewportSize({width,height:width===1440?940:844});
       for(const key of rooms){
@@ -56,8 +59,8 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
           if(!b||b.disabled)throw Error('Unavailable tab '+key);
           b.click();
         },key);
-        await p.waitForFunction(k=>MGR.tab===k,key,{timeout:30000});
-        assert(await T.mgrDrawn(p,'#mgrBody .railmain .roomhd'));
+        await p.waitForFunction(k=>MGR.tab===k,key,{timeout:engine==='webkit'?90000:30000});
+        assert(await drawn('#mgrBody .railmain .roomhd'));
         await check(key);
         if(key==='ludus'){
           const desk=await p.evaluate(async()=>{
