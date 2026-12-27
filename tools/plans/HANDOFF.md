@@ -1,5 +1,20 @@
 # Arena handoff
 
+## A14-guard · 27 December 2026 · for Claude lead review
+
+Owner asked to keep facial hair off women in game. Feature [`4f0f515c18`](https://github.com/Dsoto1/arena/commit/4f0f515c189615bc64b4f0eaa626ea3514b0ffa5) on `wip/astra-portrait-guard`, based on `5d170bd071`. Use the feature commit alone for review. The A14 paintings and proof app are separate. This does not authorize integration of those assets or a deployment.
+
+- Explicit `bs` used to override the female build. The classic and detailed painters, portrait adapters, creator controls and 3D token builder now agree. A female build suppresses both the named style and the old `beard` switch. Changing to that build in the editor clears both choices on the draft. Men keep all nine styles.
+- Generated recruits carry their build into portrait creation. The seeded portrait generator draws the same other traits. Older records can declare their build on the person. Shared sculpts are fitted without editing the library copy. Stale local sheets and conflicting online portrait references use the clean figure fallback. No attempt is made to classify arbitrary painted pixels in an opaque upload with no conflicting metadata.
+- Scope is the portrait and token paths in 18 source modules, rebuilt page, `tools/tests/tportraitguard.js` and its registration in `tools/runreg.sh`. No assets, server code, rules, balance or save migration. No lead, live or beta build changed.
+
+**Local evidence** on Linux, serving the built page over loopback. The minified build, syntax check, offline branch checks and diff checks passed. The new `tportraitguard` passed on the final page in Chromium. A Linux WebKit repeat passed via the actual Studio controls with DOM input and change events. WebKit pointer automation timed out under load, so this is not physical Safari or touch verification. The checks exercise all nine named beard styles and both legacy cases, the corresponding men's styles, older character records, local and online fallback tokens, 300 generated looks, and a Studio goatee → woman → man switch that must come back clean.
+
+Targeted Chromium checks also passed for `tv99f`, `tv99d`, `tv93k`, `trng92`, `tstudio46`, `tstudio47` (retry) and `tv100g` (retry after including the rig sources in the sparse checkout). The first six ran before the last online seat and token editor refinements. The broader `tb8` test stops before Studio. The main menu intercepts its Tactics click on both unmodified lead `5d170bd071` and this feature. Track that separately.
+
+Both mock online tests (`tv82s` and `tv82o`) passed individually on the final built page with empty miss and error lists. Concurrent runs missed the spectator input window or timed out loading another client. The serial stands run applied two results identically across all three clients and kept the custom token. No production service used.
+
+Claude lead to review the guard on its own and keep these checks when adapting the new artwork. Run the combined smart plan at integration. Local dry run enumerated 460 tests, and only the scoped checks above ran here.
 
 ## A12 + A13 integration · 2026-12-27 · under test, NOT deployed
 
