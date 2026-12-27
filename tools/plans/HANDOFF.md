@@ -1,5 +1,19 @@
 # Arena handoff
 
+## A14-cast · 27 December 2026 · Ready for owner review
+
+On `wip/astra-portrait-cast` off lead `e1f48448d1`. [Portrait recipes and checks](../../docs/audits/astra/portrait-cast/README.md) includes all eight portraits beside the original tokens, the equipment distinctions and the verification record.
+
+In **Creator Studio → Characters → Appearance → Printed fighters**, pick a token and open **View portrait recipe**. All eight use the same controls as a new custom character. The original four foundations remain available alongside nine more likenesses, nine painted headpieces and nine outfits. Each preset is a draft until explicitly saved. **Back to draft** returns to the character being edited before browsing. The new art is confined to the character designer. Unsupported accessories still use Classic. No conversion of old characters, rules change, release or beta update.
+
+If approved for integration, the lead should use `git cherry-pick -x` in this order, skipping any changes already integrated. Check patch equivalence because the branch contains cherry-picks of the first three. Leave the Phase 1 standalone demo, baton and queue commits out.
+
+1. `4f0f515c189615bc64b4f0eaa626ea3514b0ffa5` · A14 guard
+2. `3c04194c352a386779fc886271cc6ffc210311fc` · A14-creator
+3. `0aa676b8c4e20ac198ee53d3baf0402928e07260` · A14-creator lifecycle cleanup
+4. `e7750013fb99c91de5ade327e16cd6d7f924dc24` · A14-cast paintings, recipes, draft builder, label correction and tests
+
+Rebuild the combined page with `BUILD_REQUIRE_MIN=1 sh build.sh`. Resolve any generated-page conflicts from the combined sources. Run the combined suite and check physical iPhone and iPad Safari for switching, fitting, editing, saving, reopening and closing Studio before considering a release. Deployment is a separate decision.
 
 ## A12 + A13 integration · 2026-12-27 · under test, NOT deployed
 
