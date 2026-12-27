@@ -41,10 +41,11 @@
 # Nothing is ever deleted from the bucket. DRY=1 bash flavius.sh … prints the commands instead of running them.
 # Your alert e-mail is asked once and kept in ~/.flavius.conf (never in this file).
 set -euo pipefail
+# v26: allow for the three printed fighters and their empty-hand pages.
 # v25: free-space figures measured (release 520 MB, beta 350 MB, 200 MB left after the fetch); the art is uploaded from the checkout, no third copy;
 #      a second space check right after the fetch; an older-than-live release prints a warning and asks for the version number typed.
 # this script's own version: a release only swaps in its copy when that copy is NEWER (a rollback never brings back an old script)
-FSH_VER=25
+FSH_VER=26
 # Keep beta and update on the team's integration branch even when audit notes or a work in progress were pushed more recently.
 INTEGRATION_BRANCH="claude/flavius-game-improvements-yg8qx0"
 BUCKET="flaviusrule.com"
@@ -53,8 +54,10 @@ REGION="us-east-1"
 # v25: measured 2026-12-24 for v1.18 with 149 MB of art: the partial clone holds the art twice (git objects + checkout); after the fetch a release
 # still writes about 166 MB (the download 64, its zip twice 78, the page 9, the server package about 15). Rule of thumb: release = 2 x art + 200,
 # beta = 2 x art + 30. tools/ci/deploy-branches.test.sh fails when assets/ outgrows these numbers.
-NEED_RELEASE_MB=520
-NEED_BETA_MB=350
+# v26 covers up to 210 MiB of assets with the same allowances. The
+# single-file download still excludes optional fighter pages (mkshare.py).
+NEED_RELEASE_MB=620
+NEED_BETA_MB=450
 NEED_AFTER_FETCH_MB=200
 # v1.14a (2026-10-28): no AWS identifiers live in this public file. They are looked up when a command needs them (never at start-up, so
 # `bash flavius.sh` with no arguments and `betaurl`-style commands do not fail for unrelated reasons) and cached for the run.
