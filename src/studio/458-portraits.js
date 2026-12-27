@@ -198,9 +198,11 @@
       this.root=this.closest('.p458');
       if(!this.root||!this.closest('#studio'))return;
       this.side=this.closest('.df99pv');
+      this.modal=this.closest('#modal');
       this.observer=new MutationObserver(()=>this.update());
       this.observer.observe(this.side.querySelector('#stPortrait'),{childList:true});
       this.observer.observe(this.root,{attributes:true,attributeFilter:['data-tab']});
+      if(this.modal)this.observer.observe(this.modal,{attributes:true,attributeFilter:['hidden']});
       this.update();
     }
     disconnectedCallback(){
@@ -225,8 +227,20 @@
     }
     async update(){
       this.stop();
+      if(!this.isConnected)return;
+      // Exiting Studio hides the modal but retains its children until the
+      // next dialog. Stop the worker and release bitmap memory immediately.
+      if(this.modal?.hidden){
+        last=null;
+        renderer?.reset();
+        const c=this.querySelector('canvas[data-p458-view]');
+        c.width=c.width;delete c.dataset.key;delete c.dataset.model;
+        this.root.querySelectorAll('.fx99o canvas').forEach(el=>el.remove());
+        this.side.dataset.p458State='pending';
+        return;
+      }
       const d=ST.draft;
-      if(!this.isConnected||!d?.portrait||ST.tab!=='chars')return;
+      if(!d?.portrait||ST.tab!=='chars')return;
       const old=classic(d);
       for(const btn of this.side.querySelectorAll('[data-p458-mode]'))btn.setAttribute('aria-pressed',String((btn.dataset.p458Mode==='classic')===old));
       this.root.classList.toggle('p458-classic',old);
