@@ -7,6 +7,12 @@
 - **FIXED the same day · the Studio's Insignia tab was called "Banners" again** (from A13-menus: 452 wrapped the tab's picture before 304a could rename it by its full label). 452 now renames first; every Studio tab reads as on the beta (test tv100in).
 - **Test tv106c, changed on purpose:** on phones Astra's Infirmary banner gives the title its own line (161 px instead of 110 at 390 px). The test now checks that the injured chip adds no row; the rows themselves differ by 3 px.
 - **Test tv104h fails now and then, not from this integration** (run 52120522265, twice; here 0 of 3 on the new page, 1 of 3 on the beta's): the last week of the off-season does not end, so season 2 does not start. Cause not located. Seen before in the full runs of v1.13 and v1.14.
+- **Match Week banner, 1440 px: one row too tall in about half of all careers (older than this work; tv105a "B45 banner height").** After Set off the
+  row with the day tabs and the city button wraps: 135 px instead of 115/116 (limit about 123). Measured 2026-12-27: 7 of 14 random careers on the
+  integrated page, 7 of 14 on the baseline 44433f90; removing `html.fr452` in the same page changes nothing. The test fails or passes with the career
+  it draws (both GitHub runs of 2026-12-27: failed, then passed alone). Not fixed; needs a fixed career in the test and a decision on the wrap.
+- **tv103c is a timing test on a shared machine:** failed once and passed alone in both GitHub runs of 2026-12-27, on a different speed check each time
+  (T6b one sharpen 6 ms; T6d draw cost 63.6 against 39.3). Here 3 of 3 pass on both pages with four browsers running.
 
 ## 2026-12-25 · the specialist's board probes on WebKit as Apple builds it (measurements only; nothing changed in the game or the beta)
 GitHub's Mac runner (a virtual Apple M1, macOS 15, WebKit 26.0), the beta's page byte for byte, the specialist's probes at its commits `2a7acdb4` and `10ba1de0` (runs 51713639116 and 51718884488, through the Mac job's input `at` on `wip/claude-shade`). The findings are the specialist's (C3, still a draft, not reviewed formally: `wip/opus-fighter-perf`, `docs/audits/claude/perf-c3/REPORT.md`); the lead ran them and read the logs. **Not a device: the owner's check decides.**
