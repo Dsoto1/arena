@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211311">
+<title>Five in the Arena · Flavius Rule</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="cast.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;height:0;width:0">
+<defs>
+<symbol id="helm" viewBox="0 0 56 56">
+<path fill="currentColor" d="M7 24C6 14 18 3 29 3c10 0 18 6 22 15L41 23C37 12 22 9 14 24Z"/>
+<path stroke="#622521" stroke-width="1.4" d="M13 9 21 19 M20 4 25 17 M28 3 29 15 M36 3 33 16 M45 9 36 18"/>
+<path fill="currentColor" d="M26 14h5v5c8 2 11 8 11 15l5 5-10 1-3-9-4 1-1 12-4-2-1-10-9-3c1-5 5-9 11-10Zm-11 18 7 5 2 16-11-8Zm17 4 3-2 4 10-8 8Z"/>
+</symbol>
+<symbol id="line" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6.5 20v-4a5.5 5.5 0 0 1 11 0v4zM4 7a2.5 2.5 0 1 0 0 5M4 14q-3 .5-3 4h2.5M20 7a2.5 2.5 0 1 1 0 5M20 14q3 .5 3 4h-2.5"/></symbol>
+<symbol id="tiles" viewBox="0 0 24 24"><path d="m1 12 11-8 11 8-11 8zM6.5 8l11 8m-11 0 11-8"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M3 10V4m0 6h6m-6 0a9 9 0 1 1 1 8"/></symbol>
+<symbol id="idle" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M10 21V11m4 10V11m-8 5v-5l6-2 6 2v5"/></symbol>
+<symbol id="step" viewBox="0 0 24 24"><path d="M3 14q-2-5 1-9 6-4 5 6l-1 4zm1 3 4 1q-1 6-4 3zm12-5q-4-9 0-10 5-1 5 9zm1 3 4-1q0 6-3 5z"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M12 13V3m4-1-4 1-4 3M7 10c-8 2-7 8 4 8h5m-3 3 3-3-3-3m4-5c5 1 6 4 4 6"/></symbol>
+<symbol id="strike" viewBox="0 0 24 24"><path d="M3 21l6-6m-5-3 8 8m-5-7L18 2h4v4L11 17m-9 2 3 3"/></symbol>
+<symbol id="brace" viewBox="0 0 24 24"><path d="M12 2 3 6q0 12 9 16 9-4 9-16zM12 6v11M8 11h8"/></symbol>
+<symbol id="hit" viewBox="0 0 24 24"><path d="M12 2l2 7 7-4-4 7 5 4-7-1-3 7-2-7-8 3 4-6-4-5 8 2z"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+ <div class="brand"><svg><use href="#helm"/></svg><div>Flavius Rule<small>Arena Reforged</small></div></div>
+ <div class="switch" aria-label="View" role="group">
+  <button id="closeView" aria-pressed="true"><svg><use href="#line"/></svg>Lineup</button>
+  <button id="homeView" aria-pressed="false"><svg><use href="#tiles"/></svg>Board</button>
+ </div>
+ <div class="switch kit" aria-label="Tullia and Don equipment" role="group">
+  <button id="gameKit" aria-pressed="true">Digital kit</button>
+  <button id="printKit" aria-pressed="false">Printed kit</button>
+ </div>
+</header>
+<section id="stage" aria-label="Practice arena">
+ <canvas id="board" aria-label="Aulus, Tullia Maxima, Decimus Triarius, Don Retiarius and Cassius at matching board scale"></canvas>
+ <div id="labels"></div>
+ <button id="exit" hidden><svg><use href="#cross"/></svg>All five</button>
+ <div id="notice" role="status">Preparing the arena…</div>
+</section>
+<section class="controls" aria-label="Rehearsal controls">
+ <div class="rail">
+  <div class="rotation"><button id="back" aria-label="Rotate left"><svg><use href="#left"/></svg></button>
+  <span id="direction" aria-live="polite">0°</span>
+  <button id="forward" aria-label="Rotate right"><svg><use href="#left"/></svg></button></div>
+  <div class="moves" id="actions">
+   <button data-action="idle" aria-pressed="true"><svg><use href="#idle"/></svg>Idle</button>
+   <button data-action="walk"><svg><use href="#step"/></svg>Walk</button>
+   <button data-action="plant"><svg><use href="#turn"/></svg>Turn</button>
+   <button data-action="attack"><svg><use href="#strike"/></svg>Strike</button>
+   <button data-action="block"><svg><use href="#brace"/></svg>Guard</button>
+   <button data-action="hit"><svg><use href="#hit"/></svg>Hit</button>
+  </div>
+  <div class="speed"><button id="speed" aria-label="Change playback speed">1×</button>
+  <button id="play" aria-label="Play strike"><svg><use href="#go"/></svg></button></div>
+ </div>
+ <div class="timing">
+  <span id="phase">Ready</span>
+  <input id="scrub" type="range" min="0" max="1" value="0" aria-label="Pose" disabled>
+  <span id="frame">01 / 01</span>
+ </div>
+</section>
+<footer><span id="note">Choose a fighter to inspect.</span><span class="end">Select a fighter to inspect &nbsp; ◆ &nbsp; Drag to turn</span></footer>
+<section id="inspect" aria-label="Inspect the two new fighters">
+ <button id="zoom-tullia"><canvas width="240" height="240" class="bust" aria-hidden="true"></canvas><span> Tullia Maxima<small>Amazonia</small><span id="tullia-kit"></span></span></button>
+ <button id="zoom-don"><canvas width="240" height="240" class="bust" aria-hidden="true"></canvas><span>Don Retiarius<small>Slave</small><span id="don-kit"></span></span></button>
+</section>
+</main>
+<script src="cast.js"></script>
+</body>
+</html>
