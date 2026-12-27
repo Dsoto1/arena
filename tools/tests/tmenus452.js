@@ -100,6 +100,21 @@ async function run(){
     assert(choices.every(c=>c.height>=40&&c.width>=40&&c.right<=321),JSON.stringify(choices));
     await p.click('.ask76bg [data-ask76="0"]');
     assert.equal(await p.evaluate(()=>window.testAnswer452),false);
+    // Render a waiting prompt without writing or opening an autosave.
+    const bounds=await p.evaluate(()=>{
+      const find=r102Find;
+      try{
+        r102Find=()=>({slot:'auto',sv:{summary:'Tullia Maxima vs Don Retiarius · Arena in Verona · Round 11',r102:{t:1}}});
+        r102Menu();
+        const box=document.getElementById('mmRes102').getBoundingClientRect();
+        return [...document.querySelectorAll('#mmRes102 [data-r102]')].map(el=>{
+          const r=el.getBoundingClientRect();
+          return [r.left-box.left,box.right-r.right,r.width,r.height,el.scrollWidth-el.clientWidth];
+        });
+      }finally{r102Find=find;r102Menu()}
+    });
+    assert.equal(bounds.length,2);
+    assert(bounds.every(([l,r,w,h,clip])=>l>=10&&r>=10&&w>=44&&h>=44&&clip<=1),JSON.stringify(bounds));
     const palettes=await p.evaluate(()=>{
       const was={...THEME},root=document.documentElement;
       applyTheme({...was,panel:'#342143'},false);
@@ -109,7 +124,7 @@ async function run(){
     });
     assert.deepEqual(palettes,[true,true]);
     assert.deepEqual(errors,[]);
-    console.log('PASS menu sizes, lazy rotation, trays, seven destinations, reduced motion, cancel and custom palette restore');
+    console.log('PASS menu sizes, lazy rotation, trays, seven destinations, reduced motion, cancel, waiting prompt and custom palette restore');
   }finally{await b.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

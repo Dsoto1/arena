@@ -150,6 +150,14 @@ html.fr452 #mainMenu .mmbtns.mm98 .tray100p .ss98-sub{--h453:44px;--sz453:16px;b
 html.fr452 #mainMenu .mmbtns.mm98 .tray100p .ss98-sub:before,html.fr452 #mainMenu .mmbtns.mm98 .tray100p .ss98-sub:after{content:none}
 html.fr452 #mainMenu .mmbtns.mm98 .ss98[aria-expanded=true]{background:var(--fr-selected)!important;border-color:var(--fr-gold)!important}
 html.fr452 #mainMenu #mmRes102{background:var(--fr-panel);border-color:var(--fr-line);order:-1}
+html.fr452 #mainMenu #mmRes102 .r102-txt{overflow-wrap:anywhere}
+html.fr452 #mainMenu #mmRes102 .r102-acts{
+  display:grid;grid-template-columns:minmax(0,1fr) 44px;flex:1 1 244px;min-width:0;max-width:100%
+}
+html.fr452 #mainMenu #mmRes102 .r102-acts .btn{
+  min-width:0;min-height:44px;height:auto;padding:6px 8px;white-space:normal;overflow-wrap:anywhere;
+  font:500 17px/1.15 var(--fr-body)
+}
 html.fr452 #mainMenu #mmRes102 [data-r102=back]{background:var(--fr-primary);border-color:var(--fr-gold);color:var(--fr-text)}
 html.fr452 #mainMenu #mmRes102 [data-r102=forget]{background:#301f19;color:var(--fr-warning)}
 html.fr452 #mainMenu #mmCv{grid-row:4;grid-column:1;width:min(246px,65%);height:auto;aspect-ratio:1240/340;max-width:95%;margin:3px auto 0}
