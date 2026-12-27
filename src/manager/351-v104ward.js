@@ -250,7 +250,9 @@ const PR104_ART={feast2:['img','rec100_tavern.webp','45% 50%'],sponsor2:['img','
 const W104_ART={rub:()=>`<span class="rm100pic" style="--op:85% 60%"><img class="rm100sc" src="${typeof assetURL==='function'?assetURL('rec100_baths.webp'):'assets/rec100_baths.webp'}" alt="" draggable="false" decoding="async" style="object-position:90% 70%"></span><span class="rm100steam"></span>`,
   care:()=>`<span class="rm100pic"><img class="rm100sc" src="${typeof assetURL==='function'?assetURL('rec100_yard2.webp'):'assets/rec100_yard2.webp'}" alt="" draggable="false" decoding="async"></span>`,
   rest:()=>(typeof ART101==='function'?ART101('rest'):'')};
-function w104Art(k){try{if(W104_ART[k])return W104_ART[k]();return typeof ART101==='function'?ART101(k):''}catch(e){return ''}}
+function w104Art(k){
+  const painted=scene457(k);if(painted)return painted;
+  try{if(W104_ART[k])return W104_ART[k]();return typeof ART101==='function'?ART101(k):''}catch(e){return ''}}
 const w104Wounded=g=>!!((g.inj&&!g.inj.war)||(g.severed||[]).length);
 const w104Weary=g=>!w104Wounded(g)&&gFat(g)>30;
 function w104Treated(g,w){return !!(g.medWk===w.week||g.bathWk===w.week||(g.inj&&g.inj.bk102&&g.inj.bk102.wk===w.week)||(g.rg102&&g.rg102.wk===w.week))}
@@ -366,7 +368,7 @@ function w104Page(R,w,pm){const pane=R.querySelector('#mgrPane');if(!pane)return
     mid=`<section class="rm100p w104mid"><div class="rm100ph">${esc(sel.name)} · ${status90(sel)[1]}</div><div class="w104who"><span class="rm100fr rm100por">${gArt(sel,'md')}</span><div><div class="rm100pn">${esc(sel.name)}</div><div class="rm100pl">${esc(CLASSES[sel.cls]?CLASSES[sel.cls].name:'')} · ${_T`rating ${effOvr(sel)}`} · ${_T`morale ${sel.morale||0}`}</div>${hpBar90(sel)}</div></div>
       <div class="w104stat"><div class="w104niche rm100niche"><div class="iv90av">${sv}</div></div><div class="w104side">${lines.join('')}${w104Gauge(sel,w)}</div></div></section>`;
     const rk=w104Next(sel);const P=tab==='ward'?w104Ward(sel,w,pm,rk):w104Baths(sel,w,pm,rk);const wkCount=w104Ward(sel,w,pm,'').length,bkCount=w104Baths(sel,w,pm,'').length;
-    plates=`<section class="w104pl"><div class="w104tabs" role="tablist"><button type="button" role="tab" class="w104t${tab==='ward'?' on':''}" aria-selected="${tab==='ward'}" data-w104t="ward">⚕ ${_T`Ward`}${fits==='ward'?' <i>•</i>':''}</button><button type="button" role="tab" class="w104t${tab==='baths'?' on':''}" aria-selected="${tab==='baths'}" data-w104t="baths">♨ ${_T`Baths`}${fits==='baths'?' <i>•</i>':''}</button></div>
+    plates=`<section class="w104pl"><div class="w104tabs" role="tablist" data-person457="${esc(sel.name)}" aria-label="${esc(sel.name)}"><button type="button" role="tab" class="w104t${tab==='ward'?' on':''}" aria-selected="${tab==='ward'}" data-w104t="ward">⚕ ${_T`Ward`}${fits==='ward'?' <i>•</i>':''}</button><button type="button" role="tab" class="w104t${tab==='baths'?' on':''}" aria-selected="${tab==='baths'}" data-w104t="baths">♨ ${_T`Baths`}${fits==='baths'?' <i>•</i>':''}</button></div>
       <div class="w104sub rc-sub">${tab==='ward'?_T`The Medicus, the surgeon, Hygeia and the beds — for wounds and lost limbs.`:_T`Steam, oil and rest — for weary fighters (and a week off a wound).`}</div>
       <div class="w104plates" role="tabpanel">${P.join('')||`<p class="rc-sub">${tab==='ward'?_T('Nothing for the Ward — he is not wounded.'):_T('Nothing for the Baths.')}</p>`}</div></section>`;
     void wkCount;void bkCount}
