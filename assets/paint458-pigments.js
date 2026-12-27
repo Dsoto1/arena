@@ -80,9 +80,9 @@ export function prepare(m){
   return {face,neck,guard,cloth,styles,p,bandMask:p.band?pathMask(p.band,2):null};
 }
 const ageTint=[0,0,.34,1];
-export function paint(tiles,m,d,mask,extra){
+export function paint(tiles,m,d,mask,extra,likeness){
   const {face,neck,guard,cloth,styles,p}=mask;
-  const {hair:hairMask,dome}=styles[d.helm==='none'?d.style:0];
+  const {hair:hairMask,dome}=styles[d.helm==='galea'||d.helm==='laurel'?0:d.style];
   const {cx,lipY:lip,eyeY:eye,chin,leftEye,rightEye}=m;
   const metal=d.helm==='galea',laurel=d.helm==='laurel';
   const source=metal?8:laurel?7:[0,1,2,3,5,6][d.style];
@@ -108,6 +108,12 @@ export function paint(tiles,m,d,mask,extra){
     let cover=zone*sat((84-a)/20)*sat((y-(metal?eye-30:cut)-.003*a*a)/21)*sat((chin+6-y)/19);
     if(!m.female && !metal && y>chin-60)cover=Math.max(cover,sat((80-a)/28)*sat((y-chin+60)/25)*sat((chin+30-y)/20));
     let r=top[i]+(base[i]-top[i])*cover,g=top[i+1]+(base[i+1]-top[i+1])*cover,b=top[i+2]+(base[i+2]-top[i+2])*cover;
+    // The additional study contributes the centre of this face. All
+    // hair, skin, age, marks and sculpting remain the player's choices.
+    if(likeness){
+      const mix=likeness[i+3]/255*zone;
+      r+=(likeness[i]-r)*mix;g+=(likeness[i+1]-g)*mix;b+=(likeness[i+2]-b)*mix;
+    }
     const forehead=peak((y-eye+57)/32)*peak(u/90);
     const laugh=peak((a-46)/32)*peak((v-44)/39);
     const lines=Math.max((d.ln&1)?forehead:0,(d.ln&2)?laugh:0);
@@ -189,7 +195,7 @@ export function paint(tiles,m,d,mask,extra){
       const l=light(r,g,b)/clothBase;
       r+=(l*clothTint[0]-r)*weight;g+=(l*clothTint[1]-g)*weight;b+=(l*clothTint[2]-b)*weight;
     }
-    if(eyeArea&&d.eye!==m.eye){
+    if(eyeArea&&(likeness||d.eye!==m.eye)){
       const radius=Math.hypot(ex,v);
       const k=sat((8.3-radius)*1.4)*sat((radius-2.6)*.8)*sat((5-Math.abs(v))*.7)*sat((140-r)/80);
       const glare=(.25+.37*sat(v/6));

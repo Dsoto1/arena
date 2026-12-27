@@ -17,7 +17,11 @@ export const mantles=['#b47832','#912e22','#2c625b','#334963','#684257','#5a4d39
 export const mantleNames=['Ochre','Madder','Malachite','Indigo','Tyrian','Walnut'];
 export const marks=['none','scar','scarX','freckles','woad','kohl','mole','paint'];
 export const earrings=['none','gold','hoop','pearl','stud'];
-export const helmets=['none','laurel','galea'];
+// Indices within the three additional 3 x 3 sheets. Keep the original
+// positions stable for existing characters and the old study token format.
+export const helmets=['none','laurel','galea','crested','horned','murmillo','iron','flavian','hunter','diadem','band','lion'];
+export const garments=['','eagle','musculata','gryphon','manica','lorica','scale','falcon','ash','fur'];
+export const faces=['original','decimus','varinius','thraex','trajan','cato','gallic','tullia','meroe','junia'];
 export const beards=['none','stubble','stache','goatee','full'];
 export const modelOf=id=>models.find(m=>m.id===id)||models[0];
 const pick=(list,val,alt=0)=>Number.isInteger(val)&&val>=0&&val<list.length?val:alt;
@@ -32,6 +36,9 @@ export function normalize(input={}){
     cloak:pick(mantles,input.cloak,m.cloak),helm:member(helmets,input.helm),
     ear:member(earrings,input.ear),mark:member(marks,input.mark),
     noseRing:input.noseRing===true};
+  const face=faces.indexOf(input.likeness);
+  o.likeness=face>0&&m.female===(face>=7)?faces[face]:'original';
+  o.garb=member(garments,input.garb);
   if(!m.female)o.beard=member(beards,input.beard);
   return o;
 }
@@ -53,13 +60,17 @@ export function token(o){
   const extras=[d.style,d.skin,d.hair,d.eye,d.cloak,helmets.indexOf(d.helm),
     marks.indexOf(d.mark),earrings.indexOf(d.ear),+d.noseRing];
   if(!modelOf(d.id).female)extras.push(beards.indexOf(d.beard));
+  if(d.garb||d.likeness!=='original')extras.push(faces.indexOf(d.likeness),garments.indexOf(d.garb));
   return [d.id,pack(d),extras.map(v=>v.toString(36)).join('')].join('.');
 }
 export function fromToken(s){
-  if(typeof s!=="string" || !/^[a-z]{1,10}\.[a-z0-9]{0,13}\.[a-z0-9]{9,10}$/.test(s))return null;
+  if(typeof s!=="string" || !/^[a-z]{1,10}\.[a-z0-9]{0,13}\.[a-z0-9]{9,12}$/.test(s))return null;
   const [id,fx,rest]=s.split('.');
   if(modelOf(id).id!==id)return null;
-  const [style,skin,hair,eye,cloak,h,m,e,n,b]=[...rest].map(c=>parseInt(c,36));
+  const base=modelOf(id).female?9:10;
+  if(rest.length!==base&&rest.length!==base+2)return null;
+  const values=[...rest].map(c=>parseInt(c,36));
+  const [style,skin,hair,eye,cloak,h,m,e,n,b]=values;
   return normalize({id,...unpack(fx),style,skin,hair,eye,cloak,helm:helmets[h],
-    mark:marks[m],ear:earrings[e],noseRing:n===1,beard:beards[b]});
+    likeness:faces[values[base]],garb:garments[values[base+1]],mark:marks[m],ear:earrings[e],noseRing:n===1,beard:beards[b]});
 }

@@ -97,7 +97,7 @@ const ch99Fem=d=>!!(d&&d.portrait&&d.portrait.fem&&d.portrait.fem!=='0');
 function ch99Cls(d){const out={name:'',color:'#c0433a',C:null,weak:'none'};try{const ref=d.classRef||'cls:soldier';const sel=document.querySelector('#studio select[data-f="classRef"]');
   if(ref.startsWith('cls:')){const k=ref.slice(4);const C=CLASSES[k];if(C){out.C=C;out.color=C.color||out.color;out.name=C.name||k;out.weak=(typeof CLASS_WEAK!=='undefined'&&CLASS_WEAK[k])||'none'}}
   else{const x=JSON.parse(JSON.stringify(d));if(typeof applyClassToChar==='function')applyClassToChar(x);const C=charClass(x);out.C=C;out.weak=C.weak||'none';const k=(CUSTOM.classes||[]).find(z=>'ccl:'+z.id===ref);out.name=k?k.name:(typeof classNameOf==='function'?classNameOf(ref):'');out.color=(k&&k.color)||d.color||out.color}
-  if(sel&&sel.selectedOptions&&sel.selectedOptions[0])out.name=sel.selectedOptions[0].textContent.replace(/^[^\p{L}]+/u,'').replace(/ · .*$/,'')||out.name}catch(e){}return out}
+  if(sel&&sel.value===ref&&sel.selectedOptions&&sel.selectedOptions[0])out.name=sel.selectedOptions[0].textContent.replace(/^[^\p{L}]+/u,'').replace(/ · .*$/,'')||out.name}catch(e){}return out}
 function ch99Facts(d){const I=ch99Cls(d);const C=I.C;if(!C)return '';const wn=k=>(W[k]&&W[k].n)||k;const an=k=>(ARM[k]&&ARM[k].n)||k;
   const arm=[...new Set((C.armor||[]).map(a=>an(Array.isArray(a)?a[0]:a)))].join(' · ')||'—';const w=WEAKNESSES[I.weak]||WEAKNESSES.none;
   const ab=String(C.ab||'').replace(/<[^>]+>/g,'').replace(/^[^:]{0,20}:\s*/,'');const it=(C.items||[]).filter(Boolean).length;
