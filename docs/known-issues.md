@@ -1,6 +1,12 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
 
+## 2026-12-27 · found while integrating A14 (painted portraits)
+- **REPAIRED · the match briefing never showed a custom fighter's own face** (since v1.0): 301 looked in `CLASSES[…].custom.portrait`, but `custom` is only a flag, so the face was drawn from the name and a woman could get a beard. Now `portraitOf(CLASSES[…])`; guard in tportraitguard.
+- **Open, older · a custom fighter saved to the Ludus rolls or freed gets a face drawn from the id, not the one the player made** (`saveGladiator` in 11-extra, `claimFreedom` in 10-meta: `gladPortrait(id, cls)` without the custom portrait or sex), so a woman can be stored as a man. It changes what a save holds, so it needs the owner's go. Read from the code, not reproduced.
+- Tests that open the page from a file never see the painted portraits (they need http). A regression meant to cover them: dispatch regression.yml with `http=yes`.
+- 63 texts of A12 to A14 are not translated yet (counted with tools/i18n/prep.sh in a scratch copy); a release step.
+
 ## 2026-12-27 · found while testing the A12 + A13 integration
 
 - **LIVE GAME, HIGH for tablets · in the Manager the room list disappears between 601 and 899 px wide** (an iPad held upright is 744 to 834). "End the week" becomes a box about 950 px tall and the list of rooms is squeezed to 2 px, so the rooms cannot be reached from it. Same on release v1.17, on the frozen beta and with the new look (measured at 601, 744, 820 and 880 px; right at 600 and from 900). Cause: 306-v100sand gives `.endwk` `width:100%` from 601 px up, but the two-column layout (01-head) starts at 900 px; between them the row is still horizontal, and the button takes the list's place. Not from this integration, so not changed under its go. Proven in a test page: with that width rule undone below 900 px all 13 room buttons are back (the list is 267 to 534 px wide). Proposed: that change in 306 and 391, with a test at 744 and 820 px; how the row is arranged is Astra's call. **Waits on the owner.**
