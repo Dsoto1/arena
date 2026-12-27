@@ -1,0 +1,2 @@
+/* One name for the WebKit job (tests="../ci/a13/pair-sheets-ipad"), under 420 s. the repaired page with and without the style sheets of 453 and 455 to 457. See ../a13perf.js. */
+Object.assign(process.env,{COMB_SHA:'e1f48448d1aa26524bbfb5349eaf53d42393622e',PART:'pair',ORDER:'comb,nosheets',WHO:'familia',SCREEN:'ipad',SECS:'3',N:'44',...(process.env.A13_KEEP?process.env:{})});require('../a13perf.js');
