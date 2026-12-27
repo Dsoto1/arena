@@ -167,8 +167,19 @@ const server=http.createServer((req,res)=>{
     assert.ok(failed>0,'expected an unavailable sheet');
     await designer.locator('#stPortrait svg').first().waitFor({state:'visible'});
     await clean('lucia');
+    missing=false;
+    await choose('lucia');
+    await rendered('lucia');
+    const memory=()=>pg.evaluate(async()=>{
+      const {stats}=await import(new URL(assetURL('paint458-render.js'),document.baseURI).href);
+      return stats.cached+Number(stats.worker);
+    });
+    assert.ok(await memory(),'renderer active after recovery');
+    await pg.locator('#mClose').click();
+    await pg.locator('#modal').waitFor({state:'hidden'});
+    assert.equal(await memory(),0,'exit releases the worker and cached portraits');
     assert.deepEqual(errors,[]);
-    console.log('PASS portraits458 · four foundations, guards, colours, features, save/reopen, phone and fallback');
+    console.log('PASS portraits458 · four foundations, guards, colours, features, save/reopen, phone, fallback, recovery and cleanup');
   }finally{
     await b.close();
     server.close();
