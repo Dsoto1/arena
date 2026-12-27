@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A14 · 27 December 2026 · Painted portrait study
+
+Astra's Phase 1 on `wip/astra-portraits` is ready for owner review. Feature `bd9eec298d` off the lead’s `35a30d4da3` is confined to `tools/plans/portraits/` and `tools/art/portraits/`. [Studio, gallery and checks](portraits/README.md) · [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) row A14-portraits.
+
+- Lucia and Valeria have their own portraits and only women's options. Vibius and Felix have their own portraits and five facial hair settings. Goatees and stubble use dedicated paintings registered to each chin. Each portrait has its own jaw and neck measurements. Scar strokes stop above and below the visible eye. Compare Valeria’s veteran with all six face shapes in the gallery. The editor separates natural hair and optional dyes.
+- All 59 current facial choices round-trip through the existing feature format. Chromium and Linux WebKit detected changes for 416 individual edits each. Chromium verified the 16 examples and 150 comparisons. The geometry check passed 384 combinations. Each engine passed 144 scar cases. Uncached composition in the last Linux WebKit run took 40 ms median and 222 ms p95. Keep it out of the draw loop. Physical Safari, full wardrobe coverage, roster variety and memory under load remain open.
+- Owner review only. Leave the study on the topic branch. No game integration, deployment, beta change, game assets, rule changes, balance changes or save access.
+
 
 ## A12 + A13 integration · 2026-12-27 · under test, NOT deployed
 
