@@ -29,6 +29,18 @@ const HELMS=[['none',_T('Bare head')],['galea',_T('Galea')],['crested',_T('Crest
 /* BGS — portrait backdrop colors (names in BG_NAMES). */
 const BGS=['#2a1f17','#1d2a33','#2f1b1b','#1f2a1c','#2a2233','#33291a','#403020','#1a2a3a','#332a20','#26331f','#3a1840','#2e2e2e','#3d2230','#4a3a12'];
 const BG_NAMES=[_T('Umber'),_T('Night harbor'),_T('Wine dark'),_T('Moss'),_T('Plum dusk'),_T('Sand'),_T('Amphora'),_T('Aegean'),_T('Colonnade'),_T('Laurel grove'),_T('Imperial purple'),_T('Vesuvian ash'),_T('Carthage dusk'),_T('Saffron')];
+/* One rule for both portrait painters and the 3D token maker. A saved
+   style, including a legacy boolean, never overrides a woman's build. */
+function portraitBeard(p){
+  if(p.fem)return '';
+  return p.bs&&p.bs!=='none'?p.bs:(p.beard?'full':'')
+}
+/* Some older records carry the build on the person only. Keep the input
+   intact, including any shared portrait or library token. */
+function portraitOf(who){
+  const p=who.portrait||{};
+  return !p.fem&&(who.fem||(p.fem==null&&who.cls==='amazonia'))?{...p,fem:true}:p
+}
 /* HAIRSTYLES — portrait hairstyles [key, label]; BEARDS, MARKS, EYES and GARBS below work the same way. */
 const HAIRSTYLES=[['',_T('Short (default)')],['long',_T('Long')],['crop',_T('Cropped')],['curly',_T('Curly')],['braid',_T('Braided')],['crest',_T('Mohawk crest')],['bald',_T('Shaven')]];
 const BEARDS=[['',_T('None')],['full',_T('Full beard')],['goatee',_T('Goatee')],['stache',_T('Moustache')],['stubble',_T('Stubble')],['forked',_T('Forked (Gallic)')]];
@@ -77,7 +89,7 @@ function portraitSVG(portrait={},color='#c0433a'){
     else s+=`<path d="M29.5 58v9M70.5 58v9" stroke="${hair}" stroke-width="3" stroke-linecap="round"/>`}
   const eye=portrait.eyes||'#1a120c';s+=`<ellipse cx="41" cy="58" rx="3" ry="2.2" fill="${eye}"/><ellipse cx="59" cy="58" rx="3" ry="2.2" fill="${portrait.mark==='blind'?'#d8dcd8':eye}"/>${portrait.fem?'<path d="M37 55l-3 -2M45 55l3 -2M55 55l-3 -2M63 55l3 -2" stroke="#1a120c" stroke-width="1.2" stroke-linecap="round"/>':''}<path d="M35 52L46 53M54 53L65 52" stroke="${helm==='none'||helm==='laurel'?hair:'#2a1a10'}" stroke-width="2.4" stroke-linecap="round"/>`;
   s+=`<path d="M50 60L47 70L52 70" fill="none" stroke="${dk(skin)}" stroke-width="1.5"/><path d="M44 77Q50 ${portrait.smile?82:78} 56 77" fill="none" stroke="${portrait.fem?'#a34a52':'#6a3a2a'}" stroke-width="${portrait.fem?2.4:1.8}"/>`;
-  const bsel=portrait.bs&&portrait.bs!=='none'?portrait.bs:(portrait.beard?'full':'');if(bsel&&(portrait.bs||!portrait.fem)){const bs=bsel==='full'?'':bsel;
+  const bsel=portraitBeard(portrait);if(bsel){const bs=bsel==='full'?'':bsel;
     if(bs==='goatee')s+=`<path d="M44 80C44 90 56 90 56 80C54 84 46 84 44 80Z" fill="${hair}"/><path d="M42 75Q50 72 58 75" fill="none" stroke="${hair}" stroke-width="2.4"/>`;
     else if(bs==='stache')s+=`<path d="M40 76Q50 70 60 76Q56 73 50 74Q44 73 40 76Z" fill="${hair}" stroke="${hair}" stroke-width="1.6"/>`;
     else if(bs==='stubble')s+=`<path d="M31 64C32 86 44 91 50 91S68 86 69 64C66 78 60 84 50 84S34 78 31 64Z" fill="${hair}" opacity=".35"/>`;
@@ -111,7 +123,7 @@ function portraitSVG(portrait={},color='#c0433a'){
 /* PORTRAIT_SIZES — portrait pixel sizes [w, h] by size name. */
 const PORTRAIT_SIZES={xs:[26,36],sm:[54,76],md:[110,154],lg:[170,238],xl:[250,350]};
 /* portraitHTML — a portrait <span> at a size, for anything with {name, portrait, color}. */
-function portraitHTML(who,size='md'){const [w,h]=PORTRAIT_SIZES[size]||PORTRAIT_SIZES.md;return `<span class="portrait" style="width:${w}px;height:${h}px" role="img" aria-label="${esc(who.name||_T('Custom gladiator'))}">${portraitSVG(who.portrait,who.color)}</span>`}
+function portraitHTML(who,size='md'){const [w,h]=PORTRAIT_SIZES[size]||PORTRAIT_SIZES.md;return `<span class="portrait" style="width:${w}px;height:${h}px" role="img" aria-label="${esc(who.name||_T('Custom gladiator'))}">${portraitSVG(portraitOf(who),who.color)}</span>`}
 /* classArt — a class's art: a custom character's portrait, else the printed class card. */
 function classArt(cls,size='md'){const C=CLASSES[cls];if(C&&C.custom){const c=CUSTOM.chars.find(x=>'cc_'+x.id===cls)||{name:C.hero,portrait:C.portrait,color:C.color};return portraitHTML(c,size)}return cardHTML('k:'+cls,size)}
 /* lockBtn — the 🔒/🔓 button of a creation, with its lock history in the tooltip. */
@@ -310,7 +322,12 @@ async function logCustomChars(rows){
 const blankSpec=()=>({id:null,name:genName({female:Math.random()<.45}),taste:pickOne(Object.keys(typeof SPECT_TASTES!=='undefined'?SPECT_TASTES:{cf:1})),temper:'fickle',trouble:0,kin:null,look:{skin:'#e0ac7e',hair:'#4a2c17',fem:false,beard:false,long:false}});
 let ST={tab:'chars',view:'list',draft:null,sub:'board',tool:'pillar',opt:{},names:[],spd:null};
 /* setPath — sets obj[a.b.c] = value, creating objects/arrays on the way (portrait fields clear their legacy flags). */
-const setPath=(obj,path,value)=>{if(path==='portrait.bs'&&obj.portrait){obj.portrait.beard=false}if(path==='portrait.hs'&&obj.portrait){obj.portrait.long=false}if(path==='portrait.mark'&&obj.portrait){obj.portrait.scar=false;obj.portrait.paint=false}const ks=path.split('.');let t=obj;for(let i=0;i<ks.length-1;i++){if(t[ks[i]]==null)t[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};t=t[ks[i]]}t[ks[ks.length-1]]=value};
+/* Clear both historical beard fields only on an explicit build change in a draft. */
+function clearPortraitBeard(p){if(p){delete p.bs;delete p.beard}}
+const setPath=(obj,path,value)=>{
+  if(value&&path==='portrait.fem')clearPortraitBeard(obj.portrait);
+  if(value&&path==='srp.fem')clearPortraitBeard(obj.srp);
+  if(path==='portrait.bs'&&obj.portrait){obj.portrait.beard=false}if(path==='portrait.hs'&&obj.portrait){obj.portrait.long=false}if(path==='portrait.mark'&&obj.portrait){obj.portrait.scar=false;obj.portrait.paint=false}const ks=path.split('.');let t=obj;for(let i=0;i<ks.length-1;i++){if(t[ks[i]]==null)t[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};t=t[ks[i]]}t[ks[ks.length-1]]=value};
 /* getPath — reads obj[a.b.c] (undefined-safe). */
 const getPath=(obj,path)=>path.split('.').reduce((t,k)=>t==null?t:t[k],obj);
 /* fSel — a <select data-f="path"> with [value, label] options. */
@@ -326,9 +343,9 @@ const fTxt=(path,val,attrs='')=>`<input type="text" class="tin" data-f="${path}"
 function tokTargets(){const T=[];for(const k of BASE_CLS)T.push(['cls:'+k,_T('Class · ')+CLASSES[k].name]);for(const k of ['snake','wolf','bear','lion','tholo','commodus','zora'])T.push(['npc:'+k,_T('Beast · ')+NPCT[k].n]);
   for(const c of CUSTOM.chars)T.push(['cc:'+c.id,_T('✦ Character · ')+c.name]);for(const n of CUSTOM.npcs)T.push(['cn:'+n.id,_T('✦ Beast · ')+n.name]);for(const t of CUSTOM.tokens)T.push(['lib:'+t.id,_T('📚 Library · ')+t.name]);return T}
 /* tokLoad — a copy of the token spec for a Token creator target (cls:/npc:/lib:/cc:/cn:). */
-function tokLoad(target){const [k,id]=target.split(':');if(k==='cls')return JSON.parse(JSON.stringify(TOKEN_OVR[id]||TOKEN_DEF[id]));if(k==='npc')return JSON.parse(JSON.stringify(TOKEN_OVR['npc_'+id]||TOKEN_DEF[id]));
+function tokLoad(target){const [k,id]=target.split(':');if(k==='cls')return JSON.parse(JSON.stringify(tokenBuild(TOKEN_OVR[id]||TOKEN_DEF[id],id==='amazonia')));if(k==='npc')return JSON.parse(JSON.stringify(TOKEN_OVR['npc_'+id]||TOKEN_DEF[id]));
   if(k==='lib'){const t=CUSTOM.tokens.find(x=>x.id===id);return JSON.parse(JSON.stringify(t?t.spec:TOKEN_DEF.soldier))}
-  if(k==='cc'){const c=CUSTOM.chars.find(x=>x.id===id);const lt=c&&c.tokenRef&&CUSTOM.tokens.find(x=>x.id===c.tokenRef);return JSON.parse(JSON.stringify(lt?lt.spec:c&&c.token||autoTokenForChar(c||{})))}const n=CUSTOM.npcs.find(x=>x.id===id);return JSON.parse(JSON.stringify(n&&n.token||autoTokenForNpc(n||{})))}
+  if(k==='cc'){const c=CUSTOM.chars.find(x=>x.id===id);const lt=c&&c.tokenRef&&CUSTOM.tokens.find(x=>x.id===c.tokenRef);return JSON.parse(JSON.stringify(tokenBuild(lt?lt.spec:c&&c.token||autoTokenForChar(c||{}),c&&portraitOf(c).fem)))}const n=CUSTOM.npcs.find(x=>x.id===id);return JSON.parse(JSON.stringify(n&&n.token||autoTokenForNpc(n||{})))}
 /* tokRandom — a token spec with random parts and colors (cosmetic, Math.random). */
 function tokRandom(spec){const r=a=>a[Math.floor(Math.random()*a.length)][0];const col=()=>'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
   if(spec.kind==='beast')return {...spec,body:spec.body,c1:col(),c2:col(),tail:r(T_TAILS),mane:Math.random()<.3,horns:Math.random()<.3,wings:Math.random()<.2,spikes:Math.random()<.25,eyes:col()};
@@ -342,7 +359,7 @@ function tokenStudioHTML(){const tg=ST.tokT||'cls:soldier';if(!ST.tokS||ST.tokSF
   const sld=(f,min,max,step,def)=>`<span class="slider" style="grid-template-columns:1fr 38px"><input type="range" data-tkf="${f}" min="${min}" max="${max}" step="${step}" value="${sp[f]??def}"><output>${sp[f]??def}</output></span>`;
   const ctrls=human?`<div class="formgrid tkgrid"><label>${_T`Body${sel('body',T_BODIES)}`}</label><label>${_T`Headgear${sel('helm',T_HELMS)}`}</label><label>${_T`Weapon${sel('weapon',[...T_WEAPONS,...Object.entries(W).filter(([k,w])=>k.startsWith('cw_')&&w.cwLoadout).map(([k,w])=>[k,'✦ '+w.n])])}`}</label><label>${_T`Shield${sel('shield',T_SHIELDS)}`}</label>
       <label>${_T`Shield emblem${sel('emblem',T_EMBLEM)}`}</label><label>${_T`Off hand${sel('off',T_OFF)}`}</label><label>${_T`Arms${sel('arms',T_ARMS)}`}</label><label>${_T`Legs${sel('legs',T_LEGS)}`}</label>
-      <label>${_T`Neck${sel('neck',T_NECK)}`}</label><label>${_T`Face${sel('face',T_FACE)}`}</label><label>${_T`Eyes${sel('eyeT',T_EYES)}`}</label><label>${_T`Beard${sel('beard',T_BEARD)}`}</label>
+      <label>${_T`Neck${sel('neck',T_NECK)}`}</label><label>${_T`Face${sel('face',T_FACE)}`}</label><label>${_T`Eyes${sel('eyeT',T_EYES)}`}</label>${sp.fem?'':`<label>${_T`Beard${sel('beard',T_BEARD)}`}</label>`}
       <label>${_T`Hair${sel('hair',T_HAIRS)}`}</label><label>${_T`Stance${sel('stance',[['',_T('Upright')],['hunched',_T('Hunched')]])}`}</label><label>${_T`Skin${sel('skin',TOKEN_SKINS.map((v,i)=>[v,[_T('Fair'),_T('Olive'),_T('Tan'),_T('Bronze'),_T('Brown'),_T('Deep'),_T('Ruddy'),'Ash-gray','Sea-green'][i]||_T('Tone ')+(i+1)]))}`}</label><label>${_T`Size${sld('scale',0.8,1.3,0.02,1)}`}</label>
       <label>${_T`Main color${col('c1','#a3281f')}`}</label><label>${_T`Trim color${col('c2','#d6ab4c')}`}</label><label>${_T`Hair color${col('hairC','#3a2616')}`}</label><label>${_T`Base color${col('base','#3a2e24')}`}</label></div>
       <div class="formgrid tkgrid" style="margin-top:4px"><label>${_T`Cloak${sel('capeC',[['',_T('House colors')],['gold',_T('Golden cloak')]])}`}</label><label>${_T`Base finish${sel('baseT',[['',_T('Chosen color')],['obsidian','Obsidian & gold']])}`}</label></div><div class="chkgrid" style="margin-top:4px">${chk('cape',_T('Cape'))}</div>`
@@ -417,7 +434,7 @@ function studioHTML(){
        <label>${_T`Headwear${fSel('@sphat',[['',_T('None')],['pileus',_T('Pileus cap')],['straw',_T('Straw sun-hat')],['hood',_T('Traveler\u2019s hood')],['wreath',_T('Laurel wreath')],['veil',_T('Matron\u2019s veil')],['helm',_T('Old legion helmet')],['turban',_T('Eastern turban')]],SPD.look.hat||'')}`}</label>
        <label>${_T`Tunic (under) color`}<span style="display:flex;gap:6px;align-items:center"><input type="color" data-f="@sptunic" value="${SPD.look.tunic||tunicOf(SPD.look,SPD.city)}" style="width:44px;height:30px;border:0;background:none;padding:0"><span class="rc-sub">${_T`default: their city's wool`}</span></span></label>
        <label>${_T`Mantle color`}<span style="display:flex;gap:6px;align-items:center"><input type="color" data-f="@sprobe" value="${SPD.look.robe||robeOf(SPD.look)}" style="width:44px;height:30px;border:0;background:none;padding:0">${fSel('@sprobep',ROBES.map((v,i)=>[v,ROBE_NAMES[i]]),SPD.look.robe||'')}</span></label></div>
-      <div class="chkgrid" style="margin-top:6px">${fChk('@spfem',SPD.look.fem,_T('Female'))}${fChk('@spbeard',SPD.look.beard,_T('Beard'))}${fChk('@splong',SPD.look.long,_T('Long hair'))}${fChk('@sptrouble',SPD.trouble,_T('Troublemaker (the ushers watch them; quicker to throw stones)'))}</div>
+      <div class="chkgrid" style="margin-top:6px">${fChk('@spfem',SPD.look.fem,_T('Female'))}${SPD.look.fem?'':fChk('@spbeard',SPD.look.beard,_T('Beard'))}${fChk('@splong',SPD.look.long,_T('Long hair'))}${fChk('@sptrouble',SPD.trouble,_T('Troublemaker (the ushers watch them; quicker to throw stones)'))}</div>
       <div class="card2" style="margin-top:8px">${_T`<b style="font-size:13px">👪 Family in the arena</b>`} <span class="rc-sub">${_T`(optional) — kin arrive in family colors whenever this gladiator fights, and grieve if they fall`}</span>
        <div class="formgrid" style="margin-top:6px"><label>${_T`Kin of`}<select data-f="@spkinname"><option value="">— nobody —</option>${(typeof LUDUS_CACHE!=='undefined'?LUDUS_CACHE:[]).map(g=>`<option value="${esc(g.name)}" ${SPD.kin&&SPD.kin.name===g.name?'selected':''}>${esc(g.name)} (${CLASSES[g.cls]?CLASSES[g.cls].name:g.cls})</option>`).join('')}</select></label>
        <label>${_T`Relation`}<select data-f="@spkinrel">${['sibling','parent','child','cousin','spouse',_T('old cellmate')].map(k=>`<option value="${k}" ${SPD.kin&&SPD.kin.rel===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
@@ -452,7 +469,7 @@ function charEditorHTML(){
     <div class="formgrid" style="grid-template-columns:1fr 1fr;margin-top:8px">
      <label>${_T`Skin${fSel('portrait.skin',SKINS.map((v,i)=>[v,SKIN_NAMES[i]||_T('Tone ')+(i+1)]),c.portrait.skin)}`}</label><label>${_T`Hair${fSel('portrait.hair',HAIRS.map((v,i)=>[v,HAIR_NAMES[i]||_T('Shade ')+(i+1)]),c.portrait.hair)}`}</label>
      <label>${_T`Headgear${fSel('portrait.helm',HELMS,c.portrait.helm)}`}</label><label>${_T`Backdrop${fSel('portrait.bg',BGS.map((v,i)=>[v,BG_NAMES[i]||_T('Backdrop ')+(i+1)]).concat(typeof FLAGS!=='undefined'?Object.entries(FLAGS).map(([k,F])=>['flag:'+k,_T('🏳 City banner · ')+F.n]):[]).concat((CUSTOM.flags||[]).map(f=>['flag:c:'+f.id,(f.fmt==='portrait'?_T('🖼 Portrait banner · '):_T('✦ Your banner · '))+(f.name||'untitled')])),c.portrait.bg)}`}</label>
-     <label>${_T`Hairstyle${fSel('portrait.hs',HAIRSTYLES,c.portrait.hs||(c.portrait.long?'long':''))}`}</label><label>${_T`Beard${fSel('portrait.bs',BEARDS,c.portrait.bs&&c.portrait.bs!=='none'?c.portrait.bs:(c.portrait.beard?'full':''))}`}</label>
+     <label>${_T`Hairstyle${fSel('portrait.hs',HAIRSTYLES,c.portrait.hs||(c.portrait.long?'long':''))}`}</label>${c.portrait.fem?'':`<label>${_T`Beard${fSel('portrait.bs',BEARDS,portraitBeard(c.portrait))}`}</label>`}
      <label>${_T`Eyes${fSel('portrait.eyes',EYES,c.portrait.eyes||EYES[0][0])}`}</label><label>${_T`Marks${fSel('portrait.mark',MARKS,c.portrait.mark||'')}`}</label>
      <div style="grid-column:1/-1"><div class="rc-sub" style="font-size:11.5px">${_T`Backdrop banners · click one to hang it behind the portrait`}</div><div class="bgflags">${[...(typeof FLAGS!=='undefined'?Object.entries(FLAGS).map(([k,F])=>['flag:'+k,F.n]):[]),...(CUSTOM.flags||[]).map(f=>['flag:c:'+f.id,'✦ '+(f.name||_T('your banner'))])].map(([k,n])=>{const u=flagURIk(k.slice(5));return u?`<button type="button" class="bgflag ${c.portrait.bg===k?'on':''}" data-st="pbg" data-v="${esc(k)}" title="${esc(n)}"><img src="${u}" alt=""></button>`:''}).join('')}</div></div>
      <label style="grid-column:1/-1">${_T`Garb${fSel('portrait.garb',GARBS,c.portrait.garb||'')}`}</label></div>
@@ -816,7 +833,7 @@ function wireStudio(done){
     if(t.dataset.f&&t.dataset.f.startsWith('@sp')){const k=t.dataset.f.slice(3);const d2=ST.spd||(ST.spd=blankSpec());
       if(k==='taste')d2.taste=t.value;else if(k==='temper')d2.temper=t.value;
       else if(k==='skin')d2.look.skin=t.value;else if(k==='hair')d2.look.hair=t.value;else if(k==='hat')d2.look.hat=t.value||undefined;
-      else if(k==='fem')d2.look.fem=t.checked;else if(k==='beard')d2.look.beard=t.checked;else if(k==='long')d2.look.long=t.checked;
+      else if(k==='fem'){d2.look.fem=t.checked;if(t.checked)clearPortraitBeard(d2.look)}else if(k==='beard')d2.look.beard=t.checked;else if(k==='long')d2.look.long=t.checked;
       else if(k==='trouble')d2.trouble=t.checked?1:0;
       else if(k==='robe'||k==='robep'){if(t.value)d2.look.robe=t.value}
       else if(k==='tunic'){if(t.value)d2.look.tunic=t.value}

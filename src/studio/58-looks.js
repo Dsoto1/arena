@@ -19,7 +19,7 @@ const FACES=[['',_T('None')],['nosering',_T('Nose ring')],['goldtooth',_T('Gold 
 const NEW_HELMS=new Set(['plumed','hoplo','secutor','phrygian','turban','kerchief','flowers','goldwreath','lion']);
 const NEW_BEARDS=new Set(['chin','mutton','longbeard','braided']);
 {const _ps=portraitSVG;portraitSVG=function(pt={},color='#c0433a'){pt=pt||{};const acc=color,dk=h=>shade(h,-0.35),mt='#a9b2ba',mtd='#5d656d';
-  const helm=pt.helm||'none',hair=pt.hair||HAIRS[1],skin=pt.skin||SKINS[1],hs=pt.hs||'',bs=pt.bs||'';
+  const helm=pt.helm||'none',hair=pt.hair||HAIRS[1],skin=pt.skin||SKINS[1],hs=pt.hs||'',bs=portraitBeard(pt);
   const base={...pt};if(NEW_HELMS.has(helm))base.helm='none';if(NEW_BEARDS.has(bs)&&bs!=='braided'){base.bs='';base.beard=false}if(pt.ear&&pt.ear!=='1'&&pt.ear!==true)base.ear=false;
   let s=_ps(base,color);let o='';
   const bare=['none','laurel','diadem','flowers','goldwreath','circlet','band'].includes(helm);
@@ -88,7 +88,7 @@ function portraitControlsHTML(pt,attr){pt=pt||{};const sel=(f,opts,v)=>`<select 
   return `<div class="formgrid lookgrid" style="grid-template-columns:1fr 1fr;margin-top:8px">
    <label>${_T`Skin${sel('skin',SKINS.map((v,i)=>[v,SKIN_NAMES[i]||_T('Tone ')+(i+1)]),pt.skin)}`}</label><label>${_T`Hair${sel('hair',HAIRS.map((v,i)=>[v,HAIR_NAMES[i]||_T('Shade ')+(i+1)]),pt.hair)}`}</label>
    <label>${_T`Headgear${sel('helm',HELMS,pt.helm||'none')}`}</label><label>${_T`Backdrop${sel('bg',BGS.map((v,i)=>[v,BG_NAMES[i]||_T('Backdrop ')+(i+1)]).concat(typeof FLAGS!=='undefined'?Object.entries(FLAGS).map(([k,F])=>['flag:'+k,'🏳 '+F.n]):[]),pt.bg)}`}</label>
-   <label>${_T`Hairstyle${sel('hs',HAIRSTYLES,pt.hs||(pt.long?'long':''))}`}</label><label>${_T`Beard${sel('bs',BEARDS,pt.bs&&pt.bs!=='none'?pt.bs:(pt.beard?'full':''))}`}</label>
+   <label>${_T`Hairstyle${sel('hs',HAIRSTYLES,pt.hs||(pt.long?'long':''))}`}</label>${pt.fem?'<span hidden></span>':`<label>${_T`Beard${sel('bs',BEARDS,portraitBeard(pt))}`}</label>`}
    <label>${_T`Eyes${sel('eyes',EYES,pt.eyes||EYES[0][0])}`}</label><label>${_T`Marks${sel('mark',MARKS,pt.mark||'')}`}</label>
    <label>${_T`Garb${sel('garb',GARBS,pt.garb||'')}`}</label><label>${_T`Build${sel('fem',[['',_T('Lanista')],['1',_T('Lanista (woman)')]],pt.fem?'1':'')}`}</label>
    <label>${_T`Earring${sel('ear',EARRINGS,pt.ear===true?'1':pt.ear||'')}`}</label><label>${_T`Neck${sel('neck',NECKS,pt.neck||'')}`}</label>
@@ -106,7 +106,9 @@ function nmLookRefresh(){const box=document.getElementById('nmPortrait');if(!box
     h=h.replace('grid-template-columns:minmax(0,220px) minmax(0,1fr)','grid-template-columns:minmax(0,300px) minmax(0,1fr)')}}catch(e){console.error(e)}return h}}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||typeof NEWMGR==='undefined'||!NEWMGR)return;
   if(t.dataset.nmpt){const f=t.dataset.nmpt;const P=NEWMGR.portrait=NEWMGR.portrait||{};let v=t.value;if(f==='fem'||f==='smile')v=v==='1';
-    if(f==='bs'){P.beard=false}if(f==='hs'){P.long=false}if(f==='mark'){P.scar=false;P.paint=false}P[f]=v;nmLookRefresh();return}
+    if(f==='bs'){P.beard=false}if(f==='hs'){P.long=false}if(f==='mark'){P.scar=false;P.paint=false}P[f]=v;
+    if(f==='fem'){if(v)clearPortraitBeard(P);if(typeof MGR_REDRAW==='function')return MGR_REDRAW()}
+    nmLookRefresh();return}
   if(t.dataset.nmimport&&t.value){const ch=(CUSTOM.chars||[]).find(x=>x.id===t.value);if(ch){NEWMGR.portrait=JSON.parse(JSON.stringify(ch.portrait||{}));if(typeof MGR_REDRAW==='function')MGR_REDRAW()}}});
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.nmx||typeof NEWMGR==='undefined'||!NEWMGR)return;NEWMGR[t.dataset.nmx]=t.value});
 document.addEventListener('click',e=>{if(typeof NEWMGR==='undefined'||!NEWMGR)return;

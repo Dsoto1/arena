@@ -29,8 +29,12 @@ function t94LSPut(rec){try{const b=rec.sheet.slice(rec.sheet.indexOf(',')+1);let
     localStorage.setItem('flavius_tok94.'+rec.h,JSON.stringify({b,m:rec.meta,p:rec.pose,k:rec.pk}));localStorage.setItem('flavius_tok94i',JSON.stringify(ix))}catch(e){}}
 function t94Keep(rec,alias){T94.mem.set(rec.h,rec);if(alias&&alias!==rec.h)T94.mem.set(alias,rec);t94LSPut(rec)}
 /* a reference {c: gladiator id, h: picture hash} from a look (kits: look.t94) or a gladiator (ch.tok94) */
-const t94RefCh=ch=>ch&&ch.id&&ch.tok94&&ch.tok94.h?{c:ch.id,h:ch.tok94.h}:null;
-function t94RefLook(look){if(!look||typeof look!=='object'||typeof ONLC==='undefined'||!ONLC.lookTok94)return null;const r=ONLC.lookTok94(look);if(r)return r;
+// Old uploaded pictures have no layers. If the source portrait still
+// requests facial hair on a woman, fall back to her guarded sculpt.
+const t94Conflict=look=>!!(look&&look.portrait&&look.portrait.fem&&
+  (look.portrait.beard||(look.portrait.bs&&look.portrait.bs!=='none')));
+const t94RefCh=ch=>ch&&ch.id&&ch.tok94&&ch.tok94.h&&!t94Conflict(ch.look)?{c:ch.id,h:ch.tok94.h}:null;
+function t94RefLook(look){if(!look||t94Conflict(look)||typeof look!=='object'||typeof ONLC==='undefined'||!ONLC.lookTok94)return null;const r=ONLC.lookTok94(look);if(r)return r;
   for(const c of [ONL.char,...(ONL.chars||[])])if(c&&c.look===look)return t94RefCh(c);return null}
 /* the picture now (or null — then it is fetched in the background and the screens repaint when it lands) */
 function t94Rec(ref){if(!ref||!ref.h)return null;const m=T94.mem.get(ref.h);if(m)return m;const ls=t94LSGet(ref.h);if(ls){T94.mem.set(ref.h,ls);return ls}t94Fetch(ref);return null}
@@ -50,12 +54,12 @@ function t94Repaint(){clearTimeout(T94.repT);T94.repT=setTimeout(()=>{try{if(typ
 function t94Prefetch(L){try{for(const p of (L&&L.players)||[]){const ref=ONLC.lookTok94((p.kit||{}).look);if(ref)t94Rec(ref)}}catch(e){}}
 
 /* ---------- the board: an online seat wears its picture (drawing only) ---------- */
-{const base=tokenForP;tokenForP=function(p){const r=base.apply(this,arguments);try{if(p&&p._onlLook&&r&&typeof r==='object'&&!r.t93){const ref=ONLC.lookTok94(p._onlLook);const rec=ref&&t94Rec(ref);if(rec)return t93Tag(r,rec)}}catch(e){}return r}}
+{const base=tokenForP;tokenForP=function(p){const r=base.apply(this,arguments);try{if(p&&p._onlLook&&r&&typeof r==='object'&&!r.t93){const ref=!t94Conflict(p._onlLook)&&ONLC.lookTok94(p._onlLook);const rec=ref&&t94Rec(ref);if(rec)return t93Tag(r,rec)}}catch(e){}return r}}
 /* the fighter panel and every other HTML figure of an online seat */
 {const base=figureHTML;figureHTML=function(spec,height){if(spec&&spec.t93&&spec.t93.o94)return t93HTML(spec.t93,height||60);return base.apply(this,arguments)}}
 /* the fighter panel's head figure (07-ui boardHTML draws clsPieceHTML of the class): the seat's own picture */
 {const base=boardHTML;boardHTML=function(player){const was=T94.panelP;T94.panelP=player&&player._onlLook?player:null;try{return base.apply(this,arguments)}finally{T94.panelP=was}}}
-{const base=clsPieceHTML;clsPieceHTML=function(cls,height){const p=T94.panelP;if(p&&p.cls===cls){try{const ref=ONLC.lookTok94(p._onlLook);const rec=ref&&t94Rec(ref);if(rec)return t93HTML(rec,height||40)}catch(e){}}return base.apply(this,arguments)}}
+{const base=clsPieceHTML;clsPieceHTML=function(cls,height){const p=T94.panelP;if(p&&p.cls===cls){try{const ref=!t94Conflict(p._onlLook)&&ONLC.lookTok94(p._onlLook);const rec=ref&&t94Rec(ref);if(rec)return t93HTML(rec,height||40)}catch(e){}}return base.apply(this,arguments)}}
 /* online screens: the stage, room seats, the Today boxes … */
 {const base=onlFig;onlFig=function(cls,look,h){try{const ref=t94RefLook(look);const rec=ref&&t94Rec(ref);if(rec)return t93HTML(rec,h||60)}catch(e){}return base.apply(this,arguments)}}
 /* into a match (host, joiner, watcher, rejoin): fetch the pictures now — the board falls back to the sculpted token until they land */

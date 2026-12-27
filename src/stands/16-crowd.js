@@ -221,7 +221,7 @@ function drawStands(){
     ctx.fillStyle=lk.skin||'#e6cfa8';ell(p.x,p.y-TW*0.3,TW*0.085,TW*0.085);ctx.fill();ctx.strokeStyle=moodCol(sp.mood);ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle=lk.hair||'#4a2c17';ctx.beginPath();ctx.ellipse(p.x,p.y-TW*0.335,TW*0.075,TW*0.042,0,Math.PI,0);ctx.fill();
     if(lk.long){ell(p.x-TW*0.075,p.y-TW*0.28,TW*0.02,TW*0.05);ctx.fill();ell(p.x+TW*0.075,p.y-TW*0.28,TW*0.02,TW*0.05);ctx.fill()}
-    if(lk.beard){ell(p.x,p.y-TW*0.245,TW*0.05,TW*0.028);ctx.fill()}
+    if(lk.beard&&!lk.fem){ell(p.x,p.y-TW*0.245,TW*0.05,TW*0.028);ctx.fill()}
     if(sp.human){ctx.strokeStyle='#f0cf7d';ctx.lineWidth=2;ell(p.x,p.y-TW*0.18,TW*0.18,TW*0.24);ctx.stroke()}}
   // (emotes are drawn last in draw(), above the board, so the front rows never vanish under the sand)
   // v0.35: the superfans' banners are painted in draw(), AFTER the board, so the sand never hides them
