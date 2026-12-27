@@ -13,7 +13,8 @@ const Fitted437=(()=>{
   an100CellCanvas=function(image){
     return atlases.has(image) ? null : nativeScale.apply(this,arguments);
   };
-  const {profiles,limits}=FighterPages;
+  const {profiles,cast,limits}=FighterPages;
+  const supported=[...profiles,...cast];
   const kill=(()=>{try{return localStorage.getItem('flavius_fittedoff')==='1'}catch{return false}})();
   let game,requested,pages,controller,misses=0,draws=0,failures=0,loading=false;
   function detail(){
@@ -28,11 +29,15 @@ const Fitted437=(()=>{
   // Keep presentation data off the player, save, and network snapshots.
   const identities=new WeakMap();
   const kit=(right,left)=>profiles.find(f=>right===f.weapon&&left===f.shield);
-  const stock=(p,f)=>p.wR?.key===f.weapon&&p.wL?.key===f.shield;
+  const stock=(p,f)=>p.wR?.key===f.weapon&&(p.wL?.key??null)===f.shield;
   function profileFor(p){
     if(!p?.alive||p.exited||p._onlTok||p._onlSc||p._onlLook||an100Lost(p).length)return null;
     const C=CLASSES[p.cls];
     if(!C||C.sculpt||C.tok||C.look?.sculpt||C.custom&&t93ForCls(p.cls))return null;
+    // Printed identity wins over a borrowed weapon. A Manager recruit or
+    // custom design must never acquire a printed face by holding a trident.
+    const printed=cast.find(f=>f.cls===p.cls);
+    if(printed&&!C.custom&&!p.mgrGid)return printed;
     if(identities.has(p))return identities.get(p);
     let f=profiles.find(a=>p.cls==='cc_'+a.id+'Study');
     const initial=AN100.gear?.get(p)?.sig;
@@ -88,29 +93,77 @@ const Fitted437=(()=>{
     return {move:{meta,bm:{idle:{bm:image,y0:0}}},offset:x/w};
   }
 
-  async function load(name,roster,signal){
-    const read=async(folder,file)=>{
-      const r=await fetch(asset(folder,file+'.json'),{signal});
-      if(!r.ok)throw Error('Missing fitted art '+file);
-      return r.json();
-    };
-    let [tier,extra]=await Promise.all([read('v1',name),
-      Promise.all([read('hands1','enhanced'),read('hands1','sockets')]).catch(()=>null)]);
-    if(signal.aborted)return;
-    FighterPages.validate(name,tier,profiles);
+  async function read(folder,file,signal){
+    const r=await fetch(asset(folder,file+'.json'),{signal});
+    if(!r.ok)throw Error('Missing fitted art '+file);
+    return r.json();
+  }
+  function folder(info){
+    if(info.cast)return info.bare?'grips1':'cast1';
+    return info.bare?'hands1':'v1';
+  }
+
+  // Don't request three libraries, or any empty hands, for one printed
+  // fighter in the starting kit. A failed optional bundle is local to its
+  // owner. Re-equip from the current hand slots without touching the player.
+  async function changeHands(actor,cache){
+    // Tie auxiliary work to the live cache. A failed quality upgrade
+    // cancels the pending tier, but the retained one can still change gear.
+    const {profile,role}=actor,{signal}=cache;
+    actor.changing=true;
     try{
-      if(extra)tier=FighterPages.withHands(name,tier,...extra);
-      else failures++;
-    }catch{failures++}
-    const next=FighterPages.cache(name,tier,(info,abort)=>decode(info.bare?'hands1':'v1',info,abort));
+      const [body,sockets]=await Promise.all([read('grips1',role+'-enhanced',signal),
+        read('grips1',role+'-sockets',signal)]);
+      if(signal.aborted||pages!==cache)return;
+      const tier=cache.tier;
+      Object.assign(tier,FighterPages.withHands(cache.stats().quality,tier,body,{[role]:sockets},profile));
+      const cells=tier.hands.cells[role];
+      const idle=await cache.request(cells[0][0][0],true);
+      if(!idle||signal.aborted||pages!==cache)return;
+      actor.body=cells;actor.sockets=sockets;
+      refresh();
+    }catch{
+      if(!signal.aborted&&pages===cache){
+        failures++;
+        actor.retryAfter=Date.now()+10000;
+      }
+    }finally{actor.changing=false}
+  }
+  async function load(name,roster,signal){
+    const original=roster.some(f=>!f.cls);
+    const legacy=async()=>{
+      const [tier,extra]=await Promise.all([read('v1',name,signal),
+        Promise.all([read('hands1','enhanced',signal),read('hands1','sockets',signal)]).catch(()=>null)]);
+      FighterPages.validate(name,tier,profiles);
+      if(extra)try{return FighterPages.withHands(name,tier,...extra)}catch{}
+      if(!signal.aborted)failures++;
+      return tier;
+    };
+    const printed=roster.filter(f=>f.cls);
+    const [base,sets]=await Promise.all([original?legacy().catch(()=>{
+      if(!signal.aborted)failures++;
+      return null;
+    }):null,
+      Promise.all(printed.map(f=>read('cast1',f.id+'-'+name,signal).catch(()=>null)))]);
+    if(signal.aborted)return;
+    let tier=base||{pages:{},cells:{}};
+    for(const [i,f] of printed.entries()){
+      try{tier=FighterPages.withCast(name,tier,f,sets[i])}catch{failures++}
+    }
+    const next=FighterPages.cache(name,tier,(info,abort)=>decode(folder(info),info,abort));
     const cancel=()=>next.dispose();
     signal.addEventListener('abort',cancel,{once:true});
     try{
       const ready={};
       await Promise.all(roster.map(async profile=>{
-        const role=profile.id,table=tier.cells[role],idle=table[0][0];
+        const role=profile.id,table=tier.cells[role];
+        if(!table)return;
+        const idle=table[0][0];
         const body=tier.hands?.cells[role];
-        const [image,guard]=await Promise.all([next.request(idle[0]),
+        const [image,guard]=await Promise.all([next.request(idle[0]).catch(()=>{
+          if(!signal.aborted)failures++;
+          return null;
+        }),
           body&&next.request(body[0][0][0]).catch(()=>null)]);
         if(!image||signal.aborted)return;
         const {move}=cellInfo(idle,image),frames={};
@@ -121,6 +174,10 @@ const Fitted437=(()=>{
           act:{meta:{rows:{}},bm:{}}};
       }));
       if(signal.aborted)return;
+      // Keep a working tier across a failed quality switch.
+      if(!Object.keys(ready).length||roster.some(f=>actors?.[f.id]&&!ready[f.id])){
+        next.dispose();return;
+      }
       const old=pages;
       pages=next;actors=ready;
       old?.dispose();
@@ -143,7 +200,7 @@ const Fitted437=(()=>{
     attempted.clear();
     game=current;requested=name;loading=false;
     if(!game)return;
-    const roster=profiles.filter(f=>S.players.some(p=>profileFor(p)===f));
+    const roster=supported.filter(f=>S.players.some(p=>profileFor(p)===f));
     if(!roster.length)return;
     for(const f of roster)attempted.add(f);
     controller=new AbortController();
@@ -177,10 +234,13 @@ const Fitted437=(()=>{
     if(!pages||!an100Motion()||!p||!actorFor(p)||an100Still(p))return;
     if(destination)want(pageFor(p,'walk',facing(p,destination)),true);
     const from=destination||p;
-    if(!q||Math.max(Math.abs(from.r-q.r),Math.abs(from.c-q.c))>1)return;
+    // Warm Don's thrust when the target is two tiles away. The card's
+    // separate throwing range is never used to choose a melee animation.
+    const reach=p.wR?.key==='trident'?p.wR.r:1;
+    if(!q||Math.max(Math.abs(from.r-q.r),Math.abs(from.c-q.c))>reach)return;
     const b=actorFor(q)?.role,forward=facing(from,q),back=facing(q,from);
     want(pageFor(p,'attack',forward));
-    if(b)want(pageFor(q,'block',back));
+    if(b&&[q.wR,q.wL].some(w=>w?.shield))want(pageFor(q,'block',back));
     want(pageFor(p,'stance',forward));
     if(b)want(pageFor(q,'stance',back));
   }
@@ -191,7 +251,9 @@ const Fitted437=(()=>{
     const profile=shot?(p===shot.p?shot.attacker:shot.defender):profileFor(p);
     const actor=profile&&actors[profile.id];
     // A missing auxiliary file must never show an item that has been lost.
-    return actor&&(actor.body||stock(p,profile))?actor:null;
+    if(!actor||actor.body||stock(p,profile))return actor||null;
+    if(profile.cls&&!actor.changing&&(!actor.retryAfter||Date.now()>=actor.retryAfter))changeHands(actor,pages);
+    return null;
   }
 
   function playing(p) {
@@ -205,7 +267,7 @@ const Fitted437=(()=>{
     const actor=actorFor(p);
     // A kit can arrive after setup, for example via loot. Retry once
     // for each newly eligible profile, never on every failed frame.
-    if(!actor&&game&&S===game&&attempted.size<profiles.length){
+    if(!actor&&game&&S===game&&attempted.size<supported.length){
       const f=profileFor(p);
       if(f&&!attempted.has(f)&&S.players.includes(p))sync(f);
     }
