@@ -26,21 +26,113 @@ const DUEL439 = (() => {
   function button() {
     return {label:'⚔️ '+practice(),sub:[title(),...printed().map(k=>esc(k.name.split(' ')[0]))].join(' · '),value:'duel439'};
   }
+  // One 38 KB menu sheet, loaded only when opening the roster. No fitted
+  // atlases or fighter settings are needed for these miniature portraits.
+  function dressRoster(roster){
+    if(!document.documentElement.classList.contains('fr452'))return;
+    if(!document.getElementById('lineup439style')){
+      const sheet=document.createElement('style');
+      sheet.id='lineup439style';
+      sheet.textContent=`
+html.fr452 #modal #mboxEl:has(.lineup439){max-width:910px}
+html.fr452 #modal .lineup439{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+  column-gap:28px;row-gap:8px;color:var(--fr-text);font:500 17px/1.25 var(--fr-body)
+}
+html.fr452 #modal .lineup439 .s115-fighter,html.fr452 #modal .lineup439 .s115-fighter .t{display:contents}
+html.fr452 #modal .lineup439 .s115-fighter b{display:flex;align-items:center;grid-area:1/2;color:inherit;font:inherit;max-width:44%}
+html.fr452 #modal .lineup439 .s115-fighter .d{grid-area:2/2;color:var(--fr-muted);font-size:14px;line-height:1.2}
+html.fr452 #modal .lineup439 #fighterDetail{grid-area:1/2;justify-self:end;width:55%}
+html.fr452 #modal .lineup439 .cpu439{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+html.fr452 #modal .lineup439 #duel439cpu{width:72%}
+html.fr452 #modal .lineup439 select{min-width:0;min-height:42px;padding:5px 8px;font:inherit}
+html.fr452 #modal .lineup439 .bears439{grid-area:2/1;display:flex;gap:9px;align-items:center;min-height:40px;cursor:pointer}
+html.fr452 #modal .lineup439 #duel439beasts{width:20px;height:20px;margin:0}
+html.fr452 #modal .lineup439 p{grid-column:1/-1;border-top:1px solid var(--fr-line);margin:5px 0 0;padding-top:13px;color:var(--fr-text);font:inherit}
+html.fr452 #modal #mboxEl #mBtns:has(.figure439){
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-items:stretch
+}
+html.fr452 #modal #mboxEl #mBtns .btn.pick439{
+  display:flex;align-items:center;justify-content:flex-start;flex-direction:column;
+  gap:5px;position:relative;min-width:0;padding:9px 5px 13px;text-align:center;
+  white-space:normal;overflow-wrap:anywhere;letter-spacing:normal;
+  background:radial-gradient(ellipse at 50% 40%,#bb823037,transparent 64%),var(--fr-deep);
+  border:1px solid var(--fr-line);border-radius:5px;box-shadow:inset 0 2px var(--fighter-color439);
+  color:var(--fr-text);font:400 18px/1.2 var(--fr-heading)
+}
+html.fr452 #modal #mboxEl #mBtns .btn.pick439 small{margin:0;display:block;color:var(--fr-muted);font:500 15px/1.18 var(--fr-body)}
+html.fr452 #modal #mboxEl #mBtns .pick439 .figure439{
+  display:block;width:100px;max-width:100%;aspect-ratio:152/204;flex:none;
+  background:url("${assetURL('menu452_duel.webp')}") var(--pose439) center / 500% 100% no-repeat
+}
+html.fr452 #modal #mboxEl #mBtns .pick439:is(:hover,:focus-visible):enabled{
+  border-color:var(--fr-gold);background-color:#5a231d;box-shadow:inset 0 2px var(--fr-gold)
+}
+html.fr452 #modal #mboxEl #mBtns .pick439:disabled{opacity:1;color:var(--fr-gold);border-color:var(--fr-gold);background-color:var(--fr-panel)}
+html.fr452 #modal #mboxEl #mBtns .pick439:disabled .figure439{opacity:.58}
+html.fr452 #modal #mboxEl #mBtns .pick439:disabled:after{
+  content:attr(data-cpu439);display:block;position:absolute;top:6px;right:6px;
+  background:var(--fr-gold);color:#251c0f;font:700 14px var(--fr-body);padding:1px 5px;border-radius:2px
+}
+html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-1;min-height:44px}
+@media(min-width:621px){
+  html.fr452 #modal .lineup439:not(:has(#fighterDetail)) .bears439{grid-area:1/2}
+}
+@media(min-width:621px) and (max-width:820px),(min-width:621px) and (max-height:520px){
+  html.fr452 #modal #mboxEl #mBtns:has(.figure439){gap:5px}
+  html.fr452 #modal #mboxEl #mBtns .btn.pick439{font-size:16px;padding:5px 3px 8px}
+  html.fr452 #modal #mboxEl #mBtns .pick439 .figure439{width:72px}
+  html.fr452 #modal #mboxEl #mBtns .btn.pick439 small{font-size:14px}
+}
+@media(max-width:620px){
+  html.fr452 #modal #mboxEl #mBtns:has(.figure439){grid-template-columns:1fr;gap:6px}
+  html.fr452 #modal #mboxEl #mBtns .btn.pick439{
+    display:grid;grid-template-columns:50px minmax(0,1fr);text-align:left;
+    padding:3px 9px;gap:2px 11px;box-shadow:inset 2px 0 var(--fighter-color439)
+  }
+  html.fr452 #modal #mboxEl #mBtns .btn.pick439:disabled{padding-right:46px}
+  html.fr452 #modal #mboxEl #mBtns .pick439 .figure439{grid-row:1/3;width:46px}
+  html.fr452 #modal #mboxEl #mBtns .pick439 .name439{align-self:end}
+  html.fr452 #modal #mboxEl #mBtns .pick439 small{align-self:start}
+  html.fr452 #modal .lineup439{grid-template-columns:100%;gap:4px}
+  html.fr452 #modal .lineup439 .s115-fighter b,html.fr452 #modal .lineup439 #fighterDetail{grid-area:2/1}
+  html.fr452 #modal .lineup439 .s115-fighter .d{grid-area:3/1}
+  html.fr452 #modal .lineup439 #duel439cpu{width:55%}
+  html.fr452 #modal .lineup439 .bears439{grid-area:auto}
+  html.fr452 #modal .lineup439 p{margin-top:0;padding-top:9px}
+}`;
+      document.head.appendChild(sheet);
+    }
+    for(const b of $('#mBtns').querySelectorAll('button[data-mi]')){
+      const i=Number(b.dataset.mi),k=roster[i];
+      if(!k)continue;
+      b.classList.add('pick439');
+      b.style.removeProperty('border-left');
+      b.style.setProperty('--fighter-color439',k.color);
+      b.style.setProperty('--pose439',(i*25)+'%');
+      b.dataset.cpu439=_T('CPU');
+      const figure=document.createElement('span');
+      figure.className='figure439';
+      figure.setAttribute('aria-hidden','true');
+      b.prepend(figure);
+    }
+  }
   async function choose() {
     if (!available() || modalBusy()) return;
     const roster=[...kits,...printed()];
     let beasts=false,cpu='';
-    const body = '<p>'+_T('Pick your fighter. You move first. Practice is not saved.')+'</p>'+
-      (set115On()?set115Fighter():'')+
-      '<div style="display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-top:12px">'+
-      '<label>'+_T('CPU')+' <select id="duel439cpu"><option value="">'+_T('Auto')+'</option>'+
+    const body = '<div class="lineup439">'+
+      '<label class="cpu439">'+_T('CPU')+' <select id="duel439cpu"><option value="">'+_T('Auto')+'</option>'+
       roster.map(k=>'<option value="'+k.cls+'">'+esc(k.name)+'</option>').join('')+'</select></label>'+
-      '<label><input type="checkbox" id="duel439beasts"> '+_T('Add two bears')+'</label></div>';
-    const buttons=roster.map(k=>({label:esc(k.name),value:k.cls,
+      (set115On()?set115Fighter():'')+
+      '<label class="bears439"><input type="checkbox" id="duel439beasts"> '+_T('Add two bears')+'</label>'+
+      '<p>'+_T('Pick your fighter. You move first. Practice is not saved.')+'</p></div>';
+    const buttons=roster.map(k=>({label:'<span class="name439">'+esc(k.name)+'</span>',value:k.cls,
       style:'border-left:4px solid '+k.color,
       sub:[CLASSES[k.cls]?.name,W[k.R]?.n,W[k.L]?.n].filter(Boolean).map(n=>esc(n)).join(' · ')}));
     buttons.push({label:_T('Back'),value:null});
     const pick = await modal(practice(),body,buttons,{close:null,onOpen:()=>{
+      dressRoster(roster);
       const detail=$('#mBody [data-fighter-detail]');
       if(detail)detail.onchange=()=>{
         if(!detail.disabled){SETTINGS.fighterDetail=detail.value;applySettings()}
