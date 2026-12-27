@@ -34,6 +34,6 @@ ok(Z.n==='⚕ 0'&&Z.dim,'nobody hurt: "⚕ 0", dim '+JSON.stringify(Z));
 /* phone */
 const pp=await open(390,844);const P=await look(pp);console.log('390',JSON.stringify({h:P.h,chip:P.chip,hs:P.hs,inBan:P.inBan}));ok(P.chip&&!P.hs&&P.inBan,'390 px: the chip shows, no sideways scroll');
 /* kill switch */
-const pk2=await open(390,844,true);const P0=await look(pk2);console.log('390 off',P0.h);ok(P.h<=P0.h+2,'390 px: the banner is no taller than without the chip ('+P.h+' vs '+P0.h+')');
+const pk2=await open(390,844,true);const P0=await look(pk2);console.log('390 off',P0.h);/* a row is 36 px or more; since A13 the title has its own line and the rows behind it differ by 3 px */ok(P.h<P0.h+10,'390 px: the chip adds no row to the banner ('+P.h+' vs '+P0.h+')');
 const pk=await open(1440,900,true);const K=await look(pk);ok(!K.chip&&K.hrsLabel==='Medicus','kill switch: no injured chip, the hours chip stays');
 console.log('MISS',JSON.stringify(miss));console.log('ERRS',JSON.stringify(errs));await b.close();process.exit(miss.length||errs.length?1:0)})();

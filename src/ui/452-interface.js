@@ -32,10 +32,14 @@
     specials:'M4 6h16v5q-4 1 0 3v5H4v-5q4-2 0-3zM14 6v13'
   };
   // Keep the original glyph available to users of the alternate presets.
+  // 304a renames the Banners tab by its full label, glyph included, so do it
+  // before the glyph is wrapped. Stay on railTabs: 15 cuts a nested page by
+  // the length of this row.
   const tabs=railTabs;
   railTabs=function(){
-    const result=tabs.apply(this,arguments);
+    let result=tabs.apply(this,arguments);
     if(!result.includes('sttabs'))return result;
+    if(typeof ins100On==='function'&&ins100On())result=result.split(_T('🚩 Banners')).join(_T('🛡 Insignia'));
     return result.replace(/(<button\b[^>]*data-st="tab"[^>]*data-v="([^"]+)"[^>]*>)(\p{Extended_Pictographic}\uFE0F?)/gu,
       (all,tag,key,glyph)=>Object.hasOwn(marks,key)?tag+'<span class="sticon452">'+glyph+'</span>':all);
   };
