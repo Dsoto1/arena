@@ -344,6 +344,10 @@ function gladPortrait(seed,cls,fem){
   if(fem||cls==='amazonia'){portrait.fem=true;portrait.beard=false}
   return portrait;
 }
+/* ownPortrait — a copy of the face the player made for a Creator Studio character (class cc_<id>), else null. */
+function ownPortrait(cls){const C=CLASSES[cls];return C&&C.custom&&C.portrait&&String(cls).startsWith('cc_')?{...portraitOf(C)}:null}
+/* inventedFace — true when a roll's stored face is the one gladPortrait drew from its id (nobody chose it): until v1.18 custom characters were saved that way. */
+function inventedFace(rec){const a=rec.portrait||{},b=gladPortrait(rec.id||rec.name,rec.cls);return Object.keys({...a,...b}).every(k=>a[k]===b[k])}
 /* ROSTER_MAX — size of the Ludus Flavius active roster (the gladiators New event can field). TWEAK: the 32. */
 const ROSTER_MAX=32; /* v0.47: 32, enough for a full tournament bracket */ // the active roster: who you can FIELD (event-setup seat dropdowns); everyone else waits on the rolls
 /* ludusOvr — a saved gladiator's rating from wins, events, trophies and CF, 45–92 — the same sum Manager mode uses when importing them. TWEAK: the weights. */
@@ -356,7 +360,9 @@ const rosterCount=()=>LUDUS_CACHE.filter(glad=>glad.roster&&gladActive(glad)).le
 async function loadLudus(){LUDUS_CACHE=(await Store.list('gladiators')).map(glad=>{
     // older records: carry capped at 25 (missio rule), trophy name lists become all-time totals
     const r={...glad,carry:Math.min(25,glad.carry||0)};if(Array.isArray(r.trophiesP)){r.kP=(r.kP||0)+r.trophiesP.length;delete r.trophiesP}if(Array.isArray(r.trophiesN)){r.kN=(r.kN||0)+r.trophiesN.length;delete r.trophiesN}
-    if(!r.portrait)r.portrait=gladPortrait(r.id||r.name,r.cls,r.fem);return r})
+    if(!r.portrait)r.portrait=gladPortrait(r.id||r.name,r.cls,r.fem);
+    /* a custom character's roll gets its own face back; a face kept from an earlier look stays */
+    const own=ownPortrait(r.cls);if(own&&inventedFace(r))r.portrait=own;return r})
   // v0.15 order: active roster first, then the living, and the fallen/freed/retired always sink to the last tiles.
   // Within a group, a hand-set position (the ⇄ swap system) wins; otherwise CF ranks them.
   .sort((a,b)=>(b.roster&&gladActive(b))-(a.roster&&gladActive(a))||gladActive(b)-gladActive(a)||((a.ord??1e9)-(b.ord??1e9))||(b.cf||0)-(a.cf||0));
@@ -389,7 +395,7 @@ async function saveGladiator(row,saved=row.p.saved){
   const prev=saved?LUDUS_CACHE.find(glad=>glad.id===saved)||await Store.getDoc('gladiators',saved):null;
   const id=prev?prev.id:`g${Date.now()}${row.p.id}`;
   const rec=gladiatorRecord(row,prev);
-  rec.portrait=(prev&&prev.portrait)||gladPortrait(id,rec.cls);
+  rec.portrait=ownPortrait(rec.cls)||(prev&&prev.portrait)||gladPortrait(id,rec.cls);
   rec.roster=prev?!!prev.roster:false; /* v0.54: the active roster is yours to fill — a new save waits on the rolls until you add it */
   // Save the whole record in one write, even for the Gate of Life. A failed attempt is retryable.
   if(row.infirm){rec.status='infirmary';rec.infirm=row.infirm}

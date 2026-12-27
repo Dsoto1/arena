@@ -1,7 +1,7 @@
 /* A14. Old looks can specify a named style, a boolean, or both. Exercise
    the built game, including the classic fallback and cached token sheets. */
-const {chromium}=require('playwright');
-const assert=require('node:assert/strict');
+const {chromium}=require('./_browser');
+const assert=require('node:assert/strict'),path=require('node:path');
 (async()=>{
   const b=await chromium.launch();
   try{
@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
       localStorage.setItem('flavius_firstrun','shown');
       localStorage.setItem('flavius_tok93auto','0');
     });
-    await pg.goto('file://'+process.argv[2],{timeout:120000});
+    await pg.goto('file://'+path.resolve(process.argv[2]||'flavius-arena.html'),{timeout:120000});
     await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
     const result=await pg.evaluate(()=>{
       const check=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -74,6 +74,31 @@ const assert=require('node:assert/strict');
       }
       return styles.length;
     });
+    // The Ludus rolls and the Liberti keep the face the player made. An older roll whose face was only
+    // drawn from its id gets it back; a printed fighter, a kept earlier look and a deleted character do not change.
+    const rolls=await pg.evaluate(async()=>{
+      const woman={skin:SKINS[4],hair:HAIRS[3],helm:'none',fem:true,hs:'braid',bg:BGS[1]};
+      CUSTOM.chars.push({...blankChar(),id:'rw',name:'Rolls Vibia',portrait:woman});registerCustoms();
+      const same=(a,b)=>!!a&&Object.keys({...a,...b}).every(k=>a[k]===b[k]),real=S;
+      S={...(S||{}),ev:'democritus',locIdx:6,seed:1,players:[],attendance:0,over:true};
+      const row=(cls,name)=>({p:{id:1,name,cls,trophies:[],coin:3,stats:{},hp:{},cpu:false},won:true,f:55}),out={};
+      try{
+        const r=row('cc_rw','Rolls Vibia'),rec=await saveGladiator(r);
+        out.saved=same(rec&&rec.portrait,woman)&&same((await Store.getDoc('gladiators',rec.id)).portrait,woman);
+        await claimFreedom(r);
+        out.freed=same((await Store.getDoc('hall','liberti')).list.find(x=>x.name==='Rolls Vibia').portrait,woman);
+        const f=row('cc_rw','Never Saved');await claimFreedom(f);
+        out.freedUnsaved=same((await Store.getDoc('hall','liberti')).list.find(x=>x.name==='Never Saved').portrait,woman);
+        const old=(id,cls,portrait)=>Store.put('gladiators',id,{id,name:id,cls,portrait,cf:9,wins:1,events:1,status:'active',history:[]});
+        const kept={...woman,hs:'long'},gen=gladPortrait('gOld3','soldier'),lost=gladPortrait('gOld4','cc_gone');
+        await old('gOld1','cc_rw',gladPortrait('gOld1','cc_rw'));await old('gOld2','cc_rw',kept);await old('gOld3','soldier',gen);await old('gOld4','cc_gone',lost);
+        await loadLudus();const by=id=>LUDUS_CACHE.find(g=>g.id===id).portrait;
+        Object.assign(out,{healed:same(by('gOld1'),woman),kept:same(by('gOld2'),kept),printed:same(by('gOld3'),gen),deleted:same(by('gOld4'),lost)});
+        out.apart=by('gOld1')!==CLASSES.cc_rw.portrait;
+      }finally{S=real;CUSTOM.chars.pop();delete CLASSES.cc_rw}
+      return out;
+    });
+    assert.deepEqual(rolls,{saved:true,freed:true,freedUnsaved:true,healed:true,kept:true,printed:true,deleted:true,apart:true});
     await pg.evaluate(async()=>{
       for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await new Promise(r=>setTimeout(r,300))}
       menuHide();openStudio('chars');

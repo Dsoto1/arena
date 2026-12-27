@@ -351,7 +351,7 @@ async function claimFreedom(row){
   const entry={name:p.name,cls:p.cls,clsName:CLASSES[p.cls].name,cf:row.f,event:`${ev.short||ev.n}${ev.sr?' · '+ev.sr:''}`,loc:L?L.n:'',date:new Date().toISOString().slice(0,10),
     kP:rec?gk(rec,'P'):p.trophies.filter(t=>t.pk==='player').length,kN:rec?gk(rec,'N'):p.trophies.filter(t=>t.pk!=='player').length,
     wins:rec?rec.wins:1,events:rec?rec.events:1,coin:(rec?rec.coin:0)||p.coin,missio:!!S.missio,
-    portrait:rec&&rec.portrait||gladPortrait(p.saved||p.name,p.cls)};
+    portrait:ownPortrait(p.cls)||rec&&rec.portrait||gladPortrait(p.saved||p.name,p.cls)};
   // v0.27: the whole career, not just the last night — the saved record's totals plus this final event
   {const st=p.stats||{},R=rec||{};const hs=typeof houseCount==='function'?houseCount(S.attendance||0,S.seed,S.locIdx):0;
     entry.career={events:(R.events||0)+1,wins:(R.wins||0)+1,kP:entry.kP+(rec?0:0),kN:entry.kN,dmg:(R.dmg||0)+(st.dmgDealt||0),taken:(R.taken||0)+(st.dmgTaken||0),
