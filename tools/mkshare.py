@@ -124,7 +124,7 @@ TEXT={}
 for f in sorted(os.listdir(A)):
     # Fitted fighter atlases are fetched by quality and facing on the site.
     # The standalone keeps the existing stills and offline Studio figures.
-    if f == 'fighters': continue
+    if f == 'fighters' or f.startswith('paint458-'): continue  # Web-only Character designer artwork
     if f in RETIRED or (f.startswith(('anim100_','anim106')) and f.endswith('.webp')): continue  # v1.06a: the shadow sheets (anim106_*, phone anim106p_*) go with the figure sheets: the standalone keeps the pillar/chest/rubble casts + contact shadows
     p=os.path.join(A,f)
     if f.endswith('.js'):
