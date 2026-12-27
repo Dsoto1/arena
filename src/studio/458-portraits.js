@@ -13,7 +13,96 @@
   const cloakNames=['Ochre','Madder','Malachite','Indigo','Tyrian','Walnut'];
   const marks=['','scar','scarX','freckles','woad','kohl','mole','paint'];
   const whiskers=['','full','stubble','stache','goatee'];
-  const limits={bs:whiskers,mark:marks,helm:['none','laurel','galea'],face:['','nosering'],garb:[''],neck:[''],smile:['']};
+  // Portrait recipes only. No class-specific rendering path exists. All
+  // indices map directly to visible Studio controls, including the base.
+  const recipes={
+    soldier:  ['vibius','decimus','crested','eagle',1,4,1,1,'curly'],
+    royalty:  ['vibius','varinius','horned','musculata',3,4,1,5,''],
+    hero:     ['vibius','thraex','murmillo','gryphon',2,6,1,1,'curly'],
+    slave:    ['felix','original','iron','manica',0,8,0,1,''],
+    veteranus:['vibius','cato','flavian','lorica',5,5,8,5,'','full'],
+    amazonia: ['lucia','tullia','diadem','scale',0,4,5,2,'braid','','hoop'],
+    venatore: ['felix','trajan','hunter','falcon',4,11,0,0,''],
+    damnatio: ['vibius','gallic','none','ash',5,2,6,3,'curly']
+  };
+  const equipment={
+    helm:{crested:'Legionary crest',horned:'Horned cassis',murmillo:'Murmillo grille',iron:'Steel cap',flavian:'Sun helm',hunter:'Hunter helm',diadem:'Turquoise diadem',band:'Leather band',lion:'Lion pelt'},
+    garb:{eagle:'Eagle harness',musculata:'Gilded cuirass',gryphon:'Gryphon guard',manica:'Saffron wrap',lorica:'Silver pauldrons',scale:'Sun scales',falcon:'Falcon harness',ash:'Ash sash & collar',fur:'Wolf mantle'}
+  };
+  const faces=[
+    {decimus:'Decimus',varinius:'Varinius',thraex:'Thraex',trajan:'Trajan',cato:'Cato',gallic:'Damnatio'},
+    {tullia:'Tullia',meroe:'Meroë',junia:'Junia'}
+  ];
+  function preset(key){
+    const [paintId,likeness,helm,garb,paintCloak,skin,hair,eye,hs,bs,ear]=recipes[key];
+    const m=models.find(x=>x.id===paintId);
+    const p={paintId,likeness,fem:m.woman,helm,garb,paintCloak,skin:SKINS[skin],hair:HAIRS[hair],eyes:EYES[eye][0],hs};
+    if(bs&&!m.woman)p.bs=bs;
+    if(ear)p.ear=ear;
+    return make459ClassDraft(key,p);
+  }
+  // Keep the original draft, including unsaved edits, and the per-preset
+  // drafts only for the lifetime of this browsing session.
+  const sessions=new WeakMap();
+  function browse(d,key){
+    if(!BASE_CLS.includes(key)||!recipes[key])return;
+    const state=sessions.get(d)||{prior:d,visits:new Map()};
+    let next=state.visits.get(key);
+    if(!next){
+      next=preset(key);
+      if(!next)return;
+      state.visits.set(key,next);
+      sessions.set(next,state);
+    }
+    ST.draft=next;
+  }
+  function roster(root,d){
+    const state=sessions.get(d);
+    const strip=df99El('section','p459-roster');
+    const title=df99El('div','p459-title','<b>'+_T('Printed fighters')+'</b>');
+    if(state){
+      const back=df99El('button','p459-return','↶ '+_T('Back to draft'));
+      back.dataset.p459Return='1';back.type='button';title.append(back);
+    }else title.append(df99El('span','',_T('Choose a starting character')));
+    const list=df99El('div','p459-list');
+    list.setAttribute('role','group');list.setAttribute('aria-label',_T('Printed fighters'));
+    for(const key of BASE_CLS){
+      if(!recipes[key])continue;
+      const c=CLASSES[key],b=df99El('button','p459-pick');
+      b.type='button';b.dataset.p459Class=key;
+      b.setAttribute('aria-pressed',String(state?.visits.get(key)===d&&d.classRef==='cls:'+key));
+      b.style.setProperty('--tint',c.color);
+      b.title=c.hero+' · '+c.city;
+      const token=document.createElement('img');
+      token.src=assetURL('ptokf81_'+key+'.webp');token.alt='';token.width=52;token.height=52;
+      const name=df99El('span');name.textContent=c.name;
+      b.append(token,name);list.append(b);
+    }
+    strip.append(title,list);
+    root.querySelector('.df99body').before(strip);
+    if(state){
+      const ref=d.classRef?.slice(4);
+      if(BASE_CLS.includes(ref)){
+        const base=root.querySelector('.df99pvname');
+        const art=document.createElement('img');
+        art.className='p459-origin';art.alt=CLASSES[ref].name;art.src=assetURL('ptokf81_'+ref+'.webp');
+        art.title=_T('Original token');base.prepend(art);
+      }
+    }
+  }
+  function faceList(m,p){
+    const label=df99El('label','',_T('Likeness'));
+    const list=df99El('select','tin');
+    list.dataset.p459Face='1';
+    const extra=faces[+m.woman];
+    const selected=Object.hasOwn(extra,p.likeness)?p.likeness:'original';
+    for(const [id,name] of Object.entries({original:m.name,...extra})){
+      list.add(new Option(name,id,id===selected,id===selected));
+    }
+    label.append(list);
+    return label;
+  }
+  const limits={bs:whiskers,mark:marks,helm:['none','laurel','galea',...Object.keys(equipment.helm)],face:['','nosering'],garb:['',...Object.keys(equipment.garb)],neck:[''],smile:['']};
   const resolve=p=>models.find(m=>m.id===p.paintId&&m.woman===!!p.fem)||models[p.fem?0:2];
   const views=new WeakMap(), choices=new WeakMap();
   const classic=d=>!!(views.get(d)??!d.portrait.paintId);
@@ -22,7 +111,7 @@
   }
   const ix=(a,v,i)=>a.includes(v)?a.indexOf(v):i;
   function fresh(m,bg){
-    return {paintId:m.id,fem:m.woman,skin:SKINS[m.skin],hair:HAIRS[m.hair],eyes:EYES[m.eyes][0],
+    return {paintId:m.id,likeness:'original',garb:'',fem:m.woman,skin:SKINS[m.skin],hair:HAIRS[m.hair],eyes:EYES[m.eyes][0],
       paintCloak:m.cloak,bg,helm:'none',hs:'',...m.start}
   }
   /* Keep the original random draws and identity. Only seed fresh Studio
@@ -49,9 +138,12 @@
     const m=resolve(d.portrait),p=fresh(m,d.portrait.bg);
     const roll=n=>Math.floor(Math.random()*n);
     Object.assign(p,{hair:HAIRS[roll(10)],skin:SKINS[Math.min(12,Math.max(0,m.skin+roll(7)-3))],
-      eyes:pickOne(EYES)[0],hs:pickOne(m.hs),helm:pickOne(['none','none','none','laurel','galea']),
+      eyes:pickOne(EYES)[0],hs:pickOne(m.hs),
       mark:roll(2)?'':pickOne(marks),ear:roll(2)?'':pickOne(EARRINGS)[0],paintCloak:roll(6),
       fx:fx99Pack(fx99Roll(Math.random,{fem:m.woman,fighter:true}))});
+    p.likeness=pickOne(['original',...Object.keys(faces[+m.woman])]);
+    p.garb=pickOne(limits.garb);
+    p.helm=pickOne(['none','none','none',...limits.helm]);
     if(!m.woman)p.bs=pickOne(whiskers);
     d.portrait=p;
   }
@@ -59,7 +151,8 @@
     const m=resolve(p),style=p.hs||(p.long?'long':''),mark=p.mark||(p.scar?'scar':p.paint?'paint':'');
     const out={id:m.id,skin:ix(SKINS,p.skin,m.skin),hair:ix(HAIRS,p.hair,m.hair),
       eye:ix(EYES.map(x=>x[0]),p.eyes,m.eyes),style:ix(m.hs,style,0),
-      helm:p.helm||'none',ear:p.ear===true||p.ear==='1'?'gold':p.ear==='double'?'stud':p.ear||'none',
+      likeness:Object.hasOwn(faces[+m.woman],p.likeness)?p.likeness:'original',
+      garb:p.garb||'',helm:p.helm||'none',ear:p.ear===true||p.ear==='1'?'gold':p.ear==='double'?'stud':p.ear||'none',
       cloak:Number.isInteger(p.paintCloak)&&cloaks[p.paintCloak]?p.paintCloak:m.cloak,
       noseRing:p.face==='nosering',mark:mark||'none',fx:fx99Pack(fx99Parts(p))};
     if(!m.woman)out.beard=portraitBeard(p)||'none';
@@ -111,6 +204,7 @@
     const [face,back,features]=left.children,[attire,tokens]=right.children;
     if(!face||!attire||!features?.classList.contains('fx99card')||!tokens)return false;
     root.classList.add('p458');
+    roster(root,d);
     const people=df99El('div','p458-models');
     people.setAttribute('role','group');people.setAttribute('aria-label',_T('Portrait bases'));
     models.forEach((person,i)=>{
@@ -132,12 +226,26 @@
     const grid=df99El('div','p458-fields');
     const only=[];
     let hair;
-    for(const k of ['fem','hs','helm','bs','mark','ear','face','smile','garb','neck']){
+    for(const k of ['fem','hs','helm','garb','bs','mark','ear','face','smile','neck']){
       const sel=field(root,k);if(!sel)continue;
       const label=sel.closest('label');
       if(!label)continue;
       if(k==='fem'){sel.options[0].textContent=_T('Man');sel.options[1].textContent=_T('Woman')}
       if(k==='hs')hair=sel;
+      if(equipment[k]){
+        // Add visual variants locally. The shared Classic lists, random
+        // rolls and class equipment definitions remain unchanged.
+        const first=sel.options[0];
+        if(k==='garb'&&!classic(d))first.textContent=_T('Draped mantle');
+        let after=first;
+        for(const [id,name] of Object.entries(equipment[k])){
+          const current=[...sel.options].find(o=>o.value===id);
+          const opt=current||new Option(_T(name),id,p[k]===id,p[k]===id);
+          if(!classic(d))opt.textContent=_T(name);
+          after.after(opt);after=opt;
+        }
+        if(p[k])sel.value=p[k];
+      }
       label.style.removeProperty('grid-column');
       for(const o of sel.options){
         if(supported(k,o.value,m))continue;
@@ -145,6 +253,7 @@
         o.textContent+=' · '+_T('Classic');
       }
       grid.append(label);
+      if(k==='fem')grid.append(faceList(m,p));
     }
     const details=DF99.card(_T('Appearance'),'','p458-details',[grid]);
     if(String(p.bg||'').startsWith('flag:'))only.push(_T('Banner'));
@@ -165,7 +274,9 @@
     const card=df99El('fr-portrait','p458-frame',`<button type="button" class="p458-zoom" aria-label="${_T('Enlarge portrait')}"><canvas data-p458-view width="418" height="418"></canvas><span aria-hidden="true"></span></button>`);
     card.style.setProperty("--slot",models.indexOf(m)*100/3+"%");
     side.querySelector('#stPortrait').before(card);
-    side.querySelector('.df99pvname').after(status);
+    const sheet=df99El('button','p459-open',_T('View portrait recipe')+'  ›');
+    sheet.type='button';
+    side.querySelector('.df99pvname').after(status,sheet);
     side.dataset.p458State=classic(d)?'classic':'pending';
   }
   const original=studioHTML;
@@ -179,6 +290,51 @@
   let renderer,last,release;
   function copy(source,canvas){
     canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+  }
+  // Recipe is read back from the live form, never from a preset. It also
+  // works on a new character built by hand or on a reopened custom save.
+  function recipe(el){
+    const root=el.closest('.p458'),d=ST.draft,m=resolve(d.portrait);
+    const dialog=document.createElement('dialog');
+    dialog.className='p459-sheet';
+    dialog.setAttribute('aria-label',_T('Portrait recipe'));
+    dialog.innerHTML='<header><strong></strong><button type="button">×</button></header>'+
+      '<section><figure><canvas width="418" height="418"></canvas></figure><article><h3>'+_T('Portrait recipe')+'</h3><dl></dl></article></section>';
+    dialog.querySelector('strong').textContent=d.name;
+    const exit=dialog.querySelector('button');
+    exit.setAttribute('aria-label',_T('Close'));exit.onclick=()=>dialog.close();
+    const figure=dialog.querySelector('figure'),list=dialog.querySelector('dl');
+    copy(root.querySelector('[data-p458-view]'),figure.querySelector('canvas'));
+    const key=d.classRef?.slice(4);
+    if(BASE_CLS.includes(key)){
+      const cap=document.createElement('figcaption'),token=new Image();
+      token.src=assetURL('ptokf81_'+key+'.webp');token.alt=CLASSES[key].name;
+      const text=document.createElement('span');
+      text.textContent=CLASSES[key].name+' · '+_T('Original token');
+      cap.append(token,text);figure.append(cap);
+    }
+    function add(title,s){
+      if(!s)return;
+      const dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=title;dd.textContent=s;list.append(dt,dd);
+    }
+    const read=sel=>sel?.selectedOptions[0]?.textContent;
+    add(_T('Base'),m.name);
+    add(_T('Likeness'),read(root.querySelector('select[data-p459-face]')));
+    for(const [key,title] of Object.entries({skin:'Skin',hair:'Hair',eyes:'Eyes',hs:'Hairstyle',helm:'Headgear',garb:'Garb',bs:'Beard',ear:'Earring',mark:'Marks',face:'Face'})){
+      const sel=field(root,key);
+      if(sel&&(sel.value||key==='hs'||key==='garb'))add(_T(title),read(sel));
+    }
+    add(_T('Mantle'),read(root.querySelector('select[data-p458-cloak]')));
+    const custom=fx99Parts(d.portrait);
+    for(const btn of root.querySelectorAll('[data-fx99p]')){
+      if(custom[btn.dataset.fx99p])add(btn.firstChild.textContent,btn.querySelector('small')?.textContent);
+    }
+    if(custom.kh)add(_T('Keep hair colour'),_T('Yes'));
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+    dialog.onclose=()=>dialog.remove();
+    dialog.onkeydown=e=>e.stopPropagation();
+    root.append(dialog);dialog.showModal();
   }
   function enlarge(el){
     const dialog=document.createElement('dialog');
@@ -197,6 +353,14 @@
       clearTimeout(release);
       this.root=this.closest('.p458');
       if(!this.root||!this.closest('#studio'))return;
+      const pick=this.root.querySelector('.p459-pick[aria-pressed=true]');
+      if(pick&&window.ResizeObserver){
+        const list=pick.parentElement;
+        this.resize=new ResizeObserver(()=>{
+          if(list.clientWidth)list.scrollLeft=pick.offsetLeft-(list.clientWidth-pick.offsetWidth)/2;
+        });
+        this.resize.observe(list);
+      }
       this.side=this.closest('.df99pv');
       this.modal=this.closest('#modal');
       this.observer=new MutationObserver(()=>this.update());
@@ -206,7 +370,7 @@
       this.update();
     }
     disconnectedCallback(){
-      this.observer?.disconnect();
+      this.observer?.disconnect();this.resize?.disconnect();
       this.stop();
       clearTimeout(release);
       release=setTimeout(()=>{
@@ -303,7 +467,8 @@
   }
   function refresh(button){
     const focus=button===document.activeElement&&button.matches(':focus-visible');
-    const sel=button.dataset.p458Id?'[data-p458-id="'+button.dataset.p458Id+'"]':
+    const sel=button.dataset.p459Class?'[data-p459-class="'+button.dataset.p459Class+'"]':
+      button.dataset.p459Return?'[data-df99t="look"]':button.dataset.p458Id?'[data-p458-id="'+button.dataset.p458Id+'"]':
       button.dataset.p458Mode?'[data-p458-mode="'+button.dataset.p458Mode+'"]':
       button.dataset.p458Color?'[data-p458-color="'+button.dataset.p458Color+'"][data-ix="'+button.dataset.ix+'"]':'[data-st="rlook"]';
     studioRedraw();
@@ -314,7 +479,12 @@
     if(!b||!b.closest('#studio .p458'))return;
     const d=ST.draft,k=b.dataset.p458Color,mode=b.dataset.p458Mode;
     if(!d?.portrait)return;
-    if(b.dataset.p458Id){
+    if(b.dataset.p459Class){
+      browse(d,b.dataset.p459Class);
+    }else if(b.dataset.p459Return){
+      const state=sessions.get(d);
+      if(state)ST.draft=state.prior;
+    }else if(b.dataset.p458Id){
       const m=models.find(x=>x.id===b.dataset.p458Id);
       if(!m)return;
       choose(d,m);
@@ -327,6 +497,8 @@
       else if(k==='skin')p.skin=SKINS[idx];
       else if(k==='hair')p.hair=HAIRS[idx];
       else return;
+    }else if(b.matches('.p459-open')){
+      e.preventDefault();e.stopPropagation();recipe(b);return;
     }else if(b.matches('.p458-zoom')){
       e.preventDefault();e.stopPropagation();enlarge(b.closest('fr-portrait'));return;
     }else if(b.dataset.st==='rlook'&&!classic(d)){
@@ -341,16 +513,17 @@
     const t=e.target;
     if(!t.closest?.('#studio .p458')||t.tagName!=='SELECT'||!ST.draft?.portrait)return;
     const d=ST.draft,p=d.portrait;
+    if(t.dataset.p459Face){activate();p.likeness=t.value;studioRedraw();return}
     if(t.dataset.p458Cloak){activate();p.paintCloak=+t.value;studioRedraw();return}
     if(!t.dataset.f?.startsWith('portrait.'))return;
     const k=t.dataset.f.slice(9);
     if(k==='fem'&&p.paintId&&!!p.fem!==!!t.value){
-      p.paintId=t.value?'lucia':'vibius';
+      p.paintId=t.value?'lucia':'vibius';p.likeness='original';
       if(t.value)clearPortraitBeard(p);
     }
     if(k==='bg'&&!t.value.startsWith('flag:'))views.set(d,true);
     else if(k==='bg'||!supported(k,t.value,resolve(p)))classicDetail(d);
-    else if(k==='hs'&&!classic(d))p.helm='none';
+    else if(k==='hs'&&!classic(d)&&!['diadem','band'].includes(p.helm))p.helm='none';
   },true);
   const css=document.createElement('style');
   css.id='paint458style';
@@ -480,6 +653,88 @@
     #modal #mboxEl:has(#studio .p458) #mTitle{font-size:21px}
   }
   @media(max-height:600px){#studio .p458 .df99pv{position:static}}
+  `;
+  css.textContent+=`
+  #studio .p458:not([data-tab=look]) .p459-roster{display:none}
+  #studio .p458 .p459-roster{display:grid;gap:6px;min-width:0}
+  #studio .p458 .p459-title{display:flex;align-items:baseline;justify-content:space-between;min-height:24px;gap:5px}
+  #studio .p458 .p459-title b{color:#efd499;font:500 18px var(--p458-type);letter-spacing:.045em}
+  #studio .p458 .p459-title span{font:italic 15px var(--fr-body,Georgia,serif);color:#bfbca7}
+  #studio .p458 .p459-return{cursor:pointer;color:#f2cd8a;border:none;background:none;font:500 15px var(--fr-body,Georgia,serif);padding:3px 0 3px 12px}
+  #studio .p458 .p459-return:hover{text-decoration:underline}
+  #studio .p458 .p459-list{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#936e3e60 transparent;overscroll-behavior-x:contain}
+  #studio .p458 .p459-pick{cursor:pointer;appearance:none;overflow:hidden;border:1px solid #665335;color:#eddbb6;background:linear-gradient(135deg,#20342f,#101e1b);display:flex;gap:7px;align-items:center;justify-content:center;padding:7px 4px;border-radius:5px;position:relative;min-width:0;font:500 15px/1.14 var(--fr-body,Georgia,serif)}
+  #studio .p458 .p459-pick::before{content:"";position:absolute;inset:0;border-bottom:3px solid var(--tint);background:linear-gradient(105deg,var(--tint),transparent 83%);opacity:.19}
+  #studio .p458 .p459-pick[aria-pressed=true]{border-color:#f7cd7c;color:#fff0bf;box-shadow:inset 0 0 0 2px #32271c,inset 0 0 0 3px #d8b46f}
+  #studio .p458 .p459-pick:hover::before,#studio .p458 .p459-pick[aria-pressed=true]::before{opacity:.64}
+  #studio .p458 .p459-pick img{display:block;border-radius:50%;width:clamp(40px,3.55vw,56px);height:auto;position:relative;box-shadow:0 2px 6px #0009}
+  #studio .p458 .p459-pick span{position:relative;overflow:hidden;text-overflow:ellipsis}
+  #studio .p458 .p459-pick:focus-visible{outline-offset:-4px}
+  #studio .p458 .df99pvname:has(.p459-origin){display:grid;column-gap:12px;grid-template-columns:74px 1fr;text-align:left;align-items:center;justify-self:center}
+  #studio .p458 .p459-origin{grid-column:1;grid-row:1/4;width:74px;border-radius:50%;box-shadow:0 3px 9px #000a}
+  #studio .p458 .df99pvname:has(.p459-origin) :is(b,span,small){grid-column:2}
+  #studio .p458 .p458-model:not([aria-pressed=true]){background:#132622}
+  #studio .p458 .p458-model{font-size:16px;padding:6px 8px}
+  #studio .p458 .p458-model i{width:42px}
+  #studio .p458 .p458-fields{gap:7px 10px}
+  #studio .p458 .p458-fields label:last-child:nth-child(odd){grid-column:1/-1}
+  @media(max-width:1330px){
+    #studio .p458 .p459-pick{flex-direction:column;gap:5px;padding:6px 2px;font-size:14px}
+    #studio .p458 .p459-pick img{width:48px}
+    #studio .p458 .df99pvname:has(.p459-origin){grid-template-columns:48px 1fr;column-gap:8px}
+    #studio .p458 .p459-origin{width:48px}
+    #studio .p458 .df99pvname b{font-size:19px}
+    #studio .p458 .p458-model{font-size:14px;padding:6px 3px}
+  }
+  @media(max-width:920px){
+    #studio .p458 .p459-list{display:flex;scroll-snap-type:x proximity;padding-bottom:3px}
+    #studio .p458 .p459-pick{flex:1 0 80px;scroll-snap-align:center}
+  }
+  @media(max-width:700px){
+    #studio .p458 .p459-title{align-items:center}
+    #studio .p458 .p459-title b{font-size:16px}
+    #studio .p458 .p459-title span{font-size:13px}
+    #studio .p458 .p459-pick{flex:0 0 76px}
+    #studio .p458 .p459-pick img{width:44px}
+    #studio .p458 .p459-origin{display:none}
+    #studio .p458 .df99pvname:has(.p459-origin){display:block;justify-self:start}
+    #studio .p458 .df99pvname:has(.p459-origin) :is(b,span,small){display:block}
+    #studio .p458 .p458-model i{width:40px}
+  }
+
+  `;
+  css.textContent+=`
+  #studio .p458 .p459-open{background:transparent;box-shadow:none;color:#edd099;font:500 14px/1.25 var(--fr-body,Georgia,serif);border:1px solid #b38d504f;cursor:pointer;padding:5px 12px;border-radius:4px;width:100%}
+  #studio .p458 .p459-open:hover{background:#273d32;border-color:#e8c18c}
+  #studio .p458 .df99pv:not([data-p458-state=ready]) .p459-open{display:none}
+  #studio .p458 .p459-sheet{max-width:min(94vw,710px);width:100%;max-height:90vh;overflow:auto;margin:auto;border:1px solid #dbb780;box-shadow:0 15px 60px #000d,inset 0 0 0 3px #14231f,inset 0 0 0 4px #80683f;background:linear-gradient(155deg,#1b362d,#0f211c 70%);color:var(--p458-cream);padding:20px}
+  #studio .p458 .p459-sheet::backdrop{background:#05100fe0}
+  #studio .p458 .p459-sheet header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px}
+  #studio .p458 .p459-sheet strong{font:500 25px/1.1 var(--p458-type)}
+  #studio .p458 .p459-sheet button{font:22px/1 Georgia;color:#ffebb9;background:#49251e;padding:6px 11px;border-radius:3px;border:1px solid #a7844b;cursor:pointer}
+  #studio .p458 .p459-sheet section{display:grid;grid-template-columns:1.22fr 1fr;align-items:start;gap:22px}
+  #studio .p458 .p459-sheet figure{margin:0}
+  #studio .p458 .p459-sheet canvas{display:block;width:100%;border:1px solid #d7ac67;padding:4px;box-sizing:border-box;background:#211c13}
+  #studio .p458 .p459-sheet figcaption{display:flex;align-items:center;gap:10px;margin-top:10px}
+  #studio .p458 .p459-sheet figcaption img{width:26%;filter:drop-shadow(0 3px 3px #0007)}
+  #studio .p458 .p459-sheet figcaption span{font:italic 17px/1.1 var(--fr-body,Georgia,serif);color:#ecdeb8}
+  #studio .p458 .p459-sheet h3{font:500 19px/1.3 var(--p458-type);color:#e8bd7f;margin:0 0 8px}
+  #studio .p458 .p459-sheet dl{display:grid;grid-template-columns:auto 1fr;margin:0;text-align:left;font:400 16px/1.2 var(--fr-body,Georgia,serif)}
+  #studio .p458 .p459-sheet :is(dt,dd){border-bottom:1px solid #a384503d;padding:7px 0;margin:0}
+  #studio .p458 .p459-sheet dt{color:#b9bdac}
+  #studio .p458 .p459-sheet dd{text-align:right;padding-left:9px}
+  @media(max-width:700px){
+    #studio .p458 .p459-open{grid-column:1/-1;padding:5px}
+    #studio .p458 .p459-sheet{padding:15px}
+    #studio .p458 .p459-sheet section{grid-template-columns:1fr;gap:14px}
+    #studio .p458 .p459-sheet figure{display:flex;align-items:center;gap:10px}
+    #studio .p458 .p459-sheet canvas{width:60%}
+    #studio .p458 .p459-sheet figcaption{flex-direction:column;text-align:center;gap:5px}
+    #studio .p458 .p459-sheet figcaption img{width:88%}
+    #studio .p458 .p459-sheet figcaption span{font-size:15px}
+    #studio .p458 .p459-sheet strong{font-size:20px}
+  }
+
   `;
   document.head.append(css);
 })();

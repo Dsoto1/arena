@@ -1,3 +1,4 @@
+import {wardrobe} from './paint458-wardrobe.js';
 import {modelOf,normalize,SIZE as N} from './paint458-catalog.js';
 import {prepare,paint} from './paint458-pigments.js';
 import {sculpt} from './paint458-form.js';
@@ -41,6 +42,7 @@ export function createComposer(signal){
   const canvas=worker?new OffscreenCanvas(N,N):Object.assign(document.createElement('canvas'),{width:N,height:N});
   const scratch=canvas.getContext('2d',{willReadFrequently:true});
   let source,plates=0;
+  const layers=wardrobe(readSheet,signal);
   signal.addEventListener('abort',()=>{
     source=null;
     canvas.width=canvas.height=0;
@@ -81,11 +83,12 @@ export function createComposer(signal){
     if(source?.id!==m.id)await load(m);
     if(!m.female&&(d.beard==='goatee'||d.beard==='stubble')&&!source.short)await loadBeards(m);
     const extra=source.short?.[d.beard];
+    const look=await layers(m,d);
     const start=performance.now();
-    scratch.putImageData(paint(source.tiles,m,d,source.mask,extra),0,0);
+    scratch.putImageData(paint(source.tiles,m,d,source.mask,extra,look.likeness),0,0);
     details(scratch,m,d);
     const data=sculpt(scratch.getImageData(0,0,N,N),m,d);
-    return {data,ms:performance.now()-start,plates};
+    return {data:look.finish(scratch,data),ms:performance.now()-start,plates};
   };
 }
 

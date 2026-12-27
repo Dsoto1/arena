@@ -122,9 +122,9 @@ const server=http.createServer((req,res)=>{
     await mode('paint');
     assert.deepEqual(await rendered('valeria'),edited,'returning to Paint preserves edits');
 
-    await field('helm').selectOption('murmillo');
+    await field('helm').selectOption('phrygian');
     await designer.locator('#stPortrait svg').first().waitFor({state:'visible'});
-    assert.equal((await portrait()).helm,'murmillo','retain Classic-only gear');
+    assert.equal((await portrait()).helm,'phrygian','retain Classic-only gear');
     await field('helm').selectOption('none');
     assert.deepEqual(await rendered('valeria'),edited,'return automatically after removing the helmet');
     await choose('vibius');
