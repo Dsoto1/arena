@@ -137,14 +137,14 @@ grep -q 'Beta ready' log
 # ---- v25: free space, the art uploaded from the checkout, the older-version warning
 nclones() { wc -l < clones; }; nwrites() { wc -l < writes; }
 c0=$(nclones); w0=$(nwrites)
-# release: 400 MB free stops before any clone (message names 400 and 520)
+# release: 400 MB free stops before any clone (message names 400 and 620)
 if FAKE_FREE_MB=400 bash flavius.sh release > log 2>&1; then echo "release ran with 400 MB"; exit 1; fi
-grep -q 'Only 400 MB free' log; grep -q 'needs about 520 MB' log
+grep -q 'Only 400 MB free' log; grep -q 'needs about 620 MB' log
 [[ $(nclones) = "$c0" && $(nwrites) = "$w0" && ! -d .flavius-src ]]
-# beta: 300 MB stops before the clone, 400 MB gets through its dry run
+# beta: 300 MB stops before the clone, 450 MB gets through its dry run
 if FAKE_FREE_MB=300 bash flavius.sh beta > log 2>&1; then echo "beta ran with 300 MB"; exit 1; fi
-grep -q 'Only 300 MB free' log; grep -q 'needs about 350 MB' log; [[ $(nclones) = "$c0" ]]
-FAKE_FREE_MB=400 bash flavius.sh beta > log 2>&1; grep -q 'Beta checks skipped' log; [[ $(nclones) = $((c0+1)) ]]
+grep -q 'Only 300 MB free' log; grep -q 'needs about 450 MB' log; [[ $(nclones) = "$c0" ]]
+FAKE_FREE_MB=450 bash flavius.sh beta > log 2>&1; grep -q 'Beta checks skipped' log; [[ $(nclones) = $((c0+1)) ]]
 # clean never dies on low space, it only reports
 FAKE_FREE_MB=100 bash flavius.sh clean > log 2>&1; grep -q 'free space in your home: 100 MB' log
 # the full DRY=1 release against a small fake release (RELEASE_CASE=full). The server step is skipped by pre-seeding ~/.flavius.conf with the
@@ -162,7 +162,7 @@ if grep -q 'Server (from the release)' log; then echo "server step was not skipp
 if grep -q 'OLDER than the live game' log; then echo "warned although live is the same version"; exit 1; fi
 # after the fetch: 150 MB left is below the 200 MB the rest of a release needs; nothing is deployed
 fresh
-if FAKE_FREE_MB=600 FAKE_FREE_AFTER_MB=150 bash flavius.sh release > log 2>&1; then echo "release ran with 150 MB left"; exit 1; fi
+if FAKE_FREE_MB=620 FAKE_FREE_AFTER_MB=150 bash flavius.sh release > log 2>&1; then echo "release ran with 150 MB left"; exit 1; fi
 grep -q 'Only 150 MB free after fetching v1.17' log
 if grep -q 'Release plan' log || [[ $(nwrites) != "$w0" ]]; then echo "went on with 150 MB left"; exit 1; fi
 # a df that cannot be read never blocks a release
