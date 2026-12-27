@@ -18,6 +18,8 @@
   had only inset shadows; 441's frame also had an outer one. Repair in 454, Apple's engine only: a clear outer shadow. 17 ms, 0 of 5,184,000 pixels
   differ. Why WebKit behaves so is not known. Guard: tzoom444 (on WebKit).
   The "frames a second, no update" figures of the same day (52 / 38, 32 / 22) are a laboratory state, the game's render() switched off; not what a player gets.
+  In play (computer turns, side by side with the frozen beta's page, macOS 26): 15 to 16 % slower without the repair, no loss beyond the error with it
+  (-4.7 % ± 5.5 at Mac size, -7.2 % ± 8.6 at iPad size). A small rest is possible; table in tools/plans/HANDOFF.md.
 
 ## 2026-12-25 · the specialist's board probes on WebKit as Apple builds it (measurements only; nothing changed in the game or the beta)
 GitHub's Mac runner (a virtual Apple M1, macOS 15, WebKit 26.0), the beta's page byte for byte, the specialist's probes at its commits `2a7acdb4` and `10ba1de0` (runs 51713639116 and 51718884488, through the Mac job's input `at` on `wip/claude-shade`). The findings are the specialist's (C3, still a draft, not reviewed formally: `wip/opus-fighter-perf`, `docs/audits/claude/perf-c3/REPORT.md`); the lead ran them and read the logs. **Not a device: the owner's check decides.**
