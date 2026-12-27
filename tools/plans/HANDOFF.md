@@ -1,5 +1,11 @@
 # Arena handoff
 
+## A14-market · 27 December 2026 · Recruiting source recovered, rebuild pending
+
+[Results, tested page digest and exact remaining steps](../../docs/audits/astra/portrait-market/README.md). The owner asked for a faster first market without losing visual quality. The two complete desktop comparisons took 34% less time on average. The branch's built HTML could not be pushed after the Cloud workspace disconnected. **Do not use the beta helper on this topic until the rebuilt page is committed.** The older beta command below is for the earlier portrait candidate only.
+
+For Claude, apply the A14-world feature chain below once, then `git cherry-pick -x 58a8f4f3ad86804de2e693f6555cb37f0cf59365`. Run the minified build and the six focused checks linked above. Verify card selection, gallery parity, tablet and physical Safari performance, and return to the board. The shared queue tracks the remaining build step.
+
 ## A14-world and A14-tablet · 27 December 2026 · private beta candidate
 
 [See the wardrobe and Manager captures, tests and remaining checks](../../docs/audits/astra/portrait-world/README.md). The owner approved the finished wardrobe, game-wide portraits and a beta update if possible. The latest decision supersedes the hold for this candidate only. No AWS session was available here. Neither the beta nor the public site has been updated by Astra.
