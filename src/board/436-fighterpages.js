@@ -28,6 +28,13 @@ const FighterPages=(()=>{
     p.contact=6;
     p.clips=fighterClips(p,FIGHTERS.find(other=>other!==p));
   }
+  // The legacy two-actor bundles remain immutable. These three are separate
+  // per-class bundles, with the attack and response keys of their studio rig.
+  const cast=[
+    {id:'decimus',cls:'soldier',weapon:'gladius',rig:'cassius'},
+    {id:'tullia',cls:'amazonia',weapon:'axe',rig:'aulus'},
+    {id:'don',cls:'slave',weapon:'trident',rig:'cassius'}
+  ].map(f=>({...FIGHTERS.find(r=>r.id===f.rig),...f,shield:null}));
   const limits={standard:10,enhanced:20,ultra:36};
   // Separate from the selectable human quality tiers.
   const wildLimit=14*1024*1024;
@@ -66,20 +73,41 @@ const FighterPages=(()=>{
     return files;
   }
 
-  // One shared body page set for changed hands. Include these idles and
-  // all in-flight decodes in the same tier's hard byte limit as v1.
-  function withHands(name,tier,bodies,sockets){
-    validate('enhanced',bodies,FIGHTERS);
-    const pages={...tier.pages},cells={};
-    for(const [key,page] of Object.entries(bodies.pages))pages['bare-'+key]={...page,bare:true};
+  // The budget applies to the union of the current roster, including any
+  // changed-hand bodies. Never pin so much that a moving page cannot load.
+  function checkBudget(name,pages){
     let pinned=0,largest=0;
     for(const [key,page] of Object.entries(pages)){
       const bytes=4*page.w*page.h;
       if(key.endsWith('-idle'))pinned+=bytes;else largest=Math.max(largest,bytes);
     }
     if(pinned+largest>limits[name]*1024*1024)throw Error('Combined actor pages exceed '+name+' cache');
-    for(const {id,clips} of FIGHTERS){
+  }
+  function single(name,profile,data){
+    const files=validate(name,data,[profile]);
+    if(Object.keys(data.pages).length!==files.size||Object.keys(data.cells).length!==1)
+      throw Error('Unexpected cast pages for '+profile.id);
+  }
+  function withCast(name,tier,profile,data){
+    single(name,profile,data);
+    const pages={...tier.pages};
+    for(const [key,page] of Object.entries(data.pages))pages[key]={...page,cast:true,bare:false};
+    checkBudget(name,pages);
+    return {...tier,pages,cells:{...tier.cells,[profile.id]:data.cells[profile.id]}};
+  }
+
+  // Shared resolution for changed hands. Prefix keys to keep the original
+  // kit available immediately when a fighter recovers a dropped weapon.
+  function withHands(name,tier,bodies,sockets,profile){
+    if(profile)single('enhanced',profile,bodies);
+    else validate('enhanced',bodies,FIGHTERS);
+    const pages={...tier.pages},cells={...tier.hands?.cells};
+    for(const [key,page] of Object.entries(bodies.pages))pages['bare-'+key]={...page,bare:true,cast:!!profile};
+    checkBudget(name,pages);
+    const mounts={...tier.hands?.sockets};
+    for(const {id,clips} of profile?[profile]:FIGHTERS){
       const frames=cells[id]={};
+      mounts[id]=sockets[id];
       for(const frame of new Set(Object.values(clips).flat())){
         const pose=sockets[id]?.[frame];
         for(const key of ['R','L','shield']){
@@ -90,7 +118,7 @@ const FighterPages=(()=>{
         frames[frame]=bodies.cells[id][frame].map(([key,...rect])=>['bare-'+key,...rect]);
       }
     }
-    return {...tier,pages,hands:{cells,sockets}};
+    return {...tier,pages,hands:{cells,sockets:mounts}};
   }
 
   // Explicitly release decoded pages on eviction. Reserve space before
@@ -188,8 +216,8 @@ const FighterPages=(()=>{
     }
     const stats=()=>({quality:name,bytes,peak,limit,reserved,pages:live.size,pending:pending.size,
       evictions,errors,requests});
-    return {get,request,dispose,stats,tier};
+    return {get,request,dispose,stats,tier,signal:controller.signal};
   }
-  return {validate,withHands,limits,wildLimit,cache,pageName,profiles:FIGHTERS};
+  return {validate,withHands,withCast,cast,limits,wildLimit,cache,pageName,profiles:FIGHTERS};
 })();
 if(typeof module!=='undefined'&&module.exports && typeof window==='undefined')module.exports=FighterPages;
