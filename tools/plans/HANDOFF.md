@@ -1,5 +1,9 @@
 # Arena handoff
 
+## A13 · 27 December 2026 · Manager department art
+
+Astra feature `5bb2a1ba99` on `wip/astra-menus` follows the three menu features below. It includes 19 original paintings, Manager presentation, a browser test and rebuilt HTML. Follow it with `54b9fd26a0` for the WebKit test waits. See [art, cost and checks](menus/DEPARTMENTS.md) and A13-departments in the [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). Next is the owner's visual review. Keep the beta untouched. Lead integration, combined tests and real Apple device checks remain separate.
+
 ## A13 · 27 December 2026 · Astra menus and controls
 
 Owner-approved development candidate on `wip/astra-menus` at `e0d855e17d`, `2ed4141ca4`, then `5d6547248c`. Review the [implementation, test coverage and integration order](menus/README.md). See A13-menus in the [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). The preview combines the menu and button work with A12's five fighters. For integration on top of A12 take only the three A13 features in that order. Preserve the lead's baton and handoff. The beta is frozen. No change to rules, balance, saves or the owner's token artwork.
