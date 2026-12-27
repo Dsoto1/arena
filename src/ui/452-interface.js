@@ -84,8 +84,10 @@ html.fr452 #modal :is(#mClose,#mPeek):not(.saveq){
 }
 html.fr452 #modal #mboxEl #mClose:not(.saveq){
   background:#152522!important;border:1px solid var(--fr-rule)!important;border-radius:9px;
-  box-shadow:none!important;color:var(--fr-gold)!important;width:38px;height:38px
+  box-shadow:none!important;color:var(--fr-gold)!important
 }
+/* 368 moves Home into the setup row and sizes it to match Begin Event. */
+html.fr452 #modal #mboxEl #mClose:not(.saveq,.pn105home){width:38px;height:38px}
 html.fr452 #modal #mboxEl #mClose:not(.saveq):hover{border-color:var(--fr-gold)!important}
 html.fr452 #modal #mClose.saveq{color:var(--fr-text);background:#162824;border:1px solid var(--fr-rule);border-radius:4px;box-shadow:none}
 html.fr452 #modal :is(#mClose,#mPeek):hover{border-color:var(--fr-gold);color:white}
