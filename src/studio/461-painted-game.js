@@ -41,7 +41,10 @@
   }
   function renderSoon(){
     if(idle||stats.active||!waiting.size)return;
-    if(window.requestIdleCallback)idle=requestIdleCallback(next,{timeout:120});
+    // Active worker sessions can pick up the next row on the next task.
+    // Keep idle scheduling when composition would run on the UI thread.
+    if(renderer?.stats.worker)idle=setTimeout(next,0);
+    else if(window.requestIdleCallback)idle=requestIdleCallback(next,{timeout:120});
     else idle=setTimeout(next,16);
   }
   // The composer holds tiles for one base at a time. Paint the largest
@@ -258,7 +261,10 @@
     if(!full())return svg;
     const px=opt?.px||20;
     // The 20px spectators in the live event stay on the light cache.
-    if(px<24&&!inspecting&&!document.getElementById('mgrBody')&&!(ST?.tab==='spect'&&document.getElementById('studio')))return svg;
+    if(px<24&&!inspecting){
+      const panel=document.querySelector('#modal:not([hidden])');
+      if(!panel?.querySelector('#mgrBody')&&!(ST?.tab==='spect'&&panel?.querySelector('#studio')))return svg;
+    }
     try{
       const p=opt.spec||fromSpect99(look,opt.mantle,opt.city);
       return inside(svg,px>=FACE99.CHIP_PX?'chip':'head',paint.translate(p,{}));
