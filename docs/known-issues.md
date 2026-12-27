@@ -13,6 +13,11 @@
   it draws (both GitHub runs of 2026-12-27: failed, then passed alone). Not fixed; needs a fixed career in the test and a decision on the wrap.
 - **tv103c is a timing test on a shared machine:** failed once and passed alone in both GitHub runs of 2026-12-27, on a different speed check each time
   (T6b one sharpen 6 ms; T6d draw cost 63.6 against 39.3). Here 3 of 3 pass on both pages with four browsers running.
+- **REPAIRED: with the new match look every log line was slow on Apple's engine (454, Mac size).** One line of the log redrawn in each frame: 57 ms a frame
+  with the new look, 17 without (GitHub Mac, WebKit 26.0, six passes each, run 52139806219). Located by the specialist session: the command bar's frame
+  had only inset shadows; 441's frame also had an outer one. Repair in 454, Apple's engine only: a clear outer shadow. 17 ms, 0 of 5,184,000 pixels
+  differ. Why WebKit behaves so is not known. Guard: tzoom444 (on WebKit).
+  The "frames a second, no update" figures of the same day (52 / 38, 32 / 22) are a laboratory state, the game's render() switched off; not what a player gets.
 
 ## 2026-12-25 · the specialist's board probes on WebKit as Apple builds it (measurements only; nothing changed in the game or the beta)
 GitHub's Mac runner (a virtual Apple M1, macOS 15, WebKit 26.0), the beta's page byte for byte, the specialist's probes at its commits `2a7acdb4` and `10ba1de0` (runs 51713639116 and 51718884488, through the Mac job's input `at` on `wip/claude-shade`). The findings are the specialist's (C3, still a draft, not reviewed formally: `wip/opus-fighter-perf`, `docs/audits/claude/perf-c3/REPORT.md`); the lead ran them and read the logs. **Not a device: the owner's check decides.**

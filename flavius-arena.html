@@ -20632,6 +20632,13 @@ html.fr452 #actions.bar98{
   --ink441:var(--fr-text);--rim441:var(--fr-line);
   background:linear-gradient(125deg,#1d332f,var(--fr-panel));box-shadow:inset 0 0 0 2px var(--fr-deep),inset 0 0 0 3px #b8975f42
 }
+/* Apple's engine only. Measured on a Mac: with the inset lines alone every new log line costs 57 ms a frame, with an outer shadow behind them 17, even
+   a clear one (441's frame had one). Why is not known. No pixel changes. Keep it when this frame is restyled; docs/known-issues.md. */
+@supports (-webkit-hyphens:none){
+  html.fr452 #actions.bar98{
+    box-shadow:inset 0 0 0 2px var(--fr-deep),inset 0 0 0 3px #b8975f42,0 4px 15px transparent
+  }
+}
 html.fr452 #actions.bar98 .rail96{
   background:var(--fr-deep);border-color:var(--rule454);box-shadow:none
 }

@@ -46,12 +46,14 @@ const page=require('node:path').resolve(process.argv[2]||'flavius-arena.html');
       SETTINGS.fx=false;render();await frame();await equip();
       SETTINGS.fx=true;render();await frame();
       return {first,still:seq,paired,dock:Math.round($('#actions').getBoundingClientRect().bottom-innerHeight),art:root.querySelector('.avatar image').getAttribute('href'),
-        locs:root.querySelectorAll('.loc[data-tab440]').length,bar:!!$('#actions.bar98')};
+        locs:root.querySelectorAll('.loc[data-tab440]').length,bar:!!$('#actions.bar98'),
+        apple:CSS.supports('-webkit-hyphens','none'),frame:getComputedStyle($('#actions')).boxShadow};
     }finally{Element.prototype.animate=anim}
   });
   console.log('Equipment',JSON.stringify(panel));
   assert(panel.paired&&panel.locs===6&&panel.bar&&panel.art==='assets/avatar.png');
   assert(panel.dock<=2,'commands and hint fit on desktop');
+  if(panel.apple)assert(panel.frame.includes('4px 15px'),'Apple: the command bar keeps its clear outer shadow (454), else each log line is slow '+panel.frame);
   assert.equal(panel.first.filter(n=>n===230).length,1);
   assert.equal(panel.first.filter(n=>n===205).length,1);
   assert(!panel.still.includes(230)&&!panel.still.includes(205));
