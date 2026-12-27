@@ -5,13 +5,22 @@ import {sculpt} from './paint458-form.js';
 import {details} from './paint458-details.js';
 
 const worker=typeof self!=='undefined'&&typeof document==='undefined';
-async function readSheet(name,signal){
+async function decodeSheet(name,signal,files){
   const url=new URL('./paint458-'+name+'.webp',import.meta.url);
-  let file;
+  let file,blob;
   if(worker){
-    const response=await fetch(url);
-    if(!response.ok)throw Error('Portrait sheet unavailable');
-    file=await createImageBitmap(await response.blob());
+    blob=files.get(name);
+    if(!blob){
+      try{
+        const response=await fetch(url,{signal});
+        if(!response.ok)throw Error('Portrait sheet unavailable');
+        blob=await response.blob();
+      }catch(error){
+        // A missing file affects one look. Keep the worker for other rows.
+        throw new DOMException(error.message,'NetworkError');
+      }
+    }
+    file=await createImageBitmap(blob);
   } else {
     file=new Image();
     // Removing src can leave decode() pending in Chromium. Settle the
@@ -33,6 +42,7 @@ async function readSheet(name,signal){
     file.close?.();
     throw Error('Portrait sheet unavailable or wrong size');
   }
+  if(blob)files.set(name,blob);
   return file;
 }
 
@@ -42,15 +52,20 @@ export function createComposer(signal){
   const canvas=worker?new OffscreenCanvas(N,N):Object.assign(document.createElement('canvas'),{width:N,height:N});
   const scratch=canvas.getContext('2d',{willReadFrequently:true});
   let source,plates=0;
+  // Retain compressed files only within this session (4.86 MB maximum).
+  // A change of costume tile can reuse its sheet without a network trip.
+  const files=new Map();
+  const readSheet=name=>decodeSheet(name,signal,files);
   const layers=wardrobe(readSheet,signal);
   signal.addEventListener('abort',()=>{
+    files.clear();
     source=null;
     canvas.width=canvas.height=0;
   },{once:true});
 
   async function load(model){
     source=null;
-    const file=await readSheet(model.id,signal);
+    const file=await readSheet(model.id);
     try{
       if(signal.aborted)throw new DOMException('Portrait session closed','AbortError');
       const tiles=Array.from({length:9},(_,i)=>{
@@ -64,7 +79,7 @@ export function createComposer(signal){
 
   // Fit the 627 px short beards to this sitter's lips and chin.
   async function loadBeards(model){
-    const file=await readSheet('whiskers',signal);
+    const file=await readSheet('whiskers');
     try{
       if(signal.aborted)throw new DOMException('Portrait session closed','AbortError');
       const v=model.id==='vibius',size=file.width/2,short={};
@@ -98,6 +113,6 @@ if(worker){
     try{
       const result=await compose(draft);
       self.postMessage({result},[result.data.data.buffer]);
-    }catch(e){self.postMessage({error:e.message})}
+    }catch(e){self.postMessage({error:e.message||'Portrait worker failed',network:e.name==='NetworkError'})}
   };
 }

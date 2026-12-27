@@ -39,11 +39,16 @@ async function render(s,draft){
         s.reject=reject;
         s.worker.onerror=e=>{e.preventDefault();reject(Error('Portrait worker unavailable'))};
         s.worker.onmessageerror=()=>reject(Error('Portrait transfer failed'));
-        s.worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data.result);
+        s.worker.onmessage=({data})=>{
+          if(data.network)reject(new DOMException(data.error,'NetworkError'));
+          else if(data.error)reject(Error(data.error));
+          else resolve(data.result);
+        };
         s.worker.postMessage(draft);
       });
-    }catch{
+    }catch(error){
       if(signal.aborted)throw closed();
+      if(error.name==='NetworkError')throw error;
       s.worker.terminate();
       s.worker=null;
       stats.worker=false;

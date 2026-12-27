@@ -6,6 +6,8 @@ const file=path.resolve(process.argv[2]||'flavius-arena.html'),assets=path.join(
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.css':'text/css',
   '.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
 let block=false,failed=0;
+const reads=new Set();
+let repeats=0;
 const server=http.createServer((req,res)=>{
   const absent=()=>{res.writeHead(404);res.end()};
   const url=req.url.split('?')[0];
@@ -15,6 +17,10 @@ const server=http.createServer((req,res)=>{
     try{target=path.resolve(assets,decodeURIComponent(url.slice(8)))}catch{return absent()}
     if(!target.startsWith(assets+path.sep)||target.includes('\0'))return absent();
     if(block&&/^paint458-.*\.webp$/.test(path.basename(target))){failed++;return absent()}
+    if(/^paint458-.*\.webp$/.test(path.basename(target))){
+      if(reads.has(target))repeats++;
+      reads.add(target);
+    }
   }else return absent();
   fs.stat(target,(err,st)=>{
     if(err||!st.isFile())return absent();
@@ -52,6 +58,7 @@ const server=http.createServer((req,res)=>{
 
     // Use actual select menus as the source and compare every option against
     // the same bare head, with no beard or helmet to obscure marks or jewellery.
+    reads.clear();repeats=0;
     const coverage=await pg.evaluate(async()=>{
       const lib=await import(new URL(assetURL('paint458-render.js'),document.baseURI).href);
       const base={...ST.draft.portrait,hs:'',bs:'',beard:false,smile:false,garb:'',helm:'none',face:'',mark:'',neck:'',ear:''};
@@ -78,10 +85,11 @@ const server=http.createServer((req,res)=>{
           counts[k]++;
         }
       }
-      return {counts,missing};
+      return {counts,missing,worker:lib.stats.worker};
     });
     assert.deepEqual(coverage.missing,[],'each listed accessory must paint pixels');
-    console.log('Painted choices',JSON.stringify(coverage.counts));
+    console.log('Painted choices',JSON.stringify(coverage.counts),'worker',coverage.worker,'reads',reads.size,'repeats',repeats);
+    if(coverage.worker)assert.equal(repeats,0,'one fetch per compressed sheet despite changing tiles');
     for(const [k,v] of Object.entries({bs:'forked',hs:'topknot',helm:'phrygian',garb:'robe',neck:'bulla',face:'brow',mark:'tears',ear:'pearl',smile:'1'})){
       await field(k).selectOption(v);
       await painted();
@@ -111,6 +119,10 @@ const server=http.createServer((req,res)=>{
     await mount(legacy,1);
     await pg.locator('#castProbe fr-paint461[data-p461="error"]').waitFor({state:'attached'});
     assert.ok(failed>0,'blocked a portrait sheet');
+    if(coverage.worker)assert.ok(await pg.evaluate(async()=>{
+      const lib=await import(new URL(assetURL('paint458-render.js'),document.baseURI).href);
+      return lib.stats.worker;
+    }),'a missing file does not move other portraits onto the main thread');
     await pg.locator('#castProbe .portrait svg').first().waitFor({state:'visible'});
     await remove();
     block=false;
@@ -160,6 +172,12 @@ const server=http.createServer((req,res)=>{
         !has(face99Spect({},{px:20})),
         !has(classCardSVG({name:'Legion',portrait:raw}))
       ];
+      const stale=document.createElement('div');
+      stale.id='mgrBody';
+      const modal=document.getElementById('modal');
+      modal.append(stale);
+      try{results.push(modal.hidden&&!has(face99Spect({},{px:20})))}
+      finally{stale.remove()}
       const prior=SETTINGS.face99;
       try{
         for(const mode of ['light','off']){
@@ -169,7 +187,7 @@ const server=http.createServer((req,res)=>{
       }finally{SETTINGS.face99=prior}
       return results;
     });
-    assert.deepEqual(routing,Array(8).fill(true),'player, manager, advisor, small crowd, export and detail routes');
+    assert.deepEqual(routing,Array(9).fill(true),'player, manager, advisor, small crowd, export and detail routes');
     await remove();
     await idle();
 
