@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait Gallery · Flavius Rule</title>
+<link rel="icon" href="../../../assets/fr_icon.png">
+<link rel="stylesheet" href="studio.css">
+<style>
+body{padding-bottom:22px}
+.bar{padding:25px 0 19px}
+h1{font-size:clamp(25px,4vw,38px);margin-top:3px}
+header a{color:var(--gold);text-underline-offset:5px}
+#album{width:min(1080px,95vw);margin:auto}
+p{font-size:18px;color:var(--mute);margin:20px 0}
+section{color:var(--cream);background:linear-gradient(120deg,#20372d,#10251f);padding:16px;margin:12px 0;display:grid;grid-template-columns:120px repeat(4,1fr);align-items:center;gap:12px}
+h2{font-size:25px}
+@media(min-width:920px){.palette.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
+h2 small{display:block;margin-top:5px;font-size:11px}
+section a{padding:4px;border-radius:6px;text-decoration:none;color:var(--mute);text-align:center;display:grid;justify-items:center;gap:11px;font-size:16px}
+section a:focus-visible{outline:1px solid var(--gold)}
+section canvas{width:min(100%,189px);height:auto;box-shadow:0 0 0 1px #5a2119,0 0 0 3px #d3ae69,0 5px 12px #0006}
+section a:hover{color:var(--gold)}
+section a:hover canvas{box-shadow:0 0 0 2px #942e20,0 0 0 5px #ffd893}
+@media(max-width:840px){section{grid-template-columns:repeat(4,1fr)}h2{grid-column:1/-1;display:flex;align-items:center;gap:12px}section a{font-size:15px}}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr);gap:14px 11px;padding:12px 9px}.bar{padding:17px 0}header a{font-size:16px}p{font-size:16px;margin:14px 4px}}
+nav{justify-content:flex-start;gap:4px;flex-wrap:wrap;padding-block:6px}
+nav a{padding:9px 14px;text-decoration:none;color:var(--mute);font:18px Roman,Georgia;border-radius:5px;border:1px solid transparent}
+nav a:hover{border-color:var(--gold)}
+nav a[aria-current]{color:var(--cream);background:#61401852;border-color:#a47a39}
+.palette{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:21px 14px}
+.palette h2{grid-column:1/-1;font-size:22px}
+.palette canvas{width:min(100%,168px)}
+@media(max-width:670px){.palette{grid-template-columns:repeat(3,minmax(0,1fr))}nav a{font-size:16px;padding:9px 6px}}
+@media(max-width:450px){.palette{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:0}nav a{font:16px Text,Georgia;padding:9px 5px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div><small>Flavius Rule</small><h1>Portrait Gallery</h1></div><a href="./">Open studio</a></div></header>
+<div id="album">
+<p>Four faces, four variations each. Select any portrait to edit it in the studio.</p>
+<nav aria-label="Compare features by character"></nav>
+</div>
+<script type="module">
+import {groups,skinNames,hairNames} from './traits.js';
+import {models,initial,normalize,token,beards} from './catalog.js';
+import {portrait} from './render.js';
+const changes=[
+  [['Twin braids',{style:5,hair:3,skin:5,ey:1,ns:1,ear:'hoop',mark:'scar',ag:2}],['Silver curls',{style:1,ag:3,ck:1,ear:'pearl',cloak:2}],['On the sand',{helm:'galea',mark:'paint',jw:2,eye:3,cloak:1}]],
+  [['Laurel wreath',{helm:'laurel',eye:4,cloak:2,mark:'freckles',ear:'pearl'}],['Loose waves',{style:4,hair:5,skin:8,ear:'hoop',mark:'kohl',br:3,cloak:3,lp:6}],['The veteran',{style:2,ag:3,fs:1,mark:'scar',ear:'stud',cloak:4}]],
+  [['Close crop',{style:2,beard:'none',br:5,cloak:3,mark:'scar'}],['The senator',{helm:'laurel',ag:3,beard:'goatee',cloak:4}],['Under arms',{helm:'galea',beard:'stache'}]],
+  [['Braids',{style:2,beard:'goatee'}],['At the games',{style:1,mark:'woad',ear:'gold',beard:'stubble',cloak:0,ck:1,br:3}],['The commander',{helm:'galea',ag:3,beard:'full',cloak:1,ln:1}]]
+];
+const person=models.find(m=>m.id===new URLSearchParams(location.search).get('colors'));
+const nav=document.querySelector('nav');
+for(const m of [null,...models]){
+  const link=document.createElement('a');
+  link.textContent=m?.name||'All';
+  link.href='gallery.html'+(m?'?colors='+m.id:'');
+  if(m===person||(!person&&!m))link.setAttribute('aria-current','page');
+  nav.append(link);
+}
+const jobs=[];
+function group(m,heading,variants){
+  const row=document.createElement('section');
+  if(person)row.className=variants.length===6?'palette six':'palette';
+  row.innerHTML='<h2>'+heading+'</h2>';
+  for(const [caption,props] of variants){
+    const d=normalize({...initial(m.id),...props}),a=document.createElement('a');
+    a.href='./#'+token(d);
+    a.setAttribute('aria-label',m.name+' · '+caption);
+    const size=person?320:418;
+    a.innerHTML='<canvas width="'+size+'" height="'+size+'"></canvas><span>'+caption+'</span>';
+    row.append(a);jobs.push(async()=>{
+      const source=await portrait(d);
+      const ctx=a.firstElementChild.getContext('2d');
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(source,0,0,size,size);
+      a.dataset.ready='1';
+    });
+  }
+  document.querySelector('#album').append(row);
+}
+if(person){
+  const m=person;
+  const base=m.female?{}:{beard:'goatee'};
+  document.querySelector('#album p').textContent='Compare features on '+m.name+'. Select a portrait to edit it in the studio.';
+  if(!m.female)group(m,'Facial hair',['Shaved','Stubble','Mustache','Goatee','Full beard'].map((name,i)=>[name,{beard:beards[i]}]));
+  const veteran=m.id==='valeria';
+  const fixed=veteran?changes[models.indexOf(m)][2][1]:base;
+  const shapes=groups.find(g=>g.key==='fs').values;
+  group(m,veteran?'Face shape · The veteran':'Face shape',shapes.map((name,fs)=>[name,{...fixed,fs}]));
+  group(m,'Natural hair',hairNames.slice(0,10).map((name,hair)=>[name,{...base,hair}]));
+  group(m,'Complexion',skinNames.map((name,skin)=>[name,{...base,skin}]));
+  group(m,'Optional dyes',hairNames.slice(10).map((name,i)=>[name,{...base,hair:i+10}]));
+}else{
+  models.forEach((m,i)=>group(m,m.name+'<small>'+(m.female?'Women':'Men')+'</small>',[['Original',{}],...changes[i]]));
+}
+for(const job of jobs)await job();
+</script>
+</body></html>

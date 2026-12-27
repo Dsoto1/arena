@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait Studio · Flavius Rule</title>
+<link rel="icon" href="../../../assets/fr_icon.png">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 48 52" aria-hidden="true"><g fill="currentColor"><path d="M3 23Q5 3 24 2t21 21l-8-1a13 13 0 0 0-26 0ZM13 22a11 11 0 0 1 22 0v4l-9-2-2 12-2-12-9 2zM13 28l7-2 2 17-9-6zm15-2 7 2v9l-9 6zM21 46h6l-3 4z"/><path d="M8 24h3v11l-4-3zm29 0h3l1 8-4 3z"/></g><path d="M16 4l3 8m5-10v9m8-7-3 8m-20-2 6 6m24-6-6 6M5 16l7 3m31-3-7 3" stroke="#14241e" stroke-width="1.6"/></svg><div><span>Flavius Rule</span><h1>Portrait Studio</h1></div></div>
+<div class="line">
+<button id="copy" title="Copy a link to this portrait" aria-label="Copy look link"><svg viewBox="0 0 24 24"><path d="M10 13.9a4.8 4.8 0 0 0 7 .1l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 10a4.9 4.9 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Copy look</span></button>
+<button id="download" class="primary" aria-label="Download portrait PNG" title="Download portrait PNG"><svg viewBox="0 0 24 24"><path d="M12 3v12m5-5-5 5-5-5M4 15v5h16v-5"/></svg><span>Save portrait</span></button>
+</div>
+</div></header>
+<main>
+<section class="sit" aria-label="Portrait preview">
+<div class="painting">
+<button class="coin" id="inspect" aria-label="Enlarge portrait and preview at game sizes" title="Enlarge portrait">
+<canvas id="face" width="418" height="418" aria-label="Your painted portrait"></canvas>
+<span id="comparing" hidden>Original</span>
+</button>
+<div class="signature"><i></i><h2 id="name">Lucia</h2><i></i></div>
+<div class="line" id="actions">
+<button id="compare" aria-pressed="false" title="Switch between your portrait and the original painting"><svg viewBox="0 0 24 24"><path d="M10 5H4v14h6m4 0h6V5h-6M12 2v20"/></svg>Compare</button>
+<button id="roll" class="red"><svg viewBox="0 0 24 24"><path d="M3 5h3c5 0 7 14 12 14h3m-4-4 4 4-4 4M3 19h3c2 0 3-2 4-4M14 9c1-2 2-4 4-4h3m-4-4 4 4-4 4"/></svg>Randomize</button>
+</div>
+</div>
+<div class="samples">
+<div><small>In game</small><span>Size preview</span></div>
+<div id="examples"></div>
+</div>
+</section>
+<section class="edit" aria-label="Edit your portrait">
+<div class="people">
+<div id="sex" class="switch" role="group" aria-label="Choose women or men"></div>
+<div id="sitters" role="group" aria-label="Base portraits"></div>
+</div>
+<nav aria-label="Choose controls" id="tabs"></nav>
+<div id="options"></div>
+<div class="history">
+<button id="undo"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M5 12h9c5 0 6 3 6 7"/></svg>Undo</button>
+<button id="redo"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M10 6l-6 6 6 6M5 12h9c5 0 6 3 6 7"/></svg>Redo</button>
+<button id="reset">Reset <span id="resetName">Lucia</span></button>
+</div>
+</section>
+</main>
+<footer><span>Phase I &nbsp; · &nbsp; Painted portrait study</span><a style="color:var(--gold)" href="./gallery.html">Browse 16 portraits</a><span>Separate from your game and saves</span></footer>
+<div id="note" role="status" hidden></div>
+<dialog id="zoom"><form method="dialog"><button aria-label="Close portrait">×</button></form><h2></h2><canvas width="418" height="418"></canvas><div id="scale"></div></dialog>
+<dialog id="linkBox"><form method="dialog"><label>Link to this look<input readonly id="shareURL"></label><button class="primary">Close</button></form></dialog>
+<script type="module" src="studio.js"></script>
+</body></html>
