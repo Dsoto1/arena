@@ -90,6 +90,10 @@ function field(m,d) {
       if(a<61&&Math.abs(y-lip)<32){
         const ly=y-lip,zone=bell(ly/29);
         ax+=lw*u*zone*bell(u/60)*1.45;
+        if(d.grin){
+          ax+=.17*u*zone*bell(u/50);
+          ay-=8.6*bell((a-30)/24)*zone;
+        }
         ay+=lh*ly*zone*bell(u/48)*1.55+curl*(d.lp===6?sign:1)*bell((a-28)/24)*zone;
       }
       out[k++]=x-ax;out[k++]=y-ay;

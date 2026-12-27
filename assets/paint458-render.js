@@ -63,7 +63,10 @@ async function render(s,draft){
 // Queue at most one active composition so the worker or page can reuse
 // its scratch canvas. Multiple views of the same look share one promise.
 export async function portrait(input){
-  const s=session??=open(),d=normalize(input),key=token(d);
+  const s=session??=open(),d=normalize(input);
+  const back=typeof input?.back==='string'?input.back:'';
+  const flag=back.startsWith('flag:')?window.PAINT458?.banner(back.slice(5)):null;
+  const key=token(d)+'|'+(flag||back);
   if(s.finished.has(key)){
     const hit=s.finished.get(key);
     s.finished.delete(key);s.finished.set(key,hit);stats.hits++;
@@ -76,6 +79,8 @@ export async function portrait(input){
     finally{if(s.controller.signal.aborted)throw closed()}
     const canvas=Object.assign(document.createElement('canvas'),{width:N,height:N});
     canvas.getContext('2d').putImageData(result.data,0,0);
+    if(back)await backdrop(canvas.getContext('2d'),back,flag);
+    if(s.controller.signal.aborted)throw closed();
     s.finished.set(key,canvas);
     if(s.finished.size>5)s.finished.delete(s.finished.keys().next().value);
     stats.drawMs=result.ms;stats.renders++;stats.plates=result.plates;stats.cached=s.finished.size;
@@ -85,4 +90,32 @@ export async function portrait(input){
   const done=()=>{s.pending.delete(key)};
   s.tail=job.then(done,done);
   return job;
+}
+
+// Use only trusted local banner artwork from the game's own flag press.
+// Apply it at the sides of the painted studio backdrop, below the edge
+// light. Leave the silhouette, centre, hair and shoulder line intact.
+async function backdrop(ctx,back,banner){
+  if(!back)return;
+  const colors=/^#[0-9a-f]{6}$/i.test(back);
+  if(!colors&&!banner?.startsWith('data:image/svg+xml'))return;
+  const plate=document.createElement('canvas');
+  plate.width=plate.height=N;
+  const c=plate.getContext('2d');
+  if(colors){c.fillStyle=back;c.fillRect(0,0,N,N)}
+  else{
+    const flag=new Image();
+    flag.src=banner;
+    try{await flag.decode()}catch{return}
+    c.drawImage(flag,-56,0,530,300);
+  }
+  c.globalCompositeOperation='destination-in';
+  const g=c.createLinearGradient(0,0,N,0);
+  for(const [i,a] of [[0,.85],[.1,.67],[.23,0],[.77,0],[.90,.67],[1,.85]])g.addColorStop(i,'rgba(0,0,0,'+a+')');
+  c.fillStyle=g;c.fillRect(0,0,N,N);
+  const h=c.createLinearGradient(0,0,0,N);
+  h.addColorStop(.45,'#000');h.addColorStop(.70,'#0000');
+  c.fillStyle=h;c.fillRect(0,0,N,N);
+  ctx.save();ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=.68;
+  ctx.drawImage(plate,0,0);ctx.restore();
 }

@@ -123,10 +123,10 @@ const server=http.createServer((req,res)=>{
     assert.deepEqual(await rendered('valeria'),edited,'returning to Paint preserves edits');
 
     await field('helm').selectOption('phrygian');
-    await designer.locator('#stPortrait svg').first().waitFor({state:'visible'});
-    assert.equal((await portrait()).helm,'phrygian','retain Classic-only gear');
+    const cap=await rendered('valeria',edited);
+    assert.equal((await portrait()).helm,'phrygian','the Phrygian cap now stays painted');
     await field('helm').selectOption('none');
-    assert.deepEqual(await rendered('valeria'),edited,'return automatically after removing the helmet');
+    assert.deepEqual(await rendered('valeria',cap),edited,'return to the same painting after removing the cap');
     await choose('vibius');
     await choose('valeria');
     assert.deepEqual(await rendered('valeria'),edited,'restore edited portrait after comparing bases');
