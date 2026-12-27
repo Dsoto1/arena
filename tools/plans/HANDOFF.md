@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A12-cast-2b · 27 December 2026 · Astra · owner review only
+
+The owner approved Amazonia and Slave alongside Decimus, Aulus and Cassius. Branch `wip/astra-cast-2b` starts at `e3c22e8f3d`. Commit `74c2df66a7` brings forward the unchanged Phase 2A Soldier study from `86e9c4c`. Commit `a417c1a559` adds [the five-fighter rehearsal, rebuild instructions and equipment plan](cast2b/README.md) in `tools/plans/cast2b`. These are offline art tools. Keep them out of integration and the frozen beta. No gameplay, rules, balance, saves, original illustrations, generated page, production assets or deployment changes.
+
+- Tullia carries the axe, with the left falcata added only for the printed comparison. Don holds the trident and wears the left galerus. Lower-leg wraps are digital, upper-leg wraps are printed. Compare `?printed&strike` and `?fighter=don&strike`. The floor is captured from practice. The sequence uses an illustrative clock and the original production clip keys.
+- Both rigs passed grip, elbow, wrist and clipping checks over 69 keys × eight directions each. Chromium and Linux WebKit passed the rehearsal after a resize correction. Baseline min build matched byte for byte, scoped tfitArt and tfitDuel and the offline helper passed. Physical Safari, game frame costs and a release run remain untested. The lossless reference volumes are not shipping estimates.
+- Owner reviews first. Recommend Hero and Royalty next, then Veteranus, Venatore and Damnatio. The eight starting kits share 27 of 57 standard item designs. Use fitted parts and grip families. Claude leads any subsequent engineering after owner approval. No approval for more classes, runtime swaps, Manager or integration yet.
+
 ## C5–C8 · 2026-12-24 · lead: the owner's eight picks ("Approve all picks"), built on four separate branches
 
 The eight decisions and his answer are in [decisions](../../docs/decisions.md) (2026-12-24). **Since 2026-12-25 rows 2a and 3a (helper v25, test tooling) are merged into this branch by his go ("Merge tests and helper"); the page is byte for byte the beta's. The rest is not on this branch, and nothing is in the beta or deployed.** Each branch has its own baton and its own hand-off section at the top of its `tools/plans/HANDOFF.md`. Integrating any of them needs the owner.
