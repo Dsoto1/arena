@@ -130,5 +130,5 @@ const server=http.createServer((req,res)=>{
     assert.equal(await pg.evaluate(()=>PAINT461.stats.errors),0);
     assert.deepEqual(errors,[]);
     console.log('PASS marketpaint · visible rows, cached pixels, selected profile, tab return and cleanup');
-  }finally{await browser.close();server.closeAllConnections?.()}
+  }finally{await browser.close();server.close();server.closeAllConnections?.()}
 })().catch(e=>{console.error('FAIL',e);process.exitCode=1});
