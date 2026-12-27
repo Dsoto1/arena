@@ -39,6 +39,11 @@ function field(m,d) {
     const lower=body.jaw*((angle+jawW)*bell((y-chin+47)/55)+(tip+chinW)*bell((y-chin+7)/43));
     const nape=ease((y-body.join+21)/47)*bell((y-chin-6)/86);
     const collar=ease((y-body.join+2)/42)*bell((y-chin-30)/88);
+    const stretch=tall*(.38*ease((dy+18)/115)+.62*below),lowerFade=bell((y-chin)/160);
+    const width=body.base*nape+thick*collar,cheek=bell((dy-33)/47);
+    const orbitY=bell(Math.max(0,Math.abs(dy+3)-10)/28),lidY=bell(dy/22);
+    const brow=dy+(m.female?17:16),lift=ease((-dy-5)/8);
+    const ly=y-lip,zone=bell(ly/29);
     for(let i=0;i<count;i++){
       const x=i*step,u=x-cx,a=Math.abs(u),sign=u<0?-1:1;
       const ex=sign<0?m.leftEye:m.rightEye,w=x-ex;
@@ -48,11 +53,11 @@ function field(m,d) {
       const jawEnd=chin+6-36*ease((a-23)/(body.radius-14));
       const jawMask=ease((jawEnd+15-y)/40);
       let ax=sign*(widths+lower*jawMask)*ease((a-30)/53)*bell((a-92)/112);
-      let ay=tall*(.38*ease((dy+18)/115)+.62*below)*bell(a/172)*bell((y-chin)/160);
-      ax+=sign*(body.base*nape+thick*collar)*bell((a-body.radius)/body.radius);
+      let ay=stretch*bell(a/172)*lowerFade;
+      ax+=sign*width*bell((a-body.radius)/body.radius);
       ay+=long*shoulder*bell(a/200);
-      if(d.ck) {
-        const q=bell((a-60)/44)*bell((dy-33)/47);
+      if(d.ck&&cheek) {
+        const q=bell((a-60)/44)*cheek;
         ax+=sign*(d.ck===1?5:-3)*q;
         ay+=(d.ck===1?-6:3)*q;
       }
@@ -62,17 +67,16 @@ function field(m,d) {
         ax+=(rx*earW+sign*earOut)*q;
         ay+=(ry*earH+(d.ea===4?2*Math.sin(ry*.22):0))*q;
       }
-      if(Math.abs(dy)<61&&Math.abs(w)<51){
+      if((d.es||d.ey||d.br)&&Math.abs(dy)<61&&Math.abs(w)<51){
         // Move the whole eye before adjusting the lids. Keep the pupil
         // round even when round eyes and wide spacing are chosen together.
         const horizontal=w-sep*sign;
-        const e=bell(horizontal/39)*bell(dy/22);
-        const orbit=bell(Math.max(0,Math.abs(w)-12)/37)*bell(Math.max(0,Math.abs(dy+3)-10)/28);
+        const e=bell(horizontal/39)*lidY;
+        const orbit=bell(Math.max(0,Math.abs(w)-12)/37)*orbitY;
         const rim=ease((horizontal*horizontal+dy*dy-12)/60);
         ax+=sep*sign*orbit+ew*horizontal*e*rim;
         ay+=(eh*dy*1.32-slant*sign*horizontal/16)*e*rim;
         if(d.ey===3)ay+=1.5*bell(horizontal/32)*bell((dy+7)/9)*rim;
-        const brow=dy+(m.female?17:16),lift=ease((-dy-5)/8);
         const b=bell(w/39)*bell(brow/15)*lift;
         if(d.br===1||d.br===2)ay+=brow*(d.br===1?.35:-.29)*b;
         if(d.br===3)ay-=4*bell((w-7*sign)/21)*bell(brow/16)*lift;
@@ -87,8 +91,7 @@ function field(m,d) {
         if(d.ns===4){ax+=u*.07*bridge;ay+=7*tip}
         if(d.ns===5){ax+=5.8*bridge-3*tip;ay+=sign*1.7*tip}
       }
-      if(a<61&&Math.abs(y-lip)<32){
-        const ly=y-lip,zone=bell(ly/29);
+      if((d.lp||d.grin)&&a<61&&zone){
         ax+=lw*u*zone*bell(u/60)*1.45;
         if(d.grin){
           ax+=.17*u*zone*bell(u/50);
@@ -110,6 +113,14 @@ export function sculpt(input,model,draft){
       let x0=points[p]*(1-vy)+points[q]*vy, y0=points[p+1]*(1-vy)+points[q+1]*vy;
       const dx=(points[p+2]*(1-vy)+points[q+2]*vy-x0)/step;
       const dy=(points[p+3]*(1-vy)+points[q+3]*vy-y0)/step;
+      // Exact identity spans are common at the shoulders and backdrop.
+      // Preserve the edge clamp and the original opaque output.
+      if(x0===j*step&&y0===y&&dx===1&&dy===0&&x0+step<N&&y<N-1){
+        for(let t=0;t<step;t++,k+=4){
+          dst[k]=src[k];dst[k+1]=src[k+1];dst[k+2]=src[k+2];dst[k+3]=255;
+        }
+        continue;
+      }
       for(let t=0;t<step&&j*step+t<N;t++,x0+=dx,y0+=dy){
         const a=bound(x0,0,N-1.001),b=bound(y0,0,N-1.001);
         const ix=a|0,iy=b|0,fx=a-ix,fy=b-iy;

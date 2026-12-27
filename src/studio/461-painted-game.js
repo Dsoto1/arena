@@ -41,9 +41,9 @@
   }
   function renderSoon(){
     if(idle||stats.active||!waiting.size)return;
-    // Active worker sessions can pick up the next row on the next task.
+    // Give an active worker its next row without a timer between jobs.
     // Keep idle scheduling when composition would run on the UI thread.
-    if(renderer?.stats.worker)idle=setTimeout(next,0);
+    if(renderer?.stats.worker){idle=true;queueMicrotask(next)}
     else if(window.requestIdleCallback)idle=requestIdleCallback(next,{timeout:120});
     else idle=setTimeout(next,16);
   }
@@ -53,7 +53,7 @@
     let chosen,score=0;
     for(const pair of waiting){
       const job=pair[1];
-      const priority=job.size+(job.data.id===currentBase?500:0);
+      const priority=job.size+(job.detail?1000:0)+(job.data.id===currentBase?500:0);
       if(priority>score){score=priority;chosen=pair}
     }
     return chosen;
@@ -139,7 +139,7 @@
       let data;
       try{data=JSON.parse(look);if(!data)return}
       catch{this.dataset.p461='error';stats.errors++;return}
-      waiting.set(this,{key,data,size:this.size});
+      waiting.set(this,{key,data,size:this.size,detail:!!this.closest('.rc1pp')});
       stats.queued=waiting.size;
       renderSoon();
     }
@@ -182,7 +182,36 @@
       finally{person=prev;seat=prior}
     };
   }
-  gArt=identify(gArt,false);
+  // Recruiting builds a basic list, then enriches its rows. Reuse a
+  // fighter's small portrait within that one synchronous draw only.
+  const glad=identify(gArt,false);
+  let market;
+  gArt=function(fighter,size='xs'){
+    if(!market||size!=='xs'||!fighter)return glad.apply(this,arguments);
+    if(!market.rows.has(fighter))market.rows.set(fighter,glad.apply(this,arguments));
+    return market.rows.get(fighter);
+  };
+  // Several room decorators parse and serialize the whole room. Carry
+  // short references through those passes, then put back the exact Classic
+  // fallback URLs before the result reaches the DOM or Manager's patcher.
+  const wrap=r99Wrap,room=mgrHTML;
+  r99Wrap=function(e,frame,opt){
+    if(!market)return wrap.apply(this,arguments);
+    market.urls.set(e.id,e.url);
+    return wrap({...e,url:'data:,fr461-'+e.id},frame,opt);
+  };
+  mgrHTML=function(){
+    if(market||MGR.tab!=='recruit'||MGR.view||!full())return room.apply(this,arguments);
+    const opening=renderer?.stats.worker&&!stats.active&&visible.size&&
+      document.querySelector('#modal:not([hidden]) #mgrBody')&&!document.getElementById('recTable');
+    market={rows:new Map(),urls:new Map(),opening};
+    try{
+      const html=room.apply(this,arguments);
+      if(!market.urls.size||typeof html!=='string')return html;
+      return html.replace(/href="data:,fr461-(f\d+)"/g,(match,id)=>
+        market.urls.has(id)?'href="'+market.urls.get(id)+'"':match);
+    }finally{market=null}
+  };
   mgrPortrait=identify(mgrPortrait,false);
   pArt=identify(pArt,true);
   bf100Seat=identify(bf100Seat,true);
@@ -212,6 +241,16 @@
     try{
       const data=dataFor(who);
       if(!data)return html;
+      // The selected recruit appears in the card and list. Hand that one
+      // request to the existing worker during a tab change. The visible
+      // views use the very same pending promise or completed canvas.
+      if(market?.opening&&MGR.sel&&person?.id===MGR.sel){
+        market.opening=false;
+        const key=JSON.stringify(data);
+        if(![128,240,418].some(px=>cache.has(px+'|'+key))){
+          renderer.portrait({...data,...renderer.unpack(data.fx)}).catch(()=>{});
+        }
+      }
       return html.replace('style="width:','style="position:relative;width:').replace(/<\/span>$/,()=>layer(data)+'</span>');
     }catch{return html}
   };
