@@ -1,5 +1,33 @@
 # Arena handoff
 
+## A14-world and A14-tablet · 27 December 2026 · private beta candidate
+
+[See the wardrobe and Manager captures, tests and remaining checks](../../docs/audits/astra/portrait-world/README.md). The owner approved the finished wardrobe, game-wide portraits and a beta update if possible. The latest decision supersedes the hold for this candidate only. No AWS session was available here. Neither the beta nor the public site has been updated by Astra.
+
+Topic `wip/astra-portrait-world` starts from the same game code as lead `e1f48448d1`. The topic includes the A12 and A13 integration with the Apple command-bar repair. The progress notes on the lead branch are authoritative for that work. Keep the repair when merging.
+
+For Claude, check patch equivalence and take the feature commits once, oldest first. The guard and the two Studio commits have equivalent cherry-picks on this topic. Skip the standalone Phase 1 demo, baton and notes commits. Rebuild after resolving any generated page conflict.
+
+```sh
+git cherry-pick -x 4f0f515c189615bc64b4f0eaa626ea3514b0ffa5
+git cherry-pick -x 3c04194c352a386779fc886271cc6ffc210311fc
+git cherry-pick -x 0aa676b8c4e20ac198ee53d3baf0402928e07260
+git cherry-pick -x e7750013fb99c91de5ade327e16cd6d7f924dc24
+git cherry-pick -x e1dcd7c6484250a92ff338ca65e9f5594332b0b4
+git cherry-pick -x a34e85d9736df278b173cbf2d3d42a0defcdc10a
+git cherry-pick -x 1fddbc4a900213ba39e14511e81c6803482280b7
+BUILD_REQUIRE_MIN=1 sh build.sh
+node tools/smartreg.js --dry
+```
+
+The tablet patch is independently reviewable. Run the combined regression on integration and check Apple performance, including the first visit to Recruiting, returning to the board, zooming and the computer turn. Verify a real saved character and the same fighter in the roster and on match panels. Preserve fallback and lightweight crowd rendering.
+
+For a direct private test from the topic, the owner can run the following in the existing authenticated AWS CloudShell with the Flavius helper. Updating the helper first brings in the v26 free-space allowance. A bare beta command would select the lead branch, which did not contain A14 at handoff.
+
+```sh
+bash flavius.sh update
+bash flavius.sh beta wip/astra-portrait-world
+```
 
 ## A12 + A13 integration · 2026-12-27 · under test, NOT deployed
 
