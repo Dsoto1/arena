@@ -1,4 +1,4 @@
-/* A14 · Painted portraits, only in the Character designer. The existing
+/* A14 · Painted portraits, authoring and shared portrait choices. The existing
    character stores choices, never pixels. Keep the SVG and all its options. */
 (()=>{
   if(typeof DF99==='undefined'||DF99.off||!FACE2.on||FACE99.off||!window.customElements||!/^https?:$/.test(location.protocol))return;
@@ -11,8 +11,8 @@
   ];
   const cloaks=['#b47832','#912e22','#2c625b','#334963','#684257','#5a4d39'];
   const cloakNames=['Ochre','Madder','Malachite','Indigo','Tyrian','Walnut'];
-  const marks=['','scar','scarX','freckles','woad','kohl','mole','paint'];
-  const whiskers=['','full','stubble','stache','goatee'];
+  const marks=MARKS.map(([id])=>id);
+  const whiskers=BEARDS.map(([id])=>id);
   // Portrait recipes only. No class-specific rendering path exists. All
   // indices map directly to visible Studio controls, including the base.
   const recipes={
@@ -27,19 +27,23 @@
   };
   const equipment={
     helm:{crested:'Legionary crest',horned:'Horned cassis',murmillo:'Murmillo grille',iron:'Steel cap',flavian:'Sun helm',hunter:'Hunter helm',diadem:'Turquoise diadem',band:'Leather band',lion:'Lion pelt'},
-    garb:{eagle:'Eagle harness',musculata:'Gilded cuirass',gryphon:'Gryphon guard',manica:'Saffron wrap',lorica:'Silver pauldrons',scale:'Sun scales',falcon:'Falcon harness',ash:'Ash sash & collar',fur:'Wolf mantle'}
+    garb:{bare:'Leather harness',eagle:'Eagle harness',musculata:'Gilded cuirass',gryphon:'Gryphon guard',manica:'Saffron wrap',lorica:'Silver pauldrons',scale:'Sun scales',falcon:'Falcon harness',ash:'Ash sash & collar',fur:'Wolf mantle'}
   };
   const faces=[
     {decimus:'Decimus',varinius:'Varinius',thraex:'Thraex',trajan:'Trajan',cato:'Cato',gallic:'Damnatio'},
     {tullia:'Tullia',meroe:'Meroë',junia:'Junia'}
   ];
-  function preset(key){
+  function recipeData(key){
+    if(!Object.hasOwn(recipes,key))return null;
     const [paintId,likeness,helm,garb,paintCloak,skin,hair,eye,hs,bs,ear]=recipes[key];
     const m=models.find(x=>x.id===paintId);
     const p={paintId,likeness,fem:m.woman,helm,garb,paintCloak,skin:SKINS[skin],hair:HAIRS[hair],eyes:EYES[eye][0],hs};
     if(bs&&!m.woman)p.bs=bs;
     if(ear)p.ear=ear;
-    return make459ClassDraft(key,p);
+    return p;
+  }
+  function preset(key){
+    return make459ClassDraft(key,recipeData(key));
   }
   // Keep the original draft, including unsaved edits, and the per-preset
   // drafts only for the lifetime of this browsing session.
@@ -102,10 +106,14 @@
     label.append(list);
     return label;
   }
-  const limits={bs:whiskers,mark:marks,helm:['none','laurel','galea',...Object.keys(equipment.helm)],face:['','nosering'],garb:['',...Object.keys(equipment.garb)],neck:[''],smile:['']};
-  const resolve=p=>models.find(m=>m.id===p.paintId&&m.woman===!!p.fem)||models[p.fem?0:2];
+  const options=(a,more={})=>[...new Set([...a.map(([k])=>k),...Object.keys(more)])];
+  const limits={bs:whiskers,mark:marks,helm:options(HELMS,equipment.helm),face:options(FACES),
+    hs:options(HAIRSTYLES),garb:options(GARBS,equipment.garb),neck:options(NECKS),smile:['','1']};
+  // Keep the foundations stable as the hair, clothes, age or mantle change.
+  const resolve=p=>models.find(m=>m.id===p.paintId&&m.woman===!!p.fem)||
+    models[(p.fem?0:2)+(SKINS.indexOf(p.skin)>7?1:0)];
   const views=new WeakMap(), choices=new WeakMap();
-  const classic=d=>!!(views.get(d)??!d.portrait.paintId);
+  const classic=d=>!!views.get(d);
   function classicDetail(d){
     if(!classic(d))views.set(d,'auto');
   }
@@ -138,8 +146,9 @@
     const m=resolve(d.portrait),p=fresh(m,d.portrait.bg);
     const roll=n=>Math.floor(Math.random()*n);
     Object.assign(p,{hair:HAIRS[roll(10)],skin:SKINS[Math.min(12,Math.max(0,m.skin+roll(7)-3))],
-      eyes:pickOne(EYES)[0],hs:pickOne(m.hs),
+      eyes:pickOne(EYES)[0],hs:pickOne(limits.hs),
       mark:roll(2)?'':pickOne(marks),ear:roll(2)?'':pickOne(EARRINGS)[0],paintCloak:roll(6),
+      face:roll(6)?'':pickOne(limits.face),neck:roll(3)?'':pickOne(limits.neck),smile:!roll(4),
       fx:fx99Pack(fx99Roll(Math.random,{fem:m.woman,fighter:true}))});
     p.likeness=pickOne(['original',...Object.keys(faces[+m.woman])]);
     p.garb=pickOne(limits.garb);
@@ -147,21 +156,41 @@
     if(!m.woman)p.bs=pickOne(whiskers);
     d.portrait=p;
   }
-  function translate(p){
-    const m=resolve(p),style=p.hs||(p.long?'long':''),mark=p.mark||(p.scar?'scar':p.paint?'paint':'');
-    const out={id:m.id,skin:ix(SKINS,p.skin,m.skin),hair:ix(HAIRS,p.hair,m.hair),
-      eye:ix(EYES.map(x=>x[0]),p.eyes,m.eyes),style:ix(m.hs,style,0),
-      likeness:Object.hasOwn(faces[+m.woman],p.likeness)?p.likeness:'original',
-      garb:p.garb||'',helm:p.helm||'none',ear:p.ear===true||p.ear==='1'?'gold':p.ear==='double'?'stud':p.ear||'none',
+  function closestColor(a,value,def){
+    if(a.includes(value))return a.indexOf(value);
+    if(!/^#[0-9a-f]{6}$/i.test(value))return def;
+    const diff=c=>[1,3,5].reduce((acc,i)=>acc+(parseInt(c.slice(i,i+2),16)-parseInt(value.slice(i,i+2),16))**2,0);
+    return a.reduce((i,c,j)=>diff(c)<diff(a[i])?j:i,def);
+  }
+  const irises=EYES.map(([c])=>c);
+  function translate(input,who){
+    const p=who?portraitOf({...who,portrait:input}):input;
+    const identity=who?.look&&isGen99(who.look)?who.look:p;
+    const m=resolve(p),norm=faceNorm99(identity),style=norm.hs,extra=!m.hs.includes(style);
+    // Old automatically assigned colours include festival dyes. Respect an
+    // explicit dye, but use natural hair for a generated recruit.
+    const generated=!p.paintId&&isGen99(identity);
+    const hair=closestColor(HAIRS,p.hair,m.hair);
+    const fx=fx99Parts(norm);
+    const seed=Math.abs(hashStr([p.skin,p.fem,norm.fx].join('|')));
+    const variation=m.woman?['original','tullia','junia','meroe']:['original','decimus','varinius','thraex','cato','trajan','gallic'];
+    const likeness=Object.hasOwn(faces[+m.woman],p.likeness)?p.likeness:
+      !generated||p.likeness?'original':variation[seed%variation.length];
+    if(!p.paintId&&!fx.ag&&who?.age>=45)fx.ag=who.age>=60?'old':'wth';
+    const out={id:m.id,skin:closestColor(SKINS,p.skin,m.skin),hair:generated&&hair>9?hair%8:hair,
+      eye:closestColor(irises,p.eyes,m.eyes),style:ix(m.hs,style,0),hairpiece:extra?style:'',
+      likeness,garb:p.garb||'',helm:p.helm||'none',ear:p.ear===true||p.ear==='1'?'gold':p.ear==='double'?'stud':p.ear||'none',
       cloak:Number.isInteger(p.paintCloak)&&cloaks[p.paintCloak]?p.paintCloak:m.cloak,
-      noseRing:p.face==='nosering',mark:mark||'none',fx:fx99Pack(fx99Parts(p))};
+      noseRing:p.face==='nosering',piercing:p.face||'',necklace:p.neck||'',grin:!!p.smile,
+      mark:norm.mark||'none',second:norm.mark2||'',fx:fx99Pack(fx)};
+    if(p.bg&&p.bg!==BGS[0]&&(/^#[a-f0-9]{6}$/i.test(p.bg)||/^flag:[a-z0-9:_-]{1,80}$/i.test(p.bg)))out.back=p.bg;
     if(!m.woman)out.beard=portraitBeard(p)||'none';
     return out;
   }
-  function supported(k,v,m){
-    if(k==='hs')return m.hs.includes(v);
-    return !limits[k]||limits[k].includes(v);
-  }
+  window.PAINT458=Object.freeze({translate,recipe:recipeData,
+    printed(key){const p=recipeData(key);return p?translate(p):null},
+    banner(key){return typeof flagURIk==='function'?flagURIk(key):null}});
+  function supported(k,v){return !limits[k]||limits[k].includes(v)}
   const field=(root,k)=>root.querySelector('[data-f="portrait.'+k+'"]');
   function palette(root,k,title,colors,names,selected){
     const box=df99El('div','p458-palette p458-'+k);
@@ -256,14 +285,13 @@
       if(k==='fem')grid.append(faceList(m,p));
     }
     const details=DF99.card(_T('Appearance'),'','p458-details',[grid]);
-    if(String(p.bg||'').startsWith('flag:'))only.push(_T('Banner'));
     if(only.length&&p.paintId&&!views.has(d))classicDetail(d);
     if(!only.length&&views.get(d)==='auto')views.delete(d);
     if(hair&&!classic(d))for(const o of hair.options){
       const i=m.hs.indexOf(o.value);
       if(i>=0)o.textContent=_T(m.cut[i]);
     }
-    back.querySelector('header').innerHTML=`<b>${_T('Classic backdrop')}</b>`;
+    back.querySelector('header').innerHTML=`<b>${_T('Backdrop')}</b>`;
     tokens.querySelector('header').innerHTML=`<b>${_T('Board tokens')}</b>`;
     features.querySelector('header').innerHTML=`<b>${_T('Facial features')}</b>`;
     pane.replaceChildren(head,inks,details,features,back,tokens);
@@ -321,7 +349,7 @@
     const read=sel=>sel?.selectedOptions[0]?.textContent;
     add(_T('Base'),m.name);
     add(_T('Likeness'),read(root.querySelector('select[data-p459-face]')));
-    for(const [key,title] of Object.entries({skin:'Skin',hair:'Hair',eyes:'Eyes',hs:'Hairstyle',helm:'Headgear',garb:'Garb',bs:'Beard',ear:'Earring',mark:'Marks',face:'Face'})){
+    for(const [key,title] of Object.entries({skin:'Skin',hair:'Hair',eyes:'Eyes',hs:'Hairstyle',helm:'Headgear',garb:'Garb',bs:'Beard',ear:'Earring',mark:'Marks',neck:'Neck',face:'Face',smile:'Expression'})){
       const sel=field(root,key);
       if(sel&&(sel.value||key==='hs'||key==='garb'))add(_T(title),read(sel));
     }
@@ -504,7 +532,6 @@
     }else if(b.dataset.st==='rlook'&&!classic(d)){
       shuffle(d);
     }else{
-      if(b.dataset.st==='pbg')classicDetail(d);
       return;
     }
     e.preventDefault();e.stopPropagation();refresh(b);
@@ -517,13 +544,12 @@
     if(t.dataset.p458Cloak){activate();p.paintCloak=+t.value;studioRedraw();return}
     if(!t.dataset.f?.startsWith('portrait.'))return;
     const k=t.dataset.f.slice(9);
-    if(k==='fem'&&p.paintId&&!!p.fem!==!!t.value){
+    if(k==='fem'&&!!p.fem!==!!t.value){
       p.paintId=t.value?'lucia':'vibius';p.likeness='original';
       if(t.value)clearPortraitBeard(p);
     }
-    if(k==='bg'&&!t.value.startsWith('flag:'))views.set(d,true);
-    else if(k==='bg'||!supported(k,t.value,resolve(p)))classicDetail(d);
-    else if(k==='hs'&&!classic(d)&&!['diadem','band'].includes(p.helm))p.helm='none';
+    if(!supported(k,t.value))classicDetail(d);
+    else if(k==='hs'&&!classic(d)&&!['diadem','band','circlet','flowers','goldwreath'].includes(p.helm))p.helm='none';
   },true);
   const css=document.createElement('style');
   css.id='paint458style';

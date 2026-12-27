@@ -85,7 +85,7 @@ export function createComposer(signal){
     const extra=source.short?.[d.beard];
     const look=await layers(m,d);
     const start=performance.now();
-    scratch.putImageData(paint(source.tiles,m,d,source.mask,extra,look.likeness),0,0);
+    scratch.putImageData(paint(source.tiles,m,d,source.mask,extra,look.likeness,look.scalp),0,0);
     details(scratch,m,d);
     const data=sculpt(scratch.getImageData(0,0,N,N),m,d);
     return {data:look.finish(scratch,data),ms:performance.now()-start,plates};

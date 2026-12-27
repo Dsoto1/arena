@@ -148,7 +148,7 @@ function rm100Roster(R,w,pm){const pane=R.querySelector('#mgrPane');const wrap=p
   else tb.insertAdjacentHTML('beforeend',`<button type="button" class="btn rm100tbtn" disabled title="${esc(slotN?_T('Bench him first to lend him out.'):g.inj?_T('Hurt — nobody borrows him.'):_T('No house will borrow right now.'))}">⇢ ${_T`Lend`}</button>`);
   if(rel){rel.classList.add('rm100tbtn','red');tb.appendChild(rel)}
   /* keeping him + the rest of the card */
-  const kp=document.createElement('section');kp.className='rm100p rm100keep';kp.innerHTML=`<div class="rm100ph">${_T`Keeping him · coin and favours`}</div>`;if(keep)kp.appendChild(keep);
+  const kp=document.createElement('section');kp.className='rm100p rm100keep';kp.innerHTML=`<div class="rm100ph">${sx(g,_T("Keeping him · coin and favours"),_T("Keeping her · coin and favours"))}</div>`;if(keep)kp.appendChild(keep);
   const more=document.createElement('details');more.className='rm100more';more.innerHTML=`<summary>${_T`More: purse, rival interest, how he grades you, chronicle`}</summary>`;
   if(card){card.classList.add('rm100rest');more.appendChild(card)}for(const x of extra)more.appendChild(x);
   /* assemble */

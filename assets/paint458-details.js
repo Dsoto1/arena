@@ -198,6 +198,8 @@ export function details(ctx, model, draft) {
   ctx.save();
   ctx.lineCap = 'round';
   const helmet = draft.helm === 'galea';
+  fineDetail(ctx,model,draft);
+  if(draft.second)for(const mark of draft.second.split(' '))markings(ctx,model,mark,helmet);
   if (draft.mark && draft.mark !== 'none') markings(ctx, model, draft.mark, helmet);
   if (draft.ear && draft.ear !== 'none' && !helmet) {
     model.lobes.forEach(([x,y], i) => earring(ctx, draft.ear, x, y, i === 1));
@@ -205,6 +207,115 @@ export function details(ctx, model, draft) {
   if (draft.noseRing) {
     const [x,y] = nostril[model.id];
     hoop(ctx, x-2.8, y+3.5, 5.4, 6.2, 1.45, 4.06);
+  }
+  ctx.restore();
+}
+
+// Piercings and marks follow the underlying features through the sculpt.
+function fineDetail(ctx,m,d){
+  const {leftEye:l,rightEye:r,eyeY:y,cx:x,lipY:lip}=m;
+  ctx.save();
+  ctx.lineCap='round';ctx.lineJoin='round';
+  function stroke(path,color,width=1){
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(new Path2D(path));
+  }
+  function shadow(cx,cy,rx,ry,col){
+    ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
+    const g=ctx.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');
+    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  if(d.piercing==='brow'){
+    hoop(ctx,r+14,y-16,4.2,6,1.9,3.24);bead(ctx,r+10,y-16,2);
+  }
+  if(d.piercing==='goldtooth'||d.grin){
+    ctx.save();ctx.translate(x,lip);
+    const w=d.grin?23:11;
+    const mouth=new Path2D('M-'+w+' -1 Q-4 1 0 0 Q6 1 '+w+' -1 Q0 9 -'+w+' -1Z');
+    ctx.fillStyle='#341a13df';ctx.fill(mouth);ctx.clip(mouth);
+    const teeth=ctx.createLinearGradient(-w,-1,w,0);
+    ['#513221','#c9aa88','#eddac0','#c0a080','#613c29'].forEach((c,i)=>teeth.addColorStop(i/4,c));
+    ctx.fillStyle=teeth;ctx.fillRect(-w,0,2*w,2.9);
+    ctx.fillStyle='#4925164a';
+    for(let i=-3;i<=3;i++)ctx.fillRect(i*6,2,1,1);
+    if(d.piercing==='goldtooth'){
+      ctx.fillStyle='#d9a23d';ctx.fillRect(2,-2,6.5,7);
+      stroke('M3 2H7','#fff3a7',1.6);
+    }
+    ctx.restore();
+  }
+  ctx.translate(l,y);
+  switch(d.mark){
+  case 'brand':{
+    ctx.translate(-5,33);ctx.rotate(.22);
+    const rune='M-7 7L-6 -8L7 -7M-6 0L3 0 M-10 10L7 10';
+    stroke(rune,'#f4b98a66',3.5);ctx.translate(-.6,-1);
+    stroke(rune,'#431810be',2.6);break;
+  }
+  case 'blind':
+    shadow(0,.6,9.2,7.2,'#b8c3bffa');shadow(-1,-.3,5,5,'#dbe1dbeb');shadow(-3,-2,2,2,'#ffffffad');break;
+  case 'bruise':
+    shadow(-1,9,31,19,'#441b36bf');shadow(-10,4,23,13,'#300c19a8');shadow(5,-8,18,10,'#6b2f2b83');
+    stroke('M-18 5Q-4 12 13 5','#4e202b8a',2.7);break;
+  case 'tattoo':
+    stroke('M-18 10Q-21 35 9 36Q19 36 16 27Q14 23 9 26Q5 29 11 30M-12 14Q-13 31 5 31M-23 19Q-20 39 4 41Q16 42 21 54M-11 39Q-3 48 12 48L18 58','#15282cbb',2.3);
+    stroke('M-21 -12L-20 -21L-13 -33L-10 -24L0 -29','#13232391',2);break;
+  case 'tears':
+    for(const dx of [0,r-l]){
+      ctx.save();ctx.translate(dx,0);ctx.fillStyle='#122234c9';
+      ctx.fill(new Path2D('M-7 8L-2 9L-4 34L-6 43Z M1 9L6 8L4 29Z M9 8L13 7L12 20Z'));ctx.restore();
+    }break;
+  case 'cheek':
+    for(const sign of [-1,1]){
+      ctx.save();ctx.translate(x-l,0);ctx.scale(sign,1);
+      pigment(ctx,new Path2D('M32 18L40 16L52 45L48 42Z M45 15L53 12L62 39L58 37Z M57 11L64 8L69 28Z'),'#9c3114');ctx.restore();
+    }break;
+  case 'patch':
+    stroke('M-53 -30L-17 -4M15 -5Q70 -49 128 -51','#130b08bd',7);
+    stroke('M-53 -31L-17 -5M15 -6Q70 -50 128 -52','#55301f',4);break;
+  }
+  ctx.restore();
+}
+
+// Neck pieces are attached after the clothing. All measurements refer to
+// the finished bust. The two builds have different jaw and neck widths.
+export function neckwear(ctx,m,d,x,chin,s,clad,fang){
+  const style=d.necklace;
+  if(!style)return;
+  ctx.save();
+  const w=(clad?(m.female?47:61):(m.female?63:84))+[0,4,-4,6][d.nk];
+  ctx.translate(x,chin+(clad?12:9));ctx.scale(w/62,clad?.94:s);
+  const gold=ctx.createLinearGradient(-64,0,64,0);
+  ['#533113','#d7a646','#fff3a3','#b47b28','#f8d071','#67421b'].forEach((v,i)=>gold.addColorStop(i/5,v));
+  function wire(drop,color,width,offset=0){
+    ctx.beginPath();ctx.moveTo(-62,offset);ctx.bezierCurveTo(-62,drop*1.33+offset,62,drop*1.33+offset,62,offset);
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  }
+  const drop=style==='collar'?16:style==='torque'?34:style==='pearls'?48:57;
+  ctx.lineCap='round';wire(drop,'#180d05b5',style==='collar'?21:6,2);
+  if(style==='collar'){
+    wire(drop,'#433933',18);wire(drop,'#ddc39d',2,-8);wire(drop,'#9e9075',2,7);
+    for(const x of [-40,40])bead(ctx,x,11,2.2);
+    hoop(ctx,0,drop+11,9,10,4);
+  }else if(style==='chain'||style==='pearls'){
+    wire(drop,'#403122',2);
+    for(let i=0;i<=20;i++){
+      const t=i*Math.PI/20,X=62*Math.cos(t),Y=drop*Math.sin(t);
+      if(style==='pearls'){bead(ctx,X,Y,4.9,true);continue}
+      ctx.save();ctx.translate(X,Y);ctx.rotate(t-Math.PI/2);
+      ctx.beginPath();ctx.ellipse(0,0,6.6,i%2?2.2:4.4,0,0,TAU);
+      ctx.strokeStyle='#201815';ctx.lineWidth=4;ctx.stroke();
+      ctx.strokeStyle=i%2?'#978476':'#cbbfab';ctx.lineWidth=1.7;ctx.stroke();ctx.restore();
+    }
+  }else if(style==='torque'){
+    wire(drop,'#543013',9);wire(drop,gold,6.5,-1);
+    for(const z of [-1,1])bead(ctx,z*8,drop,6.6);
+  }else{
+    wire(drop,style==='bulla'?gold:'#5c3624',2.8);
+    if(style==='bulla'){
+      hoop(ctx,0,drop+2,3,5,2);bead(ctx,0,drop+17,13.5);
+      hoop(ctx,0,drop+17,9,9,1.6,5.24);bead(ctx,0,drop+17,4.2,true);
+    }else if(fang)ctx.drawImage(fang,-18,drop-5,37,43);
   }
   ctx.restore();
 }

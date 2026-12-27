@@ -1,6 +1,7 @@
 // Registration data for the three new 3x3 plates. No class IDs, token art
 // or game state enter the painter. Every garment fits every foundation.
 import {SIZE as N,mantles,faces,helmets,garments} from './paint458-catalog.js';
+import {finishing} from './paint458-finishing.js';
 import {complexion} from './paint458-palette.js';
 
 const clamp=t=>Math.min(1,Math.max(0,t));
@@ -152,13 +153,16 @@ function fitHelmet(ctx,i,sheet,cx,eye,scale){
   ctx.restore();
 }
 
-function dress(ctx,src,m,d,garb,helm,h){
-  const closed=h>=0&&h!==6&&h!==7;
-  const scale=garb?(closed?.75:m.female?.76:.81):closed?.92:1;
-  const eye=closed?(garb?141:170):m.eyeY*scale;
+function dress(ctx,src,m,d,garb,helm,h,extra){
+  const closed=(h>=0&&h<9&&h!==6&&h!==7)||extra.closed;
+  const dress=!!garb||extra.clothed;
+  const raised=extra.tall&&!closed;
+  const scale=dress?(closed?.75:m.female?.76:.81):closed?.92:raised?.83:1;
+  const eye=raised?166:closed?(dress?141:170):m.eyeY*scale;
+  const framed=closed||dress||raised;
   const top=eye-m.eyeY*scale,left=209-m.cx*scale;
   const chin=eye+(m.chin-m.eyeY)*scale;
-  if(!garb&&!closed)ctx.putImageData(src,0,0);
+  if(!framed)ctx.putImageData(src,0,0);
   else{
     const face=surface();
     face.putImageData(src,0,0);
@@ -172,6 +176,11 @@ function dress(ctx,src,m,d,garb,helm,h){
     const cut=sheetFade(head,0,0,N,0);
     head.globalCompositeOperation='destination-in';
     head.fillStyle=cut;head.fillRect(0,0,N,N);
+    if(top>0){
+      const edge=head.createLinearGradient(0,0,0,22);
+      edge.addColorStop(0,'#0000');edge.addColorStop(1,'#000');
+      head.fillStyle=edge;head.fillRect(0,0,N,N);
+    }
     if(garb){
       const cut=head.getImageData(0,0,N,N);
       for(let y=m.chin-63;y<N;y++)for(let x=0;x<N;x++){
@@ -184,19 +193,20 @@ function dress(ctx,src,m,d,garb,helm,h){
       ctx.drawImage(garb,0,Math.round(chin-14));
     }
     ctx.drawImage(head.canvas,left,top,scale*N,scale*N);
-    if(!garb){
+    if(!garb&&!extra.clothed){
       // Keep both shoulders out to the square edges when a crown
       // pulls the framing back from an otherwise close-up portrait.
       const lower=surface();
-      lower.drawImage(face.canvas,0,0,N,N*.99,0,0,N,N);
+      lower.drawImage(face.canvas,0,0,N,N);
       lower.globalCompositeOperation='destination-in';
       const f=lower.createLinearGradient(0,m.chin+9,0,m.chin+48);
       f.addColorStop(0,'#0000');f.addColorStop(1,'#000');
       lower.fillStyle=f;lower.fillRect(0,0,N,N);
-      ctx.drawImage(lower.canvas,0,top,N,Math.max(N-top,N*scale));
+      ctx.drawImage(lower.canvas,0,top,N,N*scale);
     }
   }
-  if(helm)fitHelmet(ctx,h,helm,garb||closed?209:m.cx,eye,scale);
+  if(extra.active)extra.wear(ctx,framed?209:m.cx,eye,chin,scale,dress);
+  if(helm)fitHelmet(ctx,h,helm,framed?209:m.cx,eye,scale);
   return ctx.getImageData(0,0,N,N);
 }
 function sheetFade(ctx,x,y,w,h){
@@ -225,8 +235,9 @@ export function wardrobe(read,signal){
   return async(m,d)=>{
     const i=faces.indexOf(d.likeness)-1,g=garments.indexOf(d.garb)-1,h=helmets.indexOf(d.helm)-3;
     const likeness=await tile('likeness',i,[i,m.id].join(),ctx=>register(ctx,i,m));
-    const helm=await tile('helmets',h,h,ctx=>cutHelmet(ctx.canvas,h));
-    const garb=await tile('garments',g,[g,m.female,d.skin,d.cloak,d.nk].join(),ctx=>{cloth(ctx,g,m,d);return ctx.canvas});
-    return {likeness,finish:(ctx,src)=>garb||helm?dress(ctx,src,m,d,garb,helm,h):src};
+    const helm=h>=9?null:await tile('helmets',h,h,ctx=>cutHelmet(ctx.canvas,h));
+    const garb=g>=9?null:await tile('garments',g,[g,m.female,d.skin,d.cloak,d.nk].join(),ctx=>{cloth(ctx,g,m,d);return ctx.canvas});
+    const extra=await finishing(tile,m,d);
+    return {likeness,scalp:extra.scalp,finish:(ctx,src)=>garb||helm||extra.active?dress(ctx,src,m,d,garb,helm,h,extra):src};
   };
 }

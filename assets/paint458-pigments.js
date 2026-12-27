@@ -1,3 +1,4 @@
+import {undercut} from './paint458-finishing.js';
 import {outline} from './paint458-outlines.js';
 import {SIZE as N,mantles} from './paint458-catalog.js';
 import {eyeColors} from './paint458-traits.js';
@@ -80,22 +81,24 @@ export function prepare(m){
   return {face,neck,guard,cloth,styles,p,bandMask:p.band?pathMask(p.band,2):null};
 }
 const ageTint=[0,0,.34,1];
-export function paint(tiles,m,d,mask,extra,likeness){
+export function paint(tiles,m,d,mask,extra,likeness,scalp){
   const {face,neck,guard,cloth,styles,p}=mask;
-  const {hair:hairMask,dome}=styles[d.helm==='galea'||d.helm==='laurel'?0:d.style];
+  const baseStyle=undercut(m,d);
+  const {hair:hairMask,dome}=styles[d.helm==='galea'||d.helm==='laurel'?0:baseStyle];
   const {cx,lipY:lip,eyeY:eye,chin,leftEye,rightEye}=m;
   const metal=d.helm==='galea',laurel=d.helm==='laurel';
-  const source=metal?8:laurel?7:[0,1,2,3,5,6][d.style];
+  const source=metal?8:laurel?7:[0,1,2,3,5,6][baseStyle];
   const base=tiles[0],top=tiles[source],old=tiles[4];
-  const beard=m.female?'none':d.beard;
+  const beard=m.female||['braided','forked','longbeard'].includes(d.beard)?'none':d.beard;
   const whiskers=extra||tiles[beard==='stache'?6:5];
   const skin=complexion(m.skin,d.skin);
   const clothTint=rgb(mantles[d.cloak]),clothBase=light(...rgb(mantles[m.cloak]));
   const eyeTint=rgb(eyeColors[d.eye]);
   const colorHair=d.hair!==m.hair, age=ageTint[d.ag], silver=d.kh?0:age;
   const dye=colorHair||silver?hairPigment(d.hair,silver*.88):null;
+  const blend=scalp&&complexion(7,d.skin);
   const out=new ImageData(N,N),dst=out.data;
-  const cut=dome?(m.female?118:93):p.hairline[laurel?0:d.style], mature=d.ag===3;
+  const cut=dome?(m.female?118:93):p.hairline[laurel?0:baseStyle], mature=d.ag===3;
   for(let y=0,j=0;y<N;y++)for(let x=0;x<N;x++,j++){
     const i=j*4,u=x-cx,a=Math.abs(u),v=y-eye,ex=x-(u<0?leftEye:rightEye);
     const zone=metal?Math.max(guard[j]/255,sat((y-chin+18)/20)*sat((58-a)/11)):1;
@@ -130,6 +133,8 @@ export function paint(tiles,m,d,mask,extra,likeness){
       const side=sat((y-eye-16)/29)*sat((a-40)/24)*sat((112-a)/21);
       const lower=sat((y-lip+11)/24)*sat((108-a)/31);
       let amount=Math.max(side,band,lower)*sat((chin+39-y)/19);
+      if(beard==='chin')amount*=sat((v-33)/19)*sat((y-chin+16+.0078*u*u)/11)*sat((chin+30-y-.007*u*u)/14);
+      if(beard==='mutton')amount*=sat((a-27)/18)*sat((lip+46-y)/21);
       if(beard==='stache')amount=band*sat((lip+2-y)/4);
       if(beard==='stubble')amount*=sat((chin+26-y)/20);
       if(beard==='goatee'){
@@ -209,6 +214,19 @@ export function paint(tiles,m,d,mask,extra,likeness){
     if(d.ag===2)lightness-=.08*peak(u/91)*peak(v/98)*zone;
     if(d.br===5&&u>0)lightness+=.95*peak((u-51+v*.24)/3)*peak((v+17)/12);
     if(d.br===6)lightness-=.46*peak((v+13)/5)*peak(u/19);
+    if(scalp&&v<-18){
+      const k=4*((y+7)*N+Math.min(417,x+4)),mix=sat((-18-v)/33);
+      const cl=3*(light(scalp[k],scalp[k+1],scalp[k+2])|0);
+      const inside=sat((103-a)/13)*sat((y-32-.004*a*a)/14);
+      r+=mix*(scalp[k]+(blend?.[cl]||0)*inside-r);
+      g+=mix*(scalp[k+1]+(blend?.[cl+1]||0)*inside-g);
+      b+=mix*(scalp[k+2]+(blend?.[cl+2]||0)*inside-b);
+    }
+    if(d.hairpiece==='crop'&&dome&&v<-20){
+      const stubble=dome[j]/255*sat((-v-57+.003*u*u)/12);
+      const q=((j*73^(j>>>4)*17)&255)/255;
+      lightness*=1-stubble*(.18+.32*q);
+    }
     dst[i]=r*lightness;dst[i+1]=g*lightness;dst[i+2]=b*lightness;dst[i+3]=255;
   }
   return out;
