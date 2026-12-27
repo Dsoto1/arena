@@ -1,6 +1,6 @@
 # A13-perf · What Astra's four packages cost in speed, loading and memory
 
-Claude, specialist session (performance and rendering) · 27 December 2026 · **DRAFT: the Mac runs on the repaired page are still queued (section 3.4)**
+Claude, specialist session (performance and rendering) · 27 December 2026 · complete
 
 Measured for the lead session, on the branch [`wip/claude-a13perf`](https://github.com/Dsoto1/arena/tree/wip/claude-a13perf) (one script, `tools/ci/a13perf.js`, and one small file per run in `tools/ci/a13/`).
 Nothing was changed on the integration branch by this session, and nothing on the beta or the live game.
@@ -12,16 +12,16 @@ Nothing was changed on the integration branch by this session, and nothing on th
 | **repaired**: the same with the rule of section 3.3 | `e1f48448` | `158074a7732658bc` |
 
 **All Mac figures come from GitHub's virtual Macs (Apple M1, Playwright's WebKit 26.0). None comes from a physical Apple device or from Safari itself.** These machines vary a lot from one run to the next, so only
-figures from the same run are compared.
+figures from the same run are compared. All runs up to C24, C30, C36 and C37 were on macOS 26, C31 and C33 to C35 on macOS 15; both used the same WebKit build.
 
 ## 1. In short
 
 - **Zooming with the board at rest, loading, memory, background work:** no loss found.
 - **The person's own turn:** no loss, at rest or while the chosen action changes (Mac and iPad size).
-- **While computer players act, on Apple's engine:** the new look made the match slower. Clear at iPad size (middle 34.5 against 41.7 frames a second), likely at Mac size (34.5 against 41.9). Zooming during these turns suffered with it.
+- **While computer players act, on Apple's engine:** without the repair the combined page was about 16 % slower than the page before, at Mac and at iPad size (standard errors 5 and 7), on macOS 26. Zooming during these turns was slower too at Mac size.
 - **One cause is found and repaired:** the new frame of the command bar has no outer shadow, and WebKit then needs 57 ms instead of 17 for a frame in which the log gets a line. A fully clear outer shadow brings the 17 back.
   At Mac size, on the Mac, not one pixel changes. It is in the integration branch (`e1f48448`).
-- **Open:** whether the match as a whole is back at the old speed with the repair.
+- **With the repair no loss is shown** in the match, at either size, on macOS 26 or macOS 15. On macOS 26 both figures still lean below zero (-4.7 and -7.2 %, inside their errors), so a rest of about 5 % is possible.
 
 ## 2. Where nothing was lost
 
@@ -116,10 +116,49 @@ Without the `@supports` guard the rule moves the antialiasing of 8,360 to 521,79
 
 ### 3.4 With the repair: the acceptance
 
-**Queued, no Mac result yet.** The page of `e1f48448` against the page before (*ship-match*, twice on different runs, and at iPad size), the look on and off in the untouched game (*ship-real*, both sizes), and the log line
-(*ship-log*, both sizes). The rule agreed with the lead: judged together, and repeated once if they contradict each other.
+**The log line is cured on the page itself** (ms a frame)
 
-First sign from WebKit for Linux, four passes, a log line at iPad size: new look 190 ms without the repair and 104 with it; the old look in the same two runs 126 and 141.
+| | New look, before the repair | New look, repaired | Old look, repaired page |
+|---|---:|---:|---:|
+| Mac size, macOS 26 (C22, [C30](https://github.com/Dsoto1/arena/actions/runs/52147290583)) | 57.4 | 18.0 | 16.7 |
+| iPad size, macOS 15 ([C31](https://github.com/Dsoto1/arena/actions/runs/52152284195)) | 46.3 | 18.6 | 17.7 |
+
+**The match, the deciding measurement (*pair*)**: two pages open side by side, all eight fighters Classic, computer players act, nothing switched off. One page plays for 3 seconds while the other is held, then the other way round, so a
+slow spell of the machine meets both. It was built because in C30 the old page alone went from 27 to 39 frames a second within one run.
+
+| Against the page before, frames a second | Without the repair | Repaired |
+|---|---:|---:|
+| **Mac size, macOS 26** ([C36](https://github.com/Dsoto1/arena/actions/runs/52161866487)) | **-15.5 %** (error 5.3, 41 pairs) | **-4.7 %** (5.5, 36 pairs) |
+| **iPad size, macOS 26** ([C37](https://github.com/Dsoto1/arena/actions/runs/52163739506)) | **-15.9 %** (6.5, 36 pairs) | **-7.2 %** (8.6, 28 pairs) |
+| both sizes together, macOS 26 | -15.7 % (4.1) | -5.4 % (4.6) |
+| Mac size, macOS 15 ([C35](https://github.com/Dsoto1/arena/actions/runs/52159164590)) | not measured | +8.1 % (7.7, 35 pairs) |
+| the page before against itself, macOS 15 (C35) | -0.1 % (5.9, 39 pairs) | |
+
+"Error" is one standard error. The repaired half of C37 met a very slow spell of the machine (12 to 13 frames a second).
+
+**Supporting runs on the repaired page**
+
+| Loaded in turn (*match*), ten stretches and 100 zoom steps each | Before | Repaired | Zoom step, before / repaired |
+|---|---:|---:|---:|
+| Mac size, macOS 26 (C30) | 33.8 fps | 29.5 fps | 149 / 179 ms |
+| Mac size, macOS 15 ([C33](https://github.com/Dsoto1/arena/actions/runs/52157610721)) | 29.6 fps | 30.4 fps | 194 / 172 ms |
+| iPad size, macOS 15 (C31) | 40.6 fps | 42.1 fps | 123 / 106 ms |
+
+| The look on against off (*real*), macOS 15, mean of pairs (standard error) | Mac size (C33) | iPad size ([C34](https://github.com/Dsoto1/arena/actions/runs/52160768822)) |
+|---|---:|---:|
+| Computer turns | -7.9 % (12.0) | +1.8 % (6.0) |
+| Own turn at rest | -1.1 % (1.9) | +0.7 % (0.9) |
+| Own turn, action changes | +1.7 % (2.8) | +2.8 % (1.6) |
+
+**What this shows, and what it does not**
+
+- The loss without the repair is shown on macOS 26, at both sizes. On macOS 15 only the slow log line was measured without the repair, not the match.
+- With the repair no loss is shown anywhere. That is not the same as "none": two standard errors still allow about 14 % for both sizes together on macOS 26. The best single guess there is about 5 %.
+- That the repair makes the match itself faster is **likely, not shown**: from -15.7 to -5.4 % is just short of two standard errors. That it makes the log line quick again is shown, on both systems.
+- Zooming while computer players act was measured on the repaired page in single runs that point both ways. No loss is shown, and none is ruled out.
+
+**If the rest is to be hunted:** *pair-off* and *pair-sheets* are ready (both sizes). They separate the look from the fighter modules 436/437 and from the four style sheets of 453 and 455 to 457. To see a loss of 5 % clearly takes an error
+of about 2.5 %, that is about five times as many pairs as one run gives.
 
 ## 4. What these figures cannot say
 
