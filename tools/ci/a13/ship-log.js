@@ -1,0 +1,2 @@
+/* One name for the WebKit job (tests="../ci/a13/ship-log"), under 420 s: a log line and a panel update on the page of e1f48448, the integration branch with the repair. See ../a13perf.js. */
+Object.assign(process.env,{COMB_SHA:'e1f48448d1aa26524bbfb5349eaf53d42393622e',PART:'paint',BY:'look',THINGS:'log line,panels',WHO:'familia',SCREEN:'retina',N:'8',PASSES:'6',...(process.env.A13_KEEP?process.env:{})});require('../a13perf.js');

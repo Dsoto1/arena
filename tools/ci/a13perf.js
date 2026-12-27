@@ -19,10 +19,11 @@ const {chromium,engine}=require('../tests/_browser'),T=require('../tests/_wait')
 const BASE='44433f90',E=process.env,ROOT=path.resolve(__dirname,'../..'),comb=path.resolve(process.argv[2]||path.join(ROOT,'flavius-arena.html')),PART=E.PART||'zoom',WHO=E.WHO||'four',ROUNDS=+(E.ROUNDS||2),t00=Date.now(),left=()=>+(E.SECONDS||390)-(Date.now()-t00)/1000;
 const SCREENS={ipad:['iPad 820x1180@2',820,1180,2,true],retina:['Mac 1440x900@2',1440,900,2],phone:['phone 390x844@3',390,844,3,true],desktop:['PC 1440x900@1',1440,900,1]},sc=SCREENS[E.SCREEN||'retina'],forced=engine!=='webkit'&&E.PATHX!=='own';
 const git=(...a)=>sh('git',['-C',ROOT,...a],{maxBuffer:1<<28,stdio:['ignore','pipe','ignore']});
-function baseline(){if(E.BASE_PAGE)return fs.readFileSync(E.BASE_PAGE);const show=()=>git('show',FULL+':flavius-arena.html');try{return show()}catch{git('fetch','--depth=1','origin',FULL);return show()}}
+function pageOf(sha){const show=()=>git('show',sha+':flavius-arena.html');try{return show()}catch{git('fetch','--depth=1','origin',sha);return show()}}
+function baseline(){return E.BASE_PAGE?fs.readFileSync(E.BASE_PAGE):pageOf(FULL)}
 const FULL='44433f9056c4b44a86ef716e377745bdc69f011d';
 const at=(a,f)=>{a=[...a||[]].sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(a.length*f))]:NaN},r0=x=>Number.isFinite(x)?String(Math.round(x)):'-',mb=n=>(n/2**20).toFixed(1);
-const PAGES={base:baseline(),comb:fs.readFileSync(comb)},gz={},sha=k=>crypto.createHash('sha256').update(PAGES[k]).digest('hex').slice(0,16);
+const PAGES={base:baseline(),comb:E.COMB_SHA?pageOf(E.COMB_SHA):fs.readFileSync(comb)},gz={},sha=k=>crypto.createHash('sha256').update(PAGES[k]).digest('hex').slice(0,16);
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),k=u.slice(1,-5);
   if(PAGES[k]){r.writeHead(200,{'content-type':TYPES['.html'],'content-encoding':'gzip'});return r.end(gz[k]||(gz[k]=zlib.gzipSync(PAGES[k])))}
