@@ -78,19 +78,24 @@ export async function portrait(input){
     return hit;
   }
   if(s.pending.has(key))return s.pending.get(key);
-  const job=s.tail.then(async()=>{
+  const start=async()=>{
+    // A city banner is local SVG. Decode it while the worker paints.
+    const banner=flag?.startsWith('data:image/svg+xml')?decodeFlag(flag):null;
     let result;
     try{result=await render(s,d)}
     finally{if(s.controller.signal.aborted)throw closed()}
     const canvas=Object.assign(document.createElement('canvas'),{width:N,height:N});
     canvas.getContext('2d').putImageData(result.data,0,0);
-    if(back)await backdrop(canvas.getContext('2d'),back,flag);
+    if(back)backdrop(canvas.getContext('2d'),back,banner&&await banner);
     if(s.controller.signal.aborted)throw closed();
     s.finished.set(key,canvas);
     if(s.finished.size>5)s.finished.delete(s.finished.keys().next().value);
     stats.drawMs=result.ms;stats.renders++;stats.plates=result.plates;stats.cached=s.finished.size;
     return canvas;
-  });
+  };
+  // On a room change, give an idle worker the requested face immediately.
+  // It can paint while Manager finishes constructing the rest of the room.
+  const job=s.worker&&!s.pending.size?start():s.tail.then(start);
   s.pending.set(key,job);
   const done=()=>{s.pending.delete(key)};
   s.tail=job.then(done,done);
@@ -100,20 +105,20 @@ export async function portrait(input){
 // Use only trusted local banner artwork from the game's own flag press.
 // Apply it at the sides of the painted studio backdrop, below the edge
 // light. Leave the silhouette, centre, hair and shoulder line intact.
-async function backdrop(ctx,back,banner){
+async function decodeFlag(src){
+  const flag=new Image();
+  flag.src=src;
+  try{await flag.decode();return flag}catch{return null}
+}
+function backdrop(ctx,back,flag){
   if(!back)return;
   const colors=/^#[0-9a-f]{6}$/i.test(back);
-  if(!colors&&!banner?.startsWith('data:image/svg+xml'))return;
+  if(!colors&&!flag)return;
   const plate=document.createElement('canvas');
   plate.width=plate.height=N;
   const c=plate.getContext('2d');
   if(colors){c.fillStyle=back;c.fillRect(0,0,N,N)}
-  else{
-    const flag=new Image();
-    flag.src=banner;
-    try{await flag.decode()}catch{return}
-    c.drawImage(flag,-56,0,530,300);
-  }
+  else c.drawImage(flag,-56,0,530,300);
   c.globalCompositeOperation='destination-in';
   const g=c.createLinearGradient(0,0,N,0);
   for(const [i,a] of [[0,.85],[.1,.67],[.23,0],[.77,0],[.90,.67],[1,.85]])g.addColorStop(i,'rgba(0,0,0,'+a+')');

@@ -20,9 +20,13 @@ const anchors=[
 ];
 // Align eyes and mouth independently. Colour match to the underlying skin
 // before the ordinary pigment stage so changing complexion is reversible.
-function register(ctx,index,m){
+// Only the centre of each likeness is sampled. Keep those nine crops
+// (2.92 MiB total) instead of decoding the same atlas again for every row.
+// The box includes all four foundations and the bilinear neighbour pixels.
+const cropX=84,cropWidth=248,cropHeight=342;
+function register(data,index,m){
   const [left,right,eyes,mouth,tip,skin]=anchors[index];
-  const data=ctx.getImageData(0,0,N,N).data,out=new Uint8ClampedArray(data.length);
+  const out=new Uint8ClampedArray(N*N*4);
   const transfer=complexion(skin,m.skin);
   for(let y=m.eyeY-84;y<m.chin+3;y++){
     const v=y-m.eyeY;
@@ -33,11 +37,11 @@ function register(ctx,index,m){
       const alpha=fade((v+85-.004*a*a)/44)*fade((m.chin-y-.0061*a*a+3)/27)*fade((86*w-a)/23);
       if(!alpha)continue;
       const sx=left+(x-m.leftEye)*(right-left)/(m.rightEye-m.leftEye);
-      const fx=sx-(sx|0),j=4*((sy|0)*N+(sx|0)),o=4*(y*N+x);
+      const fx=sx-(sx|0),j=4*((sy|0)*cropWidth+(sx|0)-cropX),o=4*(y*N+x);
       const k=3*((.3*data[j]+.6*data[j+1]+.1*data[j+2])|0);
       for(let b=0;b<3;b++){
         const i=j+b;
-        const value=(1-fy)*((1-fx)*data[i]+fx*data[i+4])+fy*((1-fx)*data[i+4*N]+fx*data[i+4*N+4]);
+        const value=(1-fy)*((1-fx)*data[i]+fx*data[i+4])+fy*((1-fx)*data[i+4*cropWidth]+fx*data[i+4*cropWidth+4]);
         out[o+b]=value+(transfer?transfer[k+b]:0);
       }
       out[o+3]=255*alpha;
@@ -215,10 +219,31 @@ function sheetFade(ctx,x,y,w,h){
   return fade;
 }
 
-// Keep only the three *selected* tiles. Close decoded sheets immediately.
+// Keep only the selected garment tiles and the central face crops.
 export function wardrobe(read,signal){
   const cache=new Map();
-  signal.addEventListener('abort',()=>cache.clear(),{once:true});
+  let patches;
+  signal.addEventListener('abort',()=>{cache.clear();patches=null},{once:true});
+  async function likenessFor(i,m){
+    if(i<0)return null;
+    const last=cache.get('likeness');
+    if(last?.i===i&&last.model===m.id)return last.value;
+    if(!patches){
+      const sheet=await read('likeness',signal);
+      try{
+        if(signal.aborted)throw new DOMException('Studio closed','AbortError');
+        const ctx=surface();
+        patches=anchors.map((_,index)=>{
+          ctx.clearRect(0,0,cropWidth,cropHeight);
+          ctx.drawImage(sheet,index%3*N+cropX,Math.floor(index/3)*N,cropWidth,cropHeight,0,0,cropWidth,cropHeight);
+          return ctx.getImageData(0,0,cropWidth,cropHeight).data;
+        });
+      }finally{sheet.close?.()}
+    }
+    const value=register(patches[i],i,m);
+    cache.set('likeness',{i,model:m.id,value});
+    return value;
+  }
   async function tile(name,index,key,convert){
     if(index<0)return null;
     if(cache.get(name)?.key===key)return cache.get(name).value;
@@ -234,7 +259,7 @@ export function wardrobe(read,signal){
   }
   return async(m,d)=>{
     const i=faces.indexOf(d.likeness)-1,g=garments.indexOf(d.garb)-1,h=helmets.indexOf(d.helm)-3;
-    const likeness=await tile('likeness',i,[i,m.id].join(),ctx=>register(ctx,i,m));
+    const likeness=await likenessFor(i,m);
     const helm=h>=9?null:await tile('helmets',h,h,ctx=>cutHelmet(ctx.canvas,h));
     const garb=g>=9?null:await tile('garments',g,[g,m.female,d.skin,d.cloak,d.nk].join(),ctx=>{cloth(ctx,g,m,d);return ctx.canvas});
     const extra=await finishing(tile,m,d);
