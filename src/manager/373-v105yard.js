@@ -112,9 +112,13 @@ SAVE_MIGRATIONS.push(['1.05',w=>{if(w&&w.tplan)y105Clean(w.tplan)}]);
 
 /* ---------- the room ---------- */
 function y105Art(inner){return `<span class="y105art" aria-hidden="true">${typeof rm100Art==='function'?rm100Art(inner):inner}</span>`}
-function y105DrillArt(p){try{if(typeof rm100Scn!=='function'||typeof RM100_DRILL==='undefined')return `<span class="y105ic">${p.ic}</span>`;const A=RM100_DRILL[p.k]||['school','50% 50%','soldier'];
+function y105DrillArt(p){
+  const painted=scene457(p.k);if(painted)return y105Art(painted);
+  try{if(typeof rm100Scn!=='function'||typeof RM100_DRILL==='undefined')return `<span class="y105ic">${p.ic}</span>`;const A=RM100_DRILL[p.k]||['school','50% 50%','soldier'];
   const fig=A[3]?rm100Mini(A[2],'height:62%;left:18%;bottom:4%')+rm100Mini(A[3],'height:62%;left:52%;bottom:4%;transform:scaleX(-1)'):rm100Mini(A[2],'height:66%;left:36%;bottom:4%');return y105Art(rm100Scn(A[0],A[1])+fig)}catch(e){return `<span class="y105ic">${p.ic}</span>`}}
-function y105TrialArt(k,g){try{if(typeof rm100Scn!=='function')return `<span class="y105tsv">${Y92_ART[k]||''}</span>`;const mk=typeof rm100MiniK==='function'?rm100MiniK(g):'soldier';
+function y105TrialArt(k,g){
+  const painted=scene457(k);if(painted)return y105Art(painted);
+  try{if(typeof rm100Scn!=='function')return `<span class="y105tsv">${Y92_ART[k]||''}</span>`;const mk=typeof rm100MiniK==='function'?rm100MiniK(g):'soldier';
   const A={spar:rm100Scn('school','50% 70%')+rm100Mini(mk,'height:66%;left:26%;bottom:5%')+rm100Mini('soldier','height:68%;left:52%;bottom:5%;transform:scaleX(-1)'),
     exh:rm100Scn('promote','50% 60%')+rm100Mini('royalty','height:60%;left:42%;bottom:6%'),
     pen:rm100Scn('school','70% 80%')+rm100Mini('leo','height:52%;left:20%;bottom:6%')+rm100Mini(mk,'height:62%;left:56%;bottom:5%;transform:scaleX(-1)')+'<span class="rm100cage"></span>'};

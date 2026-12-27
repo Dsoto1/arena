@@ -68,7 +68,8 @@ function rc100Mur(k,g){const m=me();const rec=rc100Adv('recruiter');const mk=rc1
   case 'sand':return rc100Fr(rc100Pl('arenafar'),`<img class="rc1mini" src="${rc100Img('rec100_flavius.webp')}" style="width:40px;left:calc(50% - 20px);top:6px;border-radius:2px" alt="">`+rc100Mini(mk,'height:52%;left:40%;bottom:4px'));
   case 'ward':return rc100Fr(rc100Pl('baths'),rc100Face(rc100Adv('medicus'),40,'left:10px;bottom:10px')+rc100Mini('veteranus','height:56%;right:16px;bottom:6px'));
   case 'champ':{let best=null;try{best=rosterOf(m).filter(x=>x.alive!==false).sort((a,b)=>effOvr(b)-effOvr(a))[0]}catch(e){}
-    return rc100Fr(rc100Pl('colos'),best?`<span class="rc1champ">${gArt(best,'sm')}</span>`:'')}
+    const seal=best?`<span class="rc1champ">${gArt(best,'sm')}</span>`:'';
+    return scene457('champ','rc1fr',seal)||rc100Fr(rc100Pl('colos'),seal)}
   case 'purse':return rc100Fr(rc100Pl('temple'),rc100Face(rc100Adv('clerk'),40,'left:10px;bottom:10px')+`<span class="rc1coins">${`<img src="${rc100Img('coin.webp')}" alt="">`.repeat(4)}</span>`);
   case 'gift':return rc100Fr(rc100Pl('stalls'),`<img class="rc1mini" src="${rc100Img('coin.webp')}" style="right:8px;bottom:6px;width:18px" alt="">`);
   }return rc100Fr(rc100Pl('stalls'))}
@@ -169,7 +170,9 @@ function rc100Court(T,g,w,m){const old=T.content.querySelector('.rpane.rc98');if
   old.replaceWith(pane);return pane}
 
 /* ---------- step 3 · offer + the contract tablet ---------- */
-function rc100Terms(g){const d=id=>document.getElementById(id);const ask=askWage(g);
+/* The first preview is built in a detached pane. Read its own controls.
+   Later input events and the live offer continue to read the mounted form. */
+function rc100Terms(g,pane){const d=id=>pane?pane.querySelector('#'+id):document.getElementById(id);const ask=askWage(g);
   return {wage:+((d('ofWage')||{}).value)||ask,weeks:+((d('ofWeeks')||{}).value)||8,bonus:Math.max(0,+((d('ofBonus')||{}).value)||0),pledge:!!(d('ofPledge')||{}).checked,rudis:!!(d('ofRudis88')||{}).checked}}
 const RC100_CLERK=g=>[sx(g,_T('“He reads every line. Mind the clauses.”'),_T('“She reads every line. Mind the clauses.”')),_T('“A fair wage keeps a fighter honest.”'),sx(g,_T('“Pay him what he is worth — no more.”'),_T('“Pay her what she is worth — no more.”')),_T('“Every coin here is a coin not spent on the yard.”')];
 function rc100TabRows(g,T){const w=W_(),m=me();const r=(a,b,c,cls)=>`<div class="rc1tr ${cls||''}"><span>${a}</span><span class="rc1o" title="${esc(rc100Clip(b))}">${b}</span><span>${c}</span></div>`;
@@ -190,7 +193,7 @@ function rc100TabRows(g,T){const w=W_(),m=me();const r=(a,b,c,cls)=>`<div class=
   if(net!=null)h+=r(_T('Net / wk'),_T`${sg(net)} now → ${sg(net-T.wage-Math.round(T.bonus/Math.max(1,T.weeks)))} a week before fees`,sg(net-T.wage));
   if(R&&L!=null)h+=r(_T('Rival bid'),L<=0?_T`${esc(R.ludus)} has bid`:_T`${esc(R.ludus)} may bid ×${REC88.bidX} in ${L} wk`,`~${bid&&bid.wage?bid.wage:Math.ceil(askWage(g)*REC88.bidX)}`);
   return h}
-function rc100Tablet(g,m,w){const cl=rc100Adv('clerk');const T=rc100Terms(g);const q=RC100_CLERK(g);const line=q[hashStr('rc100c:'+g.id)%q.length];
+function rc100Tablet(g,m,w,pane){const cl=rc100Adv('clerk');const T=rc100Terms(g,pane);const q=RC100_CLERK(g);const line=q[hashStr('rc100c:'+g.id)%q.length];
   const ini=(typeof ludusInitials==='function'?ludusInitials(m.ludus):'LV').slice(0,2);
   return `<section class="rc1tab" aria-label="${esc(_T('Contract of service'))}">${rc100Fr(rc100Pl('temple')+';background-position:center 45%','',"rc1strip",esc(_T('Tabula · contract of service')))}
     <div class="rc1wax">${cl?`<div class="rc1clerk">${rc100Face(cl,28,'position:relative')}<span class="rc1o"><b>${esc(cl.name)}</b>, ${esc(cl.role)}: ${esc(line)}</span></div>`:''}
@@ -203,7 +206,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&['ofWeeks','ofPled
 function rc100Offer(T,g,w,m){const old=[...T.content.querySelectorAll('.rpane')].find(p=>p.querySelector('#ofWage'));if(!old)return null;
   const pane=document.createElement('div');pane.className='rpane rc1pane rc1o';
   pane.innerHTML=`<div class="rc1offr"><div class="rc1ocol"><section class="rc1pnl rc1off"><div class="rc1phd">${_T`The contract`}</div></section>
-    <section class="rc1pnl rc1stand"><div class="rc1phd">${sx(g,_T`Where he stands`,_T`Where she stands`)}</div>${rc100Suit(g,m,6)}${rc100Need(g,m,w)}</section></div>${rc100Tablet(g,m,w)}</div>`;
+    <section class="rc1pnl rc1stand"><div class="rc1phd">${sx(g,_T`Where he stands`,_T`Where she stands`)}</div>${rc100Suit(g,m,6)}${rc100Need(g,m,w)}</section></div>${rc100Tablet(g,m,w,old)}</div>`;
   const off=pane.querySelector('.rc1off');[...old.childNodes].forEach(n=>off.appendChild(n));old.replaceWith(pane);return pane}
 
 /* ---------- the dossier: re-home the finished card ---------- */
