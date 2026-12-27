@@ -334,12 +334,15 @@ $('#btnGraph').onclick=()=>{if(modalBusy()||!S)return;if(S.over&&S.showResults){
 /* ================= LUDUS FLAVIUS: SAVED GLADIATORS ================= */
 let LUDUS_CACHE=[];
 // every saved gladiator gets a face: a deterministic portrait grown from their record id, so it never changes between visits
-function gladPortrait(seed,cls){
+function gladPortrait(seed,cls,fem){
   let h=2166136261;for(const ch of String(seed))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
   const nx=()=>(h=(Math.imul(h,1103515245)+12345)>>>0);
   const pick=arr=>arr[nx()%arr.length];const chance=prob=>nx()%100<prob*100;
   const HELM_OF={soldier:'galea',royalty:'laurel',hero:'crested',slave:'none',veteranus:'galea',amazonia:'none',venatore:'hood',damnatio:'none'};
-  return {skin:pick(SKINS),hair:pick(HAIRS),helm:HELM_OF[cls]||pick(['none','galea','crested']),beard:chance(.45),long:chance(.25),smile:chance(.3),scar:chance(.35),paint:chance(.12),bg:pick(BGS)};
+  const portrait={skin:pick(SKINS),hair:pick(HAIRS),helm:HELM_OF[cls]||pick(['none','galea','crested']),beard:chance(.45),long:chance(.25),smile:chance(.3),scar:chance(.35),paint:chance(.12),bg:pick(BGS)};
+  // Consume the same seeded draws, then apply the known build.
+  if(fem||cls==='amazonia'){portrait.fem=true;portrait.beard=false}
+  return portrait;
 }
 /* ROSTER_MAX — size of the Ludus Flavius active roster (the gladiators New event can field). TWEAK: the 32. */
 const ROSTER_MAX=32; /* v0.47: 32, enough for a full tournament bracket */ // the active roster: who you can FIELD (event-setup seat dropdowns); everyone else waits on the rolls
@@ -353,7 +356,7 @@ const rosterCount=()=>LUDUS_CACHE.filter(glad=>glad.roster&&gladActive(glad)).le
 async function loadLudus(){LUDUS_CACHE=(await Store.list('gladiators')).map(glad=>{
     // older records: carry capped at 25 (missio rule), trophy name lists become all-time totals
     const r={...glad,carry:Math.min(25,glad.carry||0)};if(Array.isArray(r.trophiesP)){r.kP=(r.kP||0)+r.trophiesP.length;delete r.trophiesP}if(Array.isArray(r.trophiesN)){r.kN=(r.kN||0)+r.trophiesN.length;delete r.trophiesN}
-    if(!r.portrait)r.portrait=gladPortrait(r.id||r.name,r.cls);return r})
+    if(!r.portrait)r.portrait=gladPortrait(r.id||r.name,r.cls,r.fem);return r})
   // v0.15 order: active roster first, then the living, and the fallen/freed/retired always sink to the last tiles.
   // Within a group, a hand-set position (the ⇄ swap system) wins; otherwise CF ranks them.
   .sort((a,b)=>(b.roster&&gladActive(b))-(a.roster&&gladActive(a))||gladActive(b)-gladActive(a)||((a.ord??1e9)-(b.ord??1e9))||(b.cf||0)-(a.cf||0));
@@ -421,7 +424,7 @@ function ludusTile(glad,i){
     <span class="m">${_T`⚔ ${gk(glad,'P')} · 🐾 ${gk(glad,'N')} · ${glad.events} ev`}</span></button>`;
 }
 /* gladFace — a saved gladiator's portrait. */
-const gladFace=(glad,size)=>portraitHTML({name:glad.name,portrait:glad.portrait,color:(CLASSES[glad.cls]||CLASSES.soldier).color},size);
+const gladFace=(glad,size)=>portraitHTML({name:glad.name,portrait:portraitOf(glad),color:(CLASSES[glad.cls]||CLASSES.soldier).color},size);
 /* ludusTip — the hover card for a saved gladiator: face, status, CF and the last six events. */
 function ludusTip(glad){
   const C=CLASSES[glad.cls];const h=(glad.history||[]).slice(-6).reverse();
@@ -507,7 +510,7 @@ async function openLudus(sel,fromHall){
         if(escaped&&typeof CROWD_CACHE!=='undefined'){
           const r={id:'spex'+g.id,name:g.name,taste:pickOne(['aggression','cf','underdog']),temper:pickOne(['loyal','bloodthirsty','hothead']),
             exGlad:1,visits:0,quit:null,grudgeName:null,custom:0,trouble:Math.random()<.3?1:0,
-            look:{skin:g.portrait&&g.portrait.skin||pickOne(SKINS),hair:g.portrait&&g.portrait.hair||pickOne(HAIRS),fem:!!(g.portrait&&g.portrait.fem),beard:!!(g.portrait&&g.portrait.beard),long:!!(g.portrait&&g.portrait.long)},
+            look:{skin:g.portrait&&g.portrait.skin||pickOne(SKINS),hair:g.portrait&&g.portrait.hair||pickOne(HAIRS),fem:!!(g.portrait&&g.portrait.fem),beard:!!(g.portrait&&!g.portrait.fem&&g.portrait.beard),long:!!(g.portrait&&g.portrait.long)},
             mem:[{d:new Date().toISOString().slice(0,10),kind:'exglad',note:_T`used to BE a gladiator: ${g.events||0} events, ${g.wins||0} wins, ${gk(g,'P')} gladiators and ${gk(g,'N')} beasts on the wall`}]};
           CROWD_CACHE.push(r);Store.put('crowd',r.id,r).catch(()=>{});
           farewell=`<div class="card2">${_T`<b style="color:var(--gold2)">${esc(g.name)} vanishes in the night.</b>`}<p style="margin:6px 0 0">${_T`The record is burned, the cell is empty — and a week later the ushers swear they saw the same face in the cheap seats, eating ${specLore(r).snack} and heckling the undercard like they never swung a sword. Some people just cannot leave the arena. (Find them in the Spectator roster.)`}</p></div>`;

@@ -614,7 +614,7 @@ async function advanceMissio(rows){
 /* v0.24: results show the gladiator — their portrait with their board token — not the old class-loadout cards */
 function pArt(player,size='sm'){if(CLASSES[player.cls]&&CLASSES[player.cls].custom)return `<span class="partw">${classArt(player.cls,size)}<span class="ptok">${figureHTML(tokenForCls(player.cls),size==='md'?56:38)}</span></span>`;
   let look=null;try{const w=typeof mgrWorldAny==='function'?mgrWorldAny():null;const g=w&&player.mgrGid&&w.glads.find(x=>x.id===player.mgrGid);if(g&&typeof gLook==='function')look=gLook(g)}catch(e){}
-  if(!look&&typeof gladPortrait==='function')look=gladPortrait(player.name||String(player.id),player.cls);
+  if(!look&&typeof gladPortrait==='function')look=gladPortrait(player.name||String(player.id),player.cls,player.fem);
   return `<span class="partw">${look?portraitHTML({name:player.name,portrait:look,color:player.color},size):classArt(player.cls,size)}<span class="ptok">${figureHTML(tokenForCls(player.cls),size==='md'?56:38)}</span></span>`}
 /* ================= FATES VIEWER ================= */
 /* fatesHTML — the Fates table: after an event, how each fate was decided; during one, where each gladiator stands (if they fall / if they win). */
@@ -654,7 +654,7 @@ async function hallHTML(tab){
     const h=(await Store.getDoc('hall','liberti'))||{list:[]};
     return tabs+`<p>${_T`The <b>Liberti</b>: gladiators who won an event with <b>50+ Crowd Favor</b> and took the <b>rudis</b> — the wooden sword of freedom — instead of returning to the Ludus. They have left the sands, and the game, forever. Only their glory remains.`}</p>
     ${h.list.length?`<div class="rgrid">${h.list.map(r=>{const col=CLASSES[r.cls]?CLASSES[r.cls].color:'#c9a458';
-      return `<div class="rcard" style="--pc:${col}"><div class="rc-top">${r.portrait?portraitHTML({name:r.name,portrait:r.portrait,color:col},'sm'):CLASSES[r.cls]?figureHTML(tokenForCls(r.cls),76):''}<div><div class="rc-name">${esc(r.name)}</div><div class="rc-sub">${_T`${esc(r.clsName||'')} · freed ${esc(r.date)}${r.missio?_T(' · missio fulfilled'):''}`}</div><span class="badge gold">${_T`🗡 Rudis · ${cfAmt87(r.cf)}`}</span></div></div>
+      return `<div class="rcard" style="--pc:${col}"><div class="rc-top">${r.portrait?portraitHTML({name:r.name,portrait:portraitOf(r),color:col},'sm'):CLASSES[r.cls]?figureHTML(tokenForCls(r.cls),76):''}<div><div class="rc-name">${esc(r.name)}</div><div class="rc-sub">${_T`${esc(r.clsName||'')} · freed ${esc(r.date)}${r.missio?_T(' · missio fulfilled'):''}`}</div><span class="badge gold">${_T`🗡 Rudis · ${cfAmt87(r.cf)}`}</span></div></div>
       <div class="rc-sub">${_T`${r.league?esc(r.league):_T`Won ${esc(r.event)} at ${esc(r.loc)}`} — and walked out of the arena to a standing crowd, the wooden sword in hand.`}</div>
       ${libertiCareerHTML(r)}</div>`}).join('')}</div>`:`<p style="color:var(--muted)">${_T`No one has claimed the wooden sword yet. Win an event with 50+ CF and choose freedom over the Ludus.`}</p>`}`;
   }

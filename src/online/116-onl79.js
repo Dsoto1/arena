@@ -53,7 +53,7 @@ onlCharHTML=function(){const live=ONL.chars.filter(c=>c.alive).sort((a,b)=>a.bor
      <p class="rc-sub" style="margin:2px 0 0">${_T`Recruit kit: ${esc2(kit.join(', ')||_T('the class weapons'))}`}</p>
      <div class="sect">${_T`Look`}</div>
      <div class="formgrid onl-g2">${P('portrait.skin',_T('Skin'),SKINS.map((v,i)=>[v,SKIN_NAMES[i]||_T('Tone ')+(i+1)]),p.skin)}${P('portrait.hair',_T('Hair'),HAIRS.map((v,i)=>[v,HAIR_NAMES[i]||_T('Shade ')+(i+1)]),p.hair)}
-      ${P('portrait.helm',_T('Headgear'),HELMS,p.helm)}${P('portrait.hs',_T('Hairstyle'),HAIRSTYLES,p.hs||(p.long?'long':''))}${P('portrait.bs',_T('Beard'),BEARDS,p.bs&&p.bs!=='none'?p.bs:(p.beard?'full':''))}
+      ${P('portrait.helm',_T('Headgear'),HELMS,p.helm)}${P('portrait.hs',_T('Hairstyle'),HAIRSTYLES,p.hs||(p.long?'long':''))}${p.fem?'<span hidden></span>':P('portrait.bs',_T('Beard'),BEARDS,portraitBeard(p))}
       ${P('portrait.eyes',_T('Eyes'),EYES,p.eyes||EYES[0][0])}${P('portrait.mark',_T('Marks'),MARKS,p.mark||'')}${P('portrait.garb',_T('Garb'),GARBS,p.garb||'')}
       ${P('portrait.fem',_T('Build'),[['',_T('Gladiator')],['1',_T('Gladiatrix')]],p.fem?'1':'')}${P('portrait.smile',_T('Expression'),[['',_T('Stern')],['1',_T('Grin')]],p.smile?'1':'')}
       ${typeof EARRINGS!=='undefined'?P('portrait.ear',_T('Earring'),EARRINGS,p.ear||''):''}<label>${_T`Colour`}<input type="color" data-onlgp="color" value="${esc2(D.look.color)}"></label></div>
@@ -82,7 +82,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('#onl [data-onl]'
     await NET.req('char.edit',{char:D.id,name:D.name,cls:D.cls,look:{portrait:D.look.portrait,color:D.look.color,...(tok?{token:tok}:{})},equip});ONL.ged=null;await onlRefresh();if(typeof mToast==='function')mToast(_T`💾 <b>${esc2(D.name)}</b> is ready.`)})},true);
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#onl'))return;const D=ONL.ged;if(!D)return;
   if(t.dataset.onlge){D[t.dataset.onlge]=t.value;D.dirty=true;return}
-  if(t.dataset.onlgp){const f=t.dataset.onlgp;let v=t.value;if(f==='portrait.fem'||f==='portrait.smile')v=!!v;if(f==='color')D.look.color=v;else setPath(D.look,f,v);D.dirty=true;onlGPrev();return}
+  if(t.dataset.onlgp){const f=t.dataset.onlgp;let v=t.value;if(f==='portrait.fem'||f==='portrait.smile')v=!!v;
+    // The change relay also fires input. Rebuild the portrait and token controls just once.
+    if(f==='portrait.fem'&&v===D.look.portrait.fem)return;
+    if(f==='color')D.look.color=v;else setPath(D.look,f,v);D.dirty=true;
+    if(f==='portrait.fem')return onlRedraw();
+    onlGPrev();return}
   if(t.dataset.onlgt&&D.look.token){const f=t.dataset.onlgt;D.look.token[f]=t.type==='checkbox'?t.checked:t.value;D.dirty=true;onlGPrev();return}
   if(t.dataset.onlgeq!=null){D.on[+t.dataset.onlgeq]=t.checked;D.dirty=true}},true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.closest&&t.closest('#onl')&&(t.dataset.onlgp||t.dataset.onlgt))t.dispatchEvent(new Event('input',{bubbles:true}))},true);
@@ -90,7 +95,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.closest&&t.close
 /* ---------------- the look in the arena ---------------- */
 {const base=mkPlayer;mkPlayer=function(i,seat){const p=base.apply(this,arguments);try{if(seat&&seat.onl&&seat.onl.look){p._onlLook=seat.onl.look;const tk=onlTokenOf(p.cls,seat.onl.look);if(tk)p._onlTok=tk}}catch(e){}return p}}
 {const base=tokenForP;tokenForP=function(p){if(p&&p._onlTok){const C=CLASSES[p.cls];const was=C&&C.custom;if(C)C.custom=false;let r;try{r=base.apply(this,arguments)}finally{if(C)C.custom=was}
-    const o={...r};for(const k of ONL_TOKKEYS)if(p._onlTok[k]!=null)o[k]=p._onlTok[k];return o}return base.apply(this,arguments)}}
+    const o={...r};for(const k of ONL_TOKKEYS)if(p._onlTok[k]!=null)o[k]=p._onlTok[k];return tokenBuild(o,p._onlLook?.portrait?.fem)}return base.apply(this,arguments)}}
 {const base=drawPlayer;drawPlayer=function(p){if(p&&p._onlTok&&CLASSES[p.cls]&&!CLASSES[p.cls].custom){const C=CLASSES[p.cls];C.custom=true;try{return base.apply(this,arguments)}finally{C.custom=false}}return base.apply(this,arguments)}}
 {const base=pArt;pArt=function(p,size){if(p&&p._onlLook&&p._onlLook.portrait&&typeof portraitHTML==='function')return `<span class="partw">${portraitHTML({name:p.name,portrait:p._onlLook.portrait,color:p._onlLook.color||p.color},size||'sm')}</span>`;return base.apply(this,arguments)}}
 {const base=onlSeatsFor;onlSeatsFor=function(L){const seats=base.apply(this,arguments);L.players.forEach((p,i)=>{const k=p.kit||{};if(seats[i]&&seats[i].onl&&k.look)seats[i].onl.look=k.look});return seats}}

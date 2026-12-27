@@ -245,7 +245,7 @@ function drawTownsfolk(c2,x,y,unit,look,opts={}){const lk=look||{};
   c2.fillStyle=lk.skin||'#e6cfa8';c2.beginPath();c2.ellipse(x,y-unit*0.82,unit*0.17,unit*0.17,0,0,Math.PI*2);c2.fill();c2.strokeStyle='#1a120c';c2.lineWidth=1;c2.stroke();
   c2.fillStyle=lk.hair||'#4a2c17';c2.beginPath();c2.ellipse(x,y-unit*0.89,unit*0.15,unit*0.085,0,Math.PI,0);c2.fill();
   if(lk.long){c2.beginPath();c2.ellipse(x-unit*0.15,y-unit*0.78,unit*0.04,unit*0.1,0,0,Math.PI*2);c2.ellipse(x+unit*0.15,y-unit*0.78,unit*0.04,unit*0.1,0,0,Math.PI*2);c2.fill()}
-  if(lk.beard){c2.beginPath();c2.ellipse(x,y-unit*0.71,unit*0.1,unit*0.055,0,0,Math.PI*2);c2.fill()}
+  if(lk.beard&&!lk.fem){c2.beginPath();c2.ellipse(x,y-unit*0.71,unit*0.1,unit*0.055,0,0,Math.PI*2);c2.fill()}
   if(opts.helm){c2.fillStyle='#a9aeb5';c2.beginPath();c2.ellipse(x,y-unit*0.9,unit*0.16,unit*0.1,0,Math.PI,0);c2.fill();c2.fillStyle='#a3281f';c2.fillRect(x-unit*0.02,y-unit*1.06,unit*0.04,unit*0.14)}
   if(opts.spear){c2.strokeStyle='#7a5a2a';c2.lineWidth=unit*0.045;c2.beginPath();c2.moveTo(x+unit*0.24,y+unit*0.02);c2.lineTo(x+unit*0.24,y-unit*1.06);c2.stroke();c2.fillStyle='#c9d0d6';c2.beginPath();c2.moveTo(x+unit*0.24,y-unit*1.2);c2.lineTo(x+unit*0.19,y-unit*1.04);c2.lineTo(x+unit*0.29,y-unit*1.04);c2.closePath();c2.fill()}
   if(opts.ring){c2.strokeStyle=opts.ring;c2.lineWidth=2;c2.beginPath();c2.ellipse(x,y-unit*0.42,unit*0.34,unit*0.5,0,0,Math.PI*2);c2.stroke()}}
