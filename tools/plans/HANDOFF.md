@@ -1,39 +1,40 @@
 # Arena handoff
 
-## A14-market · 27 December 2026 · Recruiting source recovered, rebuild pending
+## A14 · 27 December 2026 · Recruiting ready for both Claude sessions
 
-[Results, tested page digest and exact remaining steps](../../docs/audits/astra/portrait-market/README.md). The owner asked for a faster first market without losing visual quality. The two complete desktop comparisons took 34% less time on average. The branch's built HTML could not be pushed after the Cloud workspace disconnected. **Do not use the beta helper on this topic until the rebuilt page is committed.** The older beta command below is for the earlier portrait candidate only.
+The [Recruiting measurements](../../docs/audits/astra/portrait-market/README.md) and [portrait gallery](../../docs/audits/astra/portrait-world/README.md) cover the finished accessories, all eight editable printed fighters, the extra faces, Manager and match panels. Two paired Chromium trials averaged 3.83 s before and 2.54 s after for the first visible list. Six focused checks passed on the rebuilt candidate. Apple performance is open.
 
-For Claude, apply the A14-world feature chain below once, then `git cherry-pick -x 58a8f4f3ad86804de2e693f6555cb37f0cf59365`. Run the minified build and the six focused checks linked above. Verify card selection, gallery parity, tablet and physical Safari performance, and return to the board. The shared queue tracks the remaining build step.
-
-## A14-world and A14-tablet · 27 December 2026 · private beta candidate
-
-[See the wardrobe and Manager captures, tests and remaining checks](../../docs/audits/astra/portrait-world/README.md). The owner approved the finished wardrobe, game-wide portraits and a beta update if possible. The latest decision supersedes the hold for this candidate only. No AWS session was available here. Neither the beta nor the public site has been updated by Astra.
-
-Topic `wip/astra-portrait-world` starts from the same game code as lead `e1f48448d1`. The topic includes the A12 and A13 integration with the Apple command-bar repair. The progress notes on the lead branch are authoritative for that work. Keep the repair when merging.
-
-For Claude, check patch equivalence and take the feature commits once, oldest first. The guard and the two Studio commits have equivalent cherry-picks on this topic. Skip the standalone Phase 1 demo, baton and notes commits. Rebuild after resolving any generated page conflict.
+Fetch the current [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) and integration refs per AGENTS.md, then fetch the topic below. Check the lead baton. Each session claims only its own approved row in the shared queue before taking its branch baton. Work in parallel. Both assignments end with test evidence and a recommendation. No deployment in either assignment. Keep the owner's artwork, the Apple command bar fix, lightweight crowd rendering, game rules, balance and saves intact.
 
 ```sh
-git cherry-pick -x 4f0f515c189615bc64b4f0eaa626ea3514b0ffa5
-git cherry-pick -x 3c04194c352a386779fc886271cc6ffc210311fc
-git cherry-pick -x 0aa676b8c4e20ac198ee53d3baf0402928e07260
+git fetch origin refs/heads/wip/astra-portrait-market:refs/remotes/origin/wip/astra-portrait-market
+```
+
+### C10-portraits · Claude lead
+
+Own integration and any fixes on `claude/flavius-game-improvements-yg8qx0`. Check for equivalent patches first. On a disposable checkout of lead `b7c0b4c2a5` these nine commits applied cleanly and rebuilt to the exact tested page. The first three already include the original guard and both Creator commits. Skip any equivalent already integrated, the standalone demo, notes and baton commits. Preserve the lead's handoff. Use these picks **once**, in order.
+
+```sh
+git cherry-pick -x 14a781a642084196220c24dd237171e84fdac128
+git cherry-pick -x b3f7ac76d7052d2f768540c5fcd7d4c274814789
+git cherry-pick -x 07ce24b5027adb5eacd1bdbdcc8fff012762eb22
 git cherry-pick -x e7750013fb99c91de5ade327e16cd6d7f924dc24
 git cherry-pick -x e1dcd7c6484250a92ff338ca65e9f5594332b0b4
 git cherry-pick -x a34e85d9736df278b173cbf2d3d42a0defcdc10a
 git cherry-pick -x 1fddbc4a900213ba39e14511e81c6803482280b7
+git cherry-pick -x 58a8f4f3ad86804de2e693f6555cb37f0cf59365
+git cherry-pick -x 86d78ac143903ba5f6936bfbae91fbd876197abd
 BUILD_REQUIRE_MIN=1 sh build.sh
 node tools/smartreg.js --dry
 ```
 
-The tablet patch is independently reviewable. Run the combined regression on integration and check Apple performance, including the first visit to Recruiting, returning to the board, zooming and the computer turn. Verify a real saved character and the same fighter in the roster and on match panels. Preserve fallback and lightweight crowd rendering.
+Inspect the generated diff and compare the digest in the measurement report on the same base. Run the focused checks plus `tportraitguard` and `tmgrtablet`, then one combined regression on integration. Confirm a real workflow ran and record its link. The source commits carry skip markers. Check a pre-A14 save in a disposable profile, edit and reopen a preset, and follow printed and generated fighters through Recruiting, roster and match panels. Check phone and tablet navigation, facial hair exclusions on women, fallback artwork and cleanup. Record the integrated head and any remaining failures or skipped checks in C10. Include C11's evidence in the beta recommendation or flag it as pending.
 
-For a direct private test from the topic, the owner can run the following in the existing authenticated AWS CloudShell with the Flavius helper. Updating the helper first brings in the v26 free-space allowance. A bare beta command would select the lead branch, which did not contain A14 at handoff.
+### C11-market-perf · Claude performance specialist
 
-```sh
-bash flavius.sh update
-bash flavius.sh beta wip/astra-portrait-world
-```
+Start independently on `wip/claude-a14perf` from `86d78ac143`. Use separate clean checkouts of `30d49c893c` and `86d78ac143` with each build's own assets. Run the candidate's `tools/tests/tmarketpaint.js` against both absolute HTML paths. Use matched instrumentation for selected card timing and cross-build pixels. Keep any probes and the report on the specialist branch. Leave game source, assets and integration to the lead.
+
+Compare the same seed and same visible recruit IDs on WebKit, including a hosted Mac if available and desktop, iPhone and iPad viewport sizes. Report the engine, hardware, viewport, number of pairs and range. Separate a cold first visit, first selected portrait, all visible portraits and warm visits. Compare appearance, size and RGBA for matching portraits within each engine. Scroll and change selections, exit mid-paint, check memory and queue cleanup, then return to a real match and measure zoom and the computer turn. Separate viewport emulation and hosted WebKit from physical Safari. Record evidence and a recommendation in C11 for the lead. Recheck any integration changes affecting the results.
 
 ## A12 + A13 integration · 2026-12-27 · under test, NOT deployed
 

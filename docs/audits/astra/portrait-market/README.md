@@ -2,7 +2,7 @@
 
 A14-market · 27 December 2026 · [source and test](https://github.com/Dsoto1/arena/commit/58a8f4f3ad86804de2e693f6555cb37f0cf59365) on top of A14-world
 
-**Rebuild required.** The worker, portrait modules, room integration and test are on the branch. Its checked-in `flavius-arena.html` still belongs to A14-world. The deployment helper ships that file directly. Do not deploy this topic in its current state.
+**Rebuilt and checked.** [86d78ac143](https://github.com/Dsoto1/arena/commit/86d78ac143903ba5f6936bfbae91fbd876197abd) contains the generated page and closes the test server on exit. The page matches the original local test file byte for byte. [Both Claude assignments and the verified order](../../../tools/plans/HANDOFF.md) are ready for integration and independent measurements.
 
 ## What changed
 
@@ -30,11 +30,12 @@ The order was old, new, new, old. Mean first-visit completion fell from 3.83 s t
 - The minified build succeeded locally using `BUILD_REQUIRE_MIN=1 sh build.sh`. Its recorded SHA-256 was `e83384e8d75eff5eadc0c51c504e4232219ba629871a7e8f9c3b7627b4d782c7`. On the identical A14-world base this is a reference for rebuild verification. An integration with other game changes will have a different digest.
 - Earlier completed desktop comparisons on the same final local code checked the appearance data, canvas dimensions and RGBA digests for the 21 market portraits and nine roster portraits. All matched. In the worker comparison 36 original 418 × 418 outputs matched, covering nine roster portraits, 19 new market looks and eight wardrobe studies.
 - The new `tmarketpaint` test passed in Chromium, including opening and reopening the list, byte comparisons on return, changing the selected card, scrolling and leaving with painting active, and clearing the session after closing Manager. The first version of the test checked the replacement card before its intersection callback ran. It now waits for that card's canvas explicitly.
-- The Cloud computer disconnected before the final push. The source edits were recovered through GitHub from the tested transformations. The seven files were read back and the source changes checked against the local diff counts. Separate JS checks of the recovered arithmetic matched the original for all 36 crop and foundation pairings and 48 synthetic portrait cases. A full post-recovery game rebuild and rerun are still required. No confirmation of a wider regression run, phone/tablet timings, physical Safari or deployment.
+- On reconnect the recovered source matched the local source. The only missing changes were the generated page and test server shutdown, both now committed. Six focused Chromium tests passed over local HTTP with two workers, zero failures and zero flaky results. In this separate smoke test 18 visible rows took 3,115 ms on first visit and 333 ms on return with zero new renders and 20 cache hits. The test script measures a different endpoint from the paired trials above.
+- A disposable checkout of the integration head `b7c0b4c2a5` accepted all nine feature patches without conflicts. The minified rebuild matched the recorded SHA-256. Game sources, assets, tests and generated page matched the candidate. The offline deployment helper checks passed. The actual integration branch is unchanged. Combined regression, phone and tablet measurements, physical Safari and board return remain open.
 
 ## Reproduce and integrate
 
-Apply the A14-world dependencies once, then this source commit. Keep the lead's handoff and baton. On a connected build machine with the project's pinned esbuild and Playwright installed, run the following from the checkout.
+Follow the [verified nine-commit order](../../../tools/plans/HANDOFF.md) once. Keep the lead's handoff and baton. With the project's pinned esbuild and Playwright installed, run the following from the checkout.
 
 ```sh
 BUILD_REQUIRE_MIN=1 sh build.sh
@@ -43,4 +44,4 @@ node tools/smartreg.js --dry
 REGHTTP=1 REGNOEXPAND=1 node tools/smartreg.js -j 2 tmarketpaint tpaintworld461 tportraits458 tportraitcast459 tv99f tv101m
 ```
 
-Commit the rebuilt page after checking the diff. Run the combined regression on integration. Recheck the cold market, the return visit and the transition to a zoomed match on physical Safari, including a long list on iPad. No beta or live deployment was made here.
+Check the rebuilt page for unexpected changes. Run the combined regression on integration. Recheck the cold market, the return visit and the transition to a zoomed match on physical Safari, including a long list on iPad. No beta or live deployment was made here.
