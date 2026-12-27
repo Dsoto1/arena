@@ -64,6 +64,14 @@ const assert=require('node:assert/strict');
           check(w[k]===m[k],'seed drift '+k+' '+seed);
         }
       }
+      // The match briefing shows the face its player made, never one drawn from the name.
+      for(const [id,look] of [['gw',{...base,bs:'full',beard:true}],['gm',{...base,fem:false,bs:'forked'}]]){
+        const c={...blankChar(),id,name:'Guard '+id,portrait:look};
+        CUSTOM.chars.push(c);registerCustoms();
+        const seen=faceNorm99(bf100Look({cls:'cc_'+id,name:c.name,id:1}));
+        check(seen.skin===look.skin&&seen.hair===look.hair&&seen.fem===look.fem&&seen.bs===(look.fem?'':'forked'),'briefing face '+id);
+        CUSTOM.chars.pop();delete CLASSES['cc_'+id];
+      }
       return styles.length;
     });
     await pg.evaluate(async()=>{

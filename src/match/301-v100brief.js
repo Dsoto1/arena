@@ -45,7 +45,7 @@ const bf100Cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 {const base=eliminate;eliminate=function(v){const was=!!(v&&v.alive);const r=base.apply(this,arguments);try{if(was&&!v.alive&&S)BF100.fell.set(v,S.ri)}catch(e){}return r}}
 /* bf100Look — the face a seat shows: Manager look, custom character portrait, online look, else the generated one */
 function bf100Look(p){try{const w=typeof mgrWorldAny==='function'?mgrWorldAny():null;const g=w&&p.mgrGid&&w.glads&&w.glads.find(x=>x.id===p.mgrGid);if(g&&typeof gLook==='function'){const l=gLook(g);if(l)return l}}catch(e){}
-  try{const C=CLASSES[p.cls];if(C&&C.custom&&C.custom.portrait)return C.custom.portrait}catch(e){}
+  try{const C=CLASSES[p.cls];if(C&&C.custom&&C.portrait)return portraitOf(C)}catch(e){} /* the face the player made; `custom` is only a flag */
   try{if(p._onlLook&&p._onlLook.portrait)return p._onlLook.portrait}catch(e){}
   try{const k=(typeof ptok81Cls==='function'&&ptok81Cls(p.cls))||p.cls;return typeof gladPortrait==='function'?gladPortrait(p.name||String(p.id),k,p.fem):null}catch(e){return null}}
 function bf100Mine(p){try{if(S.onl){const me=S.onl.seat;return S.players.indexOf(p)===me||p.id===me}}catch(e){}return !p.cpu}
