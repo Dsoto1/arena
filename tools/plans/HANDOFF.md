@@ -1,5 +1,17 @@
 # Arena handoff
 
+## A12-cast-game · 2026-12-27 · Astra · development candidate only
+
+The owner asked to move the three finished printed fighters into matches now. This candidate stays on `wip/astra-cast-game`, based on `e3c22e8f3d`. The lead retains integration. The beta and release are unchanged.
+
+| Order | Feature commit | Scope |
+| --- | --- | --- |
+| 1 | `34442ce73e` | Increase the helper's disk-space preflight for the larger art directory, with matching mocked test. Reconcile FSH_VER if a newer helper has landed. |
+| 2 | `b98e52d0dc` | Stock poses, empty hands, mount data and offline packer for Decimus, Tullia and Don. |
+| 3 | `6bc195f895` | Modules 436, 437 and 439, generated page, regression and performance tools. Rebuild once over the lead's current source. |
+
+[Review notes, verification and art recipe](cast-game/README.md). Pick the feature commits together after owner authorization to integrate. Keep the lead's baton, handoff and queue. Please check cold gear changes and first-turn interaction on real Safari, run one combined smart regression on the integration branch and record the results before proposing a deployment. The separate home-menu study is a design preview only.
+
 ## C5–C8 · 2026-12-24 · lead: the owner's eight picks ("Approve all picks"), built on four separate branches
 
 The eight decisions and his answer are in [decisions](../../docs/decisions.md) (2026-12-24). **Since 2026-12-25 rows 2a and 3a (helper v25, test tooling) are merged into this branch by his go ("Merge tests and helper"); the page is byte for byte the beta's. The rest is not on this branch, and nothing is in the beta or deployed.** Each branch has its own baton and its own hand-off section at the top of its `tools/plans/HANDOFF.md`. Integrating any of them needs the owner.

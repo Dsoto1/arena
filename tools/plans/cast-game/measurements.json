@@ -1,0 +1,308 @@
+[
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "quality": "enhanced",
+    "classic": {
+      "boardDrawMs": {
+        "n": 42,
+        "p50": 18.4,
+        "p95": 58.5,
+        "max": 71.4
+      },
+      "playerBlitsMs": {
+        "n": 42,
+        "p50": 1.8,
+        "p95": 20.7,
+        "max": 34.7
+      },
+      "playerCalls": 168,
+      "rafMs": {
+        "n": 40,
+        "p50": 50,
+        "p95": 116.7,
+        "max": 133.3
+      },
+      "over50": 16,
+      "fittedDraws": 0,
+      "misses": 0,
+      "pageLoads": 0
+    },
+    "cold": {
+      "switchToDrawMs": 477.8,
+      "cache": {
+        "quality": "enhanced",
+        "bytes": 2333692,
+        "peak": 2333692,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 3,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 3,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 0,
+        "draws": 3,
+        "failures": 0
+      },
+      "roles": [
+        "decimus",
+        "tullia",
+        "don",
+        null
+      ],
+      "board": [
+        554,
+        401
+      ]
+    },
+    "fitted": {
+      "boardDrawMs": {
+        "n": 40,
+        "p50": 9.9,
+        "p95": 17,
+        "max": 29.7
+      },
+      "playerBlitsMs": {
+        "n": 40,
+        "p50": 0.4,
+        "p95": 3.1,
+        "max": 4.7
+      },
+      "playerCalls": 160,
+      "rafMs": {
+        "n": 40,
+        "p50": 33.4,
+        "p95": 50.1,
+        "max": 66.6
+      },
+      "over50": 4,
+      "fittedDraws": 120,
+      "misses": 0,
+      "pageLoads": 0
+    },
+    "restoredClassic": {
+      "boardDrawMs": {
+        "n": 40,
+        "p50": 7.2,
+        "p95": 13.1,
+        "max": 22.2
+      },
+      "playerBlitsMs": {
+        "n": 40,
+        "p50": 0.3,
+        "p95": 0.6,
+        "max": 1.2
+      },
+      "playerCalls": 160,
+      "rafMs": {
+        "n": 40,
+        "p50": 33.3,
+        "p95": 33.5,
+        "max": 83.2
+      },
+      "over50": 2,
+      "fittedDraws": 0,
+      "misses": 0,
+      "pageLoads": 0
+    },
+    "cache": {
+      "quality": "enhanced",
+      "bytes": 2333692,
+      "peak": 2333692,
+      "limit": 20971520,
+      "reserved": 0,
+      "pages": 3,
+      "pending": 0,
+      "evictions": 0,
+      "errors": 0,
+      "requests": 3,
+      "requested": "enhanced",
+      "loading": false,
+      "misses": 0,
+      "draws": 153,
+      "failures": 0
+    },
+    "wild": {
+      "quality": "wild",
+      "bytes": 3731556,
+      "peak": 3731556,
+      "limit": 14680064,
+      "reserved": 0,
+      "pages": 6,
+      "pending": 0,
+      "evictions": 0,
+      "errors": 0,
+      "requests": 6,
+      "draws": 307,
+      "cold": 0,
+      "failed": false
+    },
+    "assets": {
+      "cast1": {
+        "distinctFiles": 6,
+        "distinctFileBytes": 299024
+      },
+      "wild1": {
+        "distinctFiles": 7,
+        "distinctFileBytes": 278499
+      }
+    },
+    "restored": true
+  },
+  {
+    "engine": "webkit",
+    "version": "26.5",
+    "quality": "enhanced",
+    "classic": {
+      "boardDrawMs": {
+        "n": 40,
+        "p50": 80,
+        "p95": 157,
+        "max": 592
+      },
+      "playerBlitsMs": {
+        "n": 40,
+        "p50": 8,
+        "p95": 42,
+        "max": 58
+      },
+      "playerCalls": 160,
+      "rafMs": {
+        "n": 40,
+        "p50": 255,
+        "p95": 567,
+        "max": 1590
+      },
+      "over50": 39,
+      "fittedDraws": 0,
+      "misses": 0,
+      "pageLoads": 0
+    },
+    "cold": {
+      "switchToDrawMs": 887,
+      "cache": {
+        "quality": "enhanced",
+        "bytes": 2333692,
+        "peak": 2333692,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 3,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 3,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 0,
+        "draws": 3,
+        "failures": 0
+      },
+      "roles": [
+        "decimus",
+        "tullia",
+        "don",
+        null
+      ],
+      "board": [
+        554,
+        401
+      ]
+    },
+    "fitted": {
+      "boardDrawMs": {
+        "n": 40,
+        "p50": 43,
+        "p95": 67,
+        "max": 80
+      },
+      "playerBlitsMs": {
+        "n": 40,
+        "p50": 3,
+        "p95": 9,
+        "max": 11
+      },
+      "playerCalls": 160,
+      "rafMs": {
+        "n": 40,
+        "p50": 155,
+        "p95": 350,
+        "max": 392
+      },
+      "over50": 39,
+      "fittedDraws": 120,
+      "misses": 0,
+      "pageLoads": 0
+    },
+    "restoredClassic": {
+      "boardDrawMs": {
+        "n": 40,
+        "p50": 41,
+        "p95": 74,
+        "max": 97
+      },
+      "playerBlitsMs": {
+        "n": 40,
+        "p50": 3,
+        "p95": 7,
+        "max": 12
+      },
+      "playerCalls": 160,
+      "rafMs": {
+        "n": 40,
+        "p50": 165,
+        "p95": 237,
+        "max": 279
+      },
+      "over50": 39,
+      "fittedDraws": 0,
+      "misses": 0,
+      "pageLoads": 0
+    },
+    "cache": {
+      "quality": "enhanced",
+      "bytes": 2333692,
+      "peak": 2333692,
+      "limit": 20971520,
+      "reserved": 0,
+      "pages": 3,
+      "pending": 0,
+      "evictions": 0,
+      "errors": 0,
+      "requests": 3,
+      "requested": "enhanced",
+      "loading": false,
+      "misses": 0,
+      "draws": 156,
+      "failures": 0
+    },
+    "wild": {
+      "quality": "wild",
+      "bytes": 3731556,
+      "peak": 3731556,
+      "limit": 14680064,
+      "reserved": 0,
+      "pages": 6,
+      "pending": 0,
+      "evictions": 0,
+      "errors": 0,
+      "requests": 6,
+      "draws": 299,
+      "cold": 0,
+      "failed": false
+    },
+    "assets": {
+      "cast1": {
+        "distinctFiles": 6,
+        "distinctFileBytes": 299024
+      },
+      "wild1": {
+        "distinctFiles": 7,
+        "distinctFileBytes": 278499
+      }
+    },
+    "restored": true
+  }
+]
