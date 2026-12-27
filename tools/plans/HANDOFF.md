@@ -1,5 +1,10 @@
 # Arena handoff
 
+
+## A12 + A13 integration · 2026-12-27 · under test, NOT deployed
+
+Owner's go of 27 December, integration and testing only ([decisions](../../docs/decisions.md), last line). Base `44433f90` (page `62178f28ed408806`, the frozen beta's). Nine commits with `cherry-pick -x`, no conflict: A12 `4ab0afc7` `183b6db2` `63a35851` · A13-menus `542d0f6c` `764b6e17` `419b6abb` · A13-departments `9b6a9f2b` `db4f9869` · A13-interactions `1a0dc35c`. Rebuilt page `15c8f3b6994f8872`, byte for byte the page Astra tested. Assets 204,428,062 bytes (guard 210 MiB); deploy helper v26 (620 MB for a release, 450 MB for a beta). **Until the owner decides on the next beta, do not run `bash flavius.sh beta`: it would replace the frozen beta with this.** Results follow here.
+
 ## C5–C8 · 2026-12-24 · lead: the owner's eight picks ("Approve all picks"), built on four separate branches
 
 The eight decisions and his answer are in [decisions](../../docs/decisions.md) (2026-12-24). **Since 2026-12-25 rows 2a and 3a (helper v25, test tooling) are merged into this branch by his go ("Merge tests and helper"); the page is byte for byte the beta's. The rest is not on this branch, and nothing is in the beta or deployed.** Each branch has its own baton and its own hand-off section at the top of its `tools/plans/HANDOFF.md`. Integrating any of them needs the owner.
