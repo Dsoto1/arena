@@ -1,5 +1,9 @@
 # Arena handoff
 
+## A13 · 27 December 2026 · Astra menus and controls
+
+Owner-approved development candidate on `wip/astra-menus` at `e0d855e17d`, `2ed4141ca4`, then `5d6547248c`. Review the [implementation, test coverage and integration order](menus/README.md). See A13-menus in the [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). The preview combines the menu and button work with A12's five fighters. For integration on top of A12 take only the three A13 features in that order. Preserve the lead's baton and handoff. The beta is frozen. No change to rules, balance, saves or the owner's token artwork.
+
 ## C5–C8 · 2026-12-24 · lead: the owner's eight picks ("Approve all picks"), built on four separate branches
 
 The eight decisions and his answer are in [decisions](../../docs/decisions.md) (2026-12-24). **Since 2026-12-25 rows 2a and 3a (helper v25, test tooling) are merged into this branch by his go ("Merge tests and helper"); the page is byte for byte the beta's. The rest is not on this branch, and nothing is in the beta or deployed.** Each branch has its own baton and its own hand-off section at the top of its `tools/plans/HANDOFF.md`. Integrating any of them needs the owner.
