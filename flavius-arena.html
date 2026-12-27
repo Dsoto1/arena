@@ -11224,21 +11224,29 @@ function lu100Desk(R,w,pm){const D=R.querySelector('#desk99');if(!D)return;D.cla
 /* ---------- 3 · the tiles ---------- */
 function lu100Tile(o){return `<${o.tag||'button'} ${o.tag==='div'?'':'type="button" '}class="lu100t${o.cls?' '+o.cls:''}" ${o.attr||''}><span class="art">${o.art||''}<span class="st">${(o.chips||[]).filter(Boolean).join('')}</span>${o.extra||''}</span>
   <span class="cap"><i class="em">${o.ic}</i><span class="ct"><b>${o.t}${o.cnt?` <i class="cnt">${o.cnt}</i>`:''}</b><span>${o.sub}</span></span>${o.tag==='div'?'':'<i class="chev">›</i>'}</span></${o.tag||'button'}>`}
+// The advisor upgrade (297) replaces the School tile. Both paths use the same art.
+function lu100DeskArt(key){
+  if(typeof document==='undefined'||!document.documentElement.classList.contains('fr452')||
+    !document.getElementById('departments456'))return scene100(key);
+  // SC100H is the same Romanised house inscription used in the old forum.
+  const titulus=key==='promote'?'<span class="house456" aria-hidden="true">'+SC100H()+'</span>':'';
+  return '<img class="sc100" src="'+assetURL('ludus456_'+key+'.webp')+'" alt="" draggable="false" decoding="async">'+titulus;
+}
 function lu100Tiles(w,pm,council){const ros=rosterOf(pm);const on=lu100Bouts(w,pm).filter(x=>x.g).length;const hurt=ros.filter(g=>g.inj&&!g.inj.war).length,worn=ros.filter(g=>gFat(g)>60).length;
   const ch=(t,c)=>`<span${c?` class="${c}"`:''}>${t}</span>`;
-  const team=lu100Tile({cls:'k-team',attr:'data-mg="tab" data-id="roster"',art:scene100('team'),ic:'🛡',t:_T('Your Team'),sub:_T('The people: roster, ward, yard'),
+  const team=lu100Tile({cls:'k-team',attr:'data-mg="tab" data-id="roster"',art:lu100DeskArt('team'),ic:'🛡',t:_T('Your Team'),sub:_T('The people: roster, ward, yard'),
     chips:[ch(ros.length===1?_T('1 fighter'):_T`${ros.length} fighters`),w.night&&!w.night.bye?ch(_T`${on} on the card`):'',hurt?ch(hurt===1?_T('1 hurt'):_T`${hurt} hurt`,'w'):'',worn?ch(worn===1?_T('1 worn'):_T`${worn} worn`,'w'):'']});
   let prog=0;try{prog=((pm.prog84||[]).filter(p=>!p.done&&(p.until==null||p.until>=w.week))).length}catch(e){}
-  const promote=lu100Tile({cls:'k-promote',attr:'data-mg="run" data-id="promote"',art:scene100('promote'),ic:'📯',t:_T('Promote'),sub:_T('Feast, sponsors, criers, programmata'),
+  const promote=lu100Tile({cls:'k-promote',attr:'data-mg="run" data-id="promote"',art:lu100DeskArt('promote'),ic:'📯',t:_T('Promote'),sub:_T('Feast, sponsors, criers, programmata'),
     chips:[ch(_T`Fame ${pm.fame||0} · ${mgrTier(pm.fame||0)}`),prog?ch(_T`${prog} programmata up`):'']});
   const KS=['yard','barracks','valet','kitchen','shrine','stands'].filter(k=>FAC[k]);const g=ludusGrade(pm);
   let nx=null;for(const k of Object.keys(FAC)){const l=facLvl(pm,k);if(l<3&&(!nx||l<nx.l))nx={k,l}}
   const busy=pm.facWk===w.week;
   const pips=`<span class="pips">${KS.map(k=>{const l=facLvl(pm,k);return `<span title="${esc(FAC[k].n)} ${l?['I','II','III'][l-1]:'—'}"><em>${esc(LU100_FAC()[k]||FAC[k].n)}</em>${[0,1,2].map(i=>`<i${i<l?' class="on"':''}></i>`).join('')}</span>`}).join('')}</span>`;
-  const school=lu100Tile({cls:'k-school',attr:'data-mg="run" data-id="fac"',art:scene100('school'),extra:pips,ic:'🏛',t:_T('Upgrade School'),
+  const school=lu100Tile({cls:'k-school',attr:'data-mg="run" data-id="fac"',art:lu100DeskArt('school'),extra:pips,ic:'🏛',t:_T('Upgrade School'),
     sub:busy?_T('The builders are busy this week'):nx?_T`The buildings · next: ${esc(_T(FAC[nx.k].n))} ${['I','II','III'][nx.l]} · ${coinAmt87(FAC_COST[nx.l])}`:_T('Every building is finished'),chips:[ch(_T`Grade ${g}`)]});
   let sh=0,fix=0;try{const S=(pm.arm94&&pm.arm94.sh)||[];sh=S.length;fix=S.filter(p=>p.dmg||p.st==='damaged').length}catch(e){}
-  const armory=lu100Tile({cls:'k-armory',attr:'data-mg="tab" data-id="armory"',art:scene100('armory'),ic:'⚒',t:_T('Armory'),sub:_T('Better gear. Shelf, repairs, the stalls'),
+  const armory=lu100Tile({cls:'k-armory',attr:'data-mg="tab" data-id="armory"',art:lu100DeskArt('armory'),ic:'⚒',t:_T('Armory'),sub:_T('Better gear. Shelf, repairs, the stalls'),
     chips:[ch(_T`${sh} on the shelf`),fix?ch(fix===1?_T('1 to repair'):_T`${fix} to repair`,'w'):'']});
   return `<div class="lu100tiles">${team}${promote}${school}${armory}${council}</div>`}
 
@@ -11618,7 +11626,7 @@ const LU2={};function lu2On(){try{return localStorage.getItem("flavius_ludus2100
     <div class="lu2g">${owners.map(k=>`<button type="button" class="lu2o${lu2Keys(k).some(fk=>lu2Can(w,pm,fk))?" can":""}" data-lu100adv="${k}"><b>${nm(k)}</b><small>${ro(k)}</small>${lu2Keys(k).map(fk=>{const l=facLvl(pm,fk);return`<span>${FAC[fk].i} ${esc(FAC[fk].n)} <span class="facpips">${[0,1,2].map(i=>`<i class="${i<l?"on":""}"></i>`).join("")}</span></span>`}).join("")}</button>`).join("")}</div>
     <div class="lu2nx">${next}${nx&&!busy?` <button type="button" class="lnk" data-lu100adv="${lu2Owner(nx)}">${_T`Open ${nm(lu2Owner(nx))} ›`}</button>`:""}</div>
     ${own.length?own.map(fk=>lu2Row(w,pm,fk)).join(""):""}
-    <div class="lu2ln"><button type="button" class="btn tksm" data-mg="run" data-id="consil">🏛 ${_T`Consilium's report`}</button></div></div>`}function lu2PopExtra(w,pm,k){if(k==="consilium")return lu2Overview(w,pm);if(k==="recruiter")return`<div class="lu2b"><div class="lu2bh">🏗 ${_T`What recruits see`} ${lu2Grade(pm)}</div><small class="lu2nt">${_T("Free agents weigh your Ludus grade. Every building any advisor raises lifts it.")} <button type="button" class="lnk" data-lu100adv="consilium">${_T`The buildings ›`}</button></small></div>`;let h=lu2Builds(w,pm,k);if(k==="clerk"){const M=weekMoney();const reb=M.clerk||0;h+=`<div class="lu2b"><div class="lu2bh">📜 ${_T`The books`}</div><small class="lu2nt">${_T`This week: wages ${M.wages}`}${reb?_T` · his rebate −${reb}`:""} · ${_T`net`} ${coinAmt87((M.net>=0?"+":"")+M.net)}/${_T`wk`}</small><div class="lu2ln"><button type="button" class="btn tksm" data-mg="run" data-id="ledger">📜 ${_T`Ledger`} <small>${(w.tlog||[]).length}</small></button></div></div>`}return h}{const base=lu100PopHTML;lu100PopHTML=function(w,pm,k){let h=base.apply(this,arguments);try{if(!lu2On()||!h)return h;const add=lu2PopExtra(w,pm,k);const i=h.lastIndexOf('</div><div class="lu100scrim"');if(add&&i>0)h=h.slice(0,i)+add+h.slice(i)}catch(e){console.error(e)}return h}}{const base=lu100Lit;lu100Lit=function(w){const out=base.apply(this,arguments);try{if(lu2On()&&out&&!out.consilium){const c=lu2Counsel(w);if(c)out.consilium={key:"lu2:consil",title:c}}}catch(e){console.error(e)}return out}}{const base=lu100Frieze;lu100Frieze=function(R,w,pm){try{if(lu2On()&&!w.tutorial)for(const p of R.querySelectorAll("#council83 .c83p")){const k=p.dataset.c83;if(lu2Keys(k).some(fk=>lu2Can(w,pm,fk))&&k!=="consilium"){const f=p.querySelector(".c83f");if(f){f.insertAdjacentHTML("beforeend",`<span class="lu2bm" title="${esc(_T("A building of his is affordable this week"))}">🏗</span>`);p.classList.add("lu2can")}}}}catch(e){console.error(e)}return base.apply(this,arguments)}}{const base=lu100Tiles;lu100Tiles=function(w,pm,council){let h=base.apply(this,arguments);try{if(!lu2On())return h;const i=h.indexOf('<button type="button" class="lu100t k-school"');const j=h.indexOf('<button type="button" class="lu100t k-armory"');if(i<0||j<i)return h;const KS=["yard","barracks","valet","kitchen","shrine","stands"].filter(k=>FAC[k]);const busy=lu2Busy(w,pm);const nx=lu2Next(w,pm);const C=council83(w);const who=k=>{const a=C.find(x=>x.k===k);return a?esc(String(a.name).split(" ")[0]):""};const pips=`<span class="pips">${KS.map(k=>{const l=facLvl(pm,k);return`<span title="${esc(FAC[k].n)} ${l?LU2_RN[l-1]:"—"}"><em>${esc(LU100_FAC()[k]||FAC[k].n)}</em>${[0,1,2].map(n=>`<i${n<l?' class="on"':""}></i>`).join("")}</span>`}).join("")}</span>`;const t=lu100Tile({cls:"k-school",attr:`data-lu100adv="consilium" title="${esc(_T("Each advisor runs his own buildings"))}"`,art:scene100("school"),extra:pips,ic:"🏛",t:_T("Upgrade School"),sub:busy?_T("The builders are busy this week"):nx?_T`Each advisor runs his buildings · next: ${esc(FAC[nx].n)} ${LU2_RN[facLvl(pm,nx)]} with ${who(lu2Owner(nx))}`:_T("Each advisor runs his buildings"),chips:[`<span>${_T`Grade ${ludusGrade(pm)}`}</span>`]});h=h.slice(0,i)+t+h.slice(j)}catch(e){console.error(e)}return h}}{const base=weekMoney;weekMoney=function(){const r=base.apply(this,arguments);try{if(lu2On()&&r){const reb=lu2Rebate(W_(),me());if(reb>0){r.clerk=reb;r.net+=reb;r.runway=r.net>=0?Infinity:Math.max(0,Math.floor(r.coin/-r.net))}}}catch(e){console.error(e)}return r}}function lu2SpanEnd(h,i){let d=0;const re=/<span\b|<\/span>/g;re.lastIndex=i;let m;while(m=re.exec(h)){if(m[0]==="</span>"){d--;if(!d)return m.index+7}else d++}return-1}{const base=mgrHTML;mgrHTML=function(){let h=base.apply(this,arguments);try{if(!lu2On()||typeof h!=="string")return h;const w=W_();if(!w||w.dead||MGR.view)return h;const i=h.indexOf('<span class="badge ledger');if(i>=0){const e=lu2SpanEnd(h,i);if(e>0){const M=weekMoney();let s=h.slice(i,e);s=s.replace('<span class="badge ledger',`<span role="button" tabindex="0" data-lu2led="1" aria-label="${esc(_T("Open the ledger"))}" class="badge ledger lu2led`);if(M.clerk>0){s=s.replace(' title="',` title="${esc(_T`The Clerk haggles ${M.clerk} off the wages`)} · `);s=s.slice(0,-7)+`<span class="lu2rb"> · <span class="lu2w">${_T`wages ${M.wages}`} </span>${_T`(−${M.clerk} Clerk)`}</span></span>`}h=h.slice(0,i)+s+h.slice(e)}}if(MGR.tab==="ludus"){h=h.replace(/<div class="lu100lk">([\s\S]*?)<\/div>/,(all,inner)=>{const keep=inner.replace(/<button[^>]*data-id="(consil|ledger)"[^>]*>[\s\S]*?<\/button>/g,"").trim();return keep?`<div class="lu100lk">${keep}</div>`:""})}}catch(e){console.error(e)}return h}}{const base=roomScene73;roomScene73=function(k){try{if(lu2On()&&(k==="roster"||k==="armory")&&typeof scene100==="function")return scene100(k==="roster"?"team":"armory","banner","lu2ban")+'<span class="lu2bsh" aria-hidden="true"></span>'}catch(e){console.error(e)}return base.apply(this,arguments)}}try{const st=MTUT_STEPS.find(x=>x&&x.k==="fac");if(st){const sp0=st.spot,say0=st.say,un0=st.until;const on=()=>lu2On()&&!!document.querySelector("#mgrPane #council83.lu100fz");st.spot=()=>on()?document.querySelector(`#mgrPane .c83p[data-c83="${lu2Owner("stables")}"]`):mtEl(sp0);st.say=()=>on()?_T`Each advisor runs his own <b>buildings</b>: permanent upgrades, one project a week. The <b>Clerk</b> keeps the Stables — tap his face.`:typeof say0==="function"?say0():say0;st.until=()=>un0&&un0()||on()&&LU100.pop===lu2Owner("stables")}}catch(e){console.error(e)}function lu2Panel(id){MGR.view=null;MGR.tab="ludus";MGR.run=id;LU100.panel=id;LU100.pop=null;const w=W_();if(id==="consil"&&w)w.lu2c=w.week;if(typeof MGR_REDRAW==="function")MGR_REDRAW();setTimeout(()=>{const p=document.querySelector("#mgrPane .lu100panel");if(p)try{p.scrollIntoView({block:"nearest",behavior:reduceMotionOn()?"auto":"smooth"})}catch(e){}},60)}window.addEventListener("click",e=>{if(!lu2On()||!e.target||!e.target.closest)return;const led=e.target.closest("[data-lu2led]");if(led&&led.closest("#mgrBody")){e.preventDefault();e.stopPropagation();lu2Panel("ledger");return}const rd=e.target.closest('#lu100pop [data-lu100read^="lu2:"]');if(rd){e.preventDefault();e.stopPropagation();lu2Panel("consil");return}const r=e.target.closest('#lu100pop [data-mg="run"]');if(r){LU100.pop=null;const w=W_();if(r.dataset.id==="consil"&&w)w.lu2c=w.week;setTimeout(()=>{const p=document.querySelector("#mgrPane .lu100panel");if(p)try{p.scrollIntoView({block:"nearest"})}catch(err){}},80)}},true);window.addEventListener("keydown",e=>{if(!lu2On()||e.key!=="Enter"&&e.key!==" ")return;const t=e.target&&e.target.closest&&e.target.closest("[data-lu2led]");if(t){e.preventDefault();t.click()}},true);(()=>{const st=document.createElement("style");st.textContent=`
+    <div class="lu2ln"><button type="button" class="btn tksm" data-mg="run" data-id="consil">🏛 ${_T`Consilium's report`}</button></div></div>`}function lu2PopExtra(w,pm,k){if(k==="consilium")return lu2Overview(w,pm);if(k==="recruiter")return`<div class="lu2b"><div class="lu2bh">🏗 ${_T`What recruits see`} ${lu2Grade(pm)}</div><small class="lu2nt">${_T("Free agents weigh your Ludus grade. Every building any advisor raises lifts it.")} <button type="button" class="lnk" data-lu100adv="consilium">${_T`The buildings ›`}</button></small></div>`;let h=lu2Builds(w,pm,k);if(k==="clerk"){const M=weekMoney();const reb=M.clerk||0;h+=`<div class="lu2b"><div class="lu2bh">📜 ${_T`The books`}</div><small class="lu2nt">${_T`This week: wages ${M.wages}`}${reb?_T` · his rebate −${reb}`:""} · ${_T`net`} ${coinAmt87((M.net>=0?"+":"")+M.net)}/${_T`wk`}</small><div class="lu2ln"><button type="button" class="btn tksm" data-mg="run" data-id="ledger">📜 ${_T`Ledger`} <small>${(w.tlog||[]).length}</small></button></div></div>`}return h}{const base=lu100PopHTML;lu100PopHTML=function(w,pm,k){let h=base.apply(this,arguments);try{if(!lu2On()||!h)return h;const add=lu2PopExtra(w,pm,k);const i=h.lastIndexOf('</div><div class="lu100scrim"');if(add&&i>0)h=h.slice(0,i)+add+h.slice(i)}catch(e){console.error(e)}return h}}{const base=lu100Lit;lu100Lit=function(w){const out=base.apply(this,arguments);try{if(lu2On()&&out&&!out.consilium){const c=lu2Counsel(w);if(c)out.consilium={key:"lu2:consil",title:c}}}catch(e){console.error(e)}return out}}{const base=lu100Frieze;lu100Frieze=function(R,w,pm){try{if(lu2On()&&!w.tutorial)for(const p of R.querySelectorAll("#council83 .c83p")){const k=p.dataset.c83;if(lu2Keys(k).some(fk=>lu2Can(w,pm,fk))&&k!=="consilium"){const f=p.querySelector(".c83f");if(f){f.insertAdjacentHTML("beforeend",`<span class="lu2bm" title="${esc(_T("A building of his is affordable this week"))}">🏗</span>`);p.classList.add("lu2can")}}}}catch(e){console.error(e)}return base.apply(this,arguments)}}{const base=lu100Tiles;lu100Tiles=function(w,pm,council){let h=base.apply(this,arguments);try{if(!lu2On())return h;const i=h.indexOf('<button type="button" class="lu100t k-school"');const j=h.indexOf('<button type="button" class="lu100t k-armory"');if(i<0||j<i)return h;const KS=["yard","barracks","valet","kitchen","shrine","stands"].filter(k=>FAC[k]);const busy=lu2Busy(w,pm);const nx=lu2Next(w,pm);const C=council83(w);const who=k=>{const a=C.find(x=>x.k===k);return a?esc(String(a.name).split(" ")[0]):""};const pips=`<span class="pips">${KS.map(k=>{const l=facLvl(pm,k);return`<span title="${esc(FAC[k].n)} ${l?LU2_RN[l-1]:"—"}"><em>${esc(LU100_FAC()[k]||FAC[k].n)}</em>${[0,1,2].map(n=>`<i${n<l?' class="on"':""}></i>`).join("")}</span>`}).join("")}</span>`;const t=lu100Tile({cls:"k-school",attr:`data-lu100adv="consilium" title="${esc(_T("Each advisor runs his own buildings"))}"`,art:lu100DeskArt("school"),extra:pips,ic:"🏛",t:_T("Upgrade School"),sub:busy?_T("The builders are busy this week"):nx?_T`Each advisor runs his buildings · next: ${esc(FAC[nx].n)} ${LU2_RN[facLvl(pm,nx)]} with ${who(lu2Owner(nx))}`:_T("Each advisor runs his buildings"),chips:[`<span>${_T`Grade ${ludusGrade(pm)}`}</span>`]});h=h.slice(0,i)+t+h.slice(j)}catch(e){console.error(e)}return h}}{const base=weekMoney;weekMoney=function(){const r=base.apply(this,arguments);try{if(lu2On()&&r){const reb=lu2Rebate(W_(),me());if(reb>0){r.clerk=reb;r.net+=reb;r.runway=r.net>=0?Infinity:Math.max(0,Math.floor(r.coin/-r.net))}}}catch(e){console.error(e)}return r}}function lu2SpanEnd(h,i){let d=0;const re=/<span\b|<\/span>/g;re.lastIndex=i;let m;while(m=re.exec(h)){if(m[0]==="</span>"){d--;if(!d)return m.index+7}else d++}return-1}{const base=mgrHTML;mgrHTML=function(){let h=base.apply(this,arguments);try{if(!lu2On()||typeof h!=="string")return h;const w=W_();if(!w||w.dead||MGR.view)return h;const i=h.indexOf('<span class="badge ledger');if(i>=0){const e=lu2SpanEnd(h,i);if(e>0){const M=weekMoney();let s=h.slice(i,e);s=s.replace('<span class="badge ledger',`<span role="button" tabindex="0" data-lu2led="1" aria-label="${esc(_T("Open the ledger"))}" class="badge ledger lu2led`);if(M.clerk>0){s=s.replace(' title="',` title="${esc(_T`The Clerk haggles ${M.clerk} off the wages`)} · `);s=s.slice(0,-7)+`<span class="lu2rb"> · <span class="lu2w">${_T`wages ${M.wages}`} </span>${_T`(−${M.clerk} Clerk)`}</span></span>`}h=h.slice(0,i)+s+h.slice(e)}}if(MGR.tab==="ludus"){h=h.replace(/<div class="lu100lk">([\s\S]*?)<\/div>/,(all,inner)=>{const keep=inner.replace(/<button[^>]*data-id="(consil|ledger)"[^>]*>[\s\S]*?<\/button>/g,"").trim();return keep?`<div class="lu100lk">${keep}</div>`:""})}}catch(e){console.error(e)}return h}}{const base=roomScene73;roomScene73=function(k){try{if(lu2On()&&(k==="roster"||k==="armory")&&typeof scene100==="function")return scene100(k==="roster"?"team":"armory","banner","lu2ban")+'<span class="lu2bsh" aria-hidden="true"></span>'}catch(e){console.error(e)}return base.apply(this,arguments)}}try{const st=MTUT_STEPS.find(x=>x&&x.k==="fac");if(st){const sp0=st.spot,say0=st.say,un0=st.until;const on=()=>lu2On()&&!!document.querySelector("#mgrPane #council83.lu100fz");st.spot=()=>on()?document.querySelector(`#mgrPane .c83p[data-c83="${lu2Owner("stables")}"]`):mtEl(sp0);st.say=()=>on()?_T`Each advisor runs his own <b>buildings</b>: permanent upgrades, one project a week. The <b>Clerk</b> keeps the Stables — tap his face.`:typeof say0==="function"?say0():say0;st.until=()=>un0&&un0()||on()&&LU100.pop===lu2Owner("stables")}}catch(e){console.error(e)}function lu2Panel(id){MGR.view=null;MGR.tab="ludus";MGR.run=id;LU100.panel=id;LU100.pop=null;const w=W_();if(id==="consil"&&w)w.lu2c=w.week;if(typeof MGR_REDRAW==="function")MGR_REDRAW();setTimeout(()=>{const p=document.querySelector("#mgrPane .lu100panel");if(p)try{p.scrollIntoView({block:"nearest",behavior:reduceMotionOn()?"auto":"smooth"})}catch(e){}},60)}window.addEventListener("click",e=>{if(!lu2On()||!e.target||!e.target.closest)return;const led=e.target.closest("[data-lu2led]");if(led&&led.closest("#mgrBody")){e.preventDefault();e.stopPropagation();lu2Panel("ledger");return}const rd=e.target.closest('#lu100pop [data-lu100read^="lu2:"]');if(rd){e.preventDefault();e.stopPropagation();lu2Panel("consil");return}const r=e.target.closest('#lu100pop [data-mg="run"]');if(r){LU100.pop=null;const w=W_();if(r.dataset.id==="consil"&&w)w.lu2c=w.week;setTimeout(()=>{const p=document.querySelector("#mgrPane .lu100panel");if(p)try{p.scrollIntoView({block:"nearest"})}catch(err){}},80)}},true);window.addEventListener("keydown",e=>{if(!lu2On()||e.key!=="Enter"&&e.key!==" ")return;const t=e.target&&e.target.closest&&e.target.closest("[data-lu2led]");if(t){e.preventDefault();t.click()}},true);(()=>{const st=document.createElement("style");st.textContent=`
 .badge.ledger.lu2led{cursor:pointer}.badge.ledger.lu2led:hover{filter:brightness(1.15)}.badge.ledger.lu2led:focus-visible{outline:2px solid var(--gold2)}
 .badge.ledger .lu2rb{opacity:.85}
 .roomhd.b73>img.lu2ban{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -20883,6 +20891,134 @@ html.fr452 #modal #mgrBody:has(> .list2 [data-mg=take]){width:min(100%,1010px);m
   }
 }
 `;document.head.appendChild(sheet)})();
+(()=>{if(typeof document==="undefined")return;try{if(localStorage.getItem("flavius_art456off")==="1")return}catch{}const img=key=>'url("'+assetURL("ludus456_"+key+".webp")+'")';const compact=[["roster","b73-roster",52,52,8],["armory","b73-armory",61,62,53],["recruit","b73-recruit",58,59,88],["infirm","infirm",38,34,49],["practice","yard",40,41,10],["exch","b73-exch",50,52,60],["news","b73-news",55,62,20],["league","b73-league",33,37,48],["imp","b73-imp",58,60,53],["trophy","b73-trophy",58,56,44],["sched","b73-sched",53,56,43],["me","b73-me",65,66,64]];const root="html.fr452 #mgrBody";const painted=compact.map(([key,cls,x,w,cut])=>root+" .roomhd."+cls+"{--view456:"+img(key)+";--center456:"+x+"%;--span456:"+w+"%;--cut456:"+cut+"%}").join("\n");const strip=root+" .roomhd:is("+compact.map(([,cls])=>"."+cls).join(",")+")";const style=document.createElement("style");style.id="departments456";style.textContent=painted+`
+/* Full-width backgrounds and softer edges for the shorter room strips.
+   The old illustrations stay mounted behind the paintings so existing room
+   upgrades, map logic and custom colour schemes can keep using their nodes. */
+${strip}{
+  isolation:isolate;background:#101e1d;border-color:#ac885981
+}
+${strip}>:is(.rm100bimg,.lu2ban,.wb105pic,svg){opacity:.075}
+${strip}::after{
+  content:"";position:absolute;z-index:1;pointer-events:none;inset:0 auto 0 var(--center456);
+  width:var(--span456);transform:translateX(-50%);
+  background:var(--view456) center var(--cut456)/cover no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 29%,#000 79%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 29%,#000 79%,transparent)
+}
+${strip} .roomttl{text-shadow:0 1px 3px #050e0d,0 0 6px #041311}
+${strip} :is(.wd100rt,.roomstat,.hc105,.hc106inj,.b73wk,.w104bx,.v104cap){isolation:isolate}
+${strip} .roomttl :is(b,h2,.sub,span){text-shadow:0 1px 3px #020605,0 0 7px #030d0a}
+${strip} .roomttl .sub{color:#f6e7c3}
+${root} .roomhd.b73-league::after{opacity:.92}
+
+/* Reclaim the space of an empty event-chip row. Limit the longer League
+   caption to two lines within the existing 74 px desktop header. */
+${root} .roomhd.mw105slim .mw105r1>.mw105chips:empty{display:none}
+@media(min-width:1001px){
+  ${root} .roomhd.b73-league::after{
+    background:linear-gradient(178deg,transparent 24%,#071512a8 62%,#071512bb),
+      var(--view456) center var(--cut456)/cover no-repeat
+  }
+  ${root} .roomhd.infirm::after{
+    -webkit-mask-image:linear-gradient(90deg,transparent,#0003 27%,black 42%,black 79%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#0003 27%,black 42%,black 79%,transparent)
+  }
+}
+@media(min-width:1100px){
+  ${root} .roomhd.b73-league .roomttl .sub{
+    font-size:12px;line-height:13px;white-space:normal;max-height:26px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical
+  }
+}
+/* The real world map, week card, route and travel controls stay interactive. */
+${root} .roomhd.lu100ban>.lu100sh{
+  background:linear-gradient(90deg,#091914da,#10201cd2 21%,#0b141665 39%,#0715125c 47%,#071512 59%),
+    ${img("ludus")} left center/auto 103% no-repeat
+}
+${root} .roomhd.lu100ban>.lu100tt{
+  text-shadow:0 1px 4px #040a08,0 0 8px #061511
+}
+${root} .roomhd.mw105ban.b73-night::before{
+  z-index:1;
+  -webkit-mask-image:linear-gradient(90deg,black 64%,#0009 95%);
+  mask-image:linear-gradient(90deg,black 64%,#0009 95%);
+  background:linear-gradient(90deg,#0b1a17ed,#0e1b18bd 25%,#140d090e 50%,#09181699 71%,#081814d1),
+    ${img("night")} center 64%/cover no-repeat
+}
+${root} .roomhd.mw105ban .mw105L{color:#fff0d3;text-shadow:0 1px 3px #000,0 0 5px #060c08}
+${root} .roomhd.mw105ban :is(.mw105wk,.mw105L){z-index:2}
+
+/* The four shortcut tiles still carry their actual game data and upgrade pips.
+   Let the Council keep its individual advisor portraits. */
+${root} .lu100tiles .k-team .art .sc100{object-position:62% center}
+${root} .lu100tiles .k-school .art .sc100{object-position:68% center}
+${root} .lu100tiles .k-armory .art .sc100{object-position:66% center}
+${root} .lu100tiles .k-promote .art .sc100{object-position:65% center}
+${root} .lu100tiles .k-adv>.art.frieze{
+  background:linear-gradient(0deg,#070e0dd6,#07110f20 66%),${img("council")} center/100% 100% no-repeat
+}
+${root} .lu100tiles .k-adv>.art.frieze::before{content:none}
+${root} #council83.lu100fz .c83r{color:#e2c68d;text-shadow:0 1px 3px #000}
+${root} .lu100tiles .k-promote .house456{
+  display:block;position:absolute;bottom:6px;right:7px;z-index:2;padding:2px 8px;
+  border:1px solid #e7b86c95;border-radius:2px;background:#441913e8;color:#ffdfa2;
+  font:400 12px var(--fr-heading);letter-spacing:.1em
+}
+${root} .lu100tiles .lu100t .pips{background:#0b1b18d4;border:1px solid #efcda561}
+${root} .lu100tiles .lu100t .pips i:not(.on){border-color:#caaa72}
+
+/* On the welcome screen the right side of the painting frames the new lanista. */
+html.fr452 #modal #mgrBody:has(>.mbtns>[data-mg=create])>p:first-child{
+  background:linear-gradient(90deg,#0d1b19f7 2%,#10221fee 45%,#10211fc9 63%,transparent 76%),
+    ${img("start")} 59% 42%/cover no-repeat
+}
+@media(max-width:1000px){
+  ${strip}::after{left:62%;width:78%;opacity:.82}
+  ${root} .roomhd:is(.infirm,.yard,.b73-league)::after{left:46%;opacity:.55}
+}
+@media(max-width:760px){
+  ${strip}::after{
+    left:0;right:0;transform:none;width:auto;opacity:1;
+    background:var(--view456) 26% var(--cut456)/cover no-repeat;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#0003 44%,#0008 65%,#000f 88%,#000c);
+    mask-image:linear-gradient(90deg,transparent,#0003 44%,#0008 65%,#000f 88%,#000c)
+  }
+  ${root} .roomhd:is(.infirm,.yard,.b73-league)::after{left:0;opacity:.92}
+  ${root} .roomhd.b73-night.mw105ban::before{
+    -webkit-mask-image:none;mask-image:none;
+    background:linear-gradient(105deg,#091614cd,#09161452 68%),
+      ${img("night")} 61% top/auto 54% no-repeat,linear-gradient(180deg,transparent 46%,#0b1e1a 56%)
+  }
+  ${root} .roomhd.lu100ban>.lu100sh{
+    background:linear-gradient(90deg,#081914df,#071b19a1 44%,#07181426 96%),
+      ${img("ludus")} 60% 20%/auto 74% no-repeat
+  }
+  ${root} .roomhd.lu100ban .lu100tt{min-width:0}
+  ${root} .roomhd:is(.b73-roster,.b73-armory,.yard,.b73-me,.infirm) .roomttl>span,
+  ${root} .roomhd:is(.b73-news,.b73-imp) .roomttl .sub{
+    max-width:75%;white-space:normal;font-size:12px;line-height:1.12
+  }
+  ${root} .roomhd.cp105ban.infirm>.roomttl{flex:1 1 calc(100% - 64px)}
+  ${root} .roomhd.cp105ban.infirm>.hc105{margin-left:0}
+  ${root} .roomhd.cp105ban.infirm>.hc106inj{margin-left:auto}
+  ${root} .roomhd.b73-recruit::after{background-position:34% 72%}
+  ${root} .roomhd.b73-recruit .hc105{background-color:#12201dd9}
+  ${root} .roomhd.b73-roster::after{background-size:116% auto;background-position:0 9%}
+  ${root} .roomhd.yard::after{background-position:45% 0}
+  ${root} .roomhd.b73-me::after{background-position:39% 56%}
+  ${root} .roomhd.lu100ban>.lu100tt,${root} .roomhd.b73-night .mw105L{text-shadow:0 1px 4px #000}
+  ${root} .roomhd.cp105ban.infirm>.roomttl b{font-size:17px;white-space:normal}
+  ${root} .roomhd.cp105ban:is(.infirm,.b73-recruit)>.roomttl>span,
+  ${root} .roomhd.b73-league .roomttl .sub{white-space:normal;line-height:1.16;font-size:12px}
+}
+@media(max-width:740px){
+  html.fr452 #modal #mgrBody:has(>.mbtns>[data-mg=create])>p:first-child{
+    background:linear-gradient(180deg,transparent 66px,#10211f 132px),
+      ${img("start")} 70% top/auto 135px no-repeat,#10211f;padding-top:119px
+  }
+}
+`;document.head.appendChild(style)})();
 let CFG={loc:6,ev:"democritus",n:4,seats:[{cls:"slave",cpu:false,diff:"normal",team:"A"},{cls:"soldier",cpu:true,diff:"normal",team:"B"},{cls:"royalty",cpu:true,diff:"normal",team:"A"},{cls:"hero",cpu:true,diff:"normal",team:"B"}],opts:{mods:false,mandata:false,optOffers:false,eaglePot:false,carmina:false,spect:"auto"},mode:"event",festKind:"ludi",festSR:"democritus",chPvp:true,mCls:"hero",mName:""};let MISSIO_CACHE=[];const PALETTE=["#c0433a","#4f7fc4","#4f9a57","#d4b13c","#cfc6b4","#dc7a34","#8a5cc0","#9a8f84"];const MAPW=900,MAPH=909;function mapSVG(){const cities=LOCATIONS.slice(1).map((L,i)=>{const n=i+1;const x=L.x*MAPW,y=L.y*MAPH;const on=CFG.loc===n;return`<g class="city" tabindex="0" role="button" aria-label="${n} ${L.n}${on?" (selected)":""}" data-loc="${n}"><title>${n} · ${L.n} · ${EVENTS[L.ev].n}</title>${on?`<circle cx="${x}" cy="${y}" r="32" fill="none" stroke="#f0cf7d" stroke-width="3.5" opacity=".9"/>`:""}<circle cx="${x}" cy="${y}" r="${on?24:20}" fill="${on?"#a3281f":"#2a1d13"}" fill-opacity="${on?1:.88}" stroke="${on?"#f0cf7d":"#d6ab4c"}" stroke-width="3"/><text x="${x}" y="${y+1}" fill="#f5e8cc" font-size="${on?20:17}" font-weight="700" font-family="IBM Plex Mono, monospace" text-anchor="middle" dominant-baseline="middle" pointer-events="none">${n}</text></g>`}).join("");return`<svg viewBox="0 0 ${MAPW} ${MAPH}" role="group" aria-label="${_T`Arena locations map`}"><image href="${typeof assetURL==="function"?assetURL("map.jpg"):"assets/map.jpg"}" width="${MAPW}" height="${MAPH}"/>${cities}</svg>`}function eventOptions(){const o=([k,e])=>`<option value="${k}" ${CFG.ev===k?"selected":""}>${_T`${e.custom?"✦ ":""}${esc(e.n)} (${e.min===e.max?e.min:e.min+"–"+e.max} players)`}</option>`;const base=Object.entries(EVENTS).filter(([,e])=>!e.custom),cust=CUSTOM.events.map(x=>["ce_"+x.id,EVENTS["ce_"+x.id]]).filter(([,e])=>e);return base.map(o).join("")+(cust.length?`<optgroup label="✦ Custom events (Creator Studio)">${cust.map(o).join("")}</optgroup>`:"")}let CLS_NAMES={};try{CLS_NAMES=JSON.parse(localStorage.getItem("flavius_clsnames")||"{}")||{}}catch(e){}const clsSavedName=clsKey=>CLASSES[clsKey]&&CLASSES[clsKey].custom?"":CLS_NAMES[clsKey]||"";function saveClsName(clsKey,name){if(!CLASSES[clsKey]||CLASSES[clsKey].custom)return;if(name)CLS_NAMES[clsKey]=name;else delete CLS_NAMES[clsKey];try{localStorage.setItem("flavius_clsnames",JSON.stringify(CLS_NAMES))}catch(e){}}function classOptions(cls,selected){const o=k=>`<option value="${k}" ${k===selected?"selected":""}>${CLASSES[k].custom?"✦ "+esc(CLASSES[k].name)+" · custom":CLASSES[k].name}</option>`;const b=cls.filter(k=>!CLASSES[k].custom),c=cls.filter(k=>CLASSES[k].custom&&CUSTOM.chars.some(x=>"cc_"+x.id===k));return b.map(o).join("")+(c.length?`<optgroup label="✦ Custom characters">${c.map(o).join("")}</optgroup>`:"")}function roundsChips(evDef){return evDef.rounds.map((r,i)=>`<span class="chip">R${i+1} ${esc(r.n)} · Z${r.zone} · ${r.pvp?"PvP":_T("no PvP")}${r.cf?"":_T(" · no CF")}${r.ca?"":_T(" · no CA")}${evDef.custom?" · "+(END_CONDS.find(x=>x[0]===r.end)||["",""])[1].replace(/\bN\b/,r.endN):""}</span>`).join("")}function allowedClasses(evDef){let c=[...BASE_CLS,...CUSTOM.chars.filter(typeof onRollsR==="function"?onRollsR:onRolls).map(x=>"cc_"+x.id).filter(k=>CLASSES[k])];if(evDef.classes)c=evDef.classes.filter(k=>CLASSES[k]);if(evDef.noVenatore)c=c.filter(x=>x!=="venatore");return c.length?c:[...BASE_CLS]}function teamOptions(evDef,i){if(evDef.teams==="jugg")return["J","T"];if(evDef.teams)return["A","B","C","D"];return null}function seatRows(evDef,seatCount,cls){while(CFG.seats.length<8)CFG.seats.push({cls:BASE_CLS.find(c=>!CFG.seats.some(s=>s.cls===c))||"soldier",cpu:true,diff:"normal",team:CFG.seats.length%2?"B":"A"});return CFG.seats.slice(0,seatCount).map((seat,i)=>{if(!cls.includes(seat.cls))seat.cls=cls.find(c=>!CFG.seats.slice(0,seatCount).some(o=>o!==seat&&o.cls===c))||cls[0];const tops=evDef?teamOptions(evDef,i):null;return`<div class="seat" style="--pc:${CLASSES[seat.cls].color}"><span class="cn">${_T`${clsPieceHTML(seat.cls,34)}Seat ${i+1}`}</span>
       <div class="row"><select id="cls${i}" aria-label="${_T`Class for seat ${i+1}`}">${classOptions(cls,seat.cls)}</select>
       <select id="cpu${i}" aria-label="${_T`Controller for seat ${i+1}`}"><option value="0" ${!seat.cpu?"selected":""}>${_T`You`}</option><option value="1" ${seat.cpu?"selected":""}>CPU</option></select>
