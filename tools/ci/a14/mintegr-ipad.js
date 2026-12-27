@@ -1,0 +1,2 @@
+// C11-market-perf on a hosted Mac: the page on integration before A14 against A14-market, painted portraits on the match panels; the lead replaces CAND_SHA when the integrated page differs (tools/ci/a14perf.js)
+Object.assign(process.env,{PART:'board',SCREEN:'ipad',ORDER:'base:nomarket,cand:nomarket',BASE_SHA:'e1f48448d1aa26524bbfb5349eaf53d42393622e',N:'40'},process.env.CAND_SHA?{CAND_SHA:process.env.CAND_SHA}:{});require('../a14perf.js');
