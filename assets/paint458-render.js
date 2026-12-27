@@ -1,0 +1,88 @@
+import {normalize,SIZE as N,token} from './paint458-catalog.js';
+export {unpack} from './paint458-traits.js';
+
+const empty=()=>({renders:0,hits:0,plates:0,drawMs:0,worker:false,cached:0});
+export const stats=empty();
+let session;
+const closed=()=>new DOMException('Portrait session closed','AbortError');
+
+function open(){
+  const s={controller:new AbortController(),finished:new Map(),pending:new Map(),tail:Promise.resolve()};
+  try{
+    if(typeof OffscreenCanvas!=='undefined'&&typeof createImageBitmap!=='undefined'){
+      s.worker=new Worker(new URL('./paint458-compose.js',import.meta.url),{type:'module'});
+      stats.worker=true;
+    }
+  }catch{/* Worker modules may be unavailable. Use the same painter on the page. */}
+  return s;
+}
+
+export function reset(){
+  const s=session;
+  if(!s)return;
+  session=null;
+  s.controller.abort();
+  s.worker?.terminate();
+  s.reject?.(closed());
+  s.pending.clear();
+  s.finished.clear();
+  s.compose=null;
+  Object.assign(stats,empty());
+}
+
+async function render(s,draft){
+  const signal=s.controller.signal;
+  if(signal.aborted)throw closed();
+  if(s.worker){
+    try{
+      return await new Promise((resolve,reject)=>{
+        s.reject=reject;
+        s.worker.onerror=e=>{e.preventDefault();reject(Error('Portrait worker unavailable'))};
+        s.worker.onmessageerror=()=>reject(Error('Portrait transfer failed'));
+        s.worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data.result);
+        s.worker.postMessage(draft);
+      });
+    }catch{
+      if(signal.aborted)throw closed();
+      s.worker.terminate();
+      s.worker=null;
+      stats.worker=false;
+    }finally{
+      s.reject=null;
+      if(s.worker)s.worker.onmessage=s.worker.onerror=s.worker.onmessageerror=null;
+    }
+  }
+  if(!s.compose){
+    const {createComposer}=await import('./paint458-compose.js');
+    if(signal.aborted)throw closed();
+    s.compose=createComposer(signal);
+  }
+  return s.compose(draft);
+}
+
+// Queue at most one active composition so the worker or page can reuse
+// its scratch canvas. Multiple views of the same look share one promise.
+export async function portrait(input){
+  const s=session??=open(),d=normalize(input),key=token(d);
+  if(s.finished.has(key)){
+    const hit=s.finished.get(key);
+    s.finished.delete(key);s.finished.set(key,hit);stats.hits++;
+    return hit;
+  }
+  if(s.pending.has(key))return s.pending.get(key);
+  const job=s.tail.then(async()=>{
+    let result;
+    try{result=await render(s,d)}
+    finally{if(s.controller.signal.aborted)throw closed()}
+    const canvas=Object.assign(document.createElement('canvas'),{width:N,height:N});
+    canvas.getContext('2d').putImageData(result.data,0,0);
+    s.finished.set(key,canvas);
+    if(s.finished.size>5)s.finished.delete(s.finished.keys().next().value);
+    stats.drawMs=result.ms;stats.renders++;stats.plates=result.plates;stats.cached=s.finished.size;
+    return canvas;
+  });
+  s.pending.set(key,job);
+  const done=()=>{s.pending.delete(key)};
+  s.tail=job.then(done,done);
+  return job;
+}
