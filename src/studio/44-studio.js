@@ -66,7 +66,7 @@ function srCardURL(e){const s=srCardSVG(e);const k=e.id+'|'+hashStr(s);return SR
      ${has?`<div class="formgrid" style="grid-template-columns:1fr 1fr;margin-top:6px">
       <label>${_T`Skin${sel('skin',SKINS.map((v,i)=>[v,SKIN_NAMES[i]||_T('Tone ')+(i+1)]),p.skin)}`}</label><label>${_T`Hair${sel('hair',HAIRS.map((v,i)=>[v,HAIR_NAMES[i]||_T('Shade ')+(i+1)]),p.hair)}`}</label>
       <label>${_T`Headgear${sel('helm',HELMS,p.helm)}`}</label><label>${_T`Hairstyle${sel('hs',HAIRSTYLES,p.hs||'')}`}</label>
-      <label>${_T`Beard${sel('bs',BEARDS,p.bs||'')}`}</label><label>${_T`Eyes${sel('eyes',EYES,p.eyes||EYES[0][0])}`}</label>
+      ${p.fem?'':`<label>${_T`Beard${sel('bs',BEARDS,p.bs||'')}`}</label>`}<label>${_T`Eyes${sel('eyes',EYES,p.eyes||EYES[0][0])}`}</label>
       <label>${_T`Marks${sel('mark',MARKS,p.mark||'')}`}</label><label>${_T`Garb${sel('garb',GARBS,p.garb||'')}`}</label>
       <label>${_T`Build${sel('fem',[['',_T('Man')],['1',_T('Woman')]],p.fem?'1':'')}`}</label><label>${_T`Expression${sel('smile',[['',_T('Stern')],['1',_T('Smiling')]],p.smile?'1':'')}`}</label>
       <label style="grid-column:1/-1">${_T`Backdrop${sel('bg',BGS.map((v,i)=>[v,BG_NAMES[i]||_T('Backdrop ')+(i+1)]).concat(typeof FLAGS!=='undefined'?Object.entries(FLAGS).map(([k,F])=>['flag:'+k,_T('🏳 City banner · ')+F.n]):[]).concat((CUSTOM.flags||[]).map(f=>['flag:c:'+f.id,(f.fmt==='portrait'?'🖼 ':'✦ ')+(f.name||_T('your banner'))])),p.bg)}`}</label></div>

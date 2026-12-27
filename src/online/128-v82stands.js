@@ -202,6 +202,7 @@ function sc82Spec(cls,look){look=look||{};const t=look.token||{};const pt=look.p
     Object.assign(o,{body:src.body,helm:src.helm,hair:src.hair||(pt.hs==='long'||pt.long||pt.fem?'long':''),beard:src.beard||(pt.bs&&pt.bs!=='none'||pt.beard?'full':''),
       hairC:src.hairC||(sc82Hex(pt.hair)?pt.hair:undefined),skin:src.skin||(sc82Hex(pt.skin)?pt.skin:undefined),c1:src.c1||look.color,c2:src.c2,cape:!!src.cape,neck:src.neck||'',face:src.face||'',
       arms:src.arms==='bracers'?'bracers':'',legs:src.legs==='wraps'?'wraps':''})}
+  if(pt.fem)o.beard='';
   for(const k of Object.keys(SC82_OPT))if(!sc82In(k,o[k]))o[k]=k==='body'?'tunic':k==='helm'?'none':'';
   for(const k of SC82_COL)if(!sc82Hex(o[k]))delete o[k];if(!o.c1)o.c1=sc82Hex(look.color)?look.color:(C.color||'#a3281f');if(!o.c2)o.c2='#d6ab4c';
   o.cape=o.cape===true||o.cape==='1'||o.cape===1;o.weapon='none';o.shield='none';
@@ -216,8 +217,9 @@ const SC82={cur:null,cut:0,drag:null};
 function sc82Ensure(key,lookFn,cls){const lk=lookFn();if(!lk)return null;
   if(!SC82.cur||SC82.cur.key!==key){SC82.cur={key,look:lookFn,cls,spec:sc82Spec(cls,lk),touched:!!(lk.token&&lk.token.sc)};ST.scbSel=ST.scbSel||{};SCB.hist.onl=[];SCB.redo.onl=[]}
   else{SC82.cur.look=lookFn;if(SC82.cur.cls!==cls){SC82.cur.cls=cls;if(!SC82.cur.touched){const keep=SC82.cur.spec;const sp=sc82Spec(cls,{...lk,token:null});sp.baked=keep.baked;sp.layers=keep.layers;SC82.cur.spec=sp}}}
-  if(!lk.token||!lk.token.sc)sc82Sync(true);return SC82.cur}
-function sc82Sync(quiet){const C=SC82.cur;if(!C)return;const lk=C.look();if(!lk)return;lk.token=sc82Flat(C.spec,lk);if(!quiet){C.touched=true;if(ONL.ged&&C.key==='g:'+ONL.ged.id)ONL.ged.dirty=true}}
+  if(lk.portrait&&lk.portrait.fem)SC82.cur.spec.beard='';
+  if(!lk.token||!lk.token.sc||(lk.portrait?.fem&&lk.token.beard))sc82Sync(true);return SC82.cur}
+function sc82Sync(quiet){const C=SC82.cur;if(!C)return;const lk=C.look();if(!lk)return;if(lk.portrait&&lk.portrait.fem)C.spec.beard='';lk.token=sc82Flat(C.spec,lk);if(!quiet){C.touched=true;if(ONL.ged&&C.key==='g:'+ONL.ged.id)ONL.ged.dirty=true}}
 function sc82Refresh(){sc82Sync();const C=SC82.cur;if(!C)return;const pv=document.getElementById('onlScPrev');if(pv)pv.innerHTML=figureHTML(C.spec,190,null,{selLayer:scbSelGet('onl')});
   const g=document.getElementById('onlGTok');if(g)g.innerHTML=figureHTML(C.spec,120);const c=document.getElementById('onlCTok');if(c)c.innerHTML=figureHTML(C.spec,120)}
 SCB_KIND.onl={obj:()=>SC82.cur&&SC82.cur.spec,vb:[100,170],add:{x:50,y:96},el:()=>document.querySelector('#onlScPrev svg'),refresh:()=>sc82Refresh()};
@@ -226,7 +228,7 @@ function sc82SectionHTML(noHead){const C=SC82.cur;if(!C)return '';const sp=C.spe
   const col=(k,label,def)=>`<label>${label}<input type="color" data-onlsc="${k}" value="${sc82Hex(sp[k])?sp[k]:def}"></label>`;
   return `${noHead?`<p class="rc-sub" style="margin:2px 0 6px">${_T`No weapons or armor on the token.`}</p>`:`<div class="sect">${_T`Board token`} <span class="rc-sub">${_T`sculpted — every lanista sees it, whatever their token style · no weapons or armor`}</span></div>`}
    <div class="onl-sc82"><div class="onl-sc82prev" id="onlScPrev" data-scbprev="onl" title="${_T`Drag a shape to move it`}">${figureHTML(sp,190,null,{selLayer:scbSelGet('onl')})}</div>
-    <div class="formgrid onl-g2">${sel('body',_T('Body'))}${sel('helm',_T('Headgear'))}${sel('hair',_T('Hair'))}${sel('beard',_T('Beard'))}${sel('neck',_T('Neck'))}${sel('face',_T('Face'))}${sel('arms',_T('Arms'))}${sel('legs',_T('Legs'))}
+    <div class="formgrid onl-g2">${sel('body',_T('Body'))}${sel('helm',_T('Headgear'))}${sel('hair',_T('Hair'))}${C.look()?.portrait?.fem?'':sel('beard',_T('Beard'))}${sel('neck',_T('Neck'))}${sel('face',_T('Face'))}${sel('arms',_T('Arms'))}${sel('legs',_T('Legs'))}
      ${col('c1',_T('Main colour'),'#a3281f')}${col('c2',_T('Trim colour'),'#d6ab4c')}${col('hairC',_T('Hair colour'),'#3a2616')}${col('skin',_T('Skin'),'#e0ac7e')}
      <label class="chk" style="align-self:end"><input type="checkbox" data-onlsc="cape" ${sp.cape?'checked':''}> ${_T`Cape`}</label>
      <div class="mbtns" style="grid-column:1/-1;margin:0"><button type="button" class="btn tksm" data-onl82="tokroll">${_T`🎲 Random token`}</button><button type="button" class="btn tksm" data-onl82="tokclass">${_T`↺ From the class`}</button></div></div></div>
@@ -258,7 +260,9 @@ window.addEventListener('pointerup',()=>{if(SC82.drag){SC82.drag=null;onlRedraw(
 
 /* ---------------- in the arena: online gladiators wear their sculpted figure, whatever the viewer's token style ---------------- */
 {const base=mkPlayer;mkPlayer=function(i,seat){const p=base.apply(this,arguments);try{if(seat&&seat.onl&&!seat.cpu&&seat.onl.id&&!/^bot/.test(seat.onl.id)){p._onlSc=sc82Spec(p.cls,seat.onl.look||{});p._onlTok=null}}catch(e){console.error(e)}return p}}
-{const base=tokenForP;tokenForP=function(p){if(p&&p._onlSc){const sev={};let n=0;for(const l of ['rarm','larm','rleg','lleg'])if(p.hp&&p.hp[l]<=0){sev[l]=1;n++}return n?{...p._onlSc,sev}:p._onlSc}return base.apply(this,arguments)}}
+{const base=tokenForP;tokenForP=function(p){if(p&&p._onlSc){const sev={};let n=0;for(const l of ['rarm','larm','rleg','lleg'])if(p.hp&&p.hp[l]<=0){sev[l]=1;n++}// A resumed seat may still hold a sculpt made before the build changed.
+    const spec=p._onlSc.beard?tokenBuild(p._onlSc,p._onlLook?.portrait?.fem):p._onlSc;
+    return n?{...spec,sev}:spec}return base.apply(this,arguments)}}
 {const base=drawPlayer;drawPlayer=function(p){if(p&&p._onlSc&&typeof SETTINGS!=='undefined'&&SETTINGS.tokenStyle!=='figure'){const keep=SETTINGS.tokenStyle;SETTINGS.tokenStyle='figure';try{return base.apply(this,arguments)}finally{SETTINGS.tokenStyle=keep}}return base.apply(this,arguments)}}
 /* every online figure (stage, slots, rooms) is the sculpted one */
 onlFig=function(cls,look,h){try{return figureHTML(sc82Spec(cls,look||{}),h)}catch(e){return onlMini(cls,h)}};
@@ -304,6 +308,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#onl'))return;const d=ONL.creating;if(!d)return;
   if(t.dataset.onl82c){d.look.portrait[t.dataset.onl82c]=sc82Txt(t.value);const n=document.querySelector('.onl-cnick82');if(n){const p=d.look.portrait;n.textContent=(p.nick?`“${p.nick}”`:'')+(p.home?_T` · from ${p.home}`:'')}return}
   if(t.dataset.onl82p){const f=t.dataset.onl82p;let v=t.value;if(f==='fem'||f==='smile')v=v==='1';const P=d.look.portrait;if(f==='bs')P.beard=false;if(f==='hs')P.long=false;if(f==='mark'){P.scar=false;P.paint=false}P[f]=v;
+    if(f==='fem'){if(v)clearPortraitBeard(P);return onlRedraw()}
     const st=document.querySelector('.onl-cstage .portrait');if(st&&typeof portraitHTML==='function')st.outerHTML=portraitHTML({name:d.name,portrait:P,color:(CLASSES[d.cls]||{}).color},'lg')}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.onl82c==='nick'&&ONL.creating){ONL.creating.look.portrait.nick=sc82Txt(t.value)}},true);
 

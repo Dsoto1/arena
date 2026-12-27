@@ -51,6 +51,8 @@ const FACE99={off:false,geom:portraitSVG,spect0:specFaceSVG,cache:new Map(),char
   polishDev:false,FRAMES:{bust:'0 0 100 140',chip:'6 30 88 88',head:'12 28 76 76'},CHIP_PX:40};
 try{FACE99.off=localStorage.getItem('flavius_face99off')==='1';FACE99.polishDev=localStorage.getItem('flavius_face99polish')==='1'}catch(e){}
 const N99=new WeakSet(); /* objects faceNorm99 made (already FACE1) */
+/* A draft can change build in place after normalisation. */
+const readyFace99=p=>N99.has(p)&&!(p.fem&&(p.bs||p.beard));
 const FACE99_KEYS=['v','skin','hair','eyes','hs','bs','fem','smile','mark','mark2','helm','garb','tunic','robe','ear','neck','face','bg','color'];
 /* the crowd's hats → FACE1 headgear */
 const HAT99={pileus:'pileus',straw:'straw',hood:'hood',wreath:'laurel',veil:'veil',helm:'galea',turban:'turban'};
@@ -59,10 +61,9 @@ const face99Detail=()=>{const v=typeof SETTINGS!=='undefined'&&SETTINGS.face99;r
 
 /* ---------- adapters ---------- */
 /* faceNorm99 — any portrait object (legacy or FACE1) → FACE1; idempotent; painting the result = painting the input */
-function faceNorm99(p){p=p&&typeof p==='object'?p:{};if(N99.has(p))return p;
+function faceNorm99(p){p=p&&typeof p==='object'?p:{};if(readyFace99(p))return p;
   const fem=!!p.fem;
-  /* the beard exactly as 15-custom decides it: bs wins unless 'none', else the legacy boolean; a woman only with an explicit bs */
-  const bsel=p.bs&&p.bs!=='none'?p.bs:(p.beard?'full':'');const bs=bsel&&(p.bs||!fem)?bsel:'';
+  const bs=portraitBeard(p);
   const hs=p.hs||(p.long?'long':'');
   const legacy=[...String(p.mark2||'').split(' '),p.scar?'scar':'',p.paint?'paint':''].filter((x,i,a)=>x&&a.indexOf(x)===i);
   const mark=p.mark||legacy.shift()||'';const mark2=legacy.filter(x=>x!==mark).join(' ');
@@ -70,7 +71,7 @@ function faceNorm99(p){p=p&&typeof p==='object'?p:{};if(N99.has(p))return p;
     tunic:p.tunic||'',robe:p.robe||'',ear:p.ear===true?'1':(p.ear||''),neck:p.neck||'',face:p.face||'',bg:p.bg||'',color:p.color||''};
   N99.add(o);return o}
 /* the object today's bust painter wants, from FACE1 */
-function face99Geo(f){const o={skin:f.skin||undefined,hair:f.hair||undefined,eyes:f.eyes||undefined,bg:f.bg||undefined,helm:f.helm||'none',hs:f.hs,bs:f.bs,fem:f.fem,smile:f.smile,
+function face99Geo(f){const o={skin:f.skin||undefined,hair:f.hair||undefined,eyes:f.eyes||undefined,bg:f.bg||undefined,helm:f.helm||'none',hs:f.hs,bs:portraitBeard(f),fem:f.fem,smile:f.smile,
   mark:f.mark,garb:f.garb,ear:f.ear,neck:f.neck,face:f.face,beard:false,long:false};
   const m2=String(f.mark2||'');if(/\bscar\b/.test(m2))o.scar=true;if(/\bpaint\b/.test(m2))o.paint=true;
   for(const k in o)if(o[k]===undefined)delete o[k];return o}
@@ -84,12 +85,12 @@ function fromSpect99(look,mantle,city){const l=look||{};
     helm:HAT99[l.hat]||'none',garb:'mantle',tunic:tun,robe,bg:'#2a1f17',color:robe})}
 const fromCouncil99=a=>fromSpect99(a&&a.face||{});
 const fromPatron99=p=>fromSpect99(p||{});
-function fromOnlLook99(look,cls){const L=look||{};const col=L.color||((typeof CLASSES!=='undefined'&&CLASSES[cls])||{}).color||'#a3281f';return faceNorm99({...(L.portrait||{}),color:col})}
-function fromGlad99(g){if(!g)return faceNorm99({});let L=g.look||(typeof gladPortrait==='function'?gladPortrait(g.id||g.name,g.cls):{});if(g.fem)L={...L,fem:true,beard:false};
+function fromOnlLook99(look,cls){const L=look||{};const col=L.color||((typeof CLASSES!=='undefined'&&CLASSES[cls])||{}).color||'#a3281f';return faceNorm99({...portraitOf(L),color:col})}
+function fromGlad99(g){if(!g)return faceNorm99({});let L=g.look||(typeof gladPortrait==='function'?gladPortrait(g.id||g.name,g.cls):{});if(g.fem||g.cls==='amazonia')L={...L,fem:true,beard:false};
   const c=typeof CLASSES!=='undefined'&&CLASSES[g.cls];return faceNorm99({...L,color:c?c.color:'#a3281f'})}
-function fromRecord99(r){if(!r)return faceNorm99({});const L=r.portrait||(typeof gladPortrait==='function'?gladPortrait(r.saved||r.name||String(r.id||''),r.cls):{});
+function fromRecord99(r){if(!r)return faceNorm99({});const L=r.portrait?portraitOf(r):(typeof gladPortrait==='function'?gladPortrait(r.saved||r.name||String(r.id||''),r.cls,r.fem):{});
   const c=typeof CLASSES!=='undefined'&&(CLASSES[r.cls]||CLASSES.soldier);return faceNorm99({...L,color:r.color||(c&&c.color)||'#a3281f'})}
-const fromLanista99=m=>faceNorm99({...((m&&m.portrait)||{helm:'laurel'}),color:(m&&m.color)||'#c0433a'});
+const fromLanista99=m=>faceNorm99({...(m&&m.portrait?portraitOf(m):{helm:'laurel'}),color:(m&&m.color)||'#c0433a'});
 /* compact copies for storage (phase 4/5 writers): defaults dropped; the patron form fits cleanPatron's 16 keys */
 function face99Out(spec,kind){const f=faceNorm99(spec);const o={};for(const k of FACE99_KEYS){const v=f[k];if(v===''||v===false||v==null)continue;if(k==='helm'&&v==='none')continue;o[k]=v}
   if(kind==='patron'){delete o.v;delete o.bg;if(o.eyes==='#1a120c')delete o.eyes}return o}
@@ -129,7 +130,7 @@ const face99Clear=()=>{FACE99.cache.clear();FACE99.chars=0};
 if(!FACE99.off){
   portraitSVG=function(pt,color){return face99(pt,{color:color===undefined?'#c0433a':color,frame:'bust'})};
   portraitHTML=function(who,size){size=size||'md';const [w,h]=PORTRAIT_SIZES[size]||PORTRAIT_SIZES.md;who=who||{};
-    return `<span class="portrait" style="width:${w}px;height:${h}px" role="img" aria-label="${esc(who.name||_T('Custom gladiator'))}">${face99(who.portrait,{color:who.color===undefined?'#c0433a':who.color,frame:'bust',size:w})}</span>`};
+    return `<span class="portrait" style="width:${w}px;height:${h}px" role="img" aria-label="${esc(who.name||_T('Custom gladiator'))}">${face99(portraitOf(who),{color:who.color===undefined?'#c0433a':who.color,frame:'bust',size:w})}</span>`};
   specFaceSVG=function(look,mantle,city){return face99Spect(look,{px:20,mantle,city})};
   if(typeof onlPatronFace82==='function')onlPatronFace82=function(p,sz){return face99Spect(p||{},{px:sz||20})};
 }

@@ -327,7 +327,7 @@ function onlPatronHTML82(){if(!ONL.acct)return '';const d=onlMyDomus82();const p
   const col=(f,l)=>`<label>${l}<input type="color" data-pat82="${f}" value="${esc2(p[f])}"></label>`;
   return `<div class="pat82"><div class="pat82-prev" id="pat82Prev">${onlPatronFace82(p,72)}${onlCushion82(p,70)}</div><div class="pat82-f">${_T`<b>Your patron</b> <small class="rc-sub">sits in the stands when you hold a ticket — “${esc2(onlPatronName82('',d))}”</small>`}
     <div class="formgrid pat82-g"><label>${_T`Skin${sel('skin',SKINS.map((v,i)=>[v,(typeof SKIN_NAMES!=='undefined'&&SKIN_NAMES[i])||_T('Tone ')+(i+1)]),p.skin)}`}</label><label>${_T`Hair${sel('hair',HAIRS.map((v,i)=>[v,(typeof HAIR_NAMES!=='undefined'&&HAIR_NAMES[i])||_T('Shade ')+(i+1)]),p.hair)}`}</label>
-     <label>${_T`Hat${sel('hat',[['',_T('None')],...Object.keys(SPEC_HATS).map(k=>[k,k[0].toUpperCase()+k.slice(1)])],p.hat)}`}</label><label>${_T`Beard${sel('beard',[['','No'],['1',_T('Yes')]],p.beard?'1':'')}`}</label>
+     <label>${_T`Hat${sel('hat',[['',_T('None')],...Object.keys(SPEC_HATS).map(k=>[k,k[0].toUpperCase()+k.slice(1)])],p.hat)}`}</label>${p.fem?'':`<label>${_T`Beard${sel('beard',[['','No'],['1',_T('Yes')]],p.beard?'1':'')}`}</label>`}
      ${col('tunic',_T('Tunic'))}${col('robe',_T('Mantle'))}${col('c1',_T('Cushion'))}${col('c2',_T('Cushion trim'))}</div>
     <div class="mbtns"><button type="button" class="btn tksm" data-onl82="prand">${_T`🎲 New patron`}</button><button type="button" class="btn tksm" data-onl82="pdef">${_T`↺ The house default`}</button></div></div></div>`}
 function onlPatronPrev82(){const el=document.getElementById('pat82Prev');if(!el||!ONL.acct)return;const p=onlPatronGet82(ONL.acct.id,onlMyDomus82());el.innerHTML=onlPatronFace82(p,72)+onlCushion82(p,70)}
@@ -362,7 +362,7 @@ function onlStandsNamed82(L){if(!L||!(L.stands||[]).length)return L;for(const t 
 {const base=onlAttach;onlAttach=async function(L,role){if(role==='seat')onlPre82(L);return base.apply(this,[onlStandsNamed82(L)].concat([].slice.call(arguments,1)))}}
 {const base=onlWatch;onlWatch=async function(L){return base.apply(this,[onlStandsNamed82(L)].concat([].slice.call(arguments,1)))}}
 function onlPatronize82(){if(!S||!S.onl||!Array.isArray(S.spect))return;for(const s of S.spect){if(!s.ticket||!s.rid||!/^onl:/.test(s.rid))continue;const id=s.rid.slice(4);const d=onlDomOf82(id);
-    if(!/^🎟/.test(s.name||''))s.name=onlPatronName82(s.name,d);const p=onlPatronGet82(id,d);if(!s.look||!s.look.pat82||(ONL.acct&&id===ONL.acct.id)||((ONL82.pat||{})[id]&&s.look.pat82!==2)){s.look={skin:p.skin,hair:p.hair,beard:p.beard,long:p.long,hat:p.hat,tunic:p.tunic,robe:p.robe,pat82:(ONL82.pat||{})[id]?2:1}}s.cush82=[p.c1,p.c2]}
+    if(!/^🎟/.test(s.name||''))s.name=onlPatronName82(s.name,d);const p=onlPatronGet82(id,d);if(!s.look||!s.look.pat82||(ONL.acct&&id===ONL.acct.id)||((ONL82.pat||{})[id]&&s.look.pat82!==2)){s.look={skin:p.skin,hair:p.hair,...(p.fem?{fem:true,beard:false}:{beard:p.beard}),long:p.long,hat:p.hat,tunic:p.tunic,robe:p.robe,pat82:(ONL82.pat||{})[id]?2:1}}s.cush82=[p.c1,p.c2]}
   for(const t of S.onl.stands||[])if(!/^🎟/.test(t.name||''))t.name=onlPatronName82(t.name,onlDomOf82(t.id))}
 {const base=onlSeatStands;onlSeatStands=function(onl){const r=base.apply(this,arguments);try{onlPatronize82()}catch(e){}return r}}
 {const base=beginTurn;beginTurn=async function(){try{if(S&&S.onl)onlPatronize82()}catch(e){}return base.apply(this,arguments)}}

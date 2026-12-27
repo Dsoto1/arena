@@ -130,7 +130,7 @@ function figureSVG(spec,opts={}){
      else if(et==='glow')g+=`<circle cx="46" cy="${hy+1}" r="1.8" fill="#ffe36a"/><circle cx="54" cy="${hy+1}" r="1.8" fill="#ffe36a"/><circle cx="46" cy="${hy+1}" r="3.2" fill="#ffe36a" opacity=".3"/><circle cx="54" cy="${hy+1}" r="3.2" fill="#ffe36a" opacity=".3"/>`;
      else if(et!=='visor')g+=`<circle cx="46" cy="${hy+1}" r="1.3" fill="#1a120c"/><circle cx="54" cy="${hy+1}" r="1.3" fill="#1a120c"/>`;
      const face=spec.face||'';if(face==='warpaint')g+=`<path d="M42 ${hy+4}h5M53 ${hy+4}h5" stroke="${c1}" stroke-width="2"/>`;else if(face==='scar')g+=`<path d="M55 ${hy-5}L58 ${hy+6}" stroke="#a3281f" stroke-width="1.3"/>`;else if(face==='woad')g+=`<path d="M40 ${hy-3}Q50 ${hy-6} 60 ${hy-3}L60 ${hy+4}Q50 ${hy+1} 40 ${hy+4}Z" fill="#2f4f8a" opacity=".55"/>`;else if(face==='tattoo')g+=`<path d="M41 ${hy+5}q3 -3 6 0M53 ${hy+5}q3 -3 6 0" stroke="#2f4f6a" stroke-width="1" fill="none"/>`;
-     const bd=spec.beard===true?'full':spec.beard||'';if(bd==='full')g+=`<path d="M40 ${hy+2}Q41 ${hy+15} 50 ${hy+16}Q59 ${hy+15} 60 ${hy+2}Q56 ${hy+9} 50 ${hy+9}Q44 ${hy+9} 40 ${hy+2}Z" fill="${hair}"/>`;else if(bd==='goatee')g+=`<path d="M47 ${hy+7}Q50 ${hy+14} 53 ${hy+7}Z" fill="${hair}"/>`;else if(bd==='stache')g+=`<path d="M45 ${hy+6}Q50 ${hy+3} 55 ${hy+6}" stroke="${hair}" stroke-width="1.8" fill="none"/>`;else if(bd==='stubble')g+=`<path d="M41 ${hy+3}Q42 ${hy+13} 50 ${hy+14}Q58 ${hy+13} 59 ${hy+3}" fill="${hair}" opacity=".3"/>`}
+     const bd=spec.fem?'':spec.beard===true?'full':spec.beard||'';if(bd==='full')g+=`<path d="M40 ${hy+2}Q41 ${hy+15} 50 ${hy+16}Q59 ${hy+15} 60 ${hy+2}Q56 ${hy+9} 50 ${hy+9}Q44 ${hy+9} 40 ${hy+2}Z" fill="${hair}"/>`;else if(bd==='goatee')g+=`<path d="M47 ${hy+7}Q50 ${hy+14} 53 ${hy+7}Z" fill="${hair}"/>`;else if(bd==='stache')g+=`<path d="M45 ${hy+6}Q50 ${hy+3} 55 ${hy+6}" stroke="${hair}" stroke-width="1.8" fill="none"/>`;else if(bd==='stubble')g+=`<path d="M41 ${hy+3}Q42 ${hy+13} 50 ${hy+14}Q58 ${hy+13} 59 ${hy+3}" fill="${hair}" opacity=".3"/>`}
     const mt='#b9c1c9',md='#5d656d';
     g+={none:'',galea:`<path d="M38 ${hy+2}Q38 ${hy-14} 50 ${hy-14}Q62 ${hy-14} 62 ${hy+2}L59 ${hy+2}Q58 ${hy-6} 50 ${hy-6}Q42 ${hy-6} 41 ${hy+2}Z" fill="${mt}" stroke="${md}"/><path d="M39 ${hy+1}L40 ${hy+11}L44 ${hy+10}L43 ${hy+1}Z M61 ${hy+1}L60 ${hy+11}L56 ${hy+10}L57 ${hy+1}Z" fill="#9aa2aa" stroke="${md}"/>`,
       crested:`<path d="M40 ${hy-10}Q50 ${hy-30} 60 ${hy-10}Q50 ${hy-18} 40 ${hy-10}Z" fill="${c1}" stroke="${tkDark(c1)}"/><path d="M38 ${hy+2}Q38 ${hy-14} 50 ${hy-14}Q62 ${hy-14} 62 ${hy+2}L59 ${hy+2}Q58 ${hy-6} 50 ${hy-6}Q42 ${hy-6} 41 ${hy+2}Z" fill="${mt}" stroke="${md}"/>`,
@@ -254,8 +254,13 @@ const kindKeyOf=beast=>beast&&beast.kindKey&&BEAST_KINDS[beast.kindKey]?beast.ki
 function refTok(ref){if(!ref)return null;if(String(ref).startsWith('k:'))return BEAST_KINDS[ref.slice(2)]?BEAST_KINDS[ref.slice(2)].tok:null;if(String(ref).startsWith('d:'))return TOKEN_DEF[ref.slice(2)]||null;return libTok(ref)}
 /* kindTok — the ready-made figure of a custom beast's kind, if any. */
 const kindTok=beast=>{const k=kindKeyOf(beast);return k?BEAST_KINDS[k].tok:null};
+/* Never edit the shared sculpt when fitting it to a character. */
+function tokenBuild(spec,fem){
+  if(!spec||(!fem&&!spec.fem)||spec.kind==='beast'||(spec.fem&&!spec.beard))return spec;
+  return {...spec,fem:true,beard:''}
+}
 /* tokenOfChar — the figure a custom character wears: a chosen token, its own sculpt, or one built from the portrait. */
-const tokenOfChar=character=>refTok(character.tokenRef)||character.token||autoTokenForChar(character);
+const tokenOfChar=character=>tokenBuild(refTok(character.tokenRef)||character.token||autoTokenForChar(character),portraitOf(character).fem);
 /* tokenOfNpc — the figure a custom beast wears: a chosen token, its own sculpt, a face token, its kind's figure, or one drawn from its kind. */
 const tokenOfNpc=beast=>refTok(beast.tokenRef)||beast.token||(beast.face&&typeof faceTok==='function'?faceTok(beast):null)||kindTok(beast)||autoTokenForNpc(beast);
 /* v0.31 ONE SPECTATOR, TWO FACES: every regular is generated once (their `look`) and rendered two ways —
@@ -270,20 +275,20 @@ function specFig(look,opts={}){const lk=look||{};const robe=lk.robe||'#c9b27a';
   if(opts.basket)baked.push({t:'ellipse',x:24,y:104,w:14,h:10,c:'#a87a3a',st:'#6a4a1e'},{t:'line',x:24,y:98,w:12,h:3,c:'#6a4a1e'});
   if(opts.amphora)baked.push({t:'ellipse',x:76,y:106,w:10,h:16,c:'#b06a3a',st:'#6a3a1e'},{t:'line',x:76,y:96,w:6,h:3,c:'#6a3a1e'});
   if(opts.sash)baked.push({t:'line',x:50,y:100,w:34,h:5,c:opts.sash===true?'#e6b93a':opts.sash,r:-28,o:0.95});
-  return {kind:'human',body:opts.body||(Math.abs(hashStr(String(lk.skin)+String(lk.robe)))%3?'robe':'tunic'),helm,hair:lk.long?'long':'',beard:lk.beard?(Math.abs(hashStr(String(lk.hair)))%2?'full':'short'):'',
+  return {kind:'human',body:opts.body||(Math.abs(hashStr(String(lk.skin)+String(lk.robe)))%3?'robe':'tunic'),helm,hair:lk.long?'long':'',beard:lk.beard&&!lk.fem?(Math.abs(hashStr(String(lk.hair)))%2?'full':'short'):'',
     hairC:lk.hair||'#4a2c17',skin:lk.skin||'#e6cfa8',fem:!!lk.fem,c1:robe,c2:shade(robe,0.35),weapon:'none',shield:'none',scale:opts.scale||0.94,baked}}
 /* tokenForCls — the figure of a class (custom characters wear theirs; overrides win over defaults). */
 function tokenForCls(cls){const C=CLASSES[cls];if(C&&C.custom){const c=(typeof CUSTOM!=='undefined'?CUSTOM.chars:[]).find(x=>'cc_'+x.id===cls);if(c)return tokenOfChar(c)}
-  const d=TOKEN_OVR[cls]||TOKEN_DEF[cls];if(!d)return {kind:'human',body:'tunic',helm:'galea',shield:'round',weapon:'gladius',c1:C?C.color:'#a3281f',c2:'#d6ab4c'};return d}
+  const d=TOKEN_OVR[cls]||TOKEN_DEF[cls];if(!d)return {kind:'human',body:'tunic',helm:'galea',shield:'round',weapon:'gladius',c1:C?C.color:'#a3281f',c2:'#d6ab4c'};return cls==='amazonia'&&d.beard?tokenBuild(d,true):d}
 /* tokenForNPC — the figure of a beast on the board (custom beasts wear theirs). */
 function tokenForNPC(npc){const T=NPCT[npc.t];if(T&&T.custom){const c=(typeof CUSTOM!=='undefined'?CUSTOM.npcs:[]).find(x=>x.id===T.cid);if(c)return tokenOfNpc(c)}return TOKEN_OVR['npc_'+npc.t]||TOKEN_DEF[npc.t]||{kind:'beast',body:'quad',c1:T?T.col:'#8a8a8a',c2:'#c8c0b0'}}
 /* hasCustomToken — whether a class is a custom character (always shown as a figure). */
 const hasCustomToken=cls=>{const C=CLASSES[cls];return !!(C&&C.custom)};
 /* autoTokenForChar — builds a figure for a custom character from their portrait, color and weapons. */
-function autoTokenForChar(character){const p=character.portrait||{};const cwWeap=character.R&&String(character.R).startsWith('cw_')?character.R:null;const base=CLASSES[character.base]&&TOKEN_DEF[character.base]?{...TOKEN_DEF[character.base]}:{kind:'human',body:'tunic',helm:'galea',shield:'round',weapon:'gladius'};
+function autoTokenForChar(character){const p=portraitOf(character);const cwWeap=character.R&&String(character.R).startsWith('cw_')?character.R:null;const base=CLASSES[character.base]&&TOKEN_DEF[character.base]?{...TOKEN_DEF[character.base]}:{kind:'human',body:'tunic',helm:'galea',shield:'round',weapon:'gladius'};
   const wmap={gladius:'gladius',sica:'sica',hasta:'spear',trident:'trident',bow:'bow',axe:'axe',mace:'mace',falcata:'sica',rudis:'club',pugio:'gladius'};const w=wmap[character.R]||wmap[character.L];
   const hmap={none:'none',galea:'galea',crested:'crested',murmillo:'murmillo',hood:'hood',laurel:'laurel',horned:'horned',thraex:'thraex',diadem:'crown',provocator:'murmillo',pileus:'none',veil:'hood',pelt:'hood',circlet:'crown',band:'none',knot:'none'};
-  return {...base,c1:character.color||base.c1,skin:p.skin||base.skin,hairC:p.hair,hair:p.long||p.fem?'long':'',helm:hmap[p.helm]||base.helm,weapon:cwWeap||w||base.weapon}}
+  return tokenBuild({...base,c1:character.color||base.c1,skin:p.skin||base.skin,hairC:p.hair,hair:p.long||p.fem?'long':'',helm:hmap[p.helm]||base.helm,weapon:cwWeap||w||base.weapon},p.fem)}
 /* autoTokenForNpc — builds a beast figure from a custom beast's kind name (serpent, bird, spider, ooze…), color and size. */
 function autoTokenForNpc(beast){const k=String(beast.kind||'').toLowerCase();const body=/snake|serpent|viper|eel|worm|naga|asp/.test(k)?'serpent':/eagle|bird|hawk|harp|owl|raven|griffin/.test(k)?'bird':/spider|scorpion|crab/.test(k)?'spider':/ooze|slime|blob/.test(k)?'blob':/giant|ogre|cyclop|minotaur|troll|man|titan/.test(k)?'biped':'quad';
   return {kind:'beast',body,c1:beast.color||'#5f8a3a',c2:shade(beast.color||'#5f8a3a',0.35).replace(/rgb\((\d+),(\d+),(\d+)\)/,(m,r,g,b)=>'#'+[r,g,b].map(v=>(+v).toString(16).padStart(2,'0')).join('')),size:clamp(0.6+(+beast.hp||6)/40,0.6,1.25),tail:body==='quad'?'long':'none',horns:/bull|minotaur|ram|goat|dragon/.test(k),wings:/dragon|griffin|harp|wing/.test(k),mane:/lion/.test(k),spikes:/croc|dragon|boar|hedge/.test(k)}}

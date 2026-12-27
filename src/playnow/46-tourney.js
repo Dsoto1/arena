@@ -41,8 +41,8 @@ async function roster32(){try{if(localStorage.getItem('flavius_roster32'))return
   /* not enough gladiators of your own yet: the ludus of Flavius recruits some (retired and fallen records make room first) */
   let need=ROSTER_MAX-ros.length;const dead=all.filter(g=>!gladActive(g)).sort((a,b)=>(a.cf||0)-(b.cf||0));
   while(need>0){if(LUDUS_CACHE.length>=LUDUS_CAP&&dead.length){const cut=dead.shift();await Store.del('gladiators',cut.id).catch(()=>{});LUDUS_CACHE=LUDUS_CACHE.filter(x=>x.id!==cut.id)}
-    const cls=pickOne(BASE_CLS);const id='g'+Date.now()+'r'+need;const fem=Math.random()<.3;
-    const rec={id,name:genName({female:fem}),cls,cf:14+rnd(10),carry:0,wins:0,events:0,kP:0,kN:0,coin:0,created:new Date().toISOString().slice(0,10),status:'alive',roster:true,history:[],recruit:true,portrait:gladPortrait(id,cls)};
+    const cls=pickOne(BASE_CLS);const id='g'+Date.now()+'r'+need;const fem=Math.random()<.3||cls==='amazonia';
+    const rec={id,name:genName({female:fem}),cls,cf:14+rnd(10),carry:0,wins:0,events:0,kP:0,kN:0,coin:0,created:new Date().toISOString().slice(0,10),status:'alive',roster:true,history:[],recruit:true,portrait:gladPortrait(id,cls,fem)};
     await Store.put('gladiators',id,rec).catch(()=>{});need--}
   await loadLudus();try{localStorage.setItem('flavius_roster32','1')}catch(e){}}
 setTimeout(()=>{if(!HEADLESS)roster32().catch(e=>console.error(e))},2500);

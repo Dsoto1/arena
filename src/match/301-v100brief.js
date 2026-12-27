@@ -47,7 +47,7 @@ const bf100Cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 function bf100Look(p){try{const w=typeof mgrWorldAny==='function'?mgrWorldAny():null;const g=w&&p.mgrGid&&w.glads&&w.glads.find(x=>x.id===p.mgrGid);if(g&&typeof gLook==='function'){const l=gLook(g);if(l)return l}}catch(e){}
   try{const C=CLASSES[p.cls];if(C&&C.custom&&C.custom.portrait)return C.custom.portrait}catch(e){}
   try{if(p._onlLook&&p._onlLook.portrait)return p._onlLook.portrait}catch(e){}
-  try{const k=(typeof ptok81Cls==='function'&&ptok81Cls(p.cls))||p.cls;return typeof gladPortrait==='function'?gladPortrait(p.name||String(p.id),k):null}catch(e){return null}}
+  try{const k=(typeof ptok81Cls==='function'&&ptok81Cls(p.cls))||p.cls;return typeof gladPortrait==='function'?gladPortrait(p.name||String(p.id),k,p.fem):null}catch(e){return null}}
 function bf100Mine(p){try{if(S.onl){const me=S.onl.seat;return S.players.indexOf(p)===me||p.id===me}}catch(e){}return !p.cpu}
 function bf100Seat(p,ri){
   const C=CLASSES[p.cls]||{};const col=C.color||p.color||'#c9a458';const k=typeof ptok81Cls==='function'?ptok81Cls(p.cls):null;

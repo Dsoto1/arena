@@ -52,8 +52,8 @@ function t93Piece(k){if(!k||typeof ARM==='undefined'||!ARM[k])return null;const 
   const o={t:d.art&&ARM[d.art]&&!ARM[d.art].caId?d.art:k};if(/^#[0-9a-f]{6}$/i.test(String(d.metal||'')))o.c=d.metal;
   const x=(typeof x92Clean==='function'?x92Clean(d.x92):[]).filter(e=>['studs','spikes','fur','galerus','trim','paint'].includes(e.k)).map(e=>({k:e.k,c:e.c}));if(x.length)o.x=x;return o}
 const T93_HELM={galea:'galea',crested:'crista',murmillo:'murmillo',thraex:'thrachelm',provocator:'helm5',horned:'horned'};
-function t93Parts(c){const p=c.portrait||{},A=c.arm||{};
-  const look={skin:p.skin||'',hair:p.hair||'',hs:p.hs||(p.long?'long':''),bs:p.bs&&p.bs!=='none'?p.bs:(p.beard?'full':''),fem:!!p.fem,cloth:c.color||''};
+function t93Parts(c){const p=portraitOf(c),A=c.arm||{};
+  const look={skin:p.skin||'',hair:p.hair||'',hs:p.hs||(p.long?'long':''),bs:portraitBeard(p),fem:!!p.fem,cloth:c.color||''};
   const g={};const hd=t93Piece(A.head);if(hd)g.head=hd;else if(T93_HELM[p.helm])g.head={t:T93_HELM[p.helm]};else if(['laurel','circlet','band','pileus','diadem','knot'].includes(p.helm))g.helm=p.helm;
   const ch=t93Piece(A.chest);if(ch)g.chest=ch;if(A.belt)g.belt={t:'balteus'};
   g.arm={};for(const [s,k] of [['R','rarm'],['L','larm']]){const a=A[k]||{},o={};const u=t93Piece(a.upper),l=t93Piece(a.lower);if(u)o.upper=u;if(l)o.lower=l;if(a.wraps)o.wraps=1;if(a.cestus)o.cestus=1;if(Object.keys(o).length)g.arm[s]=o}
@@ -63,7 +63,17 @@ function t93Parts(c){const p=c.portrait||{},A=c.arm||{};
   return {look,gear:g}}
 const t93Hash=(c,pose)=>hashStr(JSON.stringify({v:T93_VER,p:t93Parts(c),pose:String(pose||'')})).toString(36);
 /* the record that draws: 3D on and a sheet made */
-const t93Rec=c=>{const t=c&&c.tok93;return t&&t.mode!=='classic'&&t.sheet&&Array.isArray(t.meta)&&t.meta.length===4?t:null};
+const t93Rec=c=>{
+  const t=c&&c.tok93;
+  if(!t||t.mode==='classic'||!t.sheet||!Array.isArray(t.meta)||t.meta.length!==4)return null;
+  // During a rebuild use the classic token if the old sheet has the
+  // wrong build or the old modeller baked in an explicit beard style.
+  if(portraitOf(c).fem){
+    const look=t.parts&&t.parts.look;
+    if(!look||!look.fem||look.bs||look.beard)return null;
+  }
+  return t
+};
 const t93Live=()=>typeof HEADLESS!=='undefined'&&!HEADLESS&&!(typeof S!=='undefined'&&S&&(S.onl||S.sim));
 /* background conversion: never in a headless browser (the regression suite's software WebGL would stall other tests) unless
    localStorage flavius_tok93auto=1 (tv93k) */
