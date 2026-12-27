@@ -1,5 +1,9 @@
 # Arena handoff
 
+## A13 · 27 December 2026 · Manager interactions
+
+Astra feature `ef040a9759` on `wip/astra-menus` follows A13-departments. It includes 27 illustrated action scenes, updates to Recruiting, Training Yard, Infirmary and Council, the initial contract display fix, a browser test and rebuilt HTML. [Review and checks](menus/INTERACTIONS.md) and A13-interactions in the [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) give the integration order. Owner visual review is next. Claude lead owns later integration and combined tests. Leave the beta untouched.
+
 ## A13 · 27 December 2026 · Manager department art
 
 Astra feature `5bb2a1ba99` on `wip/astra-menus` follows the three menu features below. It includes 19 original paintings, Manager presentation, a browser test and rebuilt HTML. Follow it with `54b9fd26a0` for the WebKit test waits. See [art, cost and checks](menus/DEPARTMENTS.md) and A13-departments in the [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md). Next is the owner's visual review. Keep the beta untouched. Lead integration, combined tests and real Apple device checks remain separate.
