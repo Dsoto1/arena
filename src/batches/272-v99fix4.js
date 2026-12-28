@@ -197,9 +197,24 @@ function welc99Show(){const w=W_(),m=me();if(!welc99Due(w)||!m||document.querySe
 const GEN99B={dam:0};
 {const base=genGlad;genGlad=function(opts={}){opts=opts||{};if(opts.cls)return base.call(this,opts);const o={...opts};
   try{if(GEN99B.dam&&Math.random()<GEN99B.dam){o.cls='damnatio';return base.call(this,o)}
-    if(!o.city)o.city=pickOne(HOME_CITIES());const sp=CITY_CLS99[o.city];if(sp&&Math.random()<T99B.citySpec)o.cls=sp}catch(e){}
+    if(!o.city){
+      const homes=HOME_CITIES();
+      o.city=pickOne(homes);
+      // Thysdrus keeps its 40% specialty roll. Count those guaranteed
+      // Amazonias toward the pool total: forced + (1 - forced) * chance.
+      const forced=T99B.citySpec*homes.filter(c=>CITY_CLS99[c]==='amazonia').length/homes.length;
+      o.femChance=forced>=GLADIATRIX_SHARE?0:(GLADIATRIX_SHARE-forced)/(1-forced);
+    }
+    const sp=CITY_CLS99[o.city];
+    if(sp&&Math.random()<T99B.citySpec&&(sp!=='amazonia'||o.fem==null||o.fem))o.cls=sp;
+  }catch(e){}
   let g=base.call(this,o);
-  if(!GEN99B.dam){for(let i=0;i<8&&g&&g.cls==='damnatio';i++)g=base.call(this,o);if(g&&g.cls==='damnatio'){g.cls='slave'}}
+  if(!GEN99B.dam&&g&&g.cls==='damnatio'){
+    // The regular market rejects this class, not the fighter's sex.
+    o.fem=g.fem;
+    for(let i=0;i<8&&g&&g.cls==='damnatio';i++)g=base.call(this,o);
+    if(g&&g.cls==='damnatio')g.cls='slave';
+  }
   return g}}
 {const base=emptyBarracksWeek;emptyBarracksWeek=function(){const p=GEN99B.dam;GEN99B.dam=T99B.damLot;try{return base.apply(this,arguments)}finally{GEN99B.dam=p}}}
 {const base=cityAuctionLot;cityAuctionLot=function(){const p=GEN99B.dam;GEN99B.dam=T99B.damLot;try{return base.apply(this,arguments)}finally{GEN99B.dam=p}}}

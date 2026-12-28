@@ -158,18 +158,21 @@ function motivesFor(pers){
   const ks=Object.keys(w).sort((a,b)=>w[b]+Math.random()*30-(w[a]+Math.random()*30)).slice(0,3);return [[ks[0],0.5],[ks[1],0.3],[ks[2],0.2]];
 }
 // class follows age: the young arrive in chains or from the legions; the old re-badge as Veteranus
-function ageClass(age){
+function ageClass(age,allowAmazonia=true){
   if(age<21)return pickOne(['slave','slave','slave','soldier','venatore','damnatio']);
-  if(age<30)return pickOne(['soldier','hero','royalty','amazonia','venatore','slave','damnatio','soldier']);
+  if(age<30)return pickOne(allowAmazonia?
+    ['soldier','hero','royalty','amazonia','venatore','slave','damnatio','soldier']:
+    ['soldier','hero','royalty','venatore','slave','damnatio','soldier']);
   if(age>=40)return pickOne(['veteranus','veteranus','veteranus','veteranus','veteranus','hero']);
   return pickOne(['veteranus','veteranus','veteranus','hero','soldier','royalty']);
 }
 /* genGlad — a generated league fighter: age, gender, class by age, personality, rating and potential, record, fame, motives, hidden gem / bust (opts can fix any of it). TWEAK: the age spread, the .10/.05 gem and .08 bust chances. */
+const GLADIATRIX_SHARE=.20; // Target across random Manager recruits, including city specialties.
 function genGlad(opts={}){
   const age=opts.age??(opts.rookie?16+rnd(6):Math.random()<.16?36+Math.floor(Math.random()*Math.random()*45):19+rnd(17)); // 16-21 rookies; 19-35 mostly — and v0.22: the odd grizzled sand-hand of 36 to 80, who fights as a Veteranus
-  // gender: roughly one fighter in five is a gladiatrix, and most gladiatrices train as Amazonia
-  let fem=opts.fem??(opts.cls==='amazonia'||Math.random()<.2);
-  const cls=opts.cls||(fem&&Math.random()<.6?'amazonia':ageClass(age));if(cls==='amazonia')fem=true;
+  // Choose once. An age-based class must not turn a man into an Amazonia.
+  const fem=opts.cls==='amazonia'||(opts.fem??Math.random()<(opts.femChance??GLADIATRIX_SHARE));
+  const cls=opts.cls||(fem&&Math.random()<.6?'amazonia':ageClass(age,fem));
   const pers=rollPersonality(cls);
   let ovr=opts.ovr??Math.round(clamp(42+Math.random()*22+Math.random()*Math.random()*30,38,92));
   if(opts.ovr==null&&age<21)ovr=clamp(ovr-8,36,68); // the young start low — but the old are NOT automatically good; some just lasted
