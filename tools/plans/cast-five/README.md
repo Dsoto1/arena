@@ -1,4 +1,12 @@
-# A12-cast-five · Varinius and the four studies
+# A12-cast-five · Thraex and Varinius
+
+**Second handoff · 28 December 2026** · [Duel, pose checks and current costs](../../../docs/audits/astra/thraex/README.md) · [Eight angles](../../../docs/audits/astra/thraex/facings.jpg) · [Shield study](../../../docs/audits/astra/thraex/round-blocks.jpg)
+
+Both fighters now have full packs for isolated review. The active Hero kit is a sica and green Thracian shield. The original study used the earlier scutum entry. See [103-v74](../../../src/gear/103-v74.js) and [123-v81art](../../../src/gear/123-v81art.js) for the later digital overrides. The preview applies role-specific hand artwork and registers the two profiles only in a scratch game. The source in this folder now reproduces the second handoff. Three studies remain.
+
+## First handoff record
+
+The lineup and measurements below document the first sculpt pass. For an exact reproduction of those earlier assets use the [first revision](https://github.com/Dsoto1/arena/tree/74982505bb18e284ea692d21876cd4a235d51c5e/tools/plans/cast-five).
 
 28 December 2026 · Base `e41b5e1869` · Art and tests `d862ced79aa9825f54da9dd41de57460436e8d28`
 
@@ -54,7 +62,7 @@ The local Familia match seats all eight printed classes in Roma, seed 437, at 10
 - [Pose checks](../../../docs/audits/astra/cast-five/pose-checks.json) record wrist flexion and deviation, clash depth and tip position. The bake checks elbow anatomy, mounts, wrist limits and tip clearance. These checks supplement the visual pass.
 - The unchanged checkout rebuilt byte for byte with required minification. Smart regression dry run selected 116 tests on the base. The offline deploy-helper mock passed there. In the disposable build, targeted HTTP tests `tfitArt`, `tfitDuel` and `tfitCast` passed on the first try. The staging script adjusts the two hard-coded cast counts for the extra role. No deployment was run.
 
-## Reproduce locally
+## Reproduce the current handoff locally
 
 From the repository root with Node, Playwright browsers, esbuild, Python and Pillow available. Node must be able to resolve dependencies from the scratch tree as well. The preview script requires a new directory outside this checkout. It copies game code there, adds the selected profile and optional local Practice choice and adapts count assertions. Its patches are for isolated review only.
 
@@ -62,12 +70,15 @@ From the repository root with Node, Playwright browsers, esbuild, Python and Pil
 PLAN="$PWD/tools/plans/cast-five"
 RUN=$(mktemp -d)
 python3 -B "$PLAN/pack.py" varinius
-python3 -B "$PLAN/preview.py" "$RUN/play" varinius --practice
+python3 -B "$PLAN/pack.py" thraex
+python3 -B "$PLAN/preview.py" "$RUN/play" varinius thraex --practice
 (
   cd "$RUN/play" || exit 1
   BUILD_REQUIRE_MIN=1 sh build.sh
   node "$PLAN/cast-eight.cjs" chromium
   node "$PLAN/cast-eight.cjs" webkit
+  node "$PLAN/cast-hands.cjs" chromium
+  node "$PLAN/cast-hands.cjs" webkit
   REGHTTP=1 REGNOEXPAND=1 node tools/smartreg.js -j 2 tfitDuel tfitArt tfitCast
 )
 ```
@@ -77,14 +88,17 @@ For the art tools only, use the pinned studio and prior cast sources below. The 
 ```sh
 git fetch origin wip/astra-performance wip/astra-cast-2b
 mkdir -p "$RUN/atelier" "$RUN/studies"
-git archive 35522d40f4bb61c9ef0827fd9330d970f79cf1c8 tools/plans/poser/aulus assets/three93.js assets/tok93.js | tar -x -C "$RUN/atelier"
+git archive 35522d40f4bb61c9ef0827fd9330d970f79cf1c8 src/board/311-v100anim.js tools/plans/poser/aulus assets/three93.js assets/tok93.js | tar -x -C "$RUN/atelier"
 git archive a417c1a559522d42654dd65857d8d5f44f013ac6 tools/plans/soldier/mesh.js tools/plans/soldier/portrait.js tools/plans/soldier/lorica.js tools/plans/soldier/raster.cpp tools/plans/cast2b/rig.js | tar -x -C "$RUN/studies"
 S="$RUN/atelier/tools/plans/poser/aulus"
 B="$RUN/studies/tools/plans"
 g++ -std=c++17 -O3 -fopenmp -I "$B/soldier" "$PLAN/render.cpp" -lz -o "$RUN/render"
 node "$PLAN/bake.cjs" "$S" "$B" "$RUN" varinius all
 python3 -B "$PLAN/pack.py" varinius "$RUN"
-for id in thraex cato trajan damnatio; do
+node "$PLAN/bake.cjs" "$S" "$B" "$RUN" thraex all
+python3 -B "$PLAN/pack.py" thraex "$RUN"
+node "$PLAN/check-shield.cjs" "$S" "$B" "$PLAN"
+for id in cato trajan damnatio; do
   node "$PLAN/bake.cjs" "$S" "$B" "$RUN" "$id" study
 done
 for id in varinius thraex cato trajan damnatio; do
@@ -94,3 +108,24 @@ node "$PLAN/review.cjs" "$RUN" "$RUN/review"
 ```
 
 Use `check` in place of `study` for just the 69 rig checks. The packer compares existing files and refuses to replace differing bytes. Validate each future actor against 436 before any local game test. The lead will need to extend the production packer's own class and budget checks if integration is approved.
+
+## Replay and private pose viewer
+
+Start with the scratch game above. The script uses isolated browser contexts on loopback. Do not aim it at a hosted game. The two existing subjects on the board are given repeatable adjacent positions and a staged one-point hit and block. The capture samples the live board at 30 Hz. The encoder plays back at 24 fps. See [the review](../../../docs/audits/astra/thraex/README.md) for the resulting video and limitations.
+
+```sh
+(
+  cd "$RUN/play" || exit 1
+  SIDES=3,7,2 node "$PLAN/proof/duel.cjs" "$RUN/frames"
+)
+python3 -B "$PLAN/proof/review.py" "$RUN/frames"
+bash "$PLAN/proof/encode.sh" "$RUN/frames" 3 7 2
+node "$PLAN/proof/facings.cjs" "$RUN/facings.jpg"
+node "$PLAN/proof/facings.cjs" "$RUN/rounds.jpg" --round
+python3 -B "$PLAN/proof/gallery.py" "$RUN/play" "$RUN/review-site"
+python3 -m http.server 5873 --bind 127.0.0.1 --directory "$RUN/review-site"
+```
+
+The gallery copies the checked-in recording and stills. In another shell from the repository root, run `node tools/plans/cast-five/proof/check-gallery.cjs http://127.0.0.1:5873/` for playback, frame selection, 200 equipment and facing combinations, canvas edge checks and mobile width. The other shield holders have a [separate pose study](proof/ROUND-STUDY.md).
+
+For stock Thraex the nine keys in `diagonal.json` add a deeper reach when the opponent occupies a diagonally adjacent space. The renderer samples the full rig twice for these keys. The packer takes the four even facings from that longer step. No extra game pages or hand matrices are added. `bake.cjs` with mode `all` produces both sets. Mode `diagonal` rebuilds the nine additional stock strips. Keep the shared changed-hand pass on its original path so equipment still sits in the palms from every side.

@@ -1,0 +1,94 @@
+{
+  "aulus": {
+    "keys": 69,
+    "guard": {
+      "elbowBelowShoulderMm": 185.6,
+      "wristAboveElbowMm": 64.1,
+      "flexionDegreesFromStraight": 94.9,
+      "forearmNormalAngleDegrees": 90,
+      "strapCenterDriftMm": 0
+    },
+    "block": {
+      "elbowBelowShoulderMm": 36.2,
+      "wristAboveElbowMm": 123.4,
+      "flexionDegreesFromStraight": 119.79,
+      "forearmNormalAngleDegrees": 90,
+      "strapCenterDriftMm": 0
+    },
+    "attack": {
+      "elbowBelowShoulderMm": 203.8,
+      "wristAboveElbowMm": 63.9,
+      "flexionDegreesFromStraight": 89.35,
+      "forearmNormalAngleDegrees": 90,
+      "strapCenterDriftMm": 0
+    },
+    "ranges": {
+      "elbowBelowShoulderMm": [
+        36.2,
+        218.7
+      ],
+      "wristAboveElbowMm": [
+        51.5,
+        130.3
+      ],
+      "flexionDegreesFromStraight": [
+        89.35,
+        119.79
+      ],
+      "forearmNormalAngleDegrees": [
+        90,
+        90
+      ],
+      "strapCenterDriftMm": [
+        0,
+        0
+      ]
+    }
+  },
+  "cassius": {
+    "keys": 69,
+    "guard": {
+      "elbowBelowShoulderMm": 189.4,
+      "wristAboveElbowMm": 69.3,
+      "flexionDegreesFromStraight": 96.73,
+      "forearmNormalAngleDegrees": 90,
+      "strapCenterDriftMm": 0
+    },
+    "block": {
+      "elbowBelowShoulderMm": 108.6,
+      "wristAboveElbowMm": 208.6,
+      "flexionDegreesFromStraight": 131.17,
+      "forearmNormalAngleDegrees": 90,
+      "strapCenterDriftMm": 0
+    },
+    "attack": {
+      "elbowBelowShoulderMm": 202.1,
+      "wristAboveElbowMm": 67,
+      "flexionDegreesFromStraight": 91.19,
+      "forearmNormalAngleDegrees": 90,
+      "strapCenterDriftMm": 0
+    },
+    "ranges": {
+      "elbowBelowShoulderMm": [
+        108.6,
+        220.5
+      ],
+      "wristAboveElbowMm": [
+        54.9,
+        208.6
+      ],
+      "flexionDegreesFromStraight": [
+        91.19,
+        131.17
+      ],
+      "forearmNormalAngleDegrees": [
+        90,
+        90
+      ],
+      "strapCenterDriftMm": [
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thraex and Varinius · Flavius Rule</title>
+<style>
+@font-face{font-family:marc;src:url(marcellus-sc-latin-400-normal.woff2)}
+@font-face{font-family:aleg;src:url(alegreya-sans-latin-500-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#0e1515 radial-gradient(ellipse at 50% 0,#293333,transparent 50%) no-repeat;color:#f2e4ce;font:18px/1.36 aleg,system-ui,sans-serif;--gold:#d0aa66;--edge:#735b38;--soft:#c7bca9}
+main{margin:auto;width:min(1060px,93%);padding:30px 0 44px}
+h1,h2,h3{font-family:marc,Georgia,serif;font-weight:400;line-height:1.15;color:#ffeac7;margin:0}
+h1{font-size:clamp(26px,4.6vw,54px);letter-spacing:.015em;margin:10px 0 21px}
+h2{font-size:clamp(25px,3.6vw,38px);margin:7px 0 14px}
+h3{font-size:25px}p{color:var(--soft);margin:8px 0 13px;max-width:72ch}
+a{color:#f6ce89;text-underline-offset:.18em}a:hover{color:#fff}
+header{text-align:center}
+.eyebrow,small{font:14px aleg,system-ui;text-transform:uppercase;letter-spacing:.18em;color:var(--gold)}
+.eyebrow{display:flex;align-items:center;gap:18px;justify-content:center}
+.eyebrow:after,.eyebrow:before{content:"";flex:auto;height:1px;background:linear-gradient(90deg,transparent,var(--edge))}
+.eyebrow:after{transform:scaleX(-1)}
+.gold{color:#b79354;font-size:.69em;font-style:normal}
+article{border:1px solid var(--edge);background:#161e1d;outline:1px solid #493d2c;outline-offset:4px}
+video{background:#0a1010;width:100%;aspect-ratio:16/9;display:block;max-height:65vh;object-fit:contain}
+.row{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--edge)}
+.buttons{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+button{cursor:pointer;min-width:43px;min-height:43px;background:linear-gradient(#303832,#18201e);color:#f6dfbb;border:1px solid #756342;border-radius:3px;font:inherit;padding:6px 14px}
+button:hover,button:focus-visible{background:#414f42;border-color:#e7c588}
+button[aria-pressed=true]{background:linear-gradient(#8a3928,#642519);border-color:#f6c374;color:#fff0d5}
+button:focus-visible,canvas:focus-visible{outline:2px solid #ffdc97;outline-offset:2px}
+button:disabled{cursor:auto;opacity:.38}
+nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.head{margin-top:43px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
+.figure{display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at center,#6a573e 0,#2c231c 56%,#171d1b 90%);border-right:1px solid var(--edge)}
+canvas{display:block;width:min(100%,470px);height:auto;touch-action:pan-y;cursor:grab;filter:drop-shadow(0 10px 10px #0008)}
+.control{padding:24px}
+.control small{display:block;margin:16px 0 7px;font-size:13px}
+.control small:first-child{margin-top:0}
+.control p{margin:14px 0 0}
+.turn{display:flex;gap:12px;align-items:center;justify-content:center;padding:7px 0 14px}
+#angle{min-width:120px;text-align:center;color:#f1cf95}
+aside{border-block:1px solid var(--edge);padding:15px 0 9px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+details{margin:15px 0;border-bottom:1px solid var(--edge);padding-bottom:14px}
+summary{color:#f3d9a8;cursor:pointer;min-height:32px}
+details img{width:100%;margin-top:14px;display:block}
+#shots{width:100%;justify-content:space-between}
+#shots button{flex:auto}
+#shots button[data-stop]{background:#462d23;border-color:#b58f53}
+@media(max-width:740px){
+#shots{display:grid;grid-template-columns:1fr 1fr}nav{gap:12px}
+main{padding-top:17px}.grid,aside{grid-template-columns:1fr}.control{padding:13px}.figure{border-right:none;border-bottom:1px solid var(--edge)}canvas{max-height:325px;width:auto;max-width:100%}.head{margin-top:29px}.row{padding:10px}button{padding:5px 10px;font-size:17px}aside{gap:8px}.eyebrow{font-size:12px;letter-spacing:.12em;gap:7px}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">Flavius Rule &nbsp; ◆ &nbsp; Practice Arena</div>
+<h1>Thraex Murmillo <span class="gold">vs</span> Varinius Gracchi</h1></header>
+<article>
+<video id="duel" playsinline muted controls loop preload="metadata" poster="poster.jpg" data-clip="duel.mp4" aria-label="Staged Practice duel from three directions. Thraex cuts, Varinius counters and Thraex blocks."></video>
+<div class="row"><div class="buttons" id="shots"><button data-second="0">Sword cut</button><button data-second="3">Shield block</button><button data-second="6">Reverse view</button><button data-second="12">Profile</button><button data-stop="0">Freeze cut</button><button data-stop="3">Freeze block</button></div>
+<nav><a href="#inspection">Inspect poses ↓</a><a href="strike.jpg">Full board</a><a href="block.jpg">Block</a><a href="duel.mp4">Video file</a></nav></div>
+</article>
+<p>Staged in a local Practice match at Ultra detail. The exchange plays from three angles at 80% speed. Choose an angle, then freeze the cut or block at contact. The red flash marks a hit.</p>
+<details><summary>Compare the diagonal cut before and after the step</summary>
+<p>On the left the sica stops short. On the right Thraex steps onto his front foot and drives through the guard. His rear ankle and the two bases stay planted. The ordinary cut still covers the shorter distance between squares that share an edge.</p>
+<a href="diagonal.jpg"><img src="diagonal.jpg" alt="First and revised sica contact frames in profile" loading="lazy"></a></details>
+<section class="head" id="inspection"><small>Eight directions &nbsp; ◆ &nbsp; Fighter detail</small>
+<h2>Inside the guard</h2></section>
+<article class="grid">
+<div class="figure"><canvas id="piece" width="760" height="680" tabindex="0" aria-label="Fighter pose. Use left or right arrow to turn."></canvas>
+<div class="turn"><button id="previous" aria-label="Rotate left">↶</button><output id="angle"></output><button id="next" aria-label="Rotate right">↷</button></div></div>
+<div class="control">
+<small>Fighter</small><div class="buttons" id="fighters"></div>
+<small>Hands</small><div class="buttons" id="kits"></div>
+<small>Pose</small><div class="buttons" id="poses"></div>
+<p id="description" aria-live="polite"></p>
+</div>
+</article>
+<details><summary>Compare Thraex and Varinius from all eight sides</summary>
+<a href="facings.jpg"><img src="facings.jpg" alt="Both fighters from the front, back, sides and intermediate angles" loading="lazy"></a></details>
+<section class="head"><small>Shield study</small><h2>Aulus and Cassius</h2></section>
+<aside>
+<div><h3>Aulus</h3><p>His grip holds, but the high block brings his elbow almost level with his shoulder. At the rear three-quarter angle, his arm crowds his head.</p></div>
+<div><h3>Cassius</h3><p>His resting guard reads well. In the block, he folds the forearm tightly against the upper arm. A little more space would help the shield read from the side.</p></div>
+</aside>
+<details><summary>View both fighters from all eight sides</summary><a href="rounds.jpg"><img src="rounds.jpg" alt="Aulus and Cassius guarding, blocking and attacking in all eight directions" loading="lazy"></a></details>
+<details open><summary>Compare lower elbow positions</summary>
+<p>These are single-pose studies. The original round shields are still attached to the forearms. The proposed blocks need a moving contact test, and Cassius’s bracer needs more room under the strap.</p>
+<a href="round-blocks.jpg"><img src="round-blocks.jpg" alt="Current and proposed Aulus and Cassius high blocks from four angles" loading="lazy"></a>
+</details>
+</main>
+<script src="gear.js"></script>
+<script>
+const el=id=>document.getElementById(id),video=el('duel'),piece=el('piece'),ctx=piece.getContext('2d');
+// A local static server may lack byte ranges. Keep seeking available on Safari.
+const shots=el('shots'),clip=video.dataset.clip;
+for(const b of shots.children)b.disabled=true;
+video.addEventListener('loadedmetadata',()=>{for(const b of shots.children)b.disabled=false});
+if(clip)fetch(clip).then(r=>{if(!r.ok)throw Error(clip);return r.blob()})
+  .then(file=>{video.src=URL.createObjectURL(file)})
+  .catch(()=>{video.src=clip});
+shots.onclick=e=>{
+  const {second,stop}=e.target.dataset;
+  if(stop!=null){
+    video.pause();
+    const start=6*Math.min(2,Math.floor(video.currentTime/6));
+    video.currentTime=start+Number(stop)+13.5/24;
+  }else if(second!=null){
+    video.currentTime=Number(second);
+    video.play().catch(()=>{});
+  }
+};
+function t93Weapon(key){return {t:{sica:'sica',thracian:'parma',pugio:'dagger'}[key]}}
+let fighter='thraex',kit='stock',pose='guard',face=5,serial=0;
+const memo=new Map();
+function load(path){
+  if(!memo.has(path)){
+    const lookup=path.endsWith('.json')?fetch(path).then(r=>{if(!r.ok)throw Error(path);return r.json()}):
+      new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=path});
+    memo.set(path,lookup);
+  }
+  return memo.get(path);
+}
+function buttons(id,options,value,select){
+  const group=el(id);
+  group.replaceChildren(...Object.entries(options).map(([key,label])=>{
+    const button=document.createElement('button');button.textContent=label;button.dataset.key=key;
+    button.setAttribute('aria-pressed',key===value);button.onclick=()=>{select(key);controls();group.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});draw()};
+    return button;
+  }));
+}
+function controls(){
+  const hero=fighter==='thraex';
+  buttons('fighters',{thraex:'Thraex',varinius:'Varinius'},fighter,key=>{fighter=key;kit='stock';pose='guard'});
+  buttons('kits',hero?{stock:'Full kit',blade:'Sica only',shield:'Shield only',empty:'Empty'}:{stock:'Pugio',empty:'Empty'},kit,key=>{kit=key;pose='guard'});
+  const options={guard:'Guard',step:'Stride'};
+  if(['stock','blade'].includes(kit))Object.assign(options,{ready:'Wind-up',cut:hero?'Cut':'Thrust',follow:'Recovery'});
+  if(hero&&['stock','shield'].includes(kit))Object.assign(options,{block:'Block',give:'Recoil'});
+  buttons('poses',options,pose,key=>pose=key);
+  el('description').textContent=kit==='empty'?'Both hands are free. Check the tucked elbows and the position of the leading fist.':
+    kit==='shield'?'The right hand comes up while the left hand supports the shield.':
+    kit==='blade'?'The left fist draws back toward the chest when the shield comes off.':
+    hero?'Look behind the shield. The horizontal bar sits inside his fist. His elbow stays under his shoulder as the blade clears the rim.':
+    'The left arm stays free. Follow the fist toward his chest as the right shoulder drives the dagger forward.';
+}
+async function draw(){
+  const request=++serial,angle=face,role=fighter,gear=kit,changed=gear!=='stock';
+  const key={guard:0,step:'w2',ready:47,cut:52,follow:59,block:20,give:24}[pose];
+  const root=changed?'grips1/':'cast1/';
+  const db=await load(root+role+(changed?'-enhanced.json':'-ultra.json'));
+  const [page,x,y,w,h,ax,ay,unit]=db.cells[role][key][angle];
+  const image=await load(root+db.pages[page].file);
+  const sockets=changed?await load('grips1/'+role+'-sockets.json'):null;
+  if(request!==serial)return;
+  ctx.clearRect(0,0,piece.width,piece.height);
+  const cx=380,cy=548,tw=389,scale=tw/unit;
+  function mount(front){
+    if(!changed||gear==='empty')return;
+    Hand446.paint(ctx,sockets[key],angle,gear==='shield'?'thracian':'sica',gear==='shield'?'L':'R',role,cx,cy,tw,front);
+  }
+  mount(false);
+  ctx.drawImage(image,x,y,w,h,cx-ax*scale,cy-ay*scale,w*scale,h*scale);
+  mount(true);
+  el('angle').textContent=['Front','45°','90°','135°','Back','225°','270°','315°'][angle];
+}
+function rotate(n){face=(face+n+8)%8;draw()}
+el('previous').onclick=()=>rotate(-1);el('next').onclick=()=>rotate(1);
+piece.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rotate(e.key==='ArrowRight'?1:-1)}};
+let start;
+piece.onpointerdown=e=>{start=e.clientX;piece.setPointerCapture(e.pointerId)};
+piece.onpointermove=e=>{if(start!=null&&Math.abs(e.clientX-start)>40){rotate(e.clientX>start?1:-1);start=e.clientX}};
+piece.onpointerup=piece.onpointercancel=piece.onlostpointercapture=()=>start=null;
+controls();draw().catch(()=>el('description').textContent='Reload to retry loading the fighter pages.');
+</script></body></html>

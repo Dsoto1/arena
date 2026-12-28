@@ -1,0 +1,163 @@
+{
+  "timing": {
+    "sampleHz": 30,
+    "playbackHz": 24,
+    "seconds": 18,
+    "frames": 432
+  },
+  "views": [
+    {
+      "face": 3,
+      "phases": [
+        {
+          "attacker": "thraex",
+          "defense": "hit",
+          "contactFrames": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "distinctKeys": {
+            "thraex": {
+              "attack": 15,
+              "idle": 1,
+              "stance": 11
+            },
+            "varinius": {
+              "hit": 8,
+              "idle": 1,
+              "stance": 11
+            }
+          },
+          "newCacheMisses": 0
+        },
+        {
+          "attacker": "varinius",
+          "defense": "block",
+          "contactFrames": [
+            84,
+            85,
+            86,
+            87
+          ],
+          "distinctKeys": {
+            "thraex": {
+              "block": 15,
+              "idle": 1,
+              "stance": 11
+            },
+            "varinius": {
+              "attack": 15,
+              "idle": 1,
+              "stance": 11
+            }
+          },
+          "newCacheMisses": 0
+        }
+      ]
+    },
+    {
+      "face": 7,
+      "phases": [
+        {
+          "attacker": "thraex",
+          "defense": "hit",
+          "contactFrames": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "distinctKeys": {
+            "thraex": {
+              "attack": 15,
+              "idle": 1,
+              "stance": 11
+            },
+            "varinius": {
+              "hit": 8,
+              "idle": 1,
+              "stance": 11
+            }
+          },
+          "newCacheMisses": 0
+        },
+        {
+          "attacker": "varinius",
+          "defense": "block",
+          "contactFrames": [
+            84,
+            85,
+            86,
+            87
+          ],
+          "distinctKeys": {
+            "thraex": {
+              "block": 15,
+              "idle": 1,
+              "stance": 11
+            },
+            "varinius": {
+              "attack": 15,
+              "idle": 1,
+              "stance": 11
+            }
+          },
+          "newCacheMisses": 0
+        }
+      ]
+    },
+    {
+      "face": 2,
+      "phases": [
+        {
+          "attacker": "thraex",
+          "defense": "hit",
+          "contactFrames": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "distinctKeys": {
+            "thraex": {
+              "attack": 15,
+              "idle": 1,
+              "stance": 11
+            },
+            "varinius": {
+              "hit": 8,
+              "idle": 1,
+              "stance": 11
+            }
+          },
+          "newCacheMisses": 0
+        },
+        {
+          "attacker": "varinius",
+          "defense": "block",
+          "contactFrames": [
+            84,
+            85,
+            86,
+            87
+          ],
+          "distinctKeys": {
+            "thraex": {
+              "block": 15,
+              "idle": 1,
+              "stance": 11
+            },
+            "varinius": {
+              "attack": 15,
+              "idle": 1,
+              "stance": 11
+            }
+          },
+          "newCacheMisses": 0
+        }
+      ]
+    }
+  ]
+}

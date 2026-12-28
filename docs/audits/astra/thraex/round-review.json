@@ -1,0 +1,154 @@
+[
+  {
+    "name": "Aulus",
+    "key": 52,
+    "hold": [
+      23,
+      8,
+      29,
+      48,
+      44
+    ],
+    "alt": false,
+    "drop": 36.2,
+    "rise": 123.4,
+    "bend": 119.8,
+    "outward": 111.7,
+    "foreDot": 0,
+    "facing": 0.585,
+    "strap": 0,
+    "shellMm": {
+      "helmet": 24.8,
+      "body": 60.5,
+      "kit": 24.8,
+      "kitPart": "Aulus portrait"
+    },
+    "mantleMm": 1.2,
+    "wrists": [
+      [
+        0.9,
+        1.7
+      ],
+      [
+        0.9,
+        1.6
+      ]
+    ],
+    "anatomical": true,
+    "clash": -81
+  },
+  {
+    "name": "Aulus",
+    "key": 52,
+    "hold": [
+      14,
+      27,
+      28,
+      31,
+      38
+    ],
+    "alt": true,
+    "drop": 125.6,
+    "rise": 142.6,
+    "bend": 110.5,
+    "outward": 61.4,
+    "foreDot": 0,
+    "facing": 0.757,
+    "strap": 0,
+    "shellMm": {
+      "helmet": 106.3,
+      "body": 75.9,
+      "kit": 69.3,
+      "kitPart": ""
+    },
+    "mantleMm": 10.2,
+    "wrists": [
+      [
+        0.7,
+        1.4
+      ],
+      [
+        0.9,
+        1.6
+      ]
+    ],
+    "anatomical": true,
+    "clash": -81
+  },
+  {
+    "name": "Cassius",
+    "key": 20,
+    "hold": [
+      40,
+      22,
+      13,
+      10,
+      52
+    ],
+    "alt": false,
+    "drop": 108.6,
+    "rise": 208.6,
+    "bend": 131.2,
+    "outward": 169.9,
+    "foreDot": 0,
+    "facing": 0.96,
+    "strap": 0,
+    "shellMm": {
+      "helmet": 81.5,
+      "body": 4.9,
+      "kit": -9,
+      "kitPart": "Bracer L trim"
+    },
+    "mantleMm": 58.2,
+    "wrists": [
+      [
+        3.2,
+        2.3
+      ],
+      [
+        0.8,
+        1.5
+      ]
+    ],
+    "anatomical": true,
+    "clash": -81
+  },
+  {
+    "name": "Cassius",
+    "key": 20,
+    "hold": [
+      20,
+      32,
+      22,
+      8,
+      42
+    ],
+    "alt": true,
+    "drop": 153,
+    "rise": 175.9,
+    "bend": 114.2,
+    "outward": 84.5,
+    "foreDot": 0,
+    "facing": 0.917,
+    "strap": 0,
+    "shellMm": {
+      "helmet": 127.3,
+      "body": 11.8,
+      "kit": -8.8,
+      "kitPart": "Bracer L trim"
+    },
+    "mantleMm": 58.2,
+    "wrists": [
+      [
+        1.6,
+        2.1
+      ],
+      [
+        0.8,
+        1.5
+      ]
+    ],
+    "anatomical": true,
+    "clash": -81
+  }
+]
