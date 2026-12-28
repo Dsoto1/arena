@@ -411,6 +411,37 @@ Shared rules: the "v1.01" section at the end of `111-onlcore`; routes: the "v1.0
 - **The Ranked check** (v1.01 verifier, v1.12 enforce): `VERIFY_MODE=log` on a server deploy settles by agreement again at once (`off` also stops the
   replays) — see "v1.12 Ranked check". A rollback to a release before v1.12 has no gate (held matches settle by agreement).
 
+## Fighter packs (28 Dec 2026)
+Every Enhanced fighter is one folder that never changes once published: `assets/fighters/<fighter>-<first 8 of its SHA-256>/`. New art = a new
+folder name. The three older bundles (`v1` Aulus and Cassius, `hands1`, `wild1`) keep their names and are pinned by fingerprint.
+`tools/deploy/fighter-packs.json` lists them (never shipped); `node tools/fighter-packs.js` checks names, contents and file types.
+
+**Why.** The eight printed fighters are 115,018,022 bytes and all art together 278,710,642, past the old guard of 210 MiB for one upload. That guard
+protected CloudShell's 1 GB disk, not the players: a player only ever downloads the seated fighters, on the chosen quality, one direction at a
+time (opening of a match with eight: 0.9 MB Standard, 1.4 MB Enhanced, 1.5 MB Ultra). So nothing was resized or recompressed; the limit moved.
+
+| | Bytes |
+|---|---|
+| Core art without fighters | 93,367,985 |
+| Fighter packs, 11 | 185,342,657 (largest 53,910,360) |
+| Peak on the CloudShell disk, rehearsed | 306 MB for a beta, 359 MB for a release |
+
+**How the helper (v27) sends them.** One pack at a time: is its `.pack` mark in the bucket? Then nothing. Otherwise fetch that folder from GitHub,
+check its fingerprint, upload with `Cache-Control: public,max-age=31536000,immutable`, write the mark last, delete the local copy. All packs go
+before the page, so a page never points at art that is not there; a failed upload leaves the old page up. A second beta sends no fighter.
+
+**Guards.** 60 MiB a pack, 420 MiB for all packs, only `.webp` and `.json`, the fingerprint before the upload, the remote check after it, free disk
+before the start (450 MB release, 360 MB beta).
+
+**Rollback.** Packs are never deleted, so an older page finds its own art: `bash flavius.sh beta <full commit id>`. No CloudFront invalidation is
+needed for a pack: its address is new when its content is. Beta and live each hold their own copy.
+
+**Offline.** The standalone download carries no Enhanced fighters (it would grow by 185 MB) and plays with Classic ones, as before.
+
+**In the game.** 436 keeps the decoded pictures under 10, 20 and 36 MiB; 462 fetches likely files early, compressed, 10 MB at most.
+
+Rehearsals: `tools/ci/pack-rehearsal.sh <commit> [older commit]`, `tools/ci/deploy-branches.test.sh`, `tools/ci/release-rehearsal.sh`.
+
 ## v1.01 domus records
 
 A house keeps TWO records. RANKED = the existing top-level fields (`D.bouts/wins/lifeCF/survived/fallen`), written only for Ranked seats from v1.01 on. UNRANKED = `D.cu` `{bouts,wins,lifeCF,survived,fallen}` (Custom or any other non-ranked online event; `survived` counts survivors of non-ranked bouts too). Rules: the "v1.01 DOMUS RECORDS" section at the end of `src/online/111-onlcore.js` (`domusNote` override; routes.js `domusAfter` and the mock both call `C.domusNote`). History cannot be split: earlier totals (Custom matches included) stay in the top-level record. `D.split101` = time of the first write by the new code, `D.pre101` = bouts the house already had then. `domusRow` returns `cu` (zeros when none), `split101`, `pre101` (so `domusPub89`, `house.card`, `domus.get`, `domus.visit` carry them). Glory, Domus rank, ranks, coin and trophies do not read it. No protocol bump, no migration (old houses start with no `cu`). Page: `src/online/324-v101domrec.js`. Test: `server/test/v101rec.test.js`.
