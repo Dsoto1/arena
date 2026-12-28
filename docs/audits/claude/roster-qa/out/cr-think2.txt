@@ -1,0 +1,35 @@
+REPORT rosterqa · cold · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571 · ahead ddb2d8d5 edfbd1d22e10184f
+
+== eight:enhanced · cold · 150 ms a request, 5 Mbit/s
+  your first turn after 4335 ms, all eight in their own art by then: false · each shown after varinius 13754, thraex 13754, decimus 13754, tullia 13754, don 13754, cato 13754, trajan 13754, damnatio 13754 ms
+  fighter files 34, 2.2 MiB · errors 0
+  opening       192 paintings · with a stock figure 192 (4368 ms: varinius 192, thraex 192, decimus 192, tullia 192, don 192, cato 192, trajan 192, damnatio 192) · with a resting pose instead of the right one 0 (0 ms)
+  thinking      99 paintings · with a stock figure 94 (9206 ms: varinius 94, thraex 94, decimus 94, tullia 94, don 94, cato 94, trajan 94, damnatio 94) · with a resting pose instead of the right one 0 (0 ms)
+  first move    56 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 48 (1338 ms)
+  first attack  64 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 52 (1101 ms)
+
+== ahead:enhanced · cold · 150 ms a request, 5 Mbit/s
+  your first turn after 4332 ms, all eight in their own art by then: false · each shown after varinius 13736, thraex 13736, decimus 13736, tullia 13736, don 13736, cato 13736, trajan 13736, damnatio 13736 ms
+  fighter files 34, 2.2 MiB · errors 0 · fetched ahead 0 files, 0.0 MiB
+  opening       201 paintings · with a stock figure 201 (4353 ms: varinius 201, thraex 201, decimus 201, tullia 201, don 201, cato 201, trajan 201, damnatio 201) · with a resting pose instead of the right one 0 (0 ms)
+  thinking      99 paintings · with a stock figure 95 (9127 ms: varinius 95, thraex 95, decimus 95, tullia 95, don 95, cato 95, trajan 95, damnatio 95) · with a resting pose instead of the right one 0 (0 ms)
+  first move    50 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 44 (936 ms)
+  first attack  60 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 49 (1121 ms)
+
+== eight:enhanced · cold · 150 ms a request, 5 Mbit/s
+  your first turn after 4319 ms, all eight in their own art by then: false · each shown after varinius 11622, thraex 11622, decimus 11622, tullia 11622, don 11622, cato 11622, trajan 11622, damnatio 11622 ms
+  fighter files 27, 1.4 MiB · errors 0
+  opening       173 paintings · with a stock figure 173 (4346 ms: varinius 173, thraex 173, decimus 173, tullia 173, don 173, cato 173, trajan 173, damnatio 173) · with a resting pose instead of the right one 0 (0 ms)
+  thinking      78 paintings · with a stock figure 75 (6993 ms: varinius 75, thraex 75, decimus 75, tullia 75, don 75, cato 75, trajan 75, damnatio 75) · with a resting pose instead of the right one 0 (0 ms)
+  first move    63 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 57 (1315 ms)
+  first attack  62 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 51 (1092 ms)
+
+== ahead:enhanced · cold · 150 ms a request, 5 Mbit/s
+  your first turn after 4360 ms, all eight in their own art by then: false · each shown after varinius 11557, thraex 11557, decimus 11557, tullia 11557, don 11557, cato 11557, trajan 11557, damnatio 11557 ms
+  fighter files 29, 1.7 MiB · errors 0 · fetched ahead 0 files, 0.0 MiB
+  opening       168 paintings · with a stock figure 168 (4383 ms: varinius 168, thraex 168, decimus 168, tullia 168, don 168, cato 168, trajan 168, damnatio 168) · with a resting pose instead of the right one 0 (0 ms)
+  thinking      77 paintings · with a stock figure 74 (6998 ms: varinius 74, thraex 74, decimus 74, tullia 74, don 74, cato 74, trajan 74, damnatio 74) · with a resting pose instead of the right one 0 (0 ms)
+  first move    41 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 36 (926 ms)
+  first attack  59 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 49 (1116 ms)
+156 s in all
+ERRS []

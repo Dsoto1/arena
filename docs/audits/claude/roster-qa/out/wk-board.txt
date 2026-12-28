@@ -1,0 +1,9 @@
+REPORT rosterqa · board · webkit 26.6 · Mac 1440x900@2 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571 · ahead ddb2d8d5 edfbd1d22e10184f
+
+== ahead
+  enhanced draw at rest 19.0 ms (95th 28.0) · board repainted every frame 63.0 ms · zoom step in 173, out 168, in again 174, slowest 879 · pan step 109, slowest 151 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 3479 ms, 59 files · pages 12.9 of 20.0 MiB · errors 0
+  ultra    draw at rest 12.0 ms (95th 21.0) · board repainted every frame 83.0 ms · zoom step in 146, out 158, in again 185, slowest 854 · pan step 120, slowest 173 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 725 ms, 52 files · pages 21.0 of 36.0 MiB · errors 0
+  ultra    draw at rest 13.0 ms (95th 20.0) · board repainted every frame 72.0 ms · zoom step in 176, out 172, in again 179, slowest 237 · pan step 123, slowest 178 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 227 ms, 0 files · pages 21.0 of 36.0 MiB · errors 0
+  enhanced draw at rest 14.0 ms (95th 23.0) · board repainted every frame 130.0 ms · zoom step in 122, out 213, in again 186, slowest 273 · pan step 145, slowest 214 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 998 ms, 52 files · pages 12.9 of 20.0 MiB · errors 0
+127 s in all
+ERRS []

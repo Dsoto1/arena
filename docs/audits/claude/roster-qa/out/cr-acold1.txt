@@ -1,0 +1,17 @@
+REPORT rosterqa · cold · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571 · ahead ddb2d8d5 edfbd1d22e10184f
+
+== eight:enhanced · cold · 80 ms a request, 20 Mbit/s
+  your first turn after 4381 ms, all eight in their own art by then: false · each shown after varinius 5923, thraex 5923, decimus 5923, tullia 5923, don 5923, cato 5923, trajan 5923, damnatio 5923 ms
+  fighter files 32, 1.9 MiB · errors 0
+  opening       130 paintings · with a stock figure 130 (4480 ms: varinius 130, thraex 130, decimus 130, tullia 130, don 130, cato 130, trajan 130, damnatio 130) · with a resting pose instead of the right one 0 (0 ms)
+  first move    39 paintings · with a stock figure 38 (1210 ms: varinius 38, thraex 38, decimus 38, tullia 38, don 38, cato 38, trajan 38, damnatio 38) · with a resting pose instead of the right one 0 (0 ms)
+  first attack  57 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 8 (169 ms)
+
+== ahead:enhanced · cold · 80 ms a request, 20 Mbit/s
+  your first turn after 4323 ms, all eight in their own art by then: false · each shown after varinius 5638, thraex 5638, decimus 5638, tullia 5638, don 5638, cato 5638, trajan 5638, damnatio 5638 ms
+  fighter files 38, 2.5 MiB · errors 0 · fetched ahead 6 files, 0.4 MiB
+  opening       170 paintings · with a stock figure 170 (4420 ms: varinius 170, thraex 170, decimus 170, tullia 170, don 170, cato 170, trajan 170, damnatio 170) · with a resting pose instead of the right one 0 (0 ms)
+  first move    42 paintings · with a stock figure 41 (1049 ms: varinius 41, thraex 41, decimus 41, tullia 41, don 41, cato 41, trajan 41, damnatio 41) · with a resting pose instead of the right one 0 (0 ms)
+  first attack  57 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 8 (179 ms)
+30 s in all
+ERRS []

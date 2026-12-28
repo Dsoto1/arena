@@ -1,0 +1,11 @@
+REPORT rosterqa · board · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571 · ahead ddb2d8d5 edfbd1d22e10184f
+
+== ahead
+  standard draw at rest 5.3 ms (95th 7.9) · board repainted every frame 20.2 ms · zoom step in 36, out 42, in again 51, slowest 89 · pan step 24, slowest 29 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 496 ms, 58 files · pages 6.0 of 10.0 MiB · errors 0
+  enhanced draw at rest 4.4 ms (95th 6.5) · board repainted every frame 27.2 ms · zoom step in 28, out 36, in again 38, slowest 56 · pan step 27, slowest 29 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 400 ms, 27 files · pages 12.9 of 20.0 MiB · errors 0
+  ultra    draw at rest 6.3 ms (95th 8.0) · board repainted every frame 19.0 ms · zoom step in 31, out 43, in again 42, slowest 81 · pan step 25, slowest 28 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 451 ms, 27 files · pages 21.0 of 36.0 MiB · errors 0
+  ultra    draw at rest 7.6 ms (95th 9.2) · board repainted every frame 32.2 ms · zoom step in 32, out 37, in again 35, slowest 60 · pan step 21, slowest 25 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 228 ms, 0 files · pages 21.0 of 36.0 MiB · errors 0
+  enhanced draw at rest 3.7 ms (95th 5.4) · board repainted every frame 19.6 ms · zoom step in 32, out 36, in again 33, slowest 58 · pan step 18, slowest 32 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 399 ms, 0 files · pages 12.9 of 20.0 MiB · errors 0
+  standard draw at rest 4.1 ms (95th 7.7) · board repainted every frame 20.5 ms · zoom step in 35, out 46, in again 32, slowest 81 · pan step 20, slowest 25 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 387 ms, 0 files · pages 6.0 of 10.0 MiB · errors 0
+70 s in all
+ERRS []

@@ -1,0 +1,11 @@
+REPORT rosterqa · board · webkit 26.6 · Mac 1440x900@2 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571 · ahead ddb2d8d5 edfbd1d22e10184f
+
+== three
+  classic  draw at rest 13.0 ms (95th 18.0) · board repainted every frame 77.0 ms · zoom step in 251, out 165, in again 189, slowest 906 · pan step 133, slowest 173 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 0 of 8 (,,,,,,,) · loading 322 ms, 0 files · pages 0.0 of 0.0 MiB · errors 0
+  enhanced draw at rest 12.0 ms (95th 16.0) · board repainted every frame 87.0 ms · zoom step in 124, out 201, in again 178, slowest 690 · pan step 89, slowest 103 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 3 of 8 · loading 539 ms, 15 files · pages 4.9 of 20.0 MiB · errors 0
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/rosterqa.js:54:120
+    at async guard (/tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/rosterqa.js:51:154)
+    at async /tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/rosterqa.js:53:23
+74 s in all
+ERRS ["page.evaluate: Target page, context or browser has been closed"]

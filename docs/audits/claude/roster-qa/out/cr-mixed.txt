@@ -1,0 +1,11 @@
+REPORT rosterqa · board · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571
+
+== eight · with Aulus and Cassius
+  standard draw at rest 4.5 ms (95th 5.7) · board repainted every frame 19.2 ms · zoom step in 34, out 33, in again 31, slowest 87 · pan step 18, slowest 22 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 435 ms, 32 files · pages 7.4 of 10.0 MiB · errors 0
+  enhanced draw at rest 3.9 ms (95th 5.0) · board repainted every frame 18.0 ms · zoom step in 30, out 32, in again 25, slowest 49 · pan step 18, slowest 20 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 373 ms, 21 files · pages 14.3 of 20.0 MiB · errors 0
+  ultra    draw at rest 3.6 ms (95th 4.6) · board repainted every frame 17.2 ms · zoom step in 29, out 34, in again 30, slowest 69 · pan step 17, slowest 33 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 389 ms, 21 files · pages 22.6 of 36.0 MiB · errors 0
+  ultra    draw at rest 3.6 ms (95th 4.7) · board repainted every frame 18.1 ms · zoom step in 29, out 32, in again 31, slowest 54 · pan step 18, slowest 23 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 221 ms, 0 files · pages 22.6 of 36.0 MiB · errors 0
+  enhanced draw at rest 3.5 ms (95th 5.3) · board repainted every frame 18.0 ms · zoom step in 32, out 34, in again 32, slowest 54 · pan step 18, slowest 25 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 367 ms, 0 files · pages 14.3 of 20.0 MiB · errors 0
+  standard draw at rest 3.8 ms (95th 5.3) · board repainted every frame 17.8 ms · zoom step in 31, out 36, in again 31, slowest 60 · pan step 19, slowest 33 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 369 ms, 0 files · pages 7.4 of 10.0 MiB · errors 0
+62 s in all
+ERRS []

@@ -1,0 +1,20 @@
+REPORT rosterqa · memory · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571 · ahead ddb2d8d5 edfbd1d22e10184f
+
+== eight:standard
+  match 1 begins             page process   778.2 MiB · script heap 40.1 · fighter pages 7.1 (peak 7.1 of 10.0), thrown out 0, requested 15 · decoded pictures alive 97 = 36.8 MiB, made 434 · resting pose 6 · errors 0 · turn 1, alive 8
+    hands empty              page process   998.6 MiB · script heap 40.1 · fighter pages 9.5 (peak 9.9 of 10.0), thrown out 10, requested 28 · decoded pictures alive 108 = 68.2 MiB, made 599 · resting pose 37 · errors 0 · turn 7, alive 8
+  24 s, hands back           page process  1051.1 MiB · script heap 40.1 · fighter pages 9.3 (peak 10.0 of 10.0), thrown out 17, requested 36 · decoded pictures alive 176 = 79.4 MiB, made 1046 · resting pose 62 · errors 0 · turn 9, alive 8
+  43 s, hands back           page process  1110.0 MiB · script heap 40.1 · fighter pages 8.8 (peak 10.0 of 10.0), thrown out 79, requested 97 · decoded pictures alive 175 = 79.2 MiB, made 2025 · resting pose 272 · errors 0 · turn 16, alive 8
+  60 s, hands back           page process  1165.4 MiB · script heap 40.1 · fighter pages 7.7 (peak 10.0 of 10.0), thrown out 106, requested 123 · decoded pictures alive 175 = 79.7 MiB, made 2475 · resting pose 375 · errors 0 · turn 21, alive 8
+  77 s, hands back           page process  1190.5 MiB · script heap 40.1 · fighter pages 9.9 (peak 10.0 of 10.0), thrown out 151, requested 170 · decoded pictures alive 177 = 82.2 MiB, made 2966 · resting pose 575 · errors 0 · turn 28, alive 8
+  98 s, hands back           page process  1209.3 MiB · script heap 40.1 · fighter pages 9.6 (peak 10.0 of 10.0), thrown out 220, requested 237 · decoded pictures alive 175 = 81.9 MiB, made 3675 · resting pose 840 · errors 0 · turn 35, alive 8
+  116 s, hands back          page process  1241.1 MiB · script heap 40.1 · fighter pages 9.5 (peak 10.0 of 10.0), thrown out 265, requested 282 · decoded pictures alive 174 = 81.3 MiB, made 4265 · resting pose 994 · errors 0 · turn 41, alive 8
+  136 s, hands back          page process  1196.5 MiB · script heap 40.1 · fighter pages 7.8 (peak 10.0 of 10.0), thrown out 307, requested 325 · decoded pictures alive 179 = 95.7 MiB, made 4766 · resting pose 1167 · errors 0 · turn 48, alive 6
+  157 s, hands back          page process  1260.9 MiB · script heap 40.1 · fighter pages 9.5 (peak 10.0 of 10.0), thrown out 333, requested 351 · decoded pictures alive 179 = 98.1 MiB, made 5490 · resting pose 1254 · errors 0 · turn 57, alive 6
+  176 s, hands back          page process  1321.6 MiB · script heap 40.1 · fighter pages 7.3 (peak 10.0 of 10.0), thrown out 357, requested 374 · decoded pictures alive 176 = 95.9 MiB, made 5957 · resting pose 1362 · errors 0 · turn 64, alive 6
+  198 s, hands back          page process  1328.3 MiB · script heap 40.1 · fighter pages 8.5 (peak 10.0 of 10.0), thrown out 371, requested 388 · decoded pictures alive 177 = 97.1 MiB, made 6507 · resting pose 1414 · errors 0 · turn 74, alive 6
+  221 s, hands back          page process  1346.6 MiB · script heap 40.1 · fighter pages 9.9 (peak 10.0 of 10.0), thrown out 376, requested 393 · decoded pictures alive 181 = 110.6 MiB, made 7215 · resting pose 1434 · errors 0 · turn 85, alive 6
+  240 s, hands back          page process  1405.8 MiB · script heap 40.1 · fighter pages 9.6 (peak 10.0 of 10.0), thrown out 394, requested 411 · decoded pictures alive 187 = 124.2 MiB, made 7647 · resting pose 1527 · errors 0 · turn 94, alive 5
+  back in the menu           page process  1331.8 MiB · script heap 40.1 · fighter pages 0.0 (peak 0.0 of 0.0), thrown out 0, requested 0 · decoded pictures alive 155 = 101.1 MiB, made 7647 · resting pose 1527 · errors 0 · turn 94, alive 5 · over
+248 s in all
+ERRS []

@@ -1,0 +1,42 @@
+REPORT rosterqa · cold · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571 · ahead ddb2d8d5 edfbd1d22e10184f
+    0 ms decimus-0828553e/cast1/decimus-enhanced.json 30 KB
+    0 ms tullia-d041e939/cast1/tullia-enhanced.json 29 KB
+    25 ms don-3d65349a/cast1/don-enhanced.json 27 KB
+    130 ms varinius-8396b746/cast1/varinius-enhanced.json 30 KB
+    236 ms thraex-e16f2226/cast1/thraex-enhanced.json 29 KB
+    329 ms cato-056e8705/cast1/cato-enhanced.json 28 KB
+    339 ms trajan-20c0ff5e/cast1/trajan-enhanced.json 29 KB
+    352 ms damnatio-0fd26ac3/cast1/damnatio-enhanced.json 30 KB
+    378 ms wild1/index.json 87 KB
+    937 ms decimus-0828553e/cast1/enhanced-decimus-idle.webp 68 KB
+    969 ms tullia-d041e939/cast1/enhanced-tullia-idle.webp 69 KB
+    1888 ms wild1/glykon-rest.webp 28 KB
+    1888 ms wild1/arenosus-rest.webp 27 KB
+    3087 ms don-3d65349a/cast1/enhanced-don-idle.webp 69 KB
+    4117 ms varinius-8396b746/cast1/enhanced-varinius-idle.webp 63 KB
+    4135 ms wild1/valencia-rest.webp 27 KB
+    4167 ms wild1/moechus-rest.webp 27 KB
+    4687 ms thraex-e16f2226/cast1/enhanced-thraex-idle.webp 69 KB
+    4709 ms wild1/ursa-rest.webp 41 KB
+    4709 ms wild1/brutum-rest.webp 34 KB
+    4709 ms cato-056e8705/cast1/enhanced-cato-idle.webp 67 KB
+    5013 ms trajan-20c0ff5e/cast1/enhanced-trajan-idle.webp 59 KB
+    5180 ms damnatio-0fd26ac3/cast1/enhanced-damnatio-idle.webp 59 KB
+    5417 ms tullia-d041e939/cast1/enhanced-tullia-attack-5.webp 108 KB
+    5417 ms tullia-d041e939/cast1/enhanced-tullia-recover-5.webp 121 KB
+    5599 ms damnatio-0fd26ac3/cast1/enhanced-damnatio-attack-7.webp 85 KB
+    5627 ms damnatio-0fd26ac3/cast1/enhanced-damnatio-recover-7.webp 98 KB
+    5727 ms varinius-8396b746/cast1/enhanced-varinius-recover-3.webp 112 KB
+    6111 ms varinius-8396b746/cast1/enhanced-varinius-attack-7.webp 93 KB
+    6111 ms thraex-e16f2226/cast1/enhanced-thraex-block-3.webp 102 KB
+    6367 ms varinius-8396b746/cast1/enhanced-varinius-recover-7.webp 111 KB
+    6393 ms thraex-e16f2226/cast1/enhanced-thraex-recover-3.webp 119 KB
+
+== eight:enhanced · cold · 80 ms a request, 20 Mbit/s
+  your first turn after 4337 ms, all eight in their own art by then: false · each shown after varinius 5604, thraex 5604, decimus 5604, tullia 5604, don 5604, cato 5604, trajan 5604, damnatio 5604 ms
+  fighter files 32, 1.9 MiB · errors 0
+  opening       154 paintings · with a stock figure 154 (4344 ms: varinius 154, thraex 154, decimus 154, tullia 154, don 154, cato 154, trajan 154, damnatio 154) · with a resting pose instead of the right one 0 (0 ms)
+  first move    44 paintings · with a stock figure 43 (1059 ms: varinius 43, thraex 43, decimus 43, tullia 43, don 43, cato 43, trajan 43, damnatio 43) · with a resting pose instead of the right one 0 (0 ms)
+  first attack  62 paintings · with a stock figure 0 (0 ms) · with a resting pose instead of the right one 8 (184 ms)
+15 s in all
+ERRS []

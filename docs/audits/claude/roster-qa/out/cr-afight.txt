@@ -1,0 +1,13 @@
+REPORT rosterqa · fight · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.10GHz ×4 · three 599ce923 10e49e93021191b0 · eight 4ed805f2 0096897457ca5571 · ahead ddb2d8d5 edfbd1d22e10184f
+  eight:enhanced: 8 of 8 in their own art
+  ahead:enhanced: 8 of 8 in their own art
+  camera at rest: ahead:enhanced against eight:enhanced, 6 pairs: -2.6 % frames a second (standard error 2.1)
+    eight:enhanced   middle 32.6 fps · frames: middle 20, 95th 94, longest 214 ms · 33, 31, 35, 33, 32, 31
+    ahead:enhanced   middle 32.1 fps · frames: middle 21, 95th 96, longest 245 ms · 33, 31, 34, 29, 32, 31
+  camera moving: ahead:enhanced against eight:enhanced, 6 pairs: -3.0 % frames a second (standard error 5.9)
+    eight:enhanced   middle 18.8 fps · frames: middle 44, 95th 98, longest 885 ms · 19, 17, 19, 24, 16, 16
+    ahead:enhanced   middle 18.7 fps · frames: middle 46, 95th 105, longest 844 ms · 17, 17, 19, 19, 17, 19
+    eight:enhanced   in all: resting pose instead of the right one 462 times of 16691 drawings · requests 155 · pages thrown out 148
+    ahead:enhanced   in all: resting pose instead of the right one 281 times of 16533 drawings · requests 182 · pages thrown out 174
+276 s in all
+ERRS []
