@@ -5,7 +5,7 @@
    Medicus hour, Care routine 1 h a week, Rest week 0 h; Medicus +3, training −2; the yard's Recovery block gone), THE MEDICUS QUEUE + the
    Match Week warning, BUILDINGS TAKE WEEKS (one project, level N = N weeks, finishes at the week's end, rivals too), Upgrade School / Promote
    art tiles (Build only when affordable), the kill switch, 390 px, no new errors. */
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
+const {chromium}=require('./_browser');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
 const open=async(W,H,off)=>{const pg=await b.newPage({viewport:{width:W,height:H}});await pg.route(/fonts\./,r=>r.abort());pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');if(o)localStorage.setItem('flavius_v104doff','1')},off?1:0);
   await require('./_wait').boot(pg,{menu:false,seed:1});await pg.goto('file://'+process.argv[2],{timeout:90000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
