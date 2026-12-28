@@ -8,6 +8,8 @@
   others' attack and recovery pages; on 150 ms and 5 Mbit/s nothing is fetched ahead in the first 4 s, and moving at once shows the resting pose for about half a second.
 - **Open, after the beta, rare · one fighter's list of pictures that never arrives keeps the whole roster as stock figures** for that match (437 load() waits for all
   lists; a hanging request has no time limit). A picture that hangs costs only its own fighter. Idea: a time limit per list.
+- **Open, older than this work · the page now and then closes itself on GitHub's Linux WebKit** (2 of 19 matches before the five fighters, 3 of 17 with them, and on v1.17; mostly on
+  slow machines). Not seen on GitHub's Mac. On an iPhone or iPad it would look like the page reloading: to be watched there. `tools/ci/seatdeath.js`.
 - **Open, older than this work · the page's memory grows during a match,** in Classic too (Chromium, one match, 1.1 to between 1.5 and 1.8 GB for the page process, most with three
   Enhanced fighters). The fighters' own pictures stay within their limit and are let go in the menu. Not yet traced.
 

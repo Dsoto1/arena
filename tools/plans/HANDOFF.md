@@ -8,7 +8,20 @@ Owner's green light of 28 December ([decisions](../../docs/decisions.md)). Produ
 - **Code:** 460-castgear (spear, sling, blade tracks), 462-ahead (files fetched early), 437 and 436 (timing, memory), 439 (Practice offers all ten). Off: `flavius_castfiveoff=1`, `flavius_aheadoff=1`.
 - **Packaging:** one never-changing folder per fighter, helper v27, sizes and reasoning in [backend](../../docs/backend.md) "Fighter packs".
 - **Also in:** A14-frame (whole faces in briefing and Match Week), A13-school (painted School and Promote), A14-pool (1 in 5 recruits a woman, his "Include recruit change").
-- **For Astra to look at:** `assets/menu452_duel2.webp`, the second Practice portrait sheet, cut from Astra's idle frames by `tools/practice-sheet.js`.
+- **Practice sheet:** reviewed by Astra; Trajan's tile now shows the whole spear (`['trajan',1]`).
+
+Final game page `65d468afcce2d199`, unchanged since `24d4a3c8`; later commits are tests, notes and that one menu picture.
+
+| Check | Result |
+|---|---|
+| Full regression over http | `80cef5d2` run 52322712397: 468 at once, 4 on a second try (tv104h tv95c tv87w tb1), 1 fail: tv105a, a test fault (its limit followed the fonts), repaired in `616f472a` |
+| Linux WebKit | run 52315799022: 6 of 8; tfitSeats second try, tv104d failed twice (page never ready), then passed in run 52327605049 |
+| Page closes by itself on Linux WebKit | same script, alternating builds (`tools/ci/seatdeath.js`, runs 52322709015 and 52327605049): `599ce923` 2 of 19, this build 3 of 17. No meaningful difference; also on `main` (weekly run 52323086194) |
+| Apple's engine, GitHub Mac | run 52315804529: 4 of 4 (tfitAhead tfitSeats tfitHands tfitHasta) · run 52321319668: 3 of 4 (tfitBlade tzoom444 tpaintworld461; tv104d could not open its page there, test repaired, Mac rerun waiting) |
+| Helper | v26 `update`, v27 `beta`, back to `599ce923` and forward: rehearsed by both sessions, peak 308 MB |
+| Speed, memory, loading | [C12-qa report](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/roster-qa/REPORT.md) |
+
+**No physical Apple device has seen this build.**
 
 **Publish (owner, CloudShell), in this order:** `bash flavius.sh update`, then `bash flavius.sh beta`. The update must come first: helper v26 would fetch every fighter twice and run out of disk.
 **Back to the build before the five:** `bash flavius.sh beta 599ce923` with the full commit id.
