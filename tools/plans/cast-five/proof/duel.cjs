@@ -45,7 +45,7 @@ console.log('setup',await p.evaluate(async()=>{
 for(const side of sides){
  const sub=out+'/'+side;
  fs.mkdirSync(sub,{recursive:true});
- const check=await p.evaluate(async side=>{
+ const check=await p.evaluate(async ({side,veteran})=>{
    const [a,b]=S.players;
    const dirs=[[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1],[1,0]];
    const [r,c]=dirs[(side+2*ROT89.k)%8];
@@ -59,8 +59,10 @@ for(const side of sides){
    if(!await __W.until(()=>!Fitted437.stats().loading&&!Fitted437.stats().pending,'adjacent',60000))throw Error('Pages');
    await __W.frames(5);draw();
    const ca=center(a.r,a.c),cb=center(b.r,b.c);
-   const w=1088,h=612,scale=Math.min(w/(3.58*TW),h/(2.03*TW));
-   const midx=(ca.x+cb.x)/2,midy=(ca.y+cb.y)/2-TW*([1,7].includes(side) ? .522 : .419);
+   // Give the taller rudis room above the far fighter during the backswing.
+   const high=veteran&&side===3;
+   const w=1088,h=612,scale=Math.min(w/(3.58*TW),h/((high?2.27:2.03)*TW));
+   const midx=(ca.x+cb.x)/2,midy=(ca.y+cb.y)/2-TW*([1,7].includes(side) ? .522 : high ? .48 : .419);
    const tile=cv.width/cv.getBoundingClientRect().width;
    const x=Math.round(midx*tile-w*.5*tile/scale),y=Math.round(midy*tile-h*.5*tile/scale);
    const wi=Math.round(w*tile/scale),he=Math.round(h*tile/scale);
@@ -69,7 +71,7 @@ for(const side of sides){
    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    window.__grab=()=>{g.drawImage(cv,x,y,wi,he,0,0,w,h);return sample.toDataURL('image/jpeg',.975).split(',')[1]};
    return {poses:S.players.map(v=>Fitted437.sample(v)),bounds:[x,y,wi,he],board:[cv.width,cv.height],stats:Fitted437.stats()};
- },side);
+ },{side,veteran});
  console.log('setup',side,JSON.stringify(check));
  assert.equal(check.poses[0].face,side);
  assert.equal(check.poses[1].face,(side+4)%8);
