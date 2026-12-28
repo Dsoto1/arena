@@ -2,7 +2,7 @@
 // Keep the charcoal sash and collar of the original. The iron galea
 // and Belt I follow the digital loadout.
 const costume={skin:'#ca8860',hair:'#714321',dye:'#504b48',face:0,
-  grip:{R:{radius:13,tilt:38},L:{radius:14,tilt:55}},tip:[0,-.362,0]};
+  grip:{R:{radius:13,tilt:38},L:{radius:14,tilt:55}},tip:[0,-.046,0]};
 function outfit(T,actor,k){
   const {api,right}=actor;
   const {fit,surface,patch,seam,ball,line,TAU,sin,cos,add,leather,gild,bronze,tube}=k;
@@ -71,30 +71,35 @@ function outfit(T,actor,k){
     ball(p,bronze,0,249,125,14);
     add(p,new T.TorusGeometry(24,6,7,27),silver,0,225,130);
   });
-  const sling=actor.sling=new T.Group();
-  right.add(sling);
-  rivalDetails(T,right,k,'Sling grip',p=>tube(p,coal,13,13,0,112));
-  sling.position.y=-.048;
-  rivalDetails(T,sling,k,'Braided stone sling',p=>{
-    for(const s of [-1,1]){
-      const cord=t=>[s*(9+41*sin(Math.PI*t)),5-363*t,8*sin(TAU*t)];
-      seam(p,leather,8,cord,34);
-      seam(p,rope,4,t=>{const [x,y,z]=cord(t);return [x+4*cos(118*t),y,z+4*sin(118*t)]},95);
-    }
-    ball(p,leather,0,-362,0,68,53,35);
-    ball(p,iron,0,-351,8,41,41,41);
-    line(p,linen,7,[[-49,-315,0],[-44,-383,24],[0,-397,23],[44,-383,24],[49,-315,0]],17);
-
+  // Retention loop in the fingers. The two moving cords, pouch and stone
+  // are drawn through that same hand mount in sling.js.
+  rivalDetails(T,right,k,'Slingsman finger loop',p=>{
+    tube(p,leather,12,12,0,88);
+    for(const y of [-43,43])k.band(p,rope,12,y,3);
   });
-  // Free hanging in guard and a single overhand wind-up for the throw.
-  actor.swing=frame=>{
-    const a=Number(frame);
-    const angle=Number.isFinite(a)?duelSample([[0,[0]],[42,[0]],[45,[.55]],[47,[1.5]],[49,[3.04]],[51,[4.51]],
-      [52,[4.93]],[54,[5.51]],[56,[5.9]],[59,[6.46]],[63,[6.38]],[66,[TAU]]],a)[0]:0;
-    const swing=frame[0]==='w'?.36*sin(Number(frame.slice(1))*Math.PI/4):0;
-    const aim=new T.Vector3(-.4,-cos(angle+swing),-sin(angle+swing)).normalize();
-    sling.quaternion.copy(right.getWorldQuaternion(new T.Quaternion())).invert()
-      .multiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),aim));
-    sling.updateMatrixWorld(true);
+}
+
+// Load the back leg, raise the throwing elbow outside the helmet and
+// lead with it. After the release, let the hand cross down past the ribs.
+function slingerTrack(reach,{phase,walk,hit,step,settle,brace,yielding,draw,drive}){
+  const track={
+    42:[[-.55,-.73,-.42],[-.46,.49,.87]],
+    45:[[-.72,-.19,-.87],[-.52,.85,.19]],
+    47:[[-.8,.10,-.78],[-.45,.94,-.06]],
+    49:[[-.92,.44,-.04],[-.24,1,-.28]],
+    51:[[-.67,.46,.58],[-.14,1,.07]],
+    52:[[-.47,.46,.79],[-.11,.60,.88]],
+    53:[[-.35,.11,.97],[.15,.21,1]],
+    54:[[-.19,-.28,.96],[.41,-.24,.91]],
+    56:[[-.05,-.63,.78],[.79,-.38,.55]],
+    59:[[-.17,-.78,.58],[.58,-.28,.84]],
+    61:[[-.33,-.91,.37],[.08,-.13,.98]],
+    63:[[-.41,-.93,.06],[-.15,.18,.97]]
   };
+  const [u,f]=track[phase]||[[-.43,-.87+.23*brace,-.06+.39*brace-.18*walk],
+    [-.08,.27+.33*brace+.1*walk-.18*hit+.05*settle,.97]];
+  reach('R',u,f,[-.35,1,.14]);
+  reach('L',[.47+.10*drive,-.83+.46*draw+.22*brace,.46+.54*draw-.74*drive+.17*walk+.06*step],
+    [-.48+.51*drive,.42+.35*brace-.32*draw+.16*drive-.09*walk+.09*hit,.88-.16*drive],
+    [-.19,1,0]);
 }

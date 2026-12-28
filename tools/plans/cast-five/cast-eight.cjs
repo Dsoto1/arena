@@ -2,8 +2,9 @@
    node /path/to/tools/plans/cast-five/cast-eight.cjs chromium [standard enhanced ultra]
    Set CATO=1 to require all six fitted seats, including Veteranus.
    Set TRAJAN=1 to require seven fitted seats, including Venatore.
-   Add MIXED=1 to fill only the remaining seats with Practice kits
-   after starting, in a disposable tab.
+   Set DAMNATIO=1 for all eight printed fighters.
+   Add MIXED=1 to substitute Practice kits after starting in a disposable
+   tab. Keep both Damnatio and Trajan in play for the final stress run.
    Disposable, local-only profiles. Normal Familia opening, zoom, legal move.
    The equipment and isolated request probes after movement are stress fixtures.
    No timing gates. Each tier boots a separate browser context. */
@@ -15,9 +16,11 @@ const [engine = 'chromium', ...tiers] = process.argv.slice(2);
 assert(['chromium', 'webkit'].includes(engine));
 if (!tiers.length) tiers.push('standard', 'enhanced', 'ultra');
 const mixed=process.env.MIXED==='1';
-const trajan=process.env.TRAJAN==='1';
+const damnatio=process.env.DAMNATIO==='1',trajan=damnatio||process.env.TRAJAN==='1';
 const classes = ['royalty','hero','soldier','amazonia','slave','veteranus','venatore','damnatio'];
-const studies=trajan?['aulus']:['aulus','cassius'];
+// With the complete cast, bench Tullia and Cato. Keep the mover (Varinius)
+// and both final printed fighters, and exercise the heavier mixed kits.
+const studies=damnatio?[[3,'aulus'],[5,'cassius']]:trajan?[[7,'aulus']]:[[6,'aulus'],[7,'cassius']];
 
 async function measure(browser, url, tier) {
   assert(['standard', 'enhanced', 'ultra'].includes(tier));
@@ -60,30 +63,31 @@ async function measure(browser, url, tier) {
     },classes);
     if(trajan||process.env.CATO==='1'||mixed){
       // A missing class registration must not silently reduce the test load.
-      assert.deepEqual(expected,['varinius','thraex','decimus','tullia','don','cato',trajan?'trajan':null,null]);
+      assert.deepEqual(expected,['varinius','thraex','decimus','tullia','don','cato',trajan?'trajan':null,damnatio?'damnatio':null]);
     }
     await page.waitForFunction(()=>{
       if (CUR_MODAL) {CUR_MODAL.done(CUR_MODAL.closeB?.value??null); return false}
       return __W.isTurnReady(true);
     }, null, {timeout:90000});
     assert(await T.spritesReady(page,90000));
+    const seated=classes.slice();
     if(mixed){
-      // Leave all fitted printed seats in place. The Practice library
-      // describes both studies even if there is only one free seat.
-      const inserted=await page.evaluate(ids=>ids.map((id,j)=>{
+      const inserted=await page.evaluate(ids=>ids.map(([seat,id])=>{
         const profile=FighterPages.profiles.find(f=>f.id===id);
-        const p=S.players[S.players.length-ids.length+j],cls='cc_'+profile.id+'Study';
+        const p=S.players[seat],cls='cc_'+profile.id+'Study';
         CLASSES[cls]={...CLASSES[p.cls],R:profile.weapon,L:profile.shield};
         p.cls=cls;p.wR=mkW(profile.weapon);p.wL=mkW(profile.shield);
         return profile.id;
       }),studies);
-      assert.deepEqual(inserted,studies);
-      expected.splice(-studies.length,studies.length,...studies);
+      assert.deepEqual(inserted,studies.map(([,id])=>id));
+      for(const [seat,id] of studies){
+        expected[seat]=id;
+        seated[seat]='cc_'+id+'Study';
+      }
     }
     const state = () => page.evaluate(()=>[S.turnNo,S.phase,...S.players.map(v=>[v.cls,v.r,v.c,v.ap,v.hp,v.mv,v.wR?.key,v.wL?.key])]);
     const before = await state();
-    assert.deepEqual(before.slice(2).map(x=>x[0]),mixed?
-      [...classes.slice(0,-studies.length),...studies.map(id=>'cc_'+id+'Study')]:classes);
+    assert.deepEqual(before.slice(2).map(x=>x[0]),seated);
     assert.equal(files().requests,0,'Classic must not request fitted art');
     const snapshot = async () => {
       const data = await page.evaluate(async()=>{
@@ -200,7 +204,8 @@ async function measure(browser, url, tier) {
     const restored=await snapshot();
     assert.equal(restored.changed.length,0);
     const returnZoom=await zoom();
-    if(trajan)assert(!requests.some(s=>s.includes('-cassius-')),'unseated Cassius page requested');
+    if(trajan&&!expected.includes('cassius'))assert(!requests.some(s=>s.includes('-cassius-')),'unseated Cassius page requested');
+    if(damnatio&&mixed)assert(!requests.some(s=>/[-/](tullia|cato)-/.test(s)),'unseated printed art requested');
     const disposed=await page.evaluate(()=>{
       SETTINGS.fighterDetail='classic'; applySettings(false); draw();
       return !Fitted437.stats().quality&&!S.players.some(p=>an100SrcFor(p,tokenForP(p))?.role)&&!window.__humanCache.stats().bytes;

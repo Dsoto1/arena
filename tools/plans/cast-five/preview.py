@@ -189,6 +189,9 @@ def main():
         from thraex_gear import dress
         dress(dest / 'src/board/446-handgear.js')
         blade_fx(dest, study, args.actors)
+    if 'damnatio' in args.actors:
+        import sling_stage
+        sling_stage.stage(dest, study, patch)
     if 'thraex' in args.actors:
         patch(dest / 'tools/perf95/cast-game.cjs', ('[...cast,null]', "[...cast,'thraex']"))
     if 'cato' in args.actors:

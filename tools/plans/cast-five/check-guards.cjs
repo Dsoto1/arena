@@ -1,5 +1,5 @@
-// Run from a Cato or Trajan preview. Test every group of eight visible
-// guards, including every choice of the unseated ninth fighter.
+// Run from a Cato, Trajan or Damnatio preview. Test each possible
+// eight-seat roster, including both hand variants for each seat.
 // Use real page dimensions with stub bitmaps, then repeat with cast-eight
 // in a browser for the actual decodes and board state.
 const assert=require('node:assert/strict'),path=require('node:path');
@@ -8,8 +8,17 @@ const data=(folder,id)=>require(path.resolve('assets/fighters',folder,id+'.json'
 const profiles=[...F.profiles,...F.cast];
 const trajan=F.cast.some(f=>f.id==='trajan');
 if(process.env.TRAJAN==='1')assert(trajan,'Trajan missing from staged cast');
-assert.equal(profiles.length,trajan?9:8);
-const rosters=trajan?profiles.map(bench=>profiles.filter(f=>f!==bench)):[profiles];
+const damnatio=F.cast.some(f=>f.id==='damnatio');
+if(process.env.DAMNATIO==='1')assert(damnatio&&trajan,'Expected the full printed roster');
+assert.equal(profiles.length,damnatio?10:trajan?9:8);
+function choose(count,list){
+  if(!count)return [[]];
+  if(count>list.length)return [];
+  const [first,...rest]=list;
+  return [...choose(count-1,rest).map(r=>[first,...r]),...choose(count,rest)];
+}
+const rosters=choose(8,profiles);
+assert.equal(rosters.length,damnatio?45:trajan?9:1);
 function roster(guards){
   let tier=F.withHands('standard',data('v1','standard'),data('hands1','enhanced'),data('hands1','sockets'));
   if(guards)tier.guards=guards;
@@ -46,7 +55,7 @@ async function run(){
     const image=cache.get(k,false);
     assert(image&&!image.closed&&image.info===pages[k],k);
   };
-  const timer=setTimeout(()=>{throw Error('Cache stalled')},10000);
+  const timer=setTimeout(()=>{throw Error('Cache stalled')},damnatio?45000:10000);
   try{
     for(const seated of rosters)for(let mask=0;mask<256;mask++){
       active.clear();

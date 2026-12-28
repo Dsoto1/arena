@@ -1,4 +1,42 @@
-# A12-cast-five · Trajan, Cato, Thraex and Varinius
+# A12-cast-five · All eight printed fighters
+
+**Fifth handoff · 28 December 2026** · [Damnatio and Trajan](../../../docs/audits/astra/damnatio/README.md) · [Replay](../../../docs/audits/astra/damnatio/duel.mp4) · [Eight directions](../../../docs/audits/astra/damnatio/facings.jpg)
+
+The [Damnatio sculpt](damnatio.js) carries the finger loop. [Sling geometry](sling.js) adds leather, braid, pouch and stone in the same camera as the other figures. [The staged board](sling-board.js) owns one stone for a fitted right-hand sling. It follows the visible hand, opens the loose cord and casts from the last seated position at key 52. From there, the stone, highlight, trail and shadow all use one path, reprojected on the current board. The board flash and the damage readout from 277 wait for arrival. The range and ammo still come from the game.
+
+[Staging](sling_stage.py) changes local copies of 437, 55, 323 and 11 only. The original queue advances the throw. Both native projectile painters recognize this entry so neither launches an extra stone. The original stone path remains for spectator throws, environmental targets, other weapons and native figures. The game does the roll and decrements ammo once. Disabled animation and reduced motion retain the existing behavior.
+
+## Reproduce the full roster and final exchange
+
+From the repository root, point the offline bake below at the role ID `damnatio` if rebuilding the art. The committed packs suffice to stage the review.
+
+```sh
+PLAN="$PWD/tools/plans/cast-five"
+RUN="$(mktemp -d)"
+python3 -B "$PLAN/preview.py" "$RUN/game" varinius thraex cato trajan damnatio --practice
+(
+  cd "$RUN/game" || exit 1
+  BUILD_REQUIRE_MIN=1 sh build.sh
+  export DAMNATIO=1
+  node "$PLAN/check-guards.cjs"
+  for engine in chromium webkit; do
+    node "$PLAN/proof/check-sling.cjs" "$engine"
+    node "$PLAN/cast-eight.cjs" "$engine"
+    MIXED=1 node "$PLAN/cast-eight.cjs" "$engine" standard
+    node "$PLAN/cast-hands.cjs" "$engine"
+  done
+  REGHTTP=1 REGNOEXPAND=1 node tools/smartreg.js -j 2 tfitDuel tfitArt tfitCast tv101f tv100h
+  node "$PLAN/proof/sling-duel.cjs" "$RUN/takes"
+  python3 -B "$PLAN/proof/review-sling.py" "$RUN/takes"
+  bash "$PLAN/proof/encode.sh" "$RUN/takes" 2 1 3
+  node "$PLAN/proof/sling-facings.cjs" "$RUN/facings.jpg"
+)
+python3 -B "$PLAN/proof/damnatio-gallery.py" "$RUN/game" "$RUN/review"
+```
+
+The gallery builder uses the committed recording and stills. Serve the review folder over local HTTP. Run `node "$PLAN/proof/check-damnatio.cjs" "$URL" chromium` and repeat with `webkit`. For the original Trajan and Cato check, omit Damnatio from that build and unset `DAMNATIO`.
+
+## Fourth handoff record
 
 **Fourth handoff · 28 December 2026** · [Trajan and Cato](../../../docs/audits/astra/trajan/README.md) · [Replay](../../../docs/audits/astra/trajan/duel.mp4) · [Eight directions](../../../docs/audits/astra/trajan/facings.jpg)
 
@@ -33,7 +71,7 @@ python3 -B "$PLAN/preview.py" "$RUN/game" varinius thraex cato trajan --practice
 python3 -B "$PLAN/proof/trajan-gallery.py" "$RUN/game" "$RUN/review"
 ```
 
-Serve the review folder privately over loopback HTTP. Run `node "$PLAN/proof/check-trajan.cjs" "$URL" chromium` and repeat with `webkit`. The gallery builder uses the committed audit media. The proof captures use the real Practice scene and animation clock with independent, scripted attacks. The check also resolves separate unscripted dice through doAttack. Only Damnatio remains a study.
+Serve the review folder privately over loopback HTTP. Run `node "$PLAN/proof/check-trajan.cjs" "$URL" chromium` and repeat with `webkit`. The gallery builder uses the committed audit media. The proof captures use the real Practice scene and animation clock with independent, scripted attacks. The check also resolves separate unscripted dice through doAttack. Damnatio was still a study at that handoff.
 
 ## Third handoff record
 
