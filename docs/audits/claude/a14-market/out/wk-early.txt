@@ -1,0 +1,13 @@
+REPORT a14perf · early · webkit 26.6 · iPhone size 390x844@3 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.60GHz ×4 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+
+== base
+  first visit, as the game chooses: 10 composed, 10 of them shown · selected face on the screen: true · first 1086, all 4137 ms
+  a recruit from the end of the list was selected: 0 composed, 0 of them shown · selected face on the screen: false · first 179, all 529 ms
+  the same once more: 0 composed, 0 of them shown · selected face on the screen: false · first 186, all 560 ms
+
+== cand
+  first visit, as the game chooses: 10 composed, 10 of them shown · selected face on the screen: true · first 1258, all 2529 ms
+  a recruit from the end of the list was selected: 1 composed, 0 of them shown · selected face on the screen: false · first 205, all 681 ms
+  the same once more: 0 composed, 0 of them shown · selected face on the screen: false · first 157, all 481 ms
+55 s in all
+ERRS []

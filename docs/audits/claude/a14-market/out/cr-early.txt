@@ -1,0 +1,13 @@
+REPORT a14perf · early · chromium 159.0.8154.112 · PC 1440x980@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.60GHz ×4 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+
+== base
+  first visit, as the game chooses: 19 composed, 19 of them shown · selected face on the screen: true · first 575, all 2413 ms
+  a recruit from the end of the list was selected: 1 composed, 1 of them shown · selected face on the screen: true · first 130, all 263 ms
+  the same once more: 0 composed, 0 of them shown · selected face on the screen: true · first 115, all 149 ms
+
+== cand
+  first visit, as the game chooses: 19 composed, 19 of them shown · selected face on the screen: true · first 557, all 1674 ms
+  a recruit from the end of the list was selected: 1 composed, 1 of them shown · selected face on the screen: true · first 116, all 186 ms
+  the same once more: 0 composed, 0 of them shown · selected face on the screen: true · first 101, all 132 ms
+28 s in all
+ERRS []

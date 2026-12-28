@@ -1,0 +1,21 @@
+REPORT a14perf · memory · webkit 26.6 · PC 1440x980@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.60GHz ×4 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+
+== base
+  menu                         page process  2846 MiB · small copies 0.00 MiB · workers 1
+  roster                       page process  3207 MiB · small copies 0.72 MiB · workers 2
+  Recruiting, first visit      page process  3328 MiB · small copies 1.91 MiB · workers 2
+  10 more visits               page process  2966 MiB · small copies 1.91 MiB · workers 2
+  whole list scrolled          page process  3045 MiB · small copies 2.28 MiB · workers 2
+  Manager closed               page process  3068 MiB · small copies 0.00 MiB · workers 1
+  4 times opened and closed    page process  3195 MiB · small copies 0.00 MiB · workers 1
+
+== cand
+  menu                         page process  2891 MiB · small copies 0.00 MiB · workers 1
+  roster                       page process  3288 MiB · small copies 0.72 MiB · workers 2
+  Recruiting, first visit      page process  3395 MiB · small copies 1.91 MiB · workers 2
+  10 more visits               page process  2939 MiB · small copies 1.91 MiB · workers 2
+  whole list scrolled          page process  3002 MiB · small copies 2.28 MiB · workers 2
+  Manager closed               page process  3047 MiB · small copies 0.00 MiB · workers 1
+  4 times opened and closed    page process  2985 MiB · small copies 0.00 MiB · workers 1
+258 s in all
+ERRS []

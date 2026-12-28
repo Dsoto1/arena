@@ -1,0 +1,28 @@
+== ../ci/a14/mintegr-retina == PASS 369s
+REPORT a14perf · board · webkit 26.0 · Mac 1440x900@2 (viewport only, no physical device) · darwin 25.6.0 · Apple M1 (Virtual) ×3 · base e1f48448 158074a7732658bc · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 24 files
+  base:nomarket: Manager never opened · match running after 6328 ms · painter then {"none":1} · workers 2
+  cand:nomarket: Manager never opened · match running after 5220 ms · painter then {"cached":0,"bytes":0,"renders":0,"hits":0,"queued":0,"active":0,"visible":0,"errors":0} · workers 2
+  cand:nomarket against base:nomarket, 6 pairs: 0.6 % frames a second in computer turns (standard error 9.1), ahead in 4
+    base:nomarket  middle 12.4 fps · 95th frame 270 ms · zoom step middle 194, 95th 587 ms (48 steps) · 11, 18, 12, 8, 12, 14
+    cand:nomarket  middle 12.4 fps · 95th frame 277 ms · zoom step middle 142, 95th 436 ms (48 steps) · 12, 12, 16, 9, 11, 16
+368 s in all
+ERRS []
+== ../ci/a14/mintegr-ipad == PASS 362s
+REPORT a14perf · board · webkit 26.0 · iPad size 820x1180@2 (viewport only, no physical device) · darwin 25.6.0 · Apple M1 (Virtual) ×3 · base e1f48448 158074a7732658bc · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 24 files
+  base:nomarket: Manager never opened · match running after 5143 ms · painter then {"none":1} · workers 2
+  cand:nomarket: Manager never opened · match running after 4978 ms · painter then {"cached":0,"bytes":0,"renders":0,"hits":0,"queued":0,"active":0,"visible":0,"errors":0} · workers 2
+  cand:nomarket against base:nomarket, 7 pairs: 19.2 % frames a second in computer turns (standard error 9.9), ahead in 5
+    base:nomarket  middle 18.4 fps · 95th frame 174 ms · zoom step middle 112, 95th 396 ms (56 steps) · 23, 17, 23, 12, 10, 18, 27
+    cand:nomarket  middle 21.2 fps · 95th frame 146 ms · zoom step middle 68, 95th 241 ms (56 steps) · 26, 22, 20, 21, 16, 18, 26
+360 s in all
+ERRS []
+== ../ci/a14/mboard == PASS 356s
+REPORT a14perf · board · webkit 26.0 · Mac 1440x900@2 (viewport only, no physical device) · darwin 25.6.0 · Apple M1 (Virtual) ×3 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+  base: left Recruiting while painting · match running after 4616 ms · painter then {"cached":0,"bytes":0,"renders":28,"hits":0,"queued":0,"active":0,"visible":0,"errors":0} · workers 2
+  cand: left Recruiting while painting · match running after 4705 ms · painter then {"cached":0,"bytes":0,"renders":28,"hits":0,"queued":0,"active":0,"visible":0,"errors":0} · workers 2
+  cand against base, 6 pairs: 2.4 % frames a second in computer turns (standard error 8.9), ahead in 3
+    base           middle 21.5 fps · 95th frame 163 ms · zoom step middle 144, 95th 582 ms (48 steps) · 22, 18, 30, 16, 20, 21
+    cand           middle 24.4 fps · 95th frame 155 ms · zoom step middle 114, 95th 301 ms (48 steps) · 24, 26, 25, 18, 19, 18
+355 s in all
+ERRS []
+WEBKIT-MAC SUMMARY pass 3 · fail 0

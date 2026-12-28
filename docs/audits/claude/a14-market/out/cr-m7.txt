@@ -1,0 +1,9 @@
+REPORT a14perf · board · chromium 159.0.8154.112 · PC 1440x980@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.60GHz ×4 · base e1f48448 158074a7732658bc · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 24 files
+  cand:nomarket: Manager never opened · match running after 4696 ms · painter then {"cached":0,"bytes":0,"renders":0,"hits":0,"queued":0,"active":0,"visible":0,"errors":0} · workers 1
+  cand:nomarket: Manager never opened · match running after 4721 ms · painter then {"cached":0,"bytes":0,"renders":0,"hits":0,"queued":0,"active":0,"visible":0,"errors":0} · workers 1
+  the match is over, no more stretches
+  cand:nomarket against cand:nomarket, 6 pairs: -0.1 % frames a second in computer turns (standard error 0.8), ahead in 3
+    cand:nomarket  middle 39.1 fps · 95th frame 76 ms · zoom step middle 58, 95th 126 ms (48 steps) · 39, 42, 40, 32, 35, 35
+    cand:nomarket  middle 38.2 fps · 95th frame 76 ms · zoom step middle 57, 95th 81 ms (48 steps) · 38, 43, 39, 33, 35, 36
+327 s in all
+ERRS []

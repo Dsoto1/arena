@@ -1,0 +1,5 @@
+REPORT a14perf · pixels · webkit 26.6 · iPhone size 390x844@3 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.60GHz ×4 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+  35 entries (33 different portraits), 0 differ
+  rows a league: 24
+63 s in all
+ERRS []

@@ -1,0 +1,15 @@
+REPORT a14perf · life · chromium 159.0.8154.112 · PC 1440x980@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.60GHz ×4 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+
+== base
+  change the selection, 8 times: card painted after 103 ms (192, 105, 77, 119, 85, 103, 84, 94) · click itself 43 · longest frame 139 · right card every time: true
+  scroll on by 8 rows: all visible painted after 150 (1 new), 551 (4 new), 49 (0 new) ms · longest frame 38
+  leave for the roster: while painting, roster whole after 249 ms, its pixels the same · while painting, roster whole after 180 ms, its pixels the same · while painting, roster whole after 163 ms, its pixels the same
+  close while painting: everything released after 2023 ms · afterwards {"cached":0,"bytes":0,"renders":134,"hits":32,"queued":0,"active":0,"visible":0,"errors":0} · workers alive 1
+
+== cand
+  change the selection, 8 times: card painted after 101 ms (161, 109, 64, 83, 84, 111, 101, 98) · click itself 40 · longest frame 114 · right card every time: true
+  scroll on by 8 rows: all visible painted after 167 (1 new), 334 (4 new), 68 (0 new) ms · longest frame 32
+  leave for the roster: while painting, roster whole after 294 ms, its pixels the same · while painting, roster whole after 170 ms, its pixels the same · while painting, roster whole after 134 ms, its pixels the same
+  close while painting: everything released after 2028 ms · afterwards {"cached":0,"bytes":0,"renders":133,"hits":33,"queued":0,"active":0,"visible":0,"errors":0} · workers alive 1
+151 s in all
+ERRS []

@@ -1,0 +1,39 @@
+REPORT a14perf · memory · chromium 159.0.8154.112 · PC 1440x980@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.60GHz ×4 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+
+== base
+  menu                         page process   546 MiB · small copies 0.00 MiB · workers 1
+  roster                       page process   667 MiB · small copies 0.72 MiB · workers 2
+  Recruiting, first visit      page process   678 MiB · small copies 1.91 MiB · workers 2
+  10 more visits               page process   729 MiB · small copies 1.91 MiB · workers 2
+  whole list scrolled          page process   699 MiB · small copies 2.28 MiB · workers 2
+  Manager closed               page process   662 MiB · small copies 0.00 MiB · workers 1
+  4 times opened and closed    page process   720 MiB · small copies 0.00 MiB · workers 1
+
+== cand
+  menu                         page process   543 MiB · small copies 0.00 MiB · workers 1
+  roster                       page process   659 MiB · small copies 0.72 MiB · workers 2
+  Recruiting, first visit      page process   698 MiB · small copies 1.91 MiB · workers 2
+  10 more visits               page process   725 MiB · small copies 1.91 MiB · workers 2
+  whole list scrolled          page process   671 MiB · small copies 2.28 MiB · workers 2
+  Manager closed               page process   652 MiB · small copies 0.00 MiB · workers 1
+  4 times opened and closed    page process   712 MiB · small copies 0.00 MiB · workers 1
+
+== cand
+  menu                         page process   547 MiB · small copies 0.00 MiB · workers 1
+  roster                       page process   654 MiB · small copies 0.72 MiB · workers 2
+  Recruiting, first visit      page process   695 MiB · small copies 1.91 MiB · workers 2
+  10 more visits               page process   721 MiB · small copies 1.91 MiB · workers 2
+  whole list scrolled          page process   670 MiB · small copies 2.28 MiB · workers 2
+  Manager closed               page process   659 MiB · small copies 0.00 MiB · workers 1
+  4 times opened and closed    page process   709 MiB · small copies 0.00 MiB · workers 1
+
+== base
+  menu                         page process   543 MiB · small copies 0.00 MiB · workers 1
+  roster                       page process   668 MiB · small copies 0.72 MiB · workers 2
+  Recruiting, first visit      page process   678 MiB · small copies 1.91 MiB · workers 2
+  10 more visits               page process   732 MiB · small copies 1.91 MiB · workers 2
+  whole list scrolled          page process   691 MiB · small copies 2.28 MiB · workers 2
+  Manager closed               page process   655 MiB · small copies 0.00 MiB · workers 1
+  4 times opened and closed    page process   715 MiB · small copies 0.00 MiB · workers 1
+396 s in all
+ERRS []

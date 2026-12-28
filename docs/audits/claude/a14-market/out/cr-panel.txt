@@ -1,0 +1,19 @@
+REPORT a14perf · panel · chromium 159.0.8154.112 · PC 1440x980@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.60GHz ×4 · base e1f48448 158074a7732658bc · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 24 files
+  base: choice, turn of Decimus Triarius, 1907 elements, 0 painted portraits
+  cand: choice, turn of Decimus Triarius, 1875 elements, 0 painted portraits
+  cand: choice, turn of Decimus Triarius, 1952 elements, 0 painted portraits
+  base: choice, turn of Decimus Triarius, 2017 elements, 0 painted portraits
+  render(), script, ms: middle, mean (each page load)
+    base  18.3, 18.6 | 19.1, 19.4
+    cand  19.2, 21.7 | 19.5, 22.0
+  render(), to the next frame but one, ms: middle, mean (each page load)
+    base  65.2, 66.4 | 66.0, 66.7
+    cand  66.6, 70.8 | 66.5, 70.4
+  log line, to the next frame but one, ms: middle, mean (each page load)
+    base  33.3, 33.3 | 33.3, 33.3
+    cand  33.3, 33.3 | 33.4, 33.4
+  draw(), script, ms: middle, mean (each page load)
+    base  4.3, 4.3 | 4.4, 4.6
+    cand  4.2, 4.4 | 4.5, 4.5
+158 s in all
+ERRS []
