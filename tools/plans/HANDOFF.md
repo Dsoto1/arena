@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A12-cast-five · 28 December 2026 · Cato and Thraex · 3/5
+
+Astra resumed the isolated branch at `3c1bf5b869`. [Duel, poses, costs and browser evidence](../../docs/audits/astra/cato/README.md). After the previous tip fix `6e53c4beae` the feature order is `adf9dfe4dd` for Cato, `3a7df9a900` for recording headroom and `2727468e78` for the Standard memory check and fallback. Keep these files in tools/plans/cast-five until the lead prepares the real registration, packaging and release tests.
+
+- Cato uses the printed Veteranus token reference. A full cut and a shield stop share one attack page. The trail reads the actual visible key. Check the profile camera at the second contact. The held block is tuned to stock Thraex. A changed kit uses the shorter stride length.
+- Cato adds 14,514,206 bytes. His Enhanced opening is 97,287. Three staged packs total 43,594,209. The integration projection at `027a453572` exceeds the 210 MiB guard by 32,770,835. No downsampling or cache increase.
+- The all-library test initially exceeded Standard by 125,616 bytes. The opt-in cache pressure change releases a dormant guard only with a live mixed roster and restores it on demand. Chromium and Linux WebKit each passed the six-fitted printed match at all tiers and a separate mixed test with eight fitted seats at Standard. No extra page requests on zoom. Initial movement and returning dormant gear may briefly use fallback art. The final HTTP run passed three directly and tv101f on isolated retry after a single walk sample.
+- Owner allows beta changes when needed, superseding earlier blanket holds. No deployment here. Next is the owner's visual review and the lead's packaging decision. Recheck on physical Apple devices. Trajan and Damnatio remain studies. Rules, balance, saves, Classic and original artwork stay intact.
+
 ## A12-cast-five · 2026-12-28 · Weapon light follow-up · 2/5
 
 On `wip/astra-cast-five`, Astra resumed from `2bf40e3112`. For the owner's report of detached FX, apply `6e53c4beae43aa3deb2329fbbd65ce18e2fa1c3c` after the art commits below. [Revised duel and comparison](../../docs/audits/astra/thraex/README.md) in `0acb34238a`. This remains an isolated preview for owner review.
