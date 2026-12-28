@@ -1,0 +1,116 @@
+{
+  "host": "Linux",
+  "web": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "inRange": 120,
+      "blocked": 112,
+      "outOfRange": 48,
+      "principal": 40,
+      "oblique": 8,
+      "shield": 8,
+      "visibleStones": 286,
+      "lit": 228,
+      "maxReleaseGap": 0,
+      "maxPouchError": 0,
+      "maxGlintError": 0,
+      "maxCradleErrorPx": 7.811891583976343e-06,
+      "minSeparationPx": 0.14171146166545293,
+      "cradleChecks": 114,
+      "openChecks": 57,
+      "maxPaintError": 0,
+      "maxLandingError": 0,
+      "maxTrailError": 0,
+      "trailChecks": 114,
+      "motionChecks": [
+        "effects off",
+        "reduce motion",
+        "animations off"
+      ],
+      "real": {
+        "range": 2,
+        "consumed": 1,
+        "ammoLeft": 0,
+        "held": true,
+        "emptyPouch": true,
+        "uses": 1,
+        "attacks": 1,
+        "duplicateEffects": 0
+      },
+      "feedback": {
+        "arrivalMs": 800,
+        "readoutsMs": [
+          800
+        ],
+        "flashes": 1
+      },
+      "nativeStonePreserved": true,
+      "errors": [],
+      "galleryPoses": 160
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "inRange": 120,
+      "blocked": 112,
+      "outOfRange": 48,
+      "principal": 40,
+      "oblique": 8,
+      "shield": 8,
+      "visibleStones": 286,
+      "lit": 228,
+      "maxReleaseGap": 0,
+      "maxPouchError": 0,
+      "maxGlintError": 0,
+      "maxCradleErrorPx": 0,
+      "minSeparationPx": 0.14170985091447424,
+      "cradleChecks": 114,
+      "openChecks": 57,
+      "maxPaintError": 0,
+      "maxLandingError": 0,
+      "maxTrailError": 0,
+      "trailChecks": 114,
+      "motionChecks": [
+        "effects off",
+        "reduce motion",
+        "animations off"
+      ],
+      "real": {
+        "range": 2,
+        "consumed": 1,
+        "ammoLeft": 0,
+        "held": true,
+        "emptyPouch": true,
+        "uses": 1,
+        "attacks": 1,
+        "duplicateEffects": 0
+      },
+      "feedback": {
+        "arrivalMs": 800,
+        "readoutsMs": [
+          800
+        ],
+        "flashes": 1
+      },
+      "nativeStonePreserved": true,
+      "errors": [],
+      "galleryPoses": 160
+    }
+  ],
+  "art": {
+    "poses": 69,
+    "facings": 8,
+    "maxClashDepth": -0.04,
+    "maxAbsFlexDeg": 5.5,
+    "maxAbsDeviationDeg": 3
+  },
+  "httpRegressionsPassed": [
+    "tfitDuel",
+    "tfitArt",
+    "tfitCast",
+    "tv101f",
+    "tv100h"
+  ],
+  "offlineDeployMock": "PASS: beta branch selection, dry run, HTTP and content checks, Brotli, release and rollback, free-space minimums, art uploaded from the checkout, older-than-live warning, art-size constants, pinned update and downgrade guard"
+}
