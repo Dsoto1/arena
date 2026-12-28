@@ -1,6 +1,8 @@
 /* A12-cast-five. Run from the root of a staged game:
    node /path/to/tools/plans/cast-five/cast-eight.cjs chromium [standard enhanced ultra]
    Set CATO=1 to require all six fitted seats, including Veteranus.
+   Set MIXED=1 for a separate eight-fitted-seat pressure test. Last two
+   seats receive the two study kits after starting, in a disposable tab.
    Disposable, local-only profiles. Normal Familia opening, zoom, legal move.
    The equipment and isolated request probes after movement are stress fixtures.
    No timing gates. Each tier boots a separate browser context. */
@@ -11,6 +13,7 @@ const serve = require(path.join(root, 'tools/perf95/serve'));
 const [engine = 'chromium', ...tiers] = process.argv.slice(2);
 assert(['chromium', 'webkit'].includes(engine));
 if (!tiers.length) tiers.push('standard', 'enhanced', 'ultra');
+const mixed=process.env.MIXED==='1';
 const classes = ['royalty','hero','soldier','amazonia','slave','veteranus','venatore','damnatio'];
 
 async function measure(browser, url, tier) {
@@ -61,9 +64,22 @@ async function measure(browser, url, tier) {
       return __W.isTurnReady(true);
     }, null, {timeout:90000});
     assert(await T.spritesReady(page,90000));
+    if(mixed){
+      // Keep the real eight-seat event but substitute the two Practice
+      // identities before switching on fitted art. No save or network.
+      const pair=await page.evaluate(()=>FighterPages.profiles.map((profile,j)=>{
+        const p=S.players[j+6],cls='cc_'+profile.id+'Study';
+        CLASSES[cls]={...CLASSES[p.cls],R:profile.weapon,L:profile.shield};
+        p.cls=cls;p.wR=mkW(profile.weapon);p.wL=mkW(profile.shield);
+        return [profile.id,cls];
+      }));
+      assert.deepEqual(pair.map(v=>v[0]),['aulus','cassius']);
+      expected.splice(6,2,...pair.map(v=>v[0]));
+    }
     const state = () => page.evaluate(()=>[S.turnNo,S.phase,...S.players.map(v=>[v.cls,v.r,v.c,v.ap,v.hp,v.mv,v.wR?.key,v.wL?.key])]);
     const before = await state();
-    assert.deepEqual(before.slice(2).map(x=>x[0]),classes);
+    assert.deepEqual(before.slice(2).map(x=>x[0]),mixed?
+      [...classes.slice(0,6),'cc_aulusStudy','cc_cassiusStudy']:classes);
     assert.equal(files().requests,0,'Classic must not request fitted art');
     const snapshot = async () => {
       const data = await page.evaluate(async()=>{
@@ -124,9 +140,9 @@ async function measure(browser, url, tier) {
     const afterMove=await snapshot();
     // Explicit fixture. Drop both hand items for all printed profiles in
     // one draw. A native figure is allowed while optional body pages load.
-    const gear = await page.evaluate(async()=>{
+    const gear = await page.evaluate(async mixed=>{
       window.__priorHands=S.players.map(p=>[p.wR,p.wL]);
-      const changed=S.players.filter(p=>FighterPages.cast.some(f=>f.cls===p.cls));
+      const changed=mixed?S.players:S.players.filter(p=>FighterPages.cast.some(f=>f.cls===p.cls));
       for(const p of changed) p.wR=p.wL=null;
       draw();
       const fallback=changed.filter(p=>!an100SrcFor(p,tokenForP(p))?.role).map(p=>p.cls);
@@ -134,13 +150,13 @@ async function measure(browser, url, tier) {
         throw Error('body load timeout');
       draw();
       return fallback;
-    });
+    },mixed);
     const empty=await snapshot();
     assert.deepEqual(empty.changed,expected.filter(Boolean));
     // Explicit stress sweep. Request a stride, attack, block and recovery
     // page per seated profile and kit in its current direction, largest last.
     // No claim that every page would be requested in one actual turn.
-    const pressure=await page.evaluate(async()=>{
+    const pressure=await page.evaluate(async mixed=>{
       const cache=window.__humanCache, pages=cache.tier.pages;
       const bytes=k=>pages[k].w*pages[k].h*4;
       const keys=Object.keys(pages), pins=keys.filter(k=>k.endsWith('-idle'));
@@ -155,12 +171,23 @@ async function measure(browser, url, tier) {
       }
       sweep.delete(max); sweep.add(max);
       for (const k of sweep) if(!await cache.request(k)) throw Error('missing page '+k);
+      if(mixed){
+        const retained=pins.filter(k=>cache.get(k,false)),retired=pins.filter(k=>!cache.get(k,false));
+        if(!pins.filter(k=>k.startsWith('bare-')).every(k=>cache.get(k,false)))throw Error('Lost visible guard');
+        return {pinned:retained.length,pinnedBytes:retained.reduce((n,k)=>n+bytes(k),0),retired,
+          all:pins.length,allBytes:pins.reduce((n,k)=>n+bytes(k),0),largest:max,largestBytes:bytes(max),sweep:sweep.size};
+      }
       if(!pins.every(k=>cache.get(k,false))) throw Error('lost idle page');
       return {pinned:pins.length,pinnedBytes:pins.reduce((n,k)=>n+bytes(k),0),largest:max,largestBytes:bytes(max),sweep:sweep.size};
-    });
+    },mixed);
     const stressed=await snapshot();
     assert(pressure.pinnedBytes+pressure.largestBytes<=stressed.limit);
-    assert.equal(pressure.pinned,2*expected.filter(Boolean).length);
+    if(mixed){
+      assert.equal(pressure.all,16);
+      const over=pressure.allBytes+pressure.largestBytes>stressed.limit;
+      assert.equal(pressure.retired.length>0,over);
+      assert(pressure.retired.every(k=>!k.startsWith('bare-')));
+    }else assert.equal(pressure.pinned,2*expected.filter(Boolean).length);
     await page.evaluate(()=>{S.players.forEach((p,i)=>[p.wR,p.wL]=window.__priorHands[i]);draw()});
     const restored=await snapshot();
     assert.equal(restored.changed.length,0);

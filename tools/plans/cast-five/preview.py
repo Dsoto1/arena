@@ -153,6 +153,9 @@ def main():
         blade_fx(dest, study, args.actors)
     if 'thraex' in args.actors:
         patch(dest / 'tools/perf95/cast-game.cjs', ('[...cast,null]', "[...cast,'thraex']"))
+    if 'cato' in args.actors:
+        import guard_cache
+        guard_cache.stage(dest, patch)
     if args.practice:
         practice(dest, roles)
     print(f'Staged {len(files)} files ({sum(f.stat().st_size for f in files):,} bytes) in {dest}')

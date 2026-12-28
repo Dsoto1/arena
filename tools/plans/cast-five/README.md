@@ -164,4 +164,18 @@ done
 )
 ```
 
-The test checks the canvas position of the glint against opaque stock pixels and the actual vector transforms for held weapons. The earlier guard, attack and block tests still apply. The frame review also checks each illuminated sample against the rig data for that facing. To reproduce the side-by-side video, record the profile with `SIDES=2` on both the pre-correction revision `2bf40e3112` and this revision in their respective scratch games. Pass the two capture directories and a new MP4 path to `bash "$PLAN/proof/effects.sh"`. The script uses FFmpeg with drawtext.
+The test checks the canvas position of the glint against opaque stock pixels and the actual vector transforms for held weapons. The earlier guard, attack and block tests still apply. The frame review also checks each illuminated sample against the rig data for that facing. For the earlier Thraex and Varinius comparison, unset `CATO` and record the profile with `SIDES=2` on both the pre-correction revision `2bf40e3112` and this revision in their respective scratch games. Pass the two capture directories and a new MP4 path to `bash "$PLAN/proof/effects.sh"`. The script uses FFmpeg with drawtext.
+
+## Standard with the two study fighters and all six printed packs
+
+The original aggregate validation failed with Cato. Keeping all 16 guard pages while loading the largest stride took 125,616 bytes more than Standard permits. The printed-only match fits. [guard_cache.py](guard_cache.py) adds a pressure response to the isolated preview for a mixed roster. No tier limit, art resolution or quality changed. The full on-disk library still needs a separate release packaging decision.
+
+Only a Standard roster including both types and at least six printed roles opts in. Keep the original strict check for callers without a live roster. Verify that all guard pages can load together and that the largest possible visible set of eight, one incoming guard and the largest motion page fit. Under pressure, evict ordinary movement pages first. Wait for other decodes. If one page still cannot fit, release an idle variant only when no player uses it. Equip that variant again and the cache requests its original image. A cold request can briefly use native art.
+
+Run these checks from the local scratch game. The first uses real page sizes and stub images to cycle through all 256 combinations. The mixed browser fixture substitutes Aulus and Cassius for the final two seats after the Classic event opens. It then drops all eight kits, requests movement pages, verifies all visible guards, restores the starting kits and checks zoom again. This is a separate pressure test from the normal printed lineup.
+
+```sh
+node "$PLAN/check-guards.cjs"
+CATO=1 MIXED=1 node "$PLAN/cast-eight.cjs" chromium standard
+CATO=1 MIXED=1 node "$PLAN/cast-eight.cjs" webkit standard
+```
