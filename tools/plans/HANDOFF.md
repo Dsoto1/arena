@@ -1,24 +1,24 @@
 # Arena handoff
 
 
-## A14 painted portraits (C10-portraits) · 2026-12-28 · integrated, Apple measurements open, NOT deployed
+## A14 painted portraits (C10-portraits) · 2026-12-28 · integrated, prepared as the next beta, NOT deployed
 
-Owner's go of 27 December ([decisions](../../docs/decisions.md), last lines). On `b7c0b4c2`, nine picks with `cherry-pick -x`, no conflict: `853370a8` `102b6453` `b1e59587` `a0f38a6c` `55f92005` `1380e894` `1ab86c8d` `84ccb3fc` `818134fb`. The rebuild gave Astra's page byte for byte (`e83384e8d75eff5e`). **Final code `2f92a210`, page `8b67b38af7c809b6`**, with two repairs: `885656ec` the match briefing shows a custom fighter's own face; `2f92a210` the Ludus rolls and the Liberti keep it (owner's go). Assets 209,360,627 bytes (guard 210 MiB = 220,200,960). **Do not run `bash flavius.sh beta` before the owner decides: it would publish this.**
+Owner's go of 27 December ([decisions](../../docs/decisions.md), last lines). On `b7c0b4c2`, nine picks with `cherry-pick -x`, no conflict: `853370a8` `102b6453` `b1e59587` `a0f38a6c` `55f92005` `1380e894` `1ab86c8d` `84ccb3fc` `818134fb`. The rebuild gave Astra's page byte for byte (`e83384e8d75eff5e`). **Final code `2f92a210`, page `8b67b38af7c809b6`**, with two repairs: `885656ec` the match briefing shows a custom fighter's own face; `2f92a210` the Ludus rolls and the Liberti keep it (owner's go). Assets 209,360,627 bytes (guard 210 MiB = 220,200,960). `bash flavius.sh beta` publishes this; the owner runs it.
 
 | Check | Result |
 |---|---|
 | Full regression over http (from a file the painted portraits are off) | `1b38584b` run 52186561417: 463 at once, tb1 and tv100an second try, 0 fail · **final `2f92a210` run 52189988055: 461 at once, tv105a tsnap tv91r tv100an second try, 0 fail** |
 | Linux WebKit | run 52186613576: 14 of 15 (tv106d, tcover448 second try); tportraitguard started Chromium itself, test repaired · final run 52190025393: 4 of 4 at once, that one included |
-| Apple's engine, functional, `2f92a210` | macOS 15 run 52191361567: 4 of 4 (tmarketpaint tpaintworld461 tportraits458 tzoom444) · tportraitcast459 tportraitguard tmgrtablet tfitCast tworkflows457: open (C43) |
+| Apple's engine, functional, `2f92a210` | macOS 15 run 52191361567: 4 of 4 (tmarketpaint tpaintworld461 tportraits458 tzoom444) · macOS 26 run 52191705854: 5 of 5 (tportraitcast459 tportraitguard tmgrtablet tfitCast tworkflows457) |
 | Older saves | careers from v1.17 and from `e1f48448`: stored data unchanged by the start; opening Manager fills the same fields with and without A14 |
 | Screens | 1440, 820, 390 px: roster, Recruiting, briefing, match; no page wider than the screen; 0 of 18 women with a beard; painter's memory released on leaving |
 | In a match | Arena match: faces painted for the briefing only (8), none during turns |
 | Helper | offline checks and release rehearsal green (peak 540 MB of the 620 it asks for) |
-| Speed | C11 (`wip/claude-a14perf`): open |
+| Speed | C11 (`wip/claude-a14perf`): Recruiting faster, no loss shown in a match on the hosted Mac (run 52199109459), about 2 % slower on Linux Chromium |
 
-**Next beta, prepared 28 December on his "prep the next beta once C11 is in":** build `599ce923`, page `10e49e93021191b0`, badge still v1.18. On top of the above: translations (part-166, 56 texts, seven languages), the What's new card, colour swatch names in the player's language, tables marked so `prep.sh` leaves them alone, `tools/release.sh 1.18` clean, both deploy tests green, assets 209,377,586 bytes. C11's report: `docs/audits/claude/a14-market/REPORT.md` on the queue branch; no blocker, Recruiting faster, matches about 2 % slower on Linux Chromium (open observation). Final full regression over http: run 52203062009; Linux WebKit: run 52203064165. The owner publishes it himself; nothing is deployed until then.
+**Next beta, prepared 28 December on his "prep the next beta once C11 is in":** build `599ce923`, page `10e49e93021191b0`, badge still v1.18. On top of the above: translations (part-166, 56 texts, seven languages), the What's new card, colour swatch names in the player's language, tables marked so `prep.sh` leaves them alone, `tools/release.sh 1.18` clean, both deploy tests green, assets 209,377,586 bytes. C11's report: `docs/audits/claude/a14-market/REPORT.md` on the queue branch; no blocker, Recruiting faster, matches about 2 % slower on Linux Chromium (open observation). **Final full regression over http, run 52203062009: 463 at once, tv100s and tv105a second try, 0 fail. Linux WebKit, run 52203064165: 8 of 8.** Hosted Mac, macOS 26, run 52202614203 (C47, A14-market against A14-world, four first visits each): all visible portraits 5.0 to 5.8 s before, 3.6 to 4.4 s new; the selected card overlaps (1.75 to 3.09, 1.67 to 2.17); 105 portrait entries, 0 differ; leaving while it paints clean. **Recommendation: ready for the owner's beta. He publishes it himself with `bash flavius.sh beta`; until he says so it is not deployed.**
 
-**Open:** results of those two runs · Mac sets C47 and C48 (Recruiting times, pixels, memory on Apple's engine) · no physical Apple device has seen this build.
+**Open:** Mac set C48 (memory, iPad and phone size) · no physical Apple device has seen this build.
 
 ## A12 + A13 integration · 2026-12-27 · integrated and tested, NOT deployed; the next beta is the owner's decision
 
