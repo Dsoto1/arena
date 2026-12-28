@@ -38,7 +38,7 @@ while (( $# )); do
       # A newer helper in a named WIP must never replace the installed script.
       [[ "$2" != wip/* ]] || printf 'FSH_VER=9999\nexit 90\n' > "$HOME/.flavius-src/tools/deploy/flavius.sh"
       exit 0 ;;
-    sparse-checkout|log) exit 0 ;;
+    sparse-checkout|log|ls-tree) exit 0 ;;
   esac
   shift
 done
@@ -137,14 +137,14 @@ grep -q 'Beta ready' log
 # ---- v25: free space, the art uploaded from the checkout, the older-version warning
 nclones() { wc -l < clones; }; nwrites() { wc -l < writes; }
 c0=$(nclones); w0=$(nwrites)
-# release: 400 MB free stops before any clone (message names 400 and 620)
+# release: 400 MB free stops before any clone (message names 400 and 450)
 if FAKE_FREE_MB=400 bash flavius.sh release > log 2>&1; then echo "release ran with 400 MB"; exit 1; fi
-grep -q 'Only 400 MB free' log; grep -q 'needs about 620 MB' log
+grep -q 'Only 400 MB free' log; grep -q 'needs about 450 MB' log
 [[ $(nclones) = "$c0" && $(nwrites) = "$w0" && ! -d .flavius-src ]]
-# beta: 300 MB stops before the clone, 450 MB gets through its dry run
+# beta: 300 MB stops before the clone, 360 MB gets through its dry run
 if FAKE_FREE_MB=300 bash flavius.sh beta > log 2>&1; then echo "beta ran with 300 MB"; exit 1; fi
-grep -q 'Only 300 MB free' log; grep -q 'needs about 450 MB' log; [[ $(nclones) = "$c0" ]]
-FAKE_FREE_MB=450 bash flavius.sh beta > log 2>&1; grep -q 'Beta checks skipped' log; [[ $(nclones) = $((c0+1)) ]]
+grep -q 'Only 300 MB free' log; grep -q 'needs about 360 MB' log; [[ $(nclones) = "$c0" ]]
+FAKE_FREE_MB=360 bash flavius.sh beta > log 2>&1; grep -q 'Beta checks skipped' log; [[ $(nclones) = $((c0+1)) ]]
 # clean never dies on low space, it only reports
 FAKE_FREE_MB=100 bash flavius.sh clean > log 2>&1; grep -q 'free space in your home: 100 MB' log
 # the full DRY=1 release against a small fake release (RELEASE_CASE=full). The server step is skipped by pre-seeding ~/.flavius.conf with the
@@ -183,11 +183,17 @@ grep -q 'OLDER than the live game' log; grep -q 'Stopped — nothing changed' lo
 fresh; if printf '1.17\nn\n' | DRY=0 LIVE_V=1.18 bash flavius.sh release > log 2>&1; then echo "Go? n accepted"; exit 1; fi
 grep -q 'Stopped — nothing changed' log; [[ $(nwrites) = "$w0" ]]
 rm -rf .flavius-src .flavius-???? .flavius.conf; unset RELEASE_CASE LIVE_V
-# the constants cover the art in the repository (the clone holds it twice; see the comment in flavius.sh)
-art=$(du --apparent-size -sm "$repo/assets" | cut -f1)
-nr=$(sed -n 's/^NEED_RELEASE_MB=\([0-9]*\).*/\1/p' "$helper"); nb=$(sed -n 's/^NEED_BETA_MB=\([0-9]*\).*/\1/p' "$helper")
-(( nr >= 2*art+200 )) || { echo "assets/ is ${art} MB: NEED_RELEASE_MB=$nr in tools/deploy/flavius.sh must be at least $((2*art+200)). Raise it (and FSH_VER)."; exit 1; }
-(( nb >= 2*art+30 )) || { echo "assets/ is ${art} MB: NEED_BETA_MB=$nb in tools/deploy/flavius.sh must be at least $((2*art+30)). Raise it (and FSH_VER)."; exit 1; }
+# the constants cover the art in the repository: the clone holds assets/ without the fighters twice, and one fighter pack at a time on top
+node "$repo/tools/fighter-packs.js"   # folder names, fingerprints, the list, 436, the ceilings per pack and in total
+all=$(du --apparent-size -sm "$repo/assets" | cut -f1); fighters=$(du --apparent-size -sm "$repo/assets/fighters" | cut -f1); art=$((all-fighters+1))
+pack=$(du --apparent-size -sm "$repo"/assets/fighters/* | sort -n | tail -1 | cut -f1)
+nr=$(sed -n 's/^NEED_RELEASE_MB=\([0-9]*\).*/\1/p' "$helper"); nb=$(sed -n 's/^NEED_BETA_MB=\([0-9]*\).*/\1/p' "$helper"); na=$(sed -n 's/^NEED_AFTER_FETCH_MB=\([0-9]*\).*/\1/p' "$helper")
+(( nr >= 2*art+200 )) || { echo "assets/ without the fighters is ${art} MB: NEED_RELEASE_MB=$nr in tools/deploy/flavius.sh must be at least $((2*art+200)). Raise it (and FSH_VER)."; exit 1; }
+(( nb >= 2*art+2*pack+30 )) || { echo "assets/ without the fighters is ${art} MB, the largest pack ${pack} MB: NEED_BETA_MB=$nb in tools/deploy/flavius.sh must be at least $((2*art+2*pack+30)). Raise it (and FSH_VER)."; exit 1; }
+(( na >= 2*pack+20 )) || { echo "The largest fighter pack is ${pack} MB: NEED_AFTER_FETCH_MB=$na must be at least $((2*pack+20))."; exit 1; }
+# only game files ship: no galleries, recordings, sources or notes
+stray=$(find "$repo/assets" -type f | grep -Ev '\.(webp|jpg|png|js|json|woff2|mp3|svg|ico)$' || true)
+[[ -z "$stray" ]] || { echo "Not shipping files in assets/: $stray"; exit 1; }
 
 if NO_HELPER=1 bash flavius.sh update > log 2>&1; then exit 1; fi
 bash flavius.sh update > log

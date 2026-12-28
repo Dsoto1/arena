@@ -48,7 +48,12 @@ function v101Shadow(x,y,h,w){const k=Math.max(0.35,1-h*0.45);ctx.save();ctx.glob
 /* in flight: the same path as 55 (straight line + a sine arc), with a ground shadow + a trail; the STUCK part is 55's */
 const _dp=drawProjectiles;
 drawProjectiles=function(){if(typeof ctx==='undefined')return _dp.apply(this,arguments);const now=performance.now();
-  for(let i=PROJ.length-1;i>=0;i--){const P=PROJ[i];const k=(now-P.t0)/P.dur;const a=typeof P.from==='function'?P.from():P.from,b=typeof P.to==='function'?P.to():P.to;if(!a||!b){PROJ.splice(i,1);continue}
+  for(let i=PROJ.length-1;i>=0;i--){const P=PROJ[i];
+    if(P.sling437){
+      if(!Fitted437.paintStone(P.sling437))PROJ.splice(i,1);
+      continue;
+    }
+    const k=(now-P.t0)/P.dur;const a=typeof P.from==='function'?P.from():P.from,b=typeof P.to==='function'?P.to():P.to;if(!a||!b){PROJ.splice(i,1);continue}
     if(k>=1){PROJ.splice(i,1);try{P.onEnd&&P.onEnd()}catch(e){}continue}
     const arc=P.arc;const pos=q=>({x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q-Math.sin(Math.PI*q)*arc*TW});const p=pos(k);
     const dx=(b.x-a.x),dy=(b.y-a.y)-Math.cos(Math.PI*k)*Math.PI*arc*TW;const ang=P.kind==='axe'?k*12:Math.atan2(dy,dx);

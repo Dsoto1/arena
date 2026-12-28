@@ -36,7 +36,12 @@ function drawMissile(kind,x,y,ang,sc=1){ctx.save();ctx.translate(x,y);ctx.rotate
     if(kind==='arrow'||kind==='bolt'){ctx.strokeStyle=kind==='bolt'?'#8a2a20':'#e8e0cc';ctx.lineWidth=TW*0.02;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(-len-TW*0.07,s*TW*0.05);ctx.stroke()}}}
   ctx.restore()}
 function drawProjectiles(){const now=performance.now();
-  for(let i=PROJ.length-1;i>=0;i--){const P=PROJ[i];const k=(now-P.t0)/P.dur;const a=typeof P.from==='function'?P.from():P.from,b=typeof P.to==='function'?P.to():P.to;if(!a||!b){PROJ.splice(i,1);continue}
+  for(let i=PROJ.length-1;i>=0;i--){const P=PROJ[i];
+    if(P.sling437){
+      if(!Fitted437.paintStone(P.sling437))PROJ.splice(i,1);
+      continue;
+    }
+    const k=(now-P.t0)/P.dur;const a=typeof P.from==='function'?P.from():P.from,b=typeof P.to==='function'?P.to():P.to;if(!a||!b){PROJ.splice(i,1);continue}
     if(k>=1){PROJ.splice(i,1);try{P.onEnd&&P.onEnd()}catch(e){}continue}
     const x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k-Math.sin(Math.PI*k)*P.arc*TW;const dx=(b.x-a.x),dy=(b.y-a.y)-Math.cos(Math.PI*k)*Math.PI*P.arc*TW;
     drawMissile(P.kind,x,y,P.kind==='axe'?k*12:Math.atan2(dy,dx))}
@@ -49,12 +54,14 @@ function drawProjectiles(){const now=performance.now();
 
 /* ---------- the weapons that fly ---------- */
 const hpSumOf=q=>q?Object.values(q.hp&&typeof q.hp==='object'?q.hp:{v:q.hp||0}).reduce((a,v)=>a+(+v||0),0)+Object.values(q.ap||{}).reduce((a,v)=>a+(+v||0),0):0;
-{const _da=doAttack;doAttack=async function(p,src,t,opt){let kind=null,before=null,locBefore=null;const tgt=t&&t.ref;
+{const _da=doAttack;doAttack=async function(p,src,t,opt){let kind=null,before=null,locBefore=null,slingOwned=false;const tgt=t&&t.ref;
   try{if(animOn()&&t&&src){const dist=cheb(p,t);kind=missileOf(src,dist);if(kind&&dist>=1){before=hpSumOf(tgt);if(tgt&&tgt.hp&&typeof tgt.hp==='object')locBefore={hp:{...tgt.hp},ap:{...(tgt.ap||{})}};
-    const from=()=>scr(p,0.62),to=()=>tgt&&tgt.r!=null?scr(tgt,t.kind==='npc'?0.45:0.6):scr(t,0.2);projectile(kind,from,to,{arc:kind==='stone'?0.5:kind==='spear'||kind==='axe'?0.25:0.08,dur:Math.min(700,260+dist*70)})}}}catch(e){}
+    const from=()=>scr(p,0.62),to=()=>tgt&&tgt.r!=null?scr(tgt,t.kind==='npc'?0.45:0.6):scr(t,0.2);slingOwned=kind==='stone'&&Fitted437.ownsSling(p,src,t);
+    if(!slingOwned)projectile(kind,from,to,{arc:kind==='stone'?0.5:kind==='spear'||kind==='axe'?0.25:0.08,dur:Math.min(700,260+dist*70)})}}}catch(e){}
   const r=await _da(p,src,t,opt);
   try{if(kind==='stone'){const hit=tgt&&hpSumOf(tgt)<before;const c0={dx:(Math.random()-.5)*0.3,dy:-0.1};
       /* v0.52: a stone that lands is spent — it fades on the spot; a miss rolls to rest and fades */
+      if(slingOwned){Fitted437.finishSling(tgt);return r;}
       if(hit)STUCK.push({kind,ref:tgt,loc:'chest',ang:0,t0:performance.now(),life:700,fade:700});else STUCK.push({kind,r:t.r,c:t.c,...c0,ang:0,t0:performance.now(),life:1400,fade:1000});animKick()}
     else if(kind&&src.thr){ /* v0.52: a thrown weapon never sticks: with throws left it drops under the target (the floor token), otherwise it is spent */
       if(!(src.w&&src.w.throwsLeft>0))STUCK.push({kind,r:t.r,c:t.c,dx:0,dy:-0.05,ang:1.4,t0:performance.now(),life:1200,fade:1200});animKick()}

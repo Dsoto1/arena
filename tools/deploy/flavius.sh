@@ -41,23 +41,24 @@
 # Nothing is ever deleted from the bucket. DRY=1 bash flavius.sh … prints the commands instead of running them.
 # Your alert e-mail is asked once and kept in ~/.flavius.conf (never in this file).
 set -euo pipefail
+# v27: fighter packs. Every fighter's art is a folder named after its content (tools/fighter-packs.js). They are fetched, checked and sent ONE at a
+#      time, only those the bucket does not hold yet, with a year of browser cache; then asked for again through CloudFront. beta <commit> = roll back.
 # v26: allow for the three printed fighters and their empty-hand pages.
 # v25: free-space figures measured (release 520 MB, beta 350 MB, 200 MB left after the fetch); the art is uploaded from the checkout, no third copy;
 #      a second space check right after the fetch; an older-than-live release prints a warning and asks for the version number typed.
 # this script's own version: a release only swaps in its copy when that copy is NEWER (a rollback never brings back an old script)
-FSH_VER=26
+FSH_VER=27
 # Keep beta and update on the team's integration branch even when audit notes or a work in progress were pushed more recently.
 INTEGRATION_BRANCH="claude/flavius-game-improvements-yg8qx0"
 BUCKET="flaviusrule.com"
 STACK="flavius-arena"
 REGION="us-east-1"
-# v25: measured 2026-12-24 for v1.18 with 149 MB of art: the partial clone holds the art twice (git objects + checkout); after the fetch a release
-# still writes about 166 MB (the download 64, its zip twice 78, the page 9, the server package about 15). Rule of thumb: release = 2 x art + 200,
-# beta = 2 x art + 30. tools/ci/deploy-branches.test.sh fails when assets/ outgrows these numbers.
-# v26 covers up to 210 MiB of assets with the same allowances. The
-# single-file download still excludes optional fighter pages (mkshare.py).
-NEED_RELEASE_MB=620
-NEED_BETA_MB=450
+# v25/v27: a partial clone holds the art twice (git objects + checkout). Since v27 the clone leaves the fighters out (assets/ without them = 89 MiB)
+# and each fighter pack is fetched and removed on its own (largest 52 MiB), so the room needed no longer grows with the roster. After the fetch a
+# release still writes about 166 MB (the download 64, its zip twice 78, the page 9, the server package about 15). Rule of thumb, in MiB:
+# release = 2 x art + 200, beta = 2 x art + 2 x largest pack + 30. tools/ci/deploy-branches.test.sh fails when the art outgrows these numbers.
+NEED_RELEASE_MB=450
+NEED_BETA_MB=360
 NEED_AFTER_FETCH_MB=200
 # v1.14a (2026-10-28): no AWS identifiers live in this public file. They are looked up when a command needs them (never at start-up, so
 # `bash flavius.sh` with no arguments and `betaurl`-style commands do not fail for unrelated reasons) and cached for the run.
@@ -426,14 +427,14 @@ release_status(){
   cmd_status || die "Uploads finished but live checks failed. Review the errors above and recheck with bash flavius.sh status."
 }
 cmd_gitrelease(){ local want="${1:-}"; gh_token
-  local br v; if [ -n "${FLAVIUS_SRC_OK:-}" ] && [ -d "$SRC/.git" ]; then br=$(git -C "$SRC" rev-parse --abbrev-ref HEAD); v=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$SRC/version.json")
+  local br v; if [ -n "${FLAVIUS_SRC_OK:-}" ] && [ -d "$SRC/.git" ]; then [ ! -d "$SRC/assets/fighters" ] || src_folders "$SRC" server site tools/deploy tools/node || die "git sparse checkout failed"   # an older helper cloned the fighters too
+    br=$(git -C "$SRC" rev-parse --abbrev-ref HEAD); v=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$SRC/version.json")
   else say "Looking for the release on GitHub"; local pk; pk=$(gh_pick "$want") || exit 1; read -r br v <<< "$pk"; [ -n "$br" ] || die "No release found on GitHub."; ok "v$v on $br"
     say "Fetching v$v (only what a release needs: the page, the art, the server and the site)"; rm -rf "$SRC" "$HOME"/.flavius-????; free_space "$NEED_RELEASE_MB" "a release"
     # CloudShell's home is 1 GB and the repo's tools/plans (screenshots) alone is ~700 MB: a partial, sparse clone takes only the
     # page, version.json, assets/, server/, site/ and tools/ (its files + tools/deploy + tools/node: the verifier's rules bundler) — nothing else is ever downloaded
-    local gauth; gauth="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-    git -c http.extraHeader="$gauth" clone -q --depth 1 --filter=blob:none --sparse --branch "$br" "https://github.com/$REPO.git" "$SRC" || die "git clone failed"
-    git -C "$SRC" -c http.extraHeader="$gauth" sparse-checkout set assets server site tools/deploy tools/node || die "git sparse checkout failed (disk full? run: bash flavius.sh clean)"
+    git -c "$(gh_auth)" clone -q --depth 1 --filter=blob:none --sparse --branch "$br" "https://github.com/$REPO.git" "$SRC" || die "git clone failed"
+    src_folders "$SRC" server site tools/deploy tools/node || die "git sparse checkout failed (disk full? run: bash flavius.sh clean)"
     ok "fetched $(git -C "$SRC" log -1 --format='%h · %cd' --date=format:'%Y-%m-%d %H:%M')"
   fi
   # Check the release file and branch together, including after a helper restart.
@@ -462,6 +463,7 @@ cmd_gitrelease(){ local want="${1:-}"; gh_token
   [ -f "$SRC/tools/deploy/arena_shot.webp" ] && cp "$SRC/tools/deploy/arena_shot.webp" "$P/play/"   # v25: the art is uploaded from $SRC/assets, no staging copy
   say "The standalone download (built here from the release)"; (cd "$SRC" && python3 tools/mkshare.py "$v" | tail -1 && rm -f share/flavius-rule-arena.zip && cd share && zip -q -9 flavius-rule-arena.zip "flavius-rule-arena-v$v.html") || die "building the download failed"
   cp "$SRC/share/flavius-rule-arena.zip" "$P/play/flavius-rule-arena.zip"
+  packs_sync play; packs_check "$SITE/play"   # the art is there, and arrives, before the page that asks for it
   game_dir "$P/play" "$SRC/assets"; rm -rf "$P" "$SRC/share"; site_git "$SRC/site"; release_status
   [ "${DRY:-}" != 1 ] || return 0
   say "Release v$v done: server $([ $dosrv = 1 ] && echo deployed || echo unchanged) · game ✓ · download ✓ · site ✓"; }
@@ -475,6 +477,65 @@ site_git(){ local d="$1"; [ -f "$d/index.html" ] || return 0; [ -f "$CONF" ] && 
     run aws s3 rm "s3://$BUCKET/$f" --only-show-errors || true; done < "$d/REMOVED.txt"; fi
   ok "site synced"; clear_cdn "/*"; [ "${DRY:-}" = 1 ] || conf_set SITE_HASH "$h"; }
 
+# ---- fighter packs (v27) — assets/fighters/<fighter>-<fingerprint>/, listed in tools/deploy/fighter-packs.json. A folder never changes once it is
+# published: new art = a new folder. So a pack is sent once, may stay in browsers for a year, and the page of a rollback still finds its own art.
+gh_auth(){ printf 'http.extraHeader=Authorization: Basic %s' "$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"; }
+# src_folders <clone> <folder>…: the files at the top, tools/*, assets/ without the fighters, and the folders named
+src_folders(){ local d="$1" p=(); shift; for f in "$@"; do p+=("/$f/"); done
+  git -C "$d" -c "$(gh_auth)" sparse-checkout set --no-cone '/*' '!/*/' '/tools/*' '!/tools/*/' '/assets/' '!/assets/fighters/' "${p[@]}" || return 1
+  # a build from before the packs list has its fighters in shared folders: take them the old way
+  if [ ! -f "$d/tools/deploy/fighter-packs.json" ] && [ -n "$(git -C "$d" ls-tree HEAD assets/fighters 2>/dev/null)" ]; then
+    git -C "$d" -c "$(gh_auth)" sparse-checkout set --no-cone '/*' '!/*/' '/tools/*' '!/tools/*/' '/assets/' "${p[@]}" || return 1; fi; }
+packs_list(){ python3 - "$SRC/tools/deploy/fighter-packs.json" <<'PY'
+import json, re, sys
+for name, p in json.load(open(sys.argv[1])).items():
+    probes = p['probes']
+    if not (re.fullmatch(r'[a-z][a-z0-9]*(-[0-9a-f]{8})?', name) and re.fullmatch(r'[0-9a-f]{64}', p['sha256']) and 0 < p['files'] and 0 < p['bytes']
+            and probes and all(re.fullmatch(r'([a-z0-9]+/)?[a-z0-9-]+\.(json|webp)', f) and re.fullmatch(r'[0-9a-f]{64}', h) for f, h in probes)):
+        sys.exit('bad entry ' + name)
+    print(name, p['sha256'], p['files'], p['bytes'], *(x for pair in probes for x in pair))
+PY
+}
+# "<files> <bytes>" the bucket holds under a pack's folder (without its .pack mark)
+pack_held(){ aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$1/" --query 'Contents[].[Key,Size]' --output json |
+  python3 -c 'import json,sys;a=[s for k,s in (json.load(sys.stdin) or []) if not k.endswith("/.pack")];print(len(a),sum(a))'; }
+packs_sync(){ # packs_sync <play|play-beta> — before the page that needs them
+  [ -f "$SRC/tools/deploy/fighter-packs.json" ] || return 0
+  local rows commit name sum files bytes rest key d av sent=0 kept=0
+  rows=$(packs_list) || die "tools/deploy/fighter-packs.json is unreadable."
+  commit=$(git -C "$SRC" rev-parse HEAD) || die "No commit in $SRC."
+  say "Fighter packs → $1/assets/fighters/ (only the ones that are not there yet)"
+  while read -r name sum files bytes rest <&3; do key="$1/assets/fighters/$name"
+    if [ "${DRY:-}" = 1 ]; then printf '   [dry] fighter pack %s (%s files, %s MB) → s3://%s/%s/ unless it is there\n' "$name" "$files" "$(mb "$bytes")" "$BUCKET" "$key"; continue; fi
+    # the mark is written last, so a pack that was interrupted is sent again
+    if [ "$(aws s3 cp "s3://$BUCKET/$key/.pack" - 2>/dev/null || true)" = "$sum" ] && [ "$(pack_held "$key" || true)" = "$files $bytes" ]; then kept=$((kept+1)); continue; fi
+    av=$(room_mb); [ "${av:-999999}" -ge $((bytes*2/1048576+20)) ] || die "Only ${av} MB free: not enough to fetch the fighter pack $name. The page was not changed. Run: bash flavius.sh clean"
+    d=$(mktemp -d "$HOME/.flavius-XXXX")
+    { git init -q "$d" && git -C "$d" remote add origin "https://github.com/$REPO.git" && git -C "$d" sparse-checkout set --no-cone "/assets/fighters/$name/" &&
+      git -C "$d" -c "$(gh_auth)" fetch -q --depth 1 --filter=blob:none origin "$commit" && git -C "$d" -c "$(gh_auth)" checkout -q FETCH_HEAD; } ||
+      { rm -rf "$d"; die "Could not fetch the fighter pack $name. The page was not changed: run the same command again."; }
+    node "$SRC/tools/fighter-packs.js" --verify "$d/assets/fighters/$name" "$sum" || { rm -rf "$d"; die "The fighter pack $name is damaged. The page was not changed."; }
+    aws s3 sync "$d/assets/fighters/$name" "s3://$BUCKET/$key" --cache-control "public,max-age=31536000,immutable" --only-show-errors || { rm -rf "$d"; die "Uploading the fighter pack $name failed. The page was not changed: run the same command again."; }
+    rm -rf "$d"
+    [ "$(pack_held "$key")" = "$files $bytes" ] || die "The bucket does not hold the whole fighter pack $name. The page was not changed: run the same command again."
+    printf '%s' "$sum" | aws s3 cp - "s3://$BUCKET/$key/.pack" --cache-control no-cache --content-type text/plain --only-show-errors || die "Could not mark the fighter pack $name as complete."
+    sent=$((sent+1)); ok "$name — $files files, $(mb "$bytes") MB"
+  done 3<<< "$rows"
+  [ "${DRY:-}" = 1 ] || ok "fighter packs: $sent sent, $kept already there"; }
+packs_check(){ # packs_check <address of the game's folder> — two small files of every pack, as a browser gets them
+  [ -f "$SRC/tools/deploy/fighter-packs.json" ] || return 0
+  [ "${DRY:-}" != 1 ] || return 0
+  local rows name sum files bytes f1 h1 f2 h2 u n=0 cold=0 f h
+  rows=$(packs_list) || die "tools/deploy/fighter-packs.json is unreadable."
+  while read -r name sum files bytes f1 h1 f2 h2 <&3; do u="$1/assets/fighters/$name"
+    for f in "$f1 $h1" "$f2 $h2"; do h=${f#* }; f=${f% *}; [ -n "$f" ] || continue
+      [ "$(page_text "$u/$f" 200 | sha256sum | cut -c1-64)" = "$h" ] || die "The fighter art $name/$f does not arrive as published ($u/$f)."
+      n=$((n+1)); done
+    curl -sI -m 20 "$u/$f1" | tr -d '\r' | grep -iq '^cache-control:.*immutable' || cold=$((cold+1))
+  done 3<<< "$rows"
+  ok "fighter art arrives as published ($n files checked)"
+  [ "$cold" = 0 ] && ok "browsers may keep it (Cache-Control: immutable)" || printf '\033[1;33m   %s packs arrive without the year of browser cache: they still work, players download them again more often\033[0m\n' "$cold"; }
+
 # ---- update: only this script, from the integration branch (never older than the one running)
 cmd_update(){ gh_token; local t; t=$(mktemp)
   curl -fsS -m 20 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/$REPO/contents/tools/deploy/flavius.sh?ref=$INTEGRATION_BRANCH" -o "$t" || { rm -f "$t"; die "Could not download flavius.sh from $INTEGRATION_BRANCH."; }
@@ -484,9 +545,11 @@ cmd_update(){ gh_token; local t; t=$(mktemp)
 # ---- beta: the work in progress on its OWN address (CloudFront's own domain = another origin → its own saves, never the players')
 cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
   ok "beta from $br"; rm -rf "$SRC" "$HOME"/.flavius-????; free_space "$NEED_BETA_MB" "a beta"
-  local gauth; gauth="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-  git -c http.extraHeader="$gauth" clone -q --depth 1 --filter=blob:none --sparse --branch "$br" "https://github.com/$REPO.git" "$SRC" || die "git clone failed"
-  git -C "$SRC" -c http.extraHeader="$gauth" sparse-checkout set assets tools/deploy || die "git sparse checkout failed (disk full? run: bash flavius.sh clean)"
+  if [[ "$br" =~ ^[0-9a-f]{40}$ ]]; then   # v27: an exact commit = the beta of that day again
+    { git init -q "$SRC" && git -C "$SRC" remote add origin "https://github.com/$REPO.git" && git -C "$SRC" sparse-checkout set --no-cone '/*' '!/*/' &&
+      git -C "$SRC" -c "$(gh_auth)" fetch -q --depth 1 --filter=blob:none origin "$br" && git -C "$SRC" -c "$(gh_auth)" checkout -q FETCH_HEAD; } || die "Could not fetch the commit $br"
+  else git -c "$(gh_auth)" clone -q --depth 1 --filter=blob:none --sparse --branch "$br" "https://github.com/$REPO.git" "$SRC" || die "git clone failed"; fi
+  src_folders "$SRC" tools/deploy || die "git sparse checkout failed (disk full? run: bash flavius.sh clean)"
   ok "fetched $(git -C "$SRC" log -1 --format='%h · %cd' --date=format:'%Y-%m-%d %H:%M')"
   if [ "$br" = "$INTEGRATION_BRANCH" ] && [ -z "${FLAVIUS_BETA_OK:-}" ] && fsh_newer "$SRC/tools/deploy/flavius.sh"; then cp "$SRC/tools/deploy/flavius.sh" "$0"; ok "flavius.sh updated — continuing with the new one"; FLAVIUS_BETA_OK=1 exec bash "$0" beta "$br"; fi
   local page_hash manifest_hash v
@@ -496,11 +559,12 @@ cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
   page_hash=$(sha256sum < "$SRC/flavius-arena.html")
   manifest_hash=$(sha256sum < "$SRC/version.json")
   say "Beta: page + assets → play-beta/ (the live game, the server and the site are not touched)"
+  packs_sync play-beta
   run aws s3 sync "$SRC/assets" "s3://$BUCKET/play-beta/assets/" --only-show-errors
   put_page "$SRC/flavius-arena.html" "play-beta/index.html"; put "$SRC/version.json" "play-beta/version.json"
   run aws s3 cp "s3://$BUCKET/play/online.json" "s3://$BUCKET/play-beta/online.json" --cache-control no-cache --only-show-errors || true
-  clear_cdn "/play-beta/*"; rm -rf "$SRC"
-  if [ "${DRY:-}" = 1 ]; then say "Dry run complete. Beta checks skipped."; return 0; fi
+  clear_cdn "/play-beta/*"
+  if [ "${DRY:-}" = 1 ]; then rm -rf "$SRC"; say "Dry run complete. Beta checks skipped."; return 0; fi
   local dom actual
   dom=$(aws cloudfront get-distribution --id "$(dist_id)" --query Distribution.DomainName --output text) || die "Could not get the beta address."
   case "$dom" in ""|None|null) die "Missing beta address.";; esac
@@ -517,6 +581,7 @@ cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
   [ "$actual" = "$page_hash" ] || die "The beta page does not match $br."
   actual=$(page_text "$dir/version.json?x=$RANDOM" 200 | sha256sum) || die "Could not fetch beta version.json."
   [ "$actual" = "$manifest_hash" ] || die "Beta version.json does not match $br."
+  packs_check "$dir"; rm -rf "$SRC"
   say "Beta ready:  $purl"
   echo "  · its own saves (a different address): to try your careers there, Saves → Backups → Export on the live game, Import on the beta"
   echo "  · Online sign-in only works on flaviusrule.com — test online on the live game"

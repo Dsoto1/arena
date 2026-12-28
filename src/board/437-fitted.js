@@ -13,7 +13,13 @@ const Fitted437=(()=>{
   an100CellCanvas=function(image){
     return atlases.has(image) ? null : nativeScale.apply(this,arguments);
   };
-  const {profiles,cast,limits}=FighterPages;
+  const {profiles,limits}=FighterPages;
+  // Kill switch flavius_castfiveoff=1: the last five printed fighters go
+  // back to the stock board art. Everything else stays as it is.
+  const five=new Set(['varinius','thraex','cato','trajan','damnatio']);
+  const cast=FighterPages.cast.filter(f=>{
+    try{return !five.has(f.id)||localStorage.getItem('flavius_castfiveoff')!=='1'}catch{return true}
+  });
   const supported=[...profiles,...cast];
   const kill=(()=>{try{return localStorage.getItem('flavius_fittedoff')==='1'}catch{return false}})();
   let game,requested,pages,controller,misses=0,draws=0,failures=0,loading=false;
@@ -99,7 +105,7 @@ const Fitted437=(()=>{
     return r.json();
   }
   function folder(info){
-    if(info.cast)return info.bare?'grips1':'cast1';
+    if(info.cast)return info.pack+(info.bare?'/grips1':'/cast1');
     return info.bare?'hands1':'v1';
   }
 
@@ -112,8 +118,8 @@ const Fitted437=(()=>{
     const {profile,role}=actor,{signal}=cache;
     actor.changing=true;
     try{
-      const [body,sockets]=await Promise.all([read('grips1',role+'-enhanced',signal),
-        read('grips1',role+'-sockets',signal)]);
+      const [body,sockets]=await Promise.all([read(profile.pack+'/grips1',role+'-enhanced',signal),
+        read(profile.pack+'/grips1',role+'-sockets',signal)]);
       if(signal.aborted||pages!==cache)return;
       const tier=cache.tier;
       Object.assign(tier,FighterPages.withHands(cache.stats().quality,tier,body,{[role]:sockets},profile));
@@ -144,9 +150,18 @@ const Fitted437=(()=>{
       if(!signal.aborted)failures++;
       return null;
     }):null,
-      Promise.all(printed.map(f=>read('cast1',f.id+'-'+name,signal).catch(()=>null)))]);
+      Promise.all(printed.map(f=>read(f.pack+'/cast1',f.id+'-'+name,signal).catch(()=>null)))]);
     if(signal.aborted)return;
     let tier=base||{pages:{},cells:{}};
+    if(name==='standard'&&original&&printed.length>=6&&S.players.length<=8)tier.guards=()=>{
+      const inUse=new Set();
+      for(const p of S.players){
+        const shot=playing(p);
+        const f=shot?(p===shot.p?shot.attacker:shot.defender):profileFor(p);
+        if(f)inUse.add((stock(p,f)?'':'bare-')+f.id+'-idle');
+      }
+      return inUse;
+    };
     for(const [i,f] of printed.entries()){
       try{tier=FighterPages.withCast(name,tier,f,sets[i])}catch{failures++}
     }
@@ -236,7 +251,7 @@ const Fitted437=(()=>{
     const from=destination||p;
     // Warm Don's thrust when the target is two tiles away. The card's
     // separate throwing range is never used to choose a melee animation.
-    const reach=p.wR?.key==='trident'?p.wR.r:1;
+    const reach=['trident','hasta','sling'].includes(p.wR?.key)?p.wR.r:1;
     if(!q||Math.max(Math.abs(from.r-q.r),Math.abs(from.c-q.c))>reach)return;
     const b=actorFor(q)?.role,forward=facing(from,q),back=facing(q,from);
     want(pageFor(p,'attack',forward));
@@ -251,7 +266,27 @@ const Fitted437=(()=>{
     const profile=shot?(p===shot.p?shot.attacker:shot.defender):profileFor(p);
     const actor=profile&&actors[profile.id];
     // A missing auxiliary file must never show an item that has been lost.
-    if(!actor||actor.body||stock(p,profile))return actor||null;
+    if(!actor)return null;
+    if(actor.body||stock(p,profile)){
+      // A previously inactive variant may have yielded its slot. Never
+      // paint a closed bitmap or the wrong kit while that page reloads.
+      if(pages.tier.guards){
+        const bare=!stock(p,profile);
+        const key=(bare?'bare-':'')+actor.role+'-idle';
+        const image=pages.get(key,false);
+        if(!image){
+          if(!actor.restoring){
+            const cache=pages;
+            actor.restoring=cache.request(key,true).then(img=>{
+              if(img&&pages===cache)refresh();
+            }).catch(()=>{}).finally(()=>{actor.restoring=null});
+          }
+          return null;
+        }
+        if(!bare)actor.move.bm.idle.bm=image;
+      }
+      return actor;
+    }
     if(profile.cls&&!actor.changing&&(!actor.retryAfter||Date.now()>=actor.retryAfter))changeHands(actor,pages);
     return null;
   }
@@ -285,10 +320,360 @@ const Fitted437=(()=>{
     finally { paintTime = prev; }
   };
 
+  const {Hasta,Sling,bladeTracks,hastaGrips,slingGrips}=CastGear460;
+  // Project the tip of the blade at the actual pose and facing. Offsets are
+  // relative to the base in tile widths. The tracks (460) are in millimetres.
+  const bladeViews=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+  // One existing attack cell holds Cato's shorter stroke against a raised
+  // shield. Read that same cell for both the picture and its point of light.
+  // Keep the combat clock, contact index and changed-gear sockets intact.
+  function strikeCell(src,P,changed,i){
+    if(src.role!=='cato'||changed||P.name!=='attack')return i;
+    if(i===8)return 9;
+    return P.outcome==='block'&&(i===6||i===7)?8:i;
+  }
+  function bladePoint(track,src,changed,key,face,grip=false){
+    if(changed){
+      // Use 446's final basis, including its edge-on thickness correction.
+      return Hand446.tip(src.sockets?.[key],face,src.role,track.weapon,grip?[0,0]:track.local);
+    }
+    const [a,b]=bladeViews[face],points=track.points;
+    const v=grip?track.grips[key]:(face%2===0&&points['d'+key])||points[key];
+    if(!v)return null;
+    const [X,Y,Z]=v,k=26/(1850*25.4);
+    return {x:k*(a*X+b*Z),y:k*((a*Z-b*X)*.5-(Y+3200*1.85/32.5)*Math.sqrt(.75))};
+  }
+  function bladeTrail(p,src,P,changed,face,x,y){
+    const shot=playing(p),track=shot?.blade;
+    if(!track||track.weapon==='hasta'||shot.p!==p||track.weapon!==p.wR?.key||SETTINGS.fx===false||
+        !an100Motion()||an100Still(p))return;
+    const i=P.i,contact=src.contact,cut=track.weapon==='sica'||track.weapon==='rudis';
+    // Only the forward stroke leaves light. The point stops at the held
+    // contact key and the residual light disappears before the wrist returns.
+    if(i<contact-2||i>contact+(cut?1:0))return;
+    const at=(index,grip)=>bladePoint(track,src,changed,src.profile.clips.attack[strikeCell(src,P,changed,index)],face,grip);
+    const head=at(i);
+    if(!head)return;
+    const now=paintTime??an100Now();
+    const fade=i<contact?(i===contact-2 ? .58 : 1):i===contact?
+      1-.63*Math.max(0,Math.min(1,(now-shot.impact)/shot.hold)):.18;
+    let tx,ty,cx,cy;
+    if(cut){
+      // Taper the tail through previous rig points, shortening at contact.
+      const mid=at(i-1),old=at(i-2);
+      if(!mid||!old)return;
+      const dx=mid.x-head.x,dy=mid.y-head.y;
+      const d=Math.hypot(dx,dy),max=i<contact ? .43 : .29;
+      const reach=Math.min(1,max/Math.max(.0001,d));
+      const between=Math.hypot(old.x-mid.x,old.y-mid.y);
+      const back=i===contact-2?0:Math.max(0,Math.min(.63,(max-d)/Math.max(.0001,between)));
+      const mx=dx*reach,my=dy*reach;
+      tx=mx+(old.x-mid.x)*back;ty=my+(old.y-mid.y)*back;
+      cx=back?mx:tx*.5;cy=back?my:ty*.5;
+    }else{
+      // The pugio thrusts. The light lies along the actual short blade,
+      // even as the fist pitches forward or the tip moves behind a shield.
+      const grip=at(i,true);
+      if(!grip)return;
+      tx=(grip.x-head.x)*.71;ty=(grip.y-head.y)*.71;
+      cx=tx*.5;cy=ty*.5;
+    }
+    const length=Math.hypot(tx,ty);
+    const radius=(cut ? .012 : .009)*Math.min(1,Math.max(.45,length/.15));
+    const tipX=x+TW*head.x,tipY=y+TW*head.y;
+    ctx.save();
+    try{
+      ctx.translate(tipX,tipY);
+      ctx.scale(TW,TW);
+      // A soft outer band and a fine ivory edge share one centreline.
+      // No new canvas, bitmap, request or animation clock.
+      ctx.globalCompositeOperation='lighter';
+      if(length>.002){
+        const nx=-ty/length,ny=tx/length;
+        const band=(r,colour,alpha)=>{
+          ctx.globalAlpha=alpha*fade;
+          ctx.fillStyle=colour;
+          ctx.beginPath();ctx.moveTo(tx,ty);
+          ctx.quadraticCurveTo(cx+nx*r,cy+ny*r,nx*r*.45,ny*r*.45);
+          ctx.lineTo(-nx*r*.45,-ny*r*.45);
+          ctx.quadraticCurveTo(cx-nx*r,cy-ny*r,tx,ty);
+          ctx.fill();
+        };
+        band(radius*3.6,'#ff912e',.15);
+        band(radius*1.7,'#ffbc55',.38);
+        band(radius*.85,'#fff9d8',.82);
+      }
+      ctx.globalAlpha=.88*fade;
+      ctx.fillStyle='#fff4cf';
+      ctx.beginPath();ctx.arc(0,0,radius*.8,0,Math.PI*2);ctx.fill();
+    }finally{ctx.restore()}
+    if(AN100.trace)AN100.trace.push({id:p.id,vfx:shot.bladeRow,t:Math.round(now),
+      tip:[tipX,tipY],base:[x,y],unit:TW,face,i,changed:!!changed});
+  }
+
+  // Native intent, animation time, facing and projectiles
+  // are untouched. A missing page uses the same resting grip as the image.
+  function readyHasta(p,socket,face,key,clip){
+    let delta;
+    if(clip==='attack'&&key){
+      const q=playing(p)?.q;
+      if(q){
+        const a=center(p.r,p.c),b=center(q.r,q.c);
+        delta={x:(b.x-a.x)/TW,y:(b.y-a.y)/TW};
+      }
+    }
+    if(!socket){
+      const m=hastaGrips[key];
+      socket={R:[0,0,0,m[0],m[1],m[2],0,0,0,m[3],m[4],m[5]]};
+    }
+    return Hasta.pose(socket,face,key,2,delta);
+  }
+  function drawHasta(spear,x,y,opt,front){
+    ctx.save();
+    try{
+      if(opt?.dim)ctx.globalAlpha=opt.dim;
+      if(opt?.filter)ctx.filter=opt.filter;
+      Hasta.paint(ctx,spear,x,y,TW,front);
+    }finally{ctx.restore()}
+  }
+  function hastaLight(p,src,P,changed,face,x,y,spear){
+    const shot=playing(p),i=P.i;
+    if(shot?.p!==p||shot.blade?.weapon!=='hasta'||SETTINGS.fx===false||
+      !an100Motion()||an100Still(p)||i<src.contact-2||i>src.contact)return;
+    const now=paintTime??an100Now(),hold=i===src.contact;
+    const fade=hold?1-.75*Math.min(1,Math.max(0,(now-shot.impact)/shot.hold)):i===src.contact-1?.93:.49;
+    const {tip,grip,butt}=spear,tx=x+TW*tip.x,ty=y+TW*tip.y;
+    const dx=grip.x-tip.x,dy=grip.y-tip.y;
+    const tail=Math.min(Math.hypot(dx,dy)*.84,spear.scale*(hold?.36:.64));
+    ctx.save();
+    try{
+      ctx.translate(tx,ty);
+      ctx.rotate(Math.atan2(dy,dx));
+      ctx.scale(TW,TW);
+      ctx.globalCompositeOperation='lighter';
+      const band=(r,alpha,color)=>{
+        ctx.globalAlpha=alpha*fade;ctx.fillStyle=color;
+        ctx.beginPath();ctx.moveTo(tail,0);
+        ctx.quadraticCurveTo(0,-r*1.5,0,0);ctx.quadraticCurveTo(0,r*1.5,tail,0);
+        ctx.fill();
+        ctx.beginPath();ctx.arc(0,0,r*(hold?1:.58),0,2*Math.PI);ctx.fill();
+      };
+      band(.052,.16,'#ff8523');band(.024,.44,'#ffb442');band(.009,1,'#fffbdf');
+    }finally{ctx.restore()}
+    if(AN100.trace)AN100.trace.push({id:p.id,vfx:shot.bladeRow,t:Math.round(now),
+      tip:[tx,ty],base:[x,y],unit:TW,face,i,changed:!!changed,
+      grip:[x+TW*grip.x,y+TW*grip.y],butt:[x+TW*butt.x,y+TW*butt.y]});
+  }
+  // A real attack can wait at a card prompt. Consume its generic red line
+  // even if the pose has since ended. The next attack from the same piece
+  // always clears the marker, including a throw at that very same target.
+  const pendingHasta=new WeakMap(),lineBeforeHasta=fxLine;
+  fxLine=function(from,to,color){
+    const q=pendingHasta.get(from);
+    if(q&&q===to&&color==='#ff6a55'){
+      pendingHasta.delete(from);
+      return;
+    }
+    return lineBeforeHasta.apply(this,arguments);
+  };
+  function hastaCell(p,src,P){
+    if(src.role!=='trajan'||P.name!=='attack'||p?.wR?.key!=='hasta')return P.i;
+    const q=playing(p)?.q;
+    if(q&&Math.max(Math.abs(q.r-p.r),Math.abs(q.c-p.c))===1){
+      // Short jab. Hold the set a beat longer, then recover on the same
+      // side. Both the body and its socket follow the selected cell.
+      return [0,1,2,3,3,4,7,7,4,11,11,12,12,13,14][P.i];
+    }
+    return P.i===7?6:P.i;
+  }
+
+  // Own a single real projectile
+  // for this attack, from loading through the last trace of the impact.
+  // The fighter, projectile and flash read the same drawLayers93 clock.
+  const slingPending=new WeakMap(),slingFeedback=new WeakMap();
+  const slingKeys=[0,42,45,47,49,51,52,53,54,56,59,61,63,66,0];
+  function armSling(p,src,target,actor,row){
+    slingPending.delete(p);
+    if(actor?.role!=='damnatio'||row!=='attack'||src?.arm!=='R'||src.thr||
+       src.w?.key!=='sling'||p.wR?.key!=='sling'||src.w.ammoLeft<=0||
+       !target?.ref||target.kind==='pot'||target.kind==='ship'||!an100Motion()||an100Still(p))return false;
+    const q=target.ref,dist=cheb(p,q);
+    if(!(dist>=1&&dist<=src.w.r))return false;
+    const start=an100Now(),speed=SPEED==='fast'?.54:SPEED==='normal'?.82:1;
+    const release=start+400*speed,flight=(260+70*dist)*speed,impact=release+flight;
+    const end=impact+440*speed;
+    const shot={sling:true,p,q,attacker:actor.profile,defender:actorFor(q)?.profile,
+      start,release,flight,impact,end,speed,hold:0,outcome:'pending',game:S,
+      from:{r:p.r,c:p.c},to:{r:q.r,c:q.c},height:target.kind==='npc'?.45:.64};
+    const before=PROJ.length;
+    projectile('stone',()=>scr(shot.from,.62),()=>scr(shot.to,shot.height),{arc:.5,dur:end-start});
+    if(PROJ.length!==before+1)return false;
+    PROJ[before].sling437=shot;
+    plan(p,q);
+    if(shot.defender)want(pageFor(q,'hit',facing(q,p)));
+    shots.set(p,shot);
+    if(shot.defender)shots.set(q,shot);
+    motion.delete(q);motion.delete(p);
+    slingPending.set(p,shot);
+    an100Kick(true);
+    return true;
+  }
+  function ownsSling(p,src,t){
+    const h=slingPending.get(p);
+    return !!h&&h.game===S&&h.q===t?.ref&&src.w?.key==='sling'&&src.arm==='R'&&!src.thr;
+  }
+  function slingIndex(shot,now){
+    const ms=(now-shot.start)/shot.speed;
+    if(ms<374)return Math.max(0,Math.floor(6*ms/374));
+    if(ms<452)return 6;
+    return Math.min(14,7+Math.floor((ms-452)/69));
+  }
+  function slingPose(shot,p,src,now){
+    if(p===shot.p){
+      const i=slingIndex(shot,now);
+      return {set:'move',name:i===14?'idle':'attack',i:i===14?0:i,flash:0,next:0,outcome:shot.outcome};
+    }
+    const elapsed=(now-shot.impact)/shot.speed;
+    const block=shot.raised&&(shot.outcome==='block'||elapsed<0);
+    const name=block?'block':elapsed>=0&&shot.outcome==='hit'?'hit':'idle';
+    const i=block?Math.min(14,Math.max(0,Math.floor(6+elapsed/48))):
+      name==='hit'?Math.min(src.frames.hit.length-1,Math.floor(elapsed*src.frames.hit.length/440)):0;
+    return {set:'move',name,i,flash:elapsed<0||name==='idle'?0:.35*Math.max(0,1-elapsed/AN100.flashMs),next:0,outcome:shot.outcome};
+  }
+  function slingGrip(key){
+    const v=slingGrips[key];
+    return {R:[0,0,0,0,0,0,0,0,0,...v]};
+  }
+  function slingCell(p,socket,key,face,x,y,changed){
+    const h=playing(p),shot=h?.sling&&h.p===p?h:null;
+    const now=paintTime??an100Now();
+    const owned=shot&&now<shot.impact+280*shot.speed;
+    const opening=shot?Math.max(0,Math.min(1,(now-shot.release)/(52*shot.speed))):0;
+    const art=Sling.pose(socket||slingGrip(key),face,key,!owned&&p.wR.ammoLeft!==0,opening);
+    if(shot){
+      shot.art={art,x,y,face,changed:!!changed,now,unit:TW,key};
+    }
+    return art;
+  }
+  function slingPaint(art,x,y,opt,front){
+    ctx.save();
+    try{
+      if(opt?.dim)ctx.globalAlpha=opt.dim;
+      if(opt?.filter)ctx.filter=opt.filter;
+      Sling.paint(ctx,art,x,y,TW,front);
+    }finally{ctx.restore()}
+  }
+  // The rules call fxLine once the roll is in. Keep the result intact.
+  // Delay only the matching attack feedback until the visible arrival.
+  const beforeSlingLine=fxLine,beforeSlingFx=fx;
+  fxLine=function(from,to,color){
+    slingFeedback.delete(to);
+    const h=slingPending.get(from);
+    if(h&&h.q===to&&h.game===S&&color==='#ff6a55'){
+      slingPending.delete(from);
+      slingFeedback.set(to,h);
+      return;
+    }
+    return beforeSlingLine.apply(this,arguments);
+  };
+  // 277 converts floating damage and misses into its own readout queue.
+  // Keep its per-target stacking, but don't let a word beat the stone.
+  const beforeSlingReadout=h100Add;
+  h100Add=function(key){
+    const item=beforeSlingReadout.apply(this,arguments);
+    const h=slingFeedback.get(key);
+    if(item&&h&&h.game===S)item.t0=Math.max(item.t0,h.impact);
+    return item;
+  };
+  fx=function(r,c,text){
+    const n=FX.length,m=HITFX.length;
+    const result=beforeSlingFx.apply(this,arguments);
+    if((n!==FX.length||m!==HITFX.length)&&S&&game===S&&actors&&
+        (m!==HITFX.length||arguments[3]==='#9fd3ff'||arguments[3]==='#b8b0a4')){
+      const q=S.players.find(p=>p.r===r&&p.c===c&&slingFeedback.has(p))||
+        S.npcs?.find(p=>p.r===r&&p.c===c&&slingFeedback.has(p));
+      const h=q&&slingFeedback.get(q);
+      if(h&&h.game===S&&h.impact>an100Now()&&!String(text).startsWith('+')){
+        const shift=h.impact-an100Now();
+        for(let i=n;i<FX.length;i++)FX[i].t0+=shift;
+        for(let i=m;i<HITFX.length;i++){
+          if(HITFX[i].kind!=='hit')continue;
+          HITFX[i].t0=h.impact;HITFX[i].slingHeight=h.height;
+        }
+      }
+    }
+    return result;
+  };
+  function paintStone(h){
+    const now=paintTime??an100Now(),age=(now-h.impact)/h.speed;
+    if(S!==h.game||age>=280||!an100Motion()||an100Still(h.p))return false;
+    const frame=h.art?.now===now?h.art:null;
+    const face=frame?.face??facing(h.from,h.to),i=slingIndex(h,now);
+    const a=center(h.from.r,h.from.c),b=center(h.to.r,h.to.c);
+    const key=frame?.key??slingKeys[i],art=frame?.art??Sling.pose(slingGrip(key),face,key);
+    const x=frame?.x??a.x,y=frame?.y??a.y;
+    const project=pt=>[x+TW*pt.x,y+TW*pt.y];
+    const pouch=project(art.pouch),grip=project(art.grip);
+    // Reproject the exact release mount on every draw. Camera zoom and
+    // rotation never leave the stone in stale screen coordinates.
+    const launch=Sling.pose(slingGrip(52),face,52);
+    if(now<=h.release)h.cold=!!frame&&+key===0&&i>=5;
+    const release=h.cold?Sling.pose(slingGrip(0),face,0):launch;
+    const origin=[a.x+TW*release.pouch.x,a.y+TW*release.pouch.y];
+    const target=[b.x,b.y-TW*h.height];
+    const t=Math.max(0,Math.min(1,(now-h.release)/h.flight));
+    const arc=Math.min(.44,.12+cheb(h.from,h.to)*.065);
+    const at=u=>[origin[0]+(target[0]-origin[0])*u,
+      origin[1]+(target[1]-origin[1])*u-4*arc*TW*u*(1-u)];
+    const phase=now<h.release?'windup':now===h.release?'release':age<0?'flight':age<90?'impact':'spent';
+    const stone=now<=h.release?pouch:at(t);
+    const lit=phase!=='windup'&&phase!=='spent';
+    const [sx,sy]=stone;
+    ctx.save();
+    try{
+      if(phase==='flight'){
+        const ground=(a.y+release.ground*TW)*(1-t)+b.y*t;
+        ctx.fillStyle='rgba(40,19,10,.29)';
+        ctx.beginPath();ctx.ellipse(sx,ground,TW*.042,TW*.017,0,0,Math.PI*2);ctx.fill();
+        const span=Math.min(t,.33*TW/Math.max(.01,Math.hypot(target[0]-origin[0],target[1]-origin[1])));
+        ctx.lineCap='round';
+        for(let j=5;j>=1;j--){
+          const tail=at(t-span*j/5),head=at(t-span*(j-1)/5);
+          ctx.strokeStyle='rgba(112,51,18,'+(.09*(6-j))+')';ctx.lineWidth=TW*.008*(6-j);
+          ctx.beginPath();ctx.moveTo(...tail);ctx.lineTo(...head);ctx.stroke();
+          ctx.strokeStyle='rgba(255,236,170,'+(.18*(6-j))+')';ctx.lineWidth=TW*.004*(6-j);ctx.stroke();
+        }
+      }
+      if(age>0)ctx.globalAlpha=Math.max(0,1-age/280);
+      Sling.rock(ctx,sx,sy,TW);
+      if(lit){
+        ctx.globalCompositeOperation='lighter';
+        ctx.globalAlpha=phase==='flight'?.24:.68;
+        ctx.fillStyle='#ffe2a0';
+        ctx.beginPath();ctx.arc(sx,sy,TW*.012,0,2*Math.PI);ctx.fill();
+        const burst=phase==='impact'&&h.outcome!=='miss';
+        ctx.globalAlpha=burst?.9:phase==='release'?.7:.26;
+        ctx.lineWidth=TW*.009;ctx.strokeStyle='#ffba54';
+        ctx.beginPath();ctx.arc(sx,sy,TW*(.048+(burst?age*.00072:0)),0,Math.PI*2);ctx.stroke();
+        if(burst)for(let j=0;j<7;j++){
+          const a=j*2*Math.PI/7+.4,dx=Math.cos(a)*TW,dy=Math.sin(a)*TW;
+          const r=.062+.001*age;
+          ctx.beginPath();ctx.moveTo(sx+r*dx,sy+r*dy);
+          ctx.lineTo(sx+(r+.055)*dx,sy+(r+.055)*dy);ctx.stroke();
+        }
+      }
+    }finally{ctx.restore()}
+    if(AN100.trace)AN100.trace.push({id:h.p.id,vfx:'sling',phase,stone,pouch,grip,origin,target,fx:lit?stone:null,
+      base:[x,y],face,unit:TW,i,changed:!!frame?.changed});
+    return true;
+  }
+
   const slash = an100Slash;
   an100Slash = function(p, row, src, target) {
+    pendingHasta.delete(p);
     const actor = actorFor(p);
     const q = target?.ref;
+    if(armSling(p,src,target,actor,row))return;
     if (!actor || !q || !an100Motion() || an100Still(p) ||
         src?.thr || !src?.w || src.arm==='L' ||
         !/^(slash|sweep|thrust|attack)$/.test(row))
@@ -302,12 +687,23 @@ const Fitted437=(()=>{
     // Both pieces meet on the same contact beat.
     const impact = start + (duration-hold)/2;
     const shot = {p,q,attacker:actor.profile,defender:actorFor(q)?.profile,start,impact,hold,end:start+duration,outcome:'pending'};
+    const track=bladeTracks[actor.role];
+    if(track && track.weapon===src.w.key && track.weapon===p.wR?.key && row!=='attack'){
+      // A recognized attack owns this effect, including when FX are off.
+      // Never queue an independent tile arc over a fallback or the trail.
+      shot.bladeRow=row;
+      if(SETTINGS.fx!==false){
+        shot.blade=track;
+        AN100.stats.vfx=(AN100.stats.vfx||0)+1;
+      }
+    }
     shots.set(p,shot);
+    if(shot.blade?.weapon==='hasta')pendingHasta.set(p,q);
     if(shot.defender)shots.set(q,shot);
     motion.delete(q);
     motion.set(p,{name:'stance',start:shot.end,duration:duration*actor.profile.recovery.attack});
     an100Kick(true);
-    return slash.apply(this, arguments);
+    if(!shot.bladeRow)return slash.apply(this, arguments);
   };
 
   // Keep the shield object itself. On its final use the engine removes
@@ -340,7 +736,7 @@ const Fitted437=(()=>{
     // A shield or card prompt can outlast the original swing. Resume
     // just before contact on the two pieces' common animation clock.
     const now=an100Now(),duration=shot.end-shot.start;
-    if(now>shot.impact){
+    if(!shot.sling&&now>shot.impact){
       const shift=now-shot.impact+duration*.12;
       shot.start+=shift;shot.impact+=shift;shot.end+=shift;
       motion.set(shot.p,{name:'stance',start:shot.end,duration:duration*shot.attacker.recovery.attack});
@@ -470,6 +866,7 @@ const Fitted437=(()=>{
       }
     }
     if (!shot) return transition(p,src,pose.apply(this,arguments),now);
+    if(shot.sling)return slingPose(shot,p,src,now);
     const {start,impact,hold,end,outcome} = shot;
     const defender = p === shot.q;
     // On a partial block hold the raised shield through the first beat
@@ -491,12 +888,15 @@ const Fitted437=(()=>{
     return {set:'move',name,i:Math.max(0,Math.min(n-1,i)),next:0,flash,outcome};
   };
 
+  // Trajan's own spear and Damnatio's own sling are drawn by 460, in their
+  // starting kit and with changed hands. Never add 446's generic one.
+  const liveGear=(src,p)=>src.role==='trajan'&&p.wR.key==='hasta'||src.role==='damnatio'&&p.wR.key==='sling';
   function gear(src,p,socket,face,x,y,opt,front){
     ctx.save();
     try{
       if(opt?.dim)ctx.globalAlpha=opt.dim;
       if(opt?.filter)ctx.filter=opt.filter;
-      if(p.wR)Hand446.paint(ctx,socket,face,p.wR.key,'R',src.role,x,y,TW,front);
+      if(p.wR&&!liveGear(src,p))Hand446.paint(ctx,socket,face,p.wR.key,'R',src.role,x,y,TW,front);
       if(p.wL)Hand446.paint(ctx,socket,face,p.wL.key,'L',src.role,x,y,TW,front);
     }finally{ctx.restore()}
   }
@@ -508,8 +908,9 @@ const Fitted437=(()=>{
     // opponent in board space. face82 writes only to this temporary point.
     if (P.name !== 'walk' && !P.moving) face = P.face ?? opponentFace(p) ?? face;
     const changed=p&&src.body&&!stock(p,src.profile);
-    const key=src.profile.clips[P.name]?.[P.i]??0;
-    const rect=changed?src.body[key][face]:src.frames[P.name]?.[P.i]?.[face]||src.frames.idle[0][face];
+    const at=hastaCell(p,src,P);
+    const key=src.profile.clips[P.name]?.[at]??0;
+    const rect=changed?src.body[key][face]:src.frames[P.name]?.[strikeCell(src,P,changed,at)]?.[face]||src.frames.idle[0][face];
     const image=pages.get(rect[0]);
     draws++;
     if(!image){misses++;want(rect[0],true)}
@@ -517,14 +918,26 @@ const Fitted437=(()=>{
     const sheet=image?cellInfo(rect,image):cellInfo(idle,pages.get(idle[0]));
     // Use the socket of the image actually shown, even on a cache miss.
     const socket=changed&&src.sockets[image?key:0];
+    const spear=src.role==='trajan' && p?.wR?.key==='hasta' &&
+      readyHasta(p,socket,face,image?key:0,P.name);
+    if(spear)drawHasta(spear,x,y,opt,false);
+    const sling=src.role==='damnatio'&&p?.wR?.key==='sling'&&
+      slingCell(p,socket,image?key:0,face,x,y,changed);
+    if(sling)slingPaint(sling,x,y,opt,false);
     if(socket)gear(src,p,socket,face,x,y,opt,false);
     const top = cell(sheet,{set:'move',name:'idle',i:0},sheet.offset,x,y,
       P.flash == null ? opt : {...opt,flash:P.flash});
+    if(spear){
+      drawHasta(spear,x,y,opt,true);
+      if(image&&P.name==='attack'&&top!=null)hastaLight(p,src,P,changed,face,x,y,spear);
+    }
+    if(sling)slingPaint(sling,x,y,opt,true);
     if(socket)gear(src,p,socket,face,x,y,opt,true);
+    if(image && P.name==='attack' && top!=null)bladeTrail(p,src,P,changed,face,x,y);
     drawn.set(p,{role:src.role,changed:!!changed,name:image?P.name:'idle',i:image?P.i:0,face,contact:src.contact,
       outcome:P.outcome,t:paintTime ?? an100Now()});
     return top;
   };
 
-  return {available:!kill&&!window.ASSET_DATA&&location.protocol!=='file:',stats,detail,sync,asset,decode,refresh,sample:p=>drawn.get(p)};
+  return {ownsSling,paintStone,finishSling:q=>slingFeedback.delete(q),available:!kill&&!window.ASSET_DATA&&location.protocol!=='file:',stats,detail,sync,asset,decode,refresh,sample:p=>drawn.get(p)};
 })();

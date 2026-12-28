@@ -1,28 +1,37 @@
 /* Printed class art must load over the actual match path and never replace
    a custom fighter. Serve the built page even on file-based test workers. */
 const {chromium}=require('./_browser'),T=require('./_wait');
-const path=require('node:path'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const F=require('../../src/board/436-fighterpages');
 const serve=require('../perf95/serve');
 const file=path.resolve(process.argv[2]||'flavius-arena.html');
 const data=(folder,file)=>require('../../assets/fighters/'+folder+'/'+file+'.json');
+require('../fighter-packs').check();
 
 function validate(){
   for(const name of Object.keys(F.limits)){
     let pack=F.withHands(name,data('v1',name),data('hands1','enhanced'),data('hands1','sockets'));
+    // Validate every manifest, with only eight occupied seats.
+    const seated=[...F.cast,...F.profiles].slice(0,8);
+    if(name==='standard')pack.guards=()=>new Set(seated.map(f=>f.id+'-idle'));
+    // What eight printed seats download before the first move.
+    let opening=0;
     for(const f of F.cast){
-      const stock=data('cast1',f.id+'-'+name);
+      const stock=data(f.pack+'/cast1',f.id+'-'+name);
       pack=F.withCast(name,pack,f,stock);
       assert.equal(Object.keys(stock.cells[f.id]).length,69);
+      const dir=path.join(__dirname,'../../assets/fighters',f.pack,'cast1');
+      opening+=fs.statSync(path.join(dir,f.id+'-'+name+'.json')).size+fs.statSync(path.join(dir,stock.pages[f.id+'-idle'].file)).size;
       assert.throws(()=>F.withCast(name,pack,f,{...stock,pages:{...stock.pages,extra:{}}}));
-      const body=data('grips1',f.id+'-enhanced');
-      const sockets=data('grips1',f.id+'-sockets');
+      const body=data(f.pack+'/grips1',f.id+'-enhanced');
+      const sockets=data(f.pack+'/grips1',f.id+'-sockets');
       assert.throws(()=>F.withHands(name,pack,body,{},f),/Invalid hand mount/);
       pack=F.withHands(name,pack,body,{[f.id]:sockets},f);
       assert.equal(pack.hands.cells[f.id][0][0][0],'bare-'+f.id+'-idle');
     }
-    assert.equal(Object.keys(pack.pages).length,330);
-    assert.equal(Object.keys(pack.hands.cells).length,5);
+    assert(opening<2e6,name+' opening download '+opening);
+    assert.equal(Object.keys(pack.pages).length,66*(F.profiles.length+F.cast.length));
+    assert.equal(Object.keys(pack.hands.cells).length,F.profiles.length+F.cast.length);
   }
 }
 async function run(){

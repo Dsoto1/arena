@@ -11,7 +11,7 @@ const DUEL439 = (() => {
   ];
   // Read the printed classes after the game's loadout overrides have run.
   // These are regular seats. Only Aulus and Cassius need temporary classes.
-  const printed = () => ['soldier','amazonia','slave'].map(cls=>{
+  const printed = () => ['soldier','amazonia','slave','royalty','hero','veteranus','venatore','damnatio'].map(cls=>{
     const {hero:name,color,R,L}=CLASSES[cls];
     return {cls,name,color,R,L};
   });
@@ -26,7 +26,8 @@ const DUEL439 = (() => {
   function button() {
     return {label:'⚔️ '+practice(),sub:[title(),...printed().map(k=>esc(k.name.split(' ')[0]))].join(' · '),value:'duel439'};
   }
-  // One 38 KB menu sheet, loaded only when opening the roster. No fitted
+  // Two 38 KB menu sheets of five, loaded only when opening the roster (the
+  // second one is cut by tools/practice-sheet.js). No fitted
   // atlases or fighter settings are needed for these miniature portraits.
   function dressRoster(roster){
     if(!document.documentElement.classList.contains('fr452'))return;
@@ -109,10 +110,11 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
       b.classList.add('pick439');
       b.style.removeProperty('border-left');
       b.style.setProperty('--fighter-color439',k.color);
-      b.style.setProperty('--pose439',(i*25)+'%');
+      b.style.setProperty('--pose439',(i%5*25)+'%');
       b.dataset.cpu439=_T('CPU');
       const figure=document.createElement('span');
       figure.className='figure439';
+      if(i>=5)figure.style.backgroundImage='url("'+assetURL('menu452_duel2.webp')+'")';
       figure.setAttribute('aria-hidden','true');
       b.prepend(figure);
     }

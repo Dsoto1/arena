@@ -92,7 +92,7 @@ async function run(){
       return {switchToDrawMs:+(performance.now()-start).toFixed(2),cache:Fitted437.stats(),
         roles:S.players.map(v=>Fitted437.sample(v)?.role??null),board:[cv.width,cv.height]};
     },quality);
-    assert.deepEqual(cold.roles,[...cast,null],JSON.stringify(cold));
+    assert.deepEqual(cold.roles,[...cast,'thraex'],JSON.stringify(cold));
     assert.equal(cold.cache.quality,quality);
     // The same graphics setting enables the pre-existing beast art. Let those
     // independent idle sheets settle before attributing work to a zoom.
@@ -114,7 +114,7 @@ async function run(){
     assert.deepEqual(errors,[]);
     const assets={};
     for(const file of files){
-      const folder=file.split('/')[2],row=assets[folder]??={distinctFiles:0,distinctFileBytes:0};
+      const parts=file.split('/'),folder=parts[parts.length-2],row=assets[folder]??={distinctFiles:0,distinctFileBytes:0};
       row.distinctFiles++;row.distinctFileBytes+=fs.statSync(path.join(root,file)).size;
     }
     assert(assets.cast1&&!assets.grips1&&!assets.hands1&&!assets.v1,JSON.stringify(assets));

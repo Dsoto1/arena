@@ -1,0 +1,167 @@
+{
+ "cato-056e8705": {
+  "sha256": "056e8705452080a9bbbf2028b0319dd158f527b231ef44e2ee548984e008fe85",
+  "files": 137,
+  "bytes": 14514206,
+  "probes": [
+   [
+    "grips1/cato-sockets.json",
+    "8c144456314aca2101e5f86961e2443e66c859dfbce4c62753a229efde32258d"
+   ],
+   [
+    "cast1/standard-cato-idle.webp",
+    "9030c4a56e398f699dc53a7c74c29b7a8d5dda45c57cbde5057e3f43ee30c689"
+   ]
+  ]
+ },
+ "damnatio-0fd26ac3": {
+  "sha256": "0fd26ac3c1dda2f581dcc6e78c9d8b5efe4fefece009aae8c6c22bf266680c72",
+  "files": 137,
+  "bytes": 12773202,
+  "probes": [
+   [
+    "grips1/damnatio-sockets.json",
+    "0256d79b78a426c46340898c1f659775dec2ab91862c0d22165f1cc28701ad97"
+   ],
+   [
+    "cast1/standard-damnatio-idle.webp",
+    "d4fee6f2a06abbe64c316abf4b20391042e21756f3440128d35925d40367e0c6"
+   ]
+  ]
+ },
+ "decimus-0828553e": {
+  "sha256": "0828553edf3dd349acec6ea531c0b8dd589ef8226a45d1d2dabad4bd60152e68",
+  "files": 137,
+  "bytes": 15851891,
+  "probes": [
+   [
+    "grips1/decimus-sockets.json",
+    "e3ffe99d333776ba2fb2724612c172ea16a812c2a7c034fd12c65c8dc7608828"
+   ],
+   [
+    "cast1/standard-decimus-idle.webp",
+    "74d8f186744442182d7684032921cf35a6832a25b15b9fe84fd23b15e28c0dca"
+   ]
+  ]
+ },
+ "don-3d65349a": {
+  "sha256": "3d65349a39ba3611137ad4df4c4120083c041efb90485653bd5592de13d226c8",
+  "files": 137,
+  "bytes": 14619633,
+  "probes": [
+   [
+    "grips1/don-sockets.json",
+    "a0101c19f32bc2fa8652fca3d795cf504b9c767368681022c3b127190f7f011b"
+   ],
+   [
+    "cast1/standard-don-idle.webp",
+    "5afce7e6da3d110d3642f5124239b8c20cf3d44938aa6306b8e5af67b193d804"
+   ]
+  ]
+ },
+ "hands1": {
+  "sha256": "7914194540a7104b734f4af66935c30fc838903de978016358c0ed8e07649c25",
+  "files": 68,
+  "bytes": 8072114,
+  "probes": [
+   [
+    "sockets.json",
+    "6580dcec5e753e3a8f7dd0edc31521c67dccfdd5d1c49e19210a0344bae9dc4a"
+   ],
+   [
+    "enhanced-aulus-idle.webp",
+    "70c4fd67b49fc27e804525ed7cd73754a64226aea272af4dde75e344517f3125"
+   ]
+  ]
+ },
+ "thraex-e16f2226": {
+  "sha256": "e16f222687750a4ce5bb1663afa8a8f3b0b227e47d1b64187fa479c9b8b199e0",
+  "files": 137,
+  "bytes": 15211508,
+  "probes": [
+   [
+    "grips1/thraex-sockets.json",
+    "79e773508593f2b54cb718807b25ab831c88873704bcce236905608d4aa1d6c9"
+   ],
+   [
+    "cast1/standard-thraex-idle.webp",
+    "590f2ef16171186a4cbbf76059282ca518b32ec8b7215d74c0745c800c869748"
+   ]
+  ]
+ },
+ "trajan-20c0ff5e": {
+  "sha256": "20c0ff5e94578bbb16b79f60f1cfb2a565db5a5d4cf5b590e4110c6b52b0f80d",
+  "files": 137,
+  "bytes": 12929737,
+  "probes": [
+   [
+    "grips1/trajan-sockets.json",
+    "6091ddc2316d95081fb51d867b2fd9407989ca14a764e869bb782e47d6dc4536"
+   ],
+   [
+    "cast1/standard-trajan-idle.webp",
+    "ba5f08bfd66d1045f3bb60c203fdeb20b26150137d89492f2d448358ca186b14"
+   ]
+  ]
+ },
+ "tullia-d041e939": {
+  "sha256": "d041e93950b874c12e4961c33cf7cc769be7ea9a0487ec25eba8c1cd447d8ad2",
+  "files": 137,
+  "bytes": 15249350,
+  "probes": [
+   [
+    "grips1/tullia-sockets.json",
+    "e9ba0c533fb22e2ca996bded6fd6dd404637f2f61e6fbe0bdbe5839a2d4f6931"
+   ],
+   [
+    "cast1/standard-tullia-idle.webp",
+    "41ef558a005dc27d2c6294c42a68aae2a5ae5407e42c10251db2ac2b676d7a18"
+   ]
+  ]
+ },
+ "v1": {
+  "sha256": "f0bcdbc4259d90337e3f1c0eb1b0f7e2b2580ee6721f2836499c0dbf5d06bfaa",
+  "files": 201,
+  "bytes": 53910360,
+  "probes": [
+   [
+    "standard.json",
+    "188904614ad5e6b1c02eea06149f0158a578377520f5590275382741dd1f12d6"
+   ],
+   [
+    "standard-cassius-idle.webp",
+    "45aa9e4a45a22f87b8edac4edbd143a485fc261862a5fb55755678f05a530977"
+   ]
+  ]
+ },
+ "varinius-8396b746": {
+  "sha256": "8396b746aec125627f8ccf857955933a471be45d22a003237a7014ab40dcfecd",
+  "files": 137,
+  "bytes": 13868495,
+  "probes": [
+   [
+    "grips1/varinius-sockets.json",
+    "e1cd2c821321a28a42608d416f4d34a93040aac1fa5b76bcee692df989934139"
+   ],
+   [
+    "cast1/standard-varinius-idle.webp",
+    "980fedb52e59ea69d8e0aaecf0c8105d3fb78d93bfeadf982219b435f2c8bc74"
+   ]
+  ]
+ },
+ "wild1": {
+  "sha256": "3278565164bbbbdde9a691a76db085ee533e8e21b90127c7af1e5434e2db5d73",
+  "files": 188,
+  "bytes": 8342161,
+  "probes": [
+   [
+    "index.json",
+    "daa03fa8653fadd78e5c3d3ad5dd877d904022d9f75c0e1bdaffaa9beea2b28e"
+   ],
+   [
+    "moechus-walk-0.webp",
+    "d0c8dec87ab968124fb58ad60a8b963b7547a797a20678f0082ec030416b92c9"
+   ]
+  ]
+ }
+}

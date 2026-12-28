@@ -28,13 +28,19 @@ const FighterPages=(()=>{
     p.contact=6;
     p.clips=fighterClips(p,FIGHTERS.find(other=>other!==p));
   }
-  // The legacy two-actor bundles remain immutable. These three are separate
-  // per-class bundles, with the attack and response keys of their studio rig.
+  // The legacy two-actor bundles remain immutable. The eight printed classes
+  // have one versioned folder each (tools/fighter-packs.js names it after its
+  // content), with the attack and response keys of their studio rig.
   const cast=[
-    {id:'decimus',cls:'soldier',weapon:'gladius',rig:'cassius'},
-    {id:'tullia',cls:'amazonia',weapon:'axe',rig:'aulus'},
-    {id:'don',cls:'slave',weapon:'trident',rig:'cassius'}
-  ].map(f=>({...FIGHTERS.find(r=>r.id===f.rig),...f,shield:null}));
+    {id:'decimus',pack:'decimus-0828553e',cls:'soldier',weapon:'gladius',rig:'cassius'},
+    {id:'tullia',pack:'tullia-d041e939',cls:'amazonia',weapon:'axe',rig:'aulus'},
+    {id:'don',pack:'don-3d65349a',cls:'slave',weapon:'trident',rig:'cassius'},
+    {id:'varinius',pack:'varinius-8396b746',cls:'royalty',weapon:'pugio',rig:'cassius'},
+    {id:'thraex',pack:'thraex-e16f2226',cls:'hero',weapon:'sica',shield:'thracian',rig:'cassius'},
+    {id:'cato',pack:'cato-056e8705',cls:'veteranus',weapon:'rudis',rig:'cassius'},
+    {id:'trajan',pack:'trajan-20c0ff5e',cls:'venatore',weapon:'hasta',rig:'cassius'},
+    {id:'damnatio',pack:'damnatio-0fd26ac3',cls:'damnatio',weapon:'sling',rig:'cassius'}
+  ].map(f=>({...FIGHTERS.find(r=>r.id===f.rig),shield:null,...f}));
   const limits={standard:10,enhanced:20,ultra:36};
   // Separate from the selectable human quality tiers.
   const wildLimit=14*1024*1024;
@@ -75,13 +81,20 @@ const FighterPages=(()=>{
 
   // The budget applies to the union of the current roster, including any
   // changed-hand bodies. Never pin so much that a moving page cannot load.
-  function checkBudget(name,pages){
+  function checkBudget(name,pages,guards){
     let pinned=0,largest=0;
     for(const [key,page] of Object.entries(pages)){
       const bytes=4*page.w*page.h;
       if(key.endsWith('-idle'))pinned+=bytes;else largest=Math.max(largest,bytes);
     }
-    if(pinned+largest>limits[name]*1024*1024)throw Error('Combined actor pages exceed '+name+' cache');
+    const cap=limits[name]*1024*1024;
+    if(pinned+largest>cap&&pinned<=cap&&typeof guards==='function'){
+      const idle=Object.entries(pages).filter(([key])=>key.endsWith('-idle'))
+        .map(([,p])=>4*p.w*p.h).sort((a,b)=>b-a);
+      // At most eight occupied seats plus room for one incoming kit.
+      if(idle.slice(0,9).reduce((n,b)=>n+b,0)+largest<=cap)return;
+    }
+    if(pinned+largest>cap)throw Error('Combined actor pages exceed '+name+' cache');
   }
   function single(name,profile,data){
     const files=validate(name,data,[profile]);
@@ -91,8 +104,8 @@ const FighterPages=(()=>{
   function withCast(name,tier,profile,data){
     single(name,profile,data);
     const pages={...tier.pages};
-    for(const [key,page] of Object.entries(data.pages))pages[key]={...page,cast:true,bare:false};
-    checkBudget(name,pages);
+    for(const [key,page] of Object.entries(data.pages))pages[key]={...page,cast:true,bare:false,pack:profile.pack};
+    checkBudget(name,pages,tier.guards);
     return {...tier,pages,cells:{...tier.cells,[profile.id]:data.cells[profile.id]}};
   }
 
@@ -102,8 +115,8 @@ const FighterPages=(()=>{
     if(profile)single('enhanced',profile,bodies);
     else validate('enhanced',bodies,FIGHTERS);
     const pages={...tier.pages},cells={...tier.hands?.cells};
-    for(const [key,page] of Object.entries(bodies.pages))pages['bare-'+key]={...page,bare:true,cast:!!profile};
-    checkBudget(name,pages);
+    for(const [key,page] of Object.entries(bodies.pages))pages['bare-'+key]={...page,bare:true,cast:!!profile,pack:profile?.pack};
+    checkBudget(name,pages,tier.guards);
     const mounts={...tier.hands?.sockets};
     for(const {id,clips} of profile?[profile]:FIGHTERS){
       const frames=cells[id]={};
@@ -147,6 +160,19 @@ const FighterPages=(()=>{
         bytes-=item.size;
         evictions++;
         release(item.image);
+      }
+      // Wait for in-flight decodes. Only if a single page still cannot
+      // fit may we release a guard that nobody on the board is wearing.
+      if(!reserved&&bytes+size>limit&&tier.guards){
+        const inUse=tier.guards();
+        for(const [key,item] of live){
+          if(bytes+size<=limit)break;
+          if(inUse.has(key))continue;
+          live.delete(key);
+          bytes-=item.size;
+          evictions++;
+          release(item.image);
+        }
       }
       if(bytes+reserved+size>limit)return false;
       reserved+=size;

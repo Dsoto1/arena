@@ -676,14 +676,14 @@ const HITFX=[];
 function hitFlash(r,c,kind='hit'){if(HEADLESS||!S||S.sim||r==null)return;HITFX.push({r,c,kind,t0:performance.now(),dur:kind==='spiders'?2600:kind==='heal'?900:520,seed:Math.random()*1000});if(!fxRAF)fxLoop()}
 /* drawHitFX — draws the queued hit flashes and spider swarms on the canvas. */
 function drawHitFX(){const now=performance.now();
-  for(let i=HITFX.length-1;i>=0;i--){const h=HITFX[i];const k=(now-h.t0)/h.dur;if(k>=1){HITFX.splice(i,1);continue}const m=center(h.r,h.c);
+  for(let i=HITFX.length-1;i>=0;i--){const h=HITFX[i];const k=(now-h.t0)/h.dur;if(k>=1){HITFX.splice(i,1);continue}if(k<0)continue;const m=center(h.r,h.c);
     if(h.kind==='spiders'){ctx.save();const n=14;for(let j=0;j<n;j++){const a=h.seed+j*2.399;const ph=(k*3+j/n)%1;const rad=TW*(0.12+0.26*((j*37)%10)/10);
         const x=m.x+Math.cos(a+k*6*(j%2?1:-1))*rad,y=m.y-TW*(0.15+0.75*ph)+Math.sin(a*1.7+k*9)*TW*0.06;ctx.globalAlpha=k>0.8?(1-k)/0.2:Math.min(1,k*6);
         ctx.fillStyle='#120b08';ctx.strokeStyle='#120b08';ctx.lineWidth=1;const s=TW*0.035;ctx.beginPath();ctx.ellipse(x,y,s*1.2,s,0,0,Math.PI*2);ctx.fill();
         for(let l=0;l<4;l++){const wig=Math.sin(now/60+j+l)*s*0.6;ctx.beginPath();ctx.moveTo(x-s,y);ctx.lineTo(x-s*2.4,y-s+l*s*0.7+wig);ctx.moveTo(x+s,y);ctx.lineTo(x+s*2.4,y-s+l*s*0.7-wig);ctx.stroke()}
         ctx.fillStyle='#8a1d12';ctx.beginPath();ctx.arc(x,y-s*0.2,s*0.35,0,Math.PI*2);ctx.fill()}ctx.restore();continue}
     const a=(1-k)*(h.kind==='hit'?0.75:0.6);ctx.save();ctx.globalCompositeOperation='lighter';
-    const cy=h.kind==='pot'?m.y-TW*1.05:h.kind==='pillar'?m.y-TW*0.6:m.y-TW*0.45;const rr=TW*(h.kind==='pillar'?0.6:0.5)*(1+k*0.3);
+    const cy=h.kind==='pot'?m.y-TW*1.05:h.kind==='pillar'?m.y-TW*0.6:m.y-TW*(h.slingHeight??.45);const rr=TW*(h.kind==='pillar'?0.6:0.5)*(1+k*0.3);
     const g=ctx.createRadialGradient(m.x,cy,0,m.x,cy,rr);const HL9=h.kind==='heal';g.addColorStop(0,HL9?`rgba(90,255,120,${a})`:`rgba(255,40,20,${a})`);g.addColorStop(0.6,HL9?`rgba(30,200,70,${a*0.5})`:`rgba(200,20,10,${a*0.5})`);g.addColorStop(1,HL9?'rgba(0,140,40,0)':'rgba(160,0,0,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(m.x,cy,rr*0.8,rr*(h.kind==='pillar'?1.4:1.1),0,0,Math.PI*2);ctx.fill();ctx.restore()}}
 /* fx — a floating number/text over tile r,c (stacked when several land at once); also triggers the matching flash and sound. TWEAK: the 1500 ms (900 fast) duration. */

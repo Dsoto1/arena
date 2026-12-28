@@ -7,7 +7,7 @@ var Hand446=(()=>{
   const shapes=new Map(),yaw=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
   const variants=new Set(['falcata','rudis','scissor','pilum','stones','psykhe','severedArm','severedLeg']);
 
-  function make(type,back){
+  function make(type,back,signature){
     const paths=[];
     let round=false;
     function path(d,fill,edge,width=0){
@@ -43,7 +43,75 @@ var Hand446=(()=>{
       dot(0,0,100,bronze,gold,12);dot(0,0,79,gold,ink,8);
       dot(-18,23,47,'#efbb60');dot(-34,42,18,bright);
     }
-    if(type==='round'||type==='parma'||type==='scutum'){
+    if(signature && type==='dagger'){
+      // Gold and blue pugio, measured from the fist to the leaf tip.
+      path('M-44 89Q-26 150 -51 216Q-56 295 0 417Q56 295 51 216Q26 150 44 89Z',silver,dark,8);
+      path('M-36 89Q-18 150 -43 216Q-48 295 0 417V89Z',blue);
+      line('M0 96V301',light,5);
+      round=true;
+      line('M0 -88V-46M0 46V79',ink,30);
+      line('M-51 79H51',bronze,29);line('M-51 79H51',gold,16);
+      for(const s of [-1,1])dot(51*s,77,13,light,bronze,6);
+      for(const y of [-88,79])dot(0,y,y<0?22:16,'#12427a',gold,12);
+    }else if(signature && type==='rudis'){
+      // Cato's practice sword has a rounded end and a visible wood grain.
+      path('M-50 103Q-37 345 -55 628Q-56 728 0 733Q56 728 55 628Q37 345 50 103Z','#dda05f','#5a311c',8);
+      path('M-42 104Q-30 345 -48 628Q-50 709 0 728V104Z','#b66a37');
+      line('M-23 116C-12 271 -34 493 -21 667M14 107C4 227 24 481 13 694','#8b4725',4);
+      line('M42 108Q30 339 46 620Q46 688 23 708','#ffdc96',6);
+      round=true;
+      line('M0 -91V-46M0 46V81','#834528',30);
+      line('M-65 86H65','#6a351f',43);line('M-65 86H65','#bc6735',32);
+      for(const s of [-1,1])dot(65*s,86,17,'#e2a667');
+      dot(0,-91,30,'#e2a667','#723b20',6);
+    }else if(signature && type==='parma'){
+      const panel='M-230 -276Q-228 -311 -140 -310H140Q228 -311 230 -276V276Q228 311 140 310H-140Q-228 311 -230 276Z';
+      path(panel,back?'#593522':'#115338',ink,34);
+      line(panel,'#afb5a5',23);line(panel,'#ede1bf',7);
+      if(back){
+        for(const x of [-72,72]){
+          line('M'+x+' -262V262','#8b5734',24);
+          for(const y of [-258,-140,140,258])dot(x,y,9,bronze);
+        }
+        line('M-80 0H80',ink,42);line('M-80 0H80','#a76935',24);
+        for(const i of [-72,72])dot(i,0,18,gold);
+      }else{
+        // The five enamel bands follow the same taper as the sculpt.
+        for(const [i,c] of ['#327235','#4d8939','#639536','#819f37','#9ba93c'].entries()){
+          const x=230*(.98-(i+1)*.109),y=310*(.98-(i+1)*.086);
+          const tint=new Path2D();
+          tint.moveTo(-x,-y+15);tint.quadraticCurveTo(0,-y-12,x,-y+15);
+          tint.lineTo(x,y-15);tint.quadraticCurveTo(0,y+12,-x,y-15);tint.closePath();
+          path(tint,c);
+        }
+        line('M-205 -254Q-201 -282 -139 -282H139Q201 -282 205 -254V254Q201 282 139 282H-139Q-201 282 -205 254Z','#093326',10);
+        for(const s of [-1,1])for(const d of [-1,1]){
+          const bolt=new Path2D();
+          bolt.moveTo(35*s,78*d);
+          bolt.bezierCurveTo(124*s,133*d,60*s,210*d,169*s,256*d);
+          bolt.bezierCurveTo(92*s,210*d,172*s,133*d,81*s,78*d);
+          path(bolt,'#15332c');
+          const seam=new Path2D();
+          seam.moveTo(35*s,78*d);seam.bezierCurveTo(124*s,133*d,60*s,210*d,169*s,256*d);
+          line(seam,'#e3ac47',8);
+        }
+        dot(0,0,118,'#444e43',ink,9);dot(0,0,104,bronze,gold,12);
+        dot(0,0,80,'#afbeae',light,6);dot(-13,17,49,'#e3daba');
+        dot(0,0,37,'#185b3f',ink,6);
+        for(let i=0;i<12;i++)dot(98*Math.cos(i*Math.PI/6),98*Math.sin(i*Math.PI/6),7,light);
+      }
+    }else if(signature && type==='sica'){
+      // Curve in local +X. Keep the grip inside the fist and the cutting
+      // point at (+192, +572) even when just the shield has been lost.
+      path('M-44 94V304Q-40 439 192 572Q46 357 44 304V94Z','#c4c9b5',dark,8);
+      path('M-36 94V304Q-25 439 192 572Q0 391 0 304V94Z','#59605b');
+      line('M33 96V304Q38 356 188 567',bright,7);
+      round=true;
+      line('M0 -88V-46M0 46V83',ink,30);
+      line('M-58 83H58',ink,29);line('M-58 83H58',gold,19);
+      for(const s of [-1,1])dot(56*s,81,14,light,bronze,6);
+      dot(0,-88,27,gold,ink,6);dot(-6,-81,12,light);
+    }else if(type==='round'||type==='parma'||type==='scutum'){
       const red=type==='scutum',sun=type==='parma';
       const panel='M-221 -409H221Q264 -409 264 -366V366Q264 409 221 409H-221Q-264 409 -264 366V-366Q-264 -409 -221 -409Z';
       const field=back?'#5c3425':red?'#9a261e':sun?'#142332':'#174880';
@@ -197,7 +265,7 @@ var Hand446=(()=>{
     g.lineWidth=scale*.046;g.strokeStyle=ink;g.stroke(p);
     g.lineWidth=scale*.025;g.strokeStyle=gold;g.stroke(p);
   }
-  function paint(g,socket,face,key,hand,role,x,y,tw,front){
+  function paint(g,socket,face,key,hand,role,x,y,tw,front,point){
     if(!key||key==='chariotCard'||!socket||!yaw[face]||!(tw>0))return;
     const type=variants.has(key)?key:t93Weapon(key)?.t;
     if(!type)return;
@@ -227,16 +295,17 @@ var Hand446=(()=>{
 
     const [c,s]=yaw[face],depth=c*cz-s*cx;
     // Two passes give the body its proper occluding side for each facing.
-    if((depth>0)!==front)return;
+    if(!point&&(depth>0)!==front)return;
     const nz=(c*zz-s*zx)*cos30+zy*.5,back=shield&&nz<0;
-    const id=back?type+'-back':type;
+    const signature=role==='thraex'&&(key==='sica'||key==='thracian')||role==='varinius'&&key==='pugio'||role==='cato'&&key==='rudis';
+    const id=(signature?role+'-':'')+type+(back?'-back':'');
     let item=shapes.get(id);
-    if(!item){item=make(type,back);shapes.set(id,item)}
+    if(!item){item=make(type,back,signature);shapes.set(id,item)}
     let a=c*xx+s*xz,b=(c*xz-s*xx)*.5-xy*cos30;
     const u=c*yx+s*yz,v=(c*yz-s*yx)*.5-yy*cos30;
     // Give a foreshortened edge its physical thickness. Do not reverse
     // the socket or the cutting face even on a nearly edge-on view.
-    const width=shield ? .067 : type==='axe'||type==='labrys' ? .20 :
+    const width=shield ? .067 : signature ? .14 : type==='axe'||type==='labrys' ? .20 :
       type==='bow'||type==='crossbow'||type==='lyre' ? .14 : .52;
     const area=a*v-b*u,len=Math.hypot(u,v);
     if(len>.001&&Math.abs(area)<width*len){
@@ -244,6 +313,10 @@ var Hand446=(()=>{
       a+=t*v;b-=t*u;
     }
     const scale=tw*factor,k=scale/1000;
+    if(point)return {
+      x:scale*(c*cx+s*cz)+k*(a*point[0]+u*point[1]),
+      y:scale*(depth*.5-(cy+floor)*cos30)+k*(b*point[0]+v*point[1])
+    };
     g.save();
     try{
       const X=x+scale*(c*cx+s*cz),Y=y+scale*(depth*.5-(cy+floor)*cos30);
@@ -270,5 +343,8 @@ var Hand446=(()=>{
       if(post&&back)brace(g,post,c,s,X,Y,x,y,scale);
     }finally{g.restore()}
   }
-  return {paint};
+  function tip(socket,face,role,key,point){
+    return paint(null,socket,face,key,'R',role,0,0,1,false,point);
+  }
+  return {paint,tip};
 })();
