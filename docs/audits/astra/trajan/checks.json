@@ -1,0 +1,97 @@
+{
+  "host": "Linux",
+  "web": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "stock": 24,
+      "shield": 24,
+      "blocked": 32,
+      "outOfReach": 8,
+      "tipFrames": 144,
+      "unlitFrames": 96,
+      "fxOff": 2,
+      "reduced": 2,
+      "maxContactPx": 2.5618982671915017e-14,
+      "maxGlintPx": 2.7354946440783664e-05,
+      "maxGripPx": 4.2350703547533975e-14,
+      "thrust": {
+        "acts": [
+          "thrust"
+        ],
+        "flight": 0,
+        "lines": 0,
+        "released": true,
+        "spent": false,
+        "used": true,
+        "glowing": true
+      },
+      "toss": {
+        "acts": [
+          "throw"
+        ],
+        "flight": 1,
+        "lines": 1,
+        "released": true,
+        "spent": true,
+        "used": true,
+        "glowing": false
+      },
+      "errors": [],
+      "galleryPoses": 136
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "stock": 24,
+      "shield": 24,
+      "blocked": 32,
+      "outOfReach": 8,
+      "tipFrames": 144,
+      "unlitFrames": 96,
+      "fxOff": 2,
+      "reduced": 2,
+      "maxContactPx": 2.5618982671915014e-14,
+      "maxGlintPx": 2.328854188742463e-06,
+      "maxGripPx": 4.2350703547533975e-14,
+      "thrust": {
+        "acts": [
+          "thrust"
+        ],
+        "flight": 0,
+        "lines": 0,
+        "released": true,
+        "spent": false,
+        "used": true,
+        "glowing": true
+      },
+      "toss": {
+        "acts": [
+          "throw"
+        ],
+        "flight": 1,
+        "lines": 1,
+        "released": true,
+        "spent": true,
+        "used": true,
+        "glowing": false
+      },
+      "errors": [],
+      "galleryPoses": 136
+    }
+  ],
+  "art": {
+    "poses": 69,
+    "facings": 8,
+    "maxClashDepth": 0.008,
+    "maxAbsFlexDeg": 4.4,
+    "maxAbsDeviationDeg": 3.1
+  },
+  "httpRegressionsPassed": [
+    "tfitDuel",
+    "tfitArt",
+    "tfitCast",
+    "tv101f"
+  ],
+  "offlineDeployMock": "PASS: beta branch selection, dry run, HTTP and content checks, Brotli, release and rollback, free-space minimums, art uploaded from the checkout, older-than-live warning, art-size constants, pinned update and downgrade guard"
+}
