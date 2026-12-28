@@ -125,7 +125,7 @@ Two pages side by side, always one playing and the other held, stretches of 20 s
 | Whole of A14, iPad size | +19.2 % | 9.9 | 18.4 / 21.2 | 112 / 68 ms |
 | Market step after leaving Recruiting while it painted, Mac size | +2.4 % | 8.9 | 21.5 / 24.4 | 144 / 114 ms |
 
-**No loss is shown, and none of these is a gain either:** nothing in A14 would make a match quicker, and the machine varies that much from stretch to stretch. A loss of up to about 15 % at Mac size could hide in this spread. The zoom steps are 48 to 56 a page and vary as much.
+**No loss is shown, and none of these is a gain either:** nothing in A14 would make a match quicker, and the machine varies that much from stretch to stretch. A loss of up to about 17 % at Mac size could hide in this spread (two standard errors). The zoom steps are 48 to 56 a page and vary as much.
 On Linux WebKit the board runs at 2 frames a second without a graphics card, so that says nothing about a match.
 
 An early version used stretches of 3 s and showed -2 to -5 % everywhere, also for the market step. With short stretches the two matches drift apart: the same page against itself showed +6.8 % (stretches of 1 s). Those figures are discarded.
