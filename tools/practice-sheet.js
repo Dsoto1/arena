@@ -2,7 +2,7 @@
    first sheet (menu452_duel.webp), with the live-drawn spear and sling of 460. No art is made here. node tools/practice-sheet.js [out.webp] */
 const path=require('node:path'),fs=require('node:fs'),serve=require('./perf95/serve'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),F=require('../src/board/436-fighterpages');
-const WHO=[['varinius',7],['thraex',1],['cato',7],['trajan',7],['damnatio',7]];
+const WHO=[['varinius',7],['thraex',1],['cato',7],['trajan',1],['damnatio',7]];
 (async()=>{
   const url=new URL('.',await serve(path.join(root,'flavius-arena.html'))).href,browser=await chromium.launch();
   try{
