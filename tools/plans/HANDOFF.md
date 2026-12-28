@@ -1,6 +1,23 @@
 # Arena handoff
 
 
+## A14 painted portraits (C10-portraits) · 2026-12-28 · integrated, Apple measurements open, NOT deployed
+
+Owner's go of 27 December ([decisions](../../docs/decisions.md), last lines). On `b7c0b4c2`, nine picks with `cherry-pick -x`, no conflict: `853370a8` `102b6453` `b1e59587` `a0f38a6c` `55f92005` `1380e894` `1ab86c8d` `84ccb3fc` `818134fb`. The rebuild gave Astra's page byte for byte (`e83384e8d75eff5e`). **Final code `2f92a210`, page `8b67b38af7c809b6`**, with two repairs: `885656ec` the match briefing shows a custom fighter's own face; `2f92a210` the Ludus rolls and the Liberti keep it (owner's go). Assets 209,360,627 bytes (guard 210 MiB = 220,200,960). **Do not run `bash flavius.sh beta` before the owner decides: it would publish this.**
+
+| Check | Result |
+|---|---|
+| Full regression over http (from a file the painted portraits are off) | `1b38584b` run 52186561417: 463 at once, tb1 and tv100an second try, 0 fail · **final `2f92a210` run 52189988055: 461 at once, tv105a tsnap tv91r tv100an second try, 0 fail** |
+| Linux WebKit | run 52186613576: 14 of 15 (tv106d, tcover448 second try); tportraitguard started Chromium itself, test repaired · final run 52190025393: 4 of 4 at once, that one included |
+| Apple's engine, functional, `2f92a210` | macOS 15 run 52191361567: 4 of 4 (tmarketpaint tpaintworld461 tportraits458 tzoom444) · tportraitcast459 tportraitguard tmgrtablet tfitCast tworkflows457: open (C43) |
+| Older saves | careers from v1.17 and from `e1f48448`: stored data unchanged by the start; opening Manager fills the same fields with and without A14 |
+| Screens | 1440, 820, 390 px: roster, Recruiting, briefing, match; no page wider than the screen; 0 of 18 women with a beard; painter's memory released on leaving |
+| In a match | Arena match: faces painted for the briefing only (8), none during turns |
+| Helper | offline checks and release rehearsal green (peak 540 MB of the 620 it asks for) |
+| Speed | C11 (`wip/claude-a14perf`): open |
+
+**Open:** C11 and the beta recommendation · 63 untranslated texts of A12 to A14 (a release step) · no physical Apple device has seen this build.
+
 ## A12 + A13 integration · 2026-12-27 · integrated and tested, NOT deployed; the next beta is the owner's decision
 
 Owner's go of 27 December, integration and testing only ([decisions](../../docs/decisions.md), last line). Base `44433f90` (page `62178f28ed408806`, the frozen beta's). Nine commits with `cherry-pick -x`, no conflict: A12 `4ab0afc7` `183b6db2` `63a35851` · A13-menus `542d0f6c` `764b6e17` `419b6abb` · A13-departments `9b6a9f2b` `db4f9869` · A13-interactions `1a0dc35c`. Rebuilt page `15c8f3b6994f8872`, byte for byte the page Astra tested. Assets 204,428,062 bytes (guard 210 MiB); deploy helper v26 (620 MB for a release, 450 MB for a beta). **Until the owner decides on the next beta, do not run `bash flavius.sh beta`: it would replace the frozen beta with this.**
