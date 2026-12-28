@@ -1,5 +1,17 @@
 # Arena handoff
 
+## All eight printed fighters (A12-cast-five, C12) · 2026-12-28 · integrated, prepared as the next beta
+
+Owner's green light of 28 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
+
+- **Art:** Varinius, Thraex, Cato, Trajan, Damnatio from `wip/astra-cast-five`, features `d862ced79a` to `b9626be61f`, byte for byte. Bake sources: tools/plans/cast-five.
+- **Code:** 460-castgear (spear, sling, blade tracks), 462-ahead (files fetched early), 437 and 436 (timing, memory), 439 (Practice offers all ten). Off: `flavius_castfiveoff=1`, `flavius_aheadoff=1`.
+- **Packaging:** one never-changing folder per fighter, helper v27, sizes and reasoning in [backend](../../docs/backend.md) "Fighter packs".
+- **Also in:** A14-frame (whole faces in briefing and Match Week), A13-school (painted School and Promote), A14-pool (1 in 5 recruits a woman, his "Include recruit change").
+- **For Astra to look at:** `assets/menu452_duel2.webp`, the second Practice portrait sheet, cut from Astra's idle frames by `tools/practice-sheet.js`.
+
+**Publish (owner, CloudShell), in this order:** `bash flavius.sh update`, then `bash flavius.sh beta`. The update must come first: helper v26 would fetch every fighter twice and run out of disk.
+**Back to the build before the five:** `bash flavius.sh beta 599ce923` with the full commit id.
 
 ## A14 painted portraits (C10-portraits) · 2026-12-28 · integrated, prepared as the next beta, NOT deployed
 
