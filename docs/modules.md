@@ -1801,3 +1801,4 @@ their bullet at the END of the "Systems" list below (the release that ships them
   - `460-castgear` Trajan's spear, Damnatio's sling and the blade tracks behind the sword light: geometry and numbers only, 437 decides when. A last sling stone leaves the empty sling in the hand.
   - `462-ahead` fetches files a fighter is likely to need next, compressed, one at a time, 10 MB at most, not on a data saver (off: `flavius_aheadoff=1`). Offline, a first step waits at most 150 ms for its picture.
   - Tests tfitCast, tfitSeats, tfitGuards, tfitHands, tfitSling, tfitHasta, tfitBlade, tfitGear, tfitAhead. Enhanced fighters need http: a page opened from a file shows Classic.
+- A14-pool (17-manager `GLADIATRIX_SHARE`, 272): the sex is rolled once, 20 % women over all random recruits, city specialties counted in; a man is never turned into an Amazonia by his age. Test tv99q.
