@@ -52,7 +52,7 @@ function positionActor(T,hero,frame,changed=false){
     if(spec.h?.R)spec.h.R[1]+=lift*costume.lift;
     return api.specPose(spec);
   }}}:hero;
-  const {ok,wrists,clash}=hero.board||hero.role.id==='varinius'||hero.role.id==='cato'?combatPose(T,hero,frame,changed):castPose(T,posed,frame);
+  const {ok,wrists,clash}=hero.board||hero.role.id==='varinius'||hero.role.id==='cato'||hero.role.id==='trajan'?combatPose(T,hero,frame,changed):castPose(T,posed,frame);
   if(!ok||!(clash<=.015)||wrists.some(([x,y])=>!(Math.abs(x)<=15&&Math.abs(y)<=10)))
     throw Error('Anatomy '+frame+' '+JSON.stringify({ok,clash,wrists}));
   const V=(...p)=>new T.Vector3(...p);
@@ -192,6 +192,7 @@ function combatPose(T,hero,frame,changed){
       targets[sd]=thumb;
     }
     if(shield)shieldTrack(spec,reach,{changed,walk,hit,step,settle,brace,yielding,draw,drive,sample,targets});
+    else if(role.id==='trajan')hunterTrack(reach,{phase,walk,hit,step,settle,brace,yielding,draw,drive});
     else if(role.id==='cato')veteranTrack(spec,reach,{phase,diagonal,changed,walk,hit,step,settle,brace,yielding,draw,drive,sample,targets});
     else{
       // A free hand protects the throat and ribs, retracting inside the

@@ -1,8 +1,9 @@
 /* A12-cast-five. Run from the root of a staged game:
    node /path/to/tools/plans/cast-five/cast-eight.cjs chromium [standard enhanced ultra]
    Set CATO=1 to require all six fitted seats, including Veteranus.
-   Set MIXED=1 for a separate eight-fitted-seat pressure test. Last two
-   seats receive the two study kits after starting, in a disposable tab.
+   Set TRAJAN=1 to require seven fitted seats, including Venatore.
+   Add MIXED=1 to fill only the remaining seats with Practice kits
+   after starting, in a disposable tab.
    Disposable, local-only profiles. Normal Familia opening, zoom, legal move.
    The equipment and isolated request probes after movement are stress fixtures.
    No timing gates. Each tier boots a separate browser context. */
@@ -14,7 +15,9 @@ const [engine = 'chromium', ...tiers] = process.argv.slice(2);
 assert(['chromium', 'webkit'].includes(engine));
 if (!tiers.length) tiers.push('standard', 'enhanced', 'ultra');
 const mixed=process.env.MIXED==='1';
+const trajan=process.env.TRAJAN==='1';
 const classes = ['royalty','hero','soldier','amazonia','slave','veteranus','venatore','damnatio'];
+const studies=trajan?['aulus']:['aulus','cassius'];
 
 async function measure(browser, url, tier) {
   assert(['standard', 'enhanced', 'ultra'].includes(tier));
@@ -55,9 +58,9 @@ async function measure(browser, url, tier) {
       startEvent({ev:'familia',loc:6,seed:437,order:seats.map((_,i)=>i),seats,opts:{spect:0,mods:false}});
       return classes.map(cls=>FighterPages.cast.find(f=>f.cls===cls)?.id||null);
     },classes);
-    if(process.env.CATO==='1'){
+    if(trajan||process.env.CATO==='1'||mixed){
       // A missing class registration must not silently reduce the test load.
-      assert.deepEqual(expected,['varinius','thraex','decimus','tullia','don','cato',null,null]);
+      assert.deepEqual(expected,['varinius','thraex','decimus','tullia','don','cato',trajan?'trajan':null,null]);
     }
     await page.waitForFunction(()=>{
       if (CUR_MODAL) {CUR_MODAL.done(CUR_MODAL.closeB?.value??null); return false}
@@ -65,21 +68,22 @@ async function measure(browser, url, tier) {
     }, null, {timeout:90000});
     assert(await T.spritesReady(page,90000));
     if(mixed){
-      // Keep the real eight-seat event but substitute the two Practice
-      // identities before switching on fitted art. No save or network.
-      const pair=await page.evaluate(()=>FighterPages.profiles.map((profile,j)=>{
-        const p=S.players[j+6],cls='cc_'+profile.id+'Study';
+      // Leave all fitted printed seats in place. The Practice library
+      // describes both studies even if there is only one free seat.
+      const inserted=await page.evaluate(ids=>ids.map((id,j)=>{
+        const profile=FighterPages.profiles.find(f=>f.id===id);
+        const p=S.players[S.players.length-ids.length+j],cls='cc_'+profile.id+'Study';
         CLASSES[cls]={...CLASSES[p.cls],R:profile.weapon,L:profile.shield};
         p.cls=cls;p.wR=mkW(profile.weapon);p.wL=mkW(profile.shield);
-        return [profile.id,cls];
-      }));
-      assert.deepEqual(pair.map(v=>v[0]),['aulus','cassius']);
-      expected.splice(6,2,...pair.map(v=>v[0]));
+        return profile.id;
+      }),studies);
+      assert.deepEqual(inserted,studies);
+      expected.splice(-studies.length,studies.length,...studies);
     }
     const state = () => page.evaluate(()=>[S.turnNo,S.phase,...S.players.map(v=>[v.cls,v.r,v.c,v.ap,v.hp,v.mv,v.wR?.key,v.wL?.key])]);
     const before = await state();
     assert.deepEqual(before.slice(2).map(x=>x[0]),mixed?
-      [...classes.slice(0,6),'cc_aulusStudy','cc_cassiusStudy']:classes);
+      [...classes.slice(0,-studies.length),...studies.map(id=>'cc_'+id+'Study')]:classes);
     assert.equal(files().requests,0,'Classic must not request fitted art');
     const snapshot = async () => {
       const data = await page.evaluate(async()=>{
@@ -159,16 +163,20 @@ async function measure(browser, url, tier) {
     const pressure=await page.evaluate(async mixed=>{
       const cache=window.__humanCache, pages=cache.tier.pages;
       const bytes=k=>pages[k].w*pages[k].h*4;
-      const keys=Object.keys(pages), pins=keys.filter(k=>k.endsWith('-idle'));
-      const max=keys.filter(k=>!k.endsWith('-idle')).sort((a,b)=>bytes(b)-bytes(a))[0];
-      const sweep=new Set();
+      const sweep=new Set(),seated=new Set();
       for(const p of S.players) {
         const sample=Fitted437.sample(p);
         if (!sample) continue;
+        seated.add(sample.role);
         for(const prefix of ['', 'bare-']) for(const clip of ['walk','attack','block','stance']) {
           sweep.add(prefix+FighterPages.pageName(sample.role,clip,sample.face));
         }
       }
+      // Include the largest page among occupied identities only. An
+      // unseated study must not become a ninth actor in the stress sweep.
+      const keys=Object.keys(pages).filter(k=>seated.has(k.replace(/^bare-/,'').split('-')[0]));
+      const pins=keys.filter(k=>k.endsWith('-idle'));
+      const max=keys.filter(k=>!k.endsWith('-idle')).sort((a,b)=>bytes(b)-bytes(a))[0];
       sweep.delete(max); sweep.add(max);
       for (const k of sweep) if(!await cache.request(k)) throw Error('missing page '+k);
       if(mixed){
@@ -192,6 +200,7 @@ async function measure(browser, url, tier) {
     const restored=await snapshot();
     assert.equal(restored.changed.length,0);
     const returnZoom=await zoom();
+    if(trajan)assert(!requests.some(s=>s.includes('-cassius-')),'unseated Cassius page requested');
     const disposed=await page.evaluate(()=>{
       SETTINGS.fighterDetail='classic'; applySettings(false); draw();
       return !Fitted437.stats().quality&&!S.players.some(p=>an100SrcFor(p,tokenForP(p))?.role)&&!window.__humanCache.stats().bytes;

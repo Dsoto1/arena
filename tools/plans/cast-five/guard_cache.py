@@ -70,5 +70,7 @@ def stage(dest, patch):
     # game. No bypass of checkBudget, socket validation or manifest counts.
     patch(dest / 'tools/tests/tfitCast.js',
           ('    for(const f of F.cast){',
-           """    if(name==='standard')pack.guards=()=>new Set([...F.profiles,...F.cast].map(f=>f.id+'-idle'));
+           """    // Validate every manifest, with only eight occupied seats.
+    const seated=[...F.cast,...F.profiles].slice(0,8);
+    if(name==='standard')pack.guards=()=>new Set(seated.map(f=>f.id+'-idle'));
     for(const f of F.cast){"""))

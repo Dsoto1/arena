@@ -1,13 +1,15 @@
 // From a staging tree prepared with preview.py varinius thraex --practice:
 // node /path/to/cast-hands.cjs chromium    (or webkit)
 // Set CATO=1 for a preview with Cato as the opponent, otherwise Varinius.
+// Set TRAJAN=1 for Trajan against Cato.
 // A fresh local Practice game. Hands are swapped in memory as a draw fixture.
 const assert = require('node:assert/strict'), path = require('node:path');
 const root = process.cwd(), pw = require('playwright');
 const T = require(path.join(root,'tools/tests/_wait')), serve = require(path.join(root,'tools/perf95/serve'));
 const [engine='chromium'] = process.argv.slice(2);
 assert(['chromium','webkit'].includes(engine));
-const cato=process.env.CATO==='1';
+const trajan=process.env.TRAJAN==='1',cato=trajan||process.env.CATO==='1';
+const player=trajan?['venatore','hasta',null,'trajan',false]:['hero','sica','thracian','thraex',false];
 const opponent=cato?['veteranus','rudis',null,'cato',false]:['royalty','pugio',null,'varinius',false];
 
 async function run(){
@@ -38,15 +40,15 @@ async function run(){
     await page.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();
     await page.selectOption('#duel439cpu',opponent[0]);
     await page.selectOption('#mBody #fighterDetail','enhanced');
-    await page.locator('#mBtns button').filter({hasText:'Thraex'}).click();
+    await page.locator('#mBtns button').filter({hasText:trajan?'Trajan':'Thraex'}).click();
     await page.waitForFunction(()=>DUEL439.active()&&humanTurn()&&!S.busy&&!CUR_MODAL&&
       ['choice','action'].includes(S.phase)&&!Fitted437.stats().loading&&!Fitted437.stats().pending);
     const start=await page.evaluate(()=>{
       draw();return S.players.map(p=>[p.cls,p.wR?.key,p.wL?.key??null,Fitted437.sample(p)?.role,Fitted437.sample(p)?.changed]);
     });
-    assert.deepEqual(start,[['hero','sica','thracian','thraex',false],opponent]);
+    assert.deepEqual(start,[player,opponent]);
     assert(!files.some(x=>x.includes('/grips1/')),'changed hands loaded at stock');
-    const rows=await page.evaluate(async()=>{
+    const rows=await page.evaluate(async trajan=>{
       const initial=S.players.map(p=>[p.wR,p.wL]),paint=Hand446.paint,rows=[];
       const painted=new Set();
       try {
@@ -58,7 +60,11 @@ async function run(){
         };
         for(const [i,p] of S.players.entries()){
           const [r,l]=initial[i],other=initial[1-i];
-          for(const [right,left] of [[r,null],[null,l],[null,null],[null,r],[l,r],other,
+          // Two unshielded starters would otherwise repeat empty and
+          // stock hands. Exercise a second shield and an off-hand weapon.
+          const first=trajan?[[r,mkW('thracian')],[null,mkW('scutum')],[null,null],[null,r],[mkW('gladius'),r]]:
+            [[r,null],[null,l],[null,null],[null,r],[l,r]];
+          for(const [right,left] of [...first,other,
               [mkW('gladius'),mkW('achilles')],[mkW('axe'),mkW('thracian')],[r,mkW('scutum')],[r,l]]){
             p.wR=right;p.wL=left;painted.clear();draw();
             const {role,changed}=Fitted437.sample(p);
@@ -69,15 +75,18 @@ async function run(){
         Hand446.paint=paint;S.players.forEach((p,i)=>[p.wR,p.wL]=initial[i]);draw();
       }
       return rows;
-    });
+    },trajan);
     assert.equal(rows.length,20);
     for(const {i,right,left,role,changed,painted} of rows){
       const [,r,l,expected]=start[i];
       assert.equal(role,expected);
       assert.equal(changed,right!==r||left!==l);
-      assert.deepEqual(painted,changed?[left&&role+'/L/'+left,right&&role+'/R/'+right].filter(Boolean):[]);
+      // Only Trajan's right-hand spear has its own Hasta painter.
+      // The generic painter must still handle a borrowed or left-hand spear.
+      const gear=[left&&role+'/L/'+left,right&&role+'/R/'+right];
+      assert.deepEqual(painted,changed?gear.filter(k=>k&&k!=='trajan/R/hasta'):[]);
     }
-    for(const role of [opponent[3],'thraex'])for(const name of [role+'-enhanced.json',role+'-sockets.json','enhanced-'+role+'-idle.webp']){
+    for(const role of [opponent[3],player[3]])for(const name of [role+'-enhanced.json',role+'-sockets.json','enhanced-'+role+'-idle.webp']){
       assert.equal(files.filter(f=>f.endsWith('/grips1/'+name)).length,1,name);
     }
     // Render with explicit screen-facing weapon planes to check the exact

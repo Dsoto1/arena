@@ -1,12 +1,12 @@
 // Trajan Falto • Uthina. A trained falconer's asymmetric leather harness,
 // silver ridged galea and purple bindings. Zora remains the game's own ability.
 const costume={skin:'#78462e',hair:'#17100f',dye:'#79379c',face:0,
-  grip:{R:{radius:16,tilt:55},L:{radius:14,tilt:55}},tip:[0,1.275,0]};
+  grip:{R:{radius:16,tilt:14},L:{radius:14,tilt:55}},tip:[0,.061,0]};
 function outfit(T,{api,right},k){
   const {fit,tube,band,surface,patch,seam,ball,line,add,TAU,sin,cos,gild,edge,bronze,leather}=k;
   const violet=surface(0x733898),mulberry=surface(0x421954),lilac=surface(0xb071cd);
   const iron=surface(0x455065,.37,.37),silver=surface(0xcad5db,.31,.43),coal=surface(0x1f1717);
-  const russet=surface(0x8f4124),hide=surface(0x442021),tan=surface(0xbd8656);
+  const hide=surface(0x442021);
   underHelmet(api,0);
   bindings(T,k,hide,violet,violet,silver);
   puttees(k,mulberry,violet,silver);
@@ -69,17 +69,24 @@ function outfit(T,{api,right},k){
     tube(p,violet,104,97,-124,61);
     for(const y of [-101,-148])band(p,silver,103,y,4);
   },'eL');
-  rivalDetails(T,right,k,'Hasta',p=>{
-    tube(p,russet,16,16,128,1664);
-    for(let i=-7;i<=7;i++)tube(p,i%3?leather:tan,17,17,i*13,10);
-    tube(p,iron,28,18,935,123);
-    tube(p,iron,19,7,-725,109);
-    for(const y of [-675,-114,114,883,919,979])band(p,gild, y>800?26:17,y,5);
-    for(const s of [-1,1])for(const d of [-1,1]){
-      const blade=(u,v)=>[s*u*(15+48*sin((v+.06)*Math.PI))*Math.min(1,3*(1-v)),961+314*v,
-        d*(1-u)*19*(1-v)];
-      patch(p,s*d>0?silver:iron,4,27,blade);
-      seam(p,silver,2.6,v=>blade(1,v),28);
-    }
+  // Only the binding in the fingers is baked. The long continuous haft
+  // is projected through this socket, including on oblique thrusts.
+  rivalDetails(T,right,k,'Falconer grip',p=>{
+    tube(p,leather,16,16,0,111);
+    for(const y of [-56,56])band(p,gild,17,y,4);
   });
+}
+
+// Keep the spear on the outside of the right hip. Pull the elbow back to
+// set the point then drive from the rear foot, taking the free hand inside.
+function hunterTrack(reach,{phase,walk,hit,step,settle,brace,yielding,draw,drive}){
+  // Reserve the duplicate contact cell for the close thrust. The elbow
+  // stays bent and clear of the ribs while the torso still drives in.
+  if(phase===53)reach('R',[-.60,-.84,-.16],[.28,.21,1],[1.4,1,0]);
+  else reach('R',[-.53-.22*drive,-.87+.48*drive+.21*brace,-.16-.8*draw+1.18*drive-.15*walk+.22*brace],
+    [.23+.49*drive-.025*draw,.62-.68*drive-.94*draw+.08*settle-.18*hit+.12*brace,1],
+    [1.65+.85*drive,1,-.1]);
+  reach('L',[.53+.12*draw,-.89+.27*brace,.44+.27*draw+.25*brace-.68*drive+.16*walk+.08*step],
+    [-.63-.22*brace,.55+.36*brace+.18*drive-.16*walk+.05*settle,.91-.28*drive-.13*hit],
+    [-.24,1,.04]);
 }

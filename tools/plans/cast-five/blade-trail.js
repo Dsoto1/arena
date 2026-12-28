@@ -23,7 +23,7 @@ function bladePoint(track,src,changed,key,face,grip=false){
 }
 function bladeTrail(p,src,P,changed,face,x,y){
   const shot=playing(p),track=shot?.blade;
-  if(!track||shot.p!==p||track.weapon!==p.wR?.key||SETTINGS.fx===false||
+  if(!track||track.weapon==='hasta'||shot.p!==p||track.weapon!==p.wR?.key||SETTINGS.fx===false||
       !an100Motion()||an100Still(p))return;
   const i=P.i,contact=src.contact,cut=track.weapon==='sica'||track.weapon==='rudis';
   // Only the forward stroke leaves light. The point stops at the held

@@ -62,6 +62,8 @@ def blade_fx(dest, study, actors):
     for actor in actors:
         if actor in ('thraex', 'varinius', 'cato'):
             tracks[actor] = json.loads((study / f'{actor}-tips.json').read_text())
+    if 'trajan' in actors:
+        tracks['trajan'] = {'weapon': 'hasta'}
     if not tracks:
         return
     # Let the changed-kit painter project the tip through the same axes
@@ -80,6 +82,35 @@ def blade_fx(dest, study, actors):
   }
   return {paint,tip};"""))
     lib = (study / 'blade-trail.js').read_text()
+    if 'trajan' in actors:
+        # Starting gear does not fetch the full changed-hand manifest.
+        # Its right grip and shaft are the same six values, taken directly
+        # from the bake, including walk, pivot, hit and recovery.
+        mounts = json.loads((study / 'packs/grips1/trajan-sockets.json').read_text())
+        grip = {key: row['R'][3:6]+row['R'][9:] for key, row in mounts.items()}
+        lib += (study / 'hasta.js').read_text()
+        lib += 'const hastaGrips=' + json.dumps(grip, separators=(',', ':')) + ';\n'
+        lib += (study / 'hasta-board.js').read_text()
+        patch(dest / 'src/board/437-fitted.js',
+              ('if(p.wR)Hand446.paint(', "if(p.wR&&!(src.role==='trajan'&&p.wR.key==='hasta'))Hand446.paint("),
+              ('    if(socket)gear(src,p,socket,face,x,y,opt,false);',
+               """    const spear=src.role==='trajan' && p?.wR?.key==='hasta' &&
+      readyHasta(p,socket,face,image?key:0,P.name);
+    if(spear)drawHasta(spear,x,y,opt,false);
+    if(socket)gear(src,p,socket,face,x,y,opt,false);"""),
+              ('    if(socket)gear(src,p,socket,face,x,y,opt,true);',
+               """    if(spear){
+      drawHasta(spear,x,y,opt,true);
+      if(image&&P.name==='attack'&&top!=null)hastaLight(p,src,P,changed,face,x,y,spear);
+    }
+    if(socket)gear(src,p,socket,face,x,y,opt,true);"""))
+        patch(dest / 'src/board/437-fitted.js',
+              ('  an100Slash = function(p, row, src, target) {',
+               """  an100Slash = function(p, row, src, target) {
+    pendingHasta.delete(p);"""),
+              ('    shots.set(p,shot);',
+               """    shots.set(p,shot);
+    if(shot.blade?.weapon==='hasta')pendingHasta.set(p,q);"""))
     tables = json.dumps(tracks, separators=(',', ':'))
     patch(dest / 'src/board/437-fitted.js',
           ('  const slash = an100Slash;',
@@ -102,6 +133,13 @@ def blade_fx(dest, study, actors):
           ('    drawn.set(p,{role:src.role,',
            """    if(image && P.name==='attack' && top!=null)bladeTrail(p,src,P,changed,face,x,y);
     drawn.set(p,{role:src.role,"""))
+
+    if 'trajan' in actors:
+        patch(dest / 'src/board/437-fitted.js',
+              ('    const key=src.profile.clips[P.name]?.[P.i]??0;',
+               """    const at=hastaCell(p,src,P);
+    const key=src.profile.clips[P.name]?.[at]??0;"""),
+              ('strikeCell(src,P,changed,P.i)]?.[face]', 'strikeCell(src,P,changed,at)]?.[face]'))
 
 
 def main():
@@ -147,7 +185,7 @@ def main():
     patch(dest / 'tools/tests/tfitCast.js',
           ('Object.keys(pack.pages).length,330', 'Object.keys(pack.pages).length,66*(F.profiles.length+F.cast.length)'),
           ('Object.keys(pack.hands.cells).length,5', 'Object.keys(pack.hands.cells).length,F.profiles.length+F.cast.length'))
-    if {'thraex', 'varinius', 'cato'}.intersection(args.actors):
+    if {'thraex', 'varinius', 'cato', 'trajan'}.intersection(args.actors):
         from thraex_gear import dress
         dress(dest / 'src/board/446-handgear.js')
         blade_fx(dest, study, args.actors)

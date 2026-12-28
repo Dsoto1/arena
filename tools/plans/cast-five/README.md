@@ -1,8 +1,45 @@
-# A12-cast-five · Cato, Thraex and Varinius
+# A12-cast-five · Trajan, Cato, Thraex and Varinius
+
+**Fourth handoff · 28 December 2026** · [Trajan and Cato](../../../docs/audits/astra/trajan/README.md) · [Replay](../../../docs/audits/astra/trajan/duel.mp4) · [Eight directions](../../../docs/audits/astra/trajan/facings.jpg)
+
+Trajan Falto keeps the printed Venatore silhouette, including the violet crest, silver galea and leather harness. The baked hand contains the leather grip. The [spear](hasta.js) uses that grip's transform as the pivot of a rigid, 2.92 m shaft and point. It can reach beyond a sprite page. Its total length is fixed while the grip shifts down the shaft. [Board staging](hasta-board.js) uses the actual isometric displacement between combatants so off-axis thrusts do not snap to the nearest radial direction. The aimed height and near-side inset are common visual landmarks, independent of the location roll. Two tiles use cell 52. The one-tile jab uses a bent elbow in 53 on the same page. A separate key for close range costs no new page.
+
+Right-hand hasta, including a changed off hand, is the only path with this painter. Other weapons use 446. A throw keeps the regular projectile, line and weapon removal. The melee glint comes from the exact point used to draw the spearhead. Only the line for the matching fitted attack is consumed. Cold pages still show the correct idle guard without a detached glint. When previewing a raw strip or building a portrait, remember that the hand binding alone is baked. Include the spear pass as in [facings.cjs](proof/facings.cjs).
+
+## Reproduce the fourth handoff
+
+Use a fresh scratch directory. The staging script reads the original game and the four packs in this folder. It does not modify the checkout. To regenerate the art itself, use the existing sculpt, render and pack commands below with the actor ID `trajan`. The right-hand transforms for both paths are generated in the same pass. No separate tip table is needed.
+
+```sh
+PLAN="$PWD/tools/plans/cast-five"
+RUN="$(mktemp -d)"
+python3 -B "$PLAN/preview.py" "$RUN/game" varinius thraex cato trajan --practice
+(
+  cd "$RUN/game" || exit 1
+  BUILD_REQUIRE_MIN=1 sh build.sh
+  export TRAJAN=1
+  node "$PLAN/check-guards.cjs"
+  for engine in chromium webkit; do
+    node "$PLAN/cast-hands.cjs" "$engine"
+    node "$PLAN/proof/check-hasta.cjs" "$engine"
+    node "$PLAN/cast-eight.cjs" "$engine"
+    MIXED=1 node "$PLAN/cast-eight.cjs" "$engine" standard
+  done
+  node "$PLAN/proof/hasta-duel.cjs" "$RUN/takes"
+  python3 -B "$PLAN/proof/review-hasta.py" "$RUN/takes"
+  bash "$PLAN/proof/encode.sh" "$RUN/takes" 2 1 3
+  node "$PLAN/proof/facings.cjs" "$RUN/facings.jpg"
+)
+python3 -B "$PLAN/proof/trajan-gallery.py" "$RUN/game" "$RUN/review"
+```
+
+Serve the review folder privately over loopback HTTP. Run `node "$PLAN/proof/check-trajan.cjs" "$URL" chromium` and repeat with `webkit`. The gallery builder uses the committed audit media. The proof captures use the real Practice scene and animation clock with independent, scripted attacks. The check also resolves separate unscripted dice through doAttack. Only Damnatio remains a study.
+
+## Third handoff record
 
 **Third handoff · 28 December 2026** · [Cato and Thraex on the board](../../../docs/audits/astra/cato/README.md) · [Replay](../../../docs/audits/astra/cato/duel.mp4) · [Eight directions](../../../docs/audits/astra/cato/facings.jpg)
 
-Cato now has a full Veteranus pack, a separate unarmed guard and a checked stroke against a shield. His extended attack uses keys 52 and 53. His shorter stroke reuses key 54 on the same page when the outcome is a full block. The image and effect both use `strikeCell`. At attack index 8 the stock motion goes directly to recovery. The equipment overlay has its own hand poses. This staging branch keeps the printed figures outside shipping assets. Trajan and Damnatio remain studies.
+Cato now has a full Veteranus pack, a separate unarmed guard and a checked stroke against a shield. His extended attack uses keys 52 and 53. His shorter stroke reuses key 54 on the same page when the outcome is a full block. The image and effect both use `strikeCell`. At attack index 8 the stock motion goes directly to recovery. The equipment overlay has its own hand poses. This staging branch keeps the printed figures outside shipping assets. At this point Trajan and Damnatio remained studies.
 
 ## Second handoff record
 
@@ -68,7 +105,7 @@ The local Familia match seats all eight printed classes in Roma, seed 437, at 10
 - [Pose checks](../../../docs/audits/astra/cast-five/pose-checks.json) record wrist flexion and deviation, clash depth and tip position. The bake checks elbow anatomy, mounts, wrist limits and tip clearance. These checks supplement the visual pass.
 - The unchanged checkout rebuilt byte for byte with required minification. Smart regression dry run selected 116 tests on the base. The offline deploy-helper mock passed there. In the disposable build, targeted HTTP tests `tfitArt`, `tfitDuel` and `tfitCast` passed on the first try. The staging script adjusts the two hard-coded cast counts for the extra role. No deployment was run.
 
-## Reproduce the current handoff locally
+## Reproduce the earlier sculpts locally
 
 From the repository root with Node, Playwright browsers, esbuild, Python and Pillow available. Node must be able to resolve dependencies from the scratch tree as well. The preview script requires a new directory outside this checkout. It copies game code there, adds the selected profile and optional local Practice choice and adapts count assertions. Its patches are for isolated review only.
 

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trajan and Cato · Flavius Rule</title>
+<link rel="icon" href="venatore_figure.webp">
+<style>
+@font-face{font-family:marc;src:url(marcellus-sc-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:aleg;src:url(alegreya-sans-latin-500-normal.woff2);font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#83653e;--gold:#e8bf76;--paper:#fff0cf;--muted:#cebfab}
+body{margin:0;color:var(--paper);font:18px/1.35 aleg,system-ui,sans-serif;background:#120f17 radial-gradient(ellipse at top,#43304e,transparent 58%) no-repeat}
+main{width:min(93%,1088px,max(840px,114vh));margin:auto;padding:25px 0 44px}
+header{text-align:center}
+h1,h2{font-family:marc,Georgia,serif;font-weight:400;line-height:1.12;margin:0}
+h1{display:flex;align-items:center;justify-content:center;gap:.45em;font-size:clamp(24px,4.1vw,46px);margin:12px 0 22px}
+h1 img{width:1.36em;border-radius:50%;box-shadow:0 5px 12px #0007}
+h1 i{color:var(--gold);font-size:.6em;font-style:normal}
+h2{font-size:clamp(25px,3.75vw,39px);margin:7px 0 17px}
+p{margin:12px 0 0;color:var(--muted)}
+small{display:block;color:var(--gold);font-size:14px;letter-spacing:.16em;text-transform:uppercase}
+header small{display:flex;align-items:center;gap:15px}
+header small::before,header small::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--edge))}
+header small::after{transform:scaleX(-1)}
+article{border:1px solid var(--edge);outline:1px solid #52452f;outline-offset:4px;background:#211c28;box-shadow:0 16px 34px #0003}
+a{color:#f7ce89;text-underline-offset:.2em}
+a:hover{color:white}
+video{display:block;width:100%;aspect-ratio:16/9;background:#080e0e}
+.bar,.links,.buttons,.turn{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.bar,.links{justify-content:space-between;border-top:1px solid var(--edge);padding:11px 14px;gap:12px}
+.links{border-color:#57482e;background:#1a161f;gap:8px 18px}
+.links a:first-child{margin-right:auto}
+button{cursor:pointer;min-width:44px;min-height:44px;padding:6px 14px;font:inherit;color:#f9dfb3;border:1px solid #7a6543;border-radius:3px;background:linear-gradient(#40334a,#281f30)}
+button[data-second]::before,button[data-stop]::before{content:"";display:inline-block;margin-right:.46em;color:#f0cf96}
+button[data-second]::before{border:.29em solid transparent;border-width:.29em 0 .29em .46em;border-left-color:currentColor}
+button[data-stop]::before{width:.15em;height:.57em;border:solid currentColor;border-width:0 .13em}
+button[data-stop]{background:linear-gradient(#553125,#34221c);border-color:#ac8050}
+button:hover{border-color:#f4c984;color:white;filter:brightness(1.2)}
+button[aria-pressed=true]{border-color:#f5c171;background:linear-gradient(#76428e,#4e2d5f);color:var(--paper)}
+:focus-visible{outline:2px solid #ffdc97;outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+#frame{font-variant-numeric:tabular-nums;color:var(--muted);min-width:76px;text-align:center}
+.icon{display:grid;place-items:center;padding:0}
+.icon svg{width:21px;height:21px;fill:currentColor}
+.reverse{transform:scaleX(-1)}
+#inspection{margin-top:37px;scroll-margin-top:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.figure{display:grid;justify-items:center;align-content:center;position:relative;background:radial-gradient(ellipse at center,#715644 0,#372b30 52%,#1d1923 90%);border-right:1px solid var(--edge)}
+canvas{display:block;width:min(100%,500px);height:auto;touch-action:pan-y;cursor:grab;filter:drop-shadow(0 12px 10px #0008)}
+canvas:active{cursor:grabbing}
+.turn{justify-content:center;padding:0 0 16px;gap:15px}
+#angle{min-width:95px;text-align:center;color:#f3d49c}
+.control{padding:21px}
+.control small{margin:16px 0 7px;font-size:13px}
+.control small:first-child{margin-top:0}
+#fighters{display:grid;grid-template-columns:1fr 1fr}
+#fighters button{display:flex;align-items:center;gap:10px;text-align:left;font-family:marc,Georgia,serif;font-size:21px;padding:8px}
+#fighters img{display:block;width:clamp(41px,5vw,68px);height:auto;border-radius:50%;box-shadow:0 1px 6px #0008}
+#fighters span span{display:block;font:15px aleg,system-ui;color:#e2c294}
+.loadout{display:flex;gap:14px}
+.loadout>div{flex:1 1 auto}
+.loadout .buttons{flex-wrap:nowrap}
+.loadout button{padding-inline:4px;flex:1}
+#poses{display:grid;grid-template-columns:repeat(6,1fr)}
+#poses button{padding-inline:4px;grid-column:span 2}
+#poses button:nth-child(-n+2){grid-column:span 3}
+.control p{min-height:3.9em}
+#compare{display:block;min-height:44px;padding:0;background:none;border:0;color:#f7ce89;text-decoration:underline;text-underline-offset:.2em}
+#compare:hover{color:white}
+#token img{display:block;width:min(100%,258px);border-radius:50%;margin:4px auto 0;box-shadow:0 5px 18px #0006}
+#kitPanel{margin-top:5px}
+details{margin:24px 0 0;border-bottom:1px solid var(--edge);padding-bottom:13px}
+summary{color:var(--gold);cursor:pointer;padding:8px 0}
+details img{display:block;margin-top:12px;width:100%}
+@media(max-width:1050px){
+.bar{display:grid;grid-template-columns:auto auto}
+#angles{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.control{padding:14px}
+button{padding:6px 10px}
+}
+@media(max-width:740px){
+main{padding:17px 0 30px}
+h1{margin:9px 0 16px;font-size:clamp(21px,5.1vw,30px)}
+header small{font-size:12px;letter-spacing:.12em;gap:7px}
+.bar,.links{padding:9px;gap:8px}
+.links{gap:6px 15px}
+button,.links,p{font-size:17px}
+.grid{grid-template-columns:1fr}
+.figure{border-right:none;border-bottom:1px solid var(--edge)}
+canvas{width:min(100%,370px)}
+.turn{padding-bottom:12px}
+.control p{min-height:0}
+#inspection{margin-top:26px}
+}
+@media(max-width:630px){
+h1 span{max-width:5em}
+h1 img{width:1.8em}
+.bar{grid-template-columns:1fr}
+#moments{display:grid;grid-template-columns:repeat(3,1fr)}
+#steps{justify-content:center}
+#frame{min-width:120px}
+#fighters button{gap:6px;font-size:19px;padding:6px}
+.links{justify-content:center}
+.links{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;column-gap:4px}
+.links a:first-child{grid-column:1/3;margin-right:0}
+.links a:last-child{grid-row:1;grid-column:3}
+button{padding:5px 7px}
+}
+@media(max-width:360px){
+body,button,.links{font-size:16px}
+h1 img{display:none}
+#inspection>small{font-size:12px;letter-spacing:.12em}
+button{padding:5px}
+.loadout{gap:8px}
+#fighters button{font-size:17px}
+#fighters img{width:34px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <small>Flavius Rule &nbsp; ◆ &nbsp; Practice Arena</small>
+  <h1><img src="venatore_figure.webp" alt=""><span>Trajan Falto</span> <i>vs</i> <span>Cato Quirinus</span><img src="veteranus_figure.webp" alt=""></h1>
+</header>
+<article aria-label="Practice replay">
+  <video id="duel" playsinline muted controls loop preload="metadata" poster="poster.jpg" aria-label="Trajan thrusts with his hasta at two tiles and one tile. Cato counters with his wooden rudis."></video>
+  <div class="bar" id="shots">
+    <div class="buttons" id="angles" role="group" aria-label="Play from a camera angle">
+      <button data-second="0" aria-pressed="true">Profile</button>
+      <button data-second="6" aria-pressed="false">45°</button>
+      <button data-second="12" aria-pressed="false">135°</button>
+    </div>
+    <div class="buttons" id="moments" role="group" aria-label="Pause at contact">
+      <button data-stop="long">Two tiles</button>
+      <button data-stop="short">One tile</button>
+      <button data-stop="counter">Counter</button>
+    </div>
+    <div class="buttons" id="steps" role="group" aria-label="Step through the replay">
+      <button class="icon" data-step="-1" aria-label="Previous frame" title="Previous frame"><svg class="reverse" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4L16 12L5 20ZM17 4H20V20H17Z"/></svg></button>
+      <span id="frame" title="Replay frame">1 / 432</span>
+      <button class="icon" data-step="1" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4L16 12L5 20ZM17 4H20V20H17Z"/></svg></button>
+    </div>
+  </div>
+  <nav class="links" aria-label="Replay links">
+    <a href="#inspection">Inspect the fighters ↓</a>
+    <a href="strike.jpg">Long thrust</a>
+    <a href="short.jpg">Short thrust</a>
+    <a href="counter.jpg">Cato’s strike</a>
+    <a href="duel.mp4">MP4</a>
+  </nav>
+</article>
+<p>Each angle opens with a two-tile thrust. The 45° view shows Trajan striking again at close range. Cato counters in the other two. Pause and step through contact to follow the light at the spear tip.</p>
+<section id="inspection">
+  <small>Eight directions &nbsp; ◆ &nbsp; Fighter detail</small>
+  <h2>The reach of the hasta</h2>
+  <article class="grid">
+    <div class="figure">
+      <canvas id="piece" width="760" height="680" tabindex="0" aria-label="Fighter pose. Drag or use the left and right arrows to rotate."></canvas>
+      <div class="turn">
+        <button id="previous" aria-label="Rotate left">↶</button>
+        <output id="angle"></output>
+        <button id="next" aria-label="Rotate right">↷</button>
+      </div>
+    </div>
+    <div class="control">
+      <small>Fighter</small>
+      <div class="buttons" id="fighters" role="group" aria-label="Fighter">
+        <button data-key="trajan"><img src="venatore_figure.webp" alt=""><span>Trajan<span>Venatore</span></span></button>
+        <button data-key="cato"><img src="veteranus_figure.webp" alt=""><span>Cato<span>Veteranus</span></span></button>
+      </div>
+      <button id="compare" aria-controls="token" aria-expanded="false">Compare the printed token</button>
+      <a href="venatore_figure.webp" id="token" hidden>
+        <img src="venatore_figure.webp" alt="Original Venatore token at full size">
+      </a>
+      <div id="kitPanel">
+        <div class="loadout">
+          <div><small>Hands</small><div class="buttons" id="kits" role="group" aria-label="Equipment"></div></div>
+          <div id="reachPanel"><small>Spear reach</small><div class="buttons" id="ranges" role="group" aria-label="Spear reach"></div></div>
+        </div>
+        <small>Pose</small><div class="buttons" id="poses" role="group" aria-label="Pose"></div>
+        <p id="description" aria-live="polite"></p>
+      </div>
+    </div>
+  </article>
+  <details><summary>Compare Trajan and Cato from all eight sides</summary>
+    <a href="facings.jpg"><img src="facings.jpg" alt="Both fighters from the front, back, sides and intermediate angles" loading="lazy"></a>
+  </details>
+</section>
+<p>Staged Practice exchange at Ultra detail, replayed at 80% speed. The viewer uses Ultra for the starting gear and Enhanced for empty hands.</p>
+</main>
+<script>/* HASTA_SOURCE */</script>
+<script>
+const el=id=>document.getElementById(id),video=el('duel'),piece=el('piece'),ctx=piece.getContext('2d');
+const fps=24,perView=6*fps,total=3*perView,shots=el('shots'),cameraButtons=el('angles').children;
+function frameNumber(){return Math.min(total-1,Math.floor(video.currentTime*fps))}
+function updateReplay(){
+  const frame=frameNumber();
+  el('frame').textContent=(frame+1)+' / '+total;
+  for(const b of cameraButtons)b.setAttribute('aria-pressed',Math.floor(frame/perView)*6===Number(b.dataset.second));
+}
+for(const b of shots.querySelectorAll('button'))b.disabled=true;
+video.onloadedmetadata=()=>{for(const b of shots.querySelectorAll('button'))b.disabled=false};
+video.ontimeupdate=video.onseeked=video.onpause=updateReplay;
+// A local static server may lack byte ranges. Keep seeking available on Safari.
+fetch('duel.mp4').then(r=>{if(!r.ok)throw Error(r.status);return r.blob()})
+  .then(file=>{video.src=URL.createObjectURL(file)})
+  .catch(()=>{video.src='duel.mp4'});
+shots.onclick=e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  const {second,stop,step}=button.dataset;
+  if(second!=null){
+    video.currentTime=Number(second);
+    video.play().catch(()=>{});
+  }else{
+    video.pause();
+    // Seek to the midpoint of a frame to avoid rounding across frame boundaries.
+    // Every view starts with the long attack. Only the middle one includes the short thrust.
+    const current=frameNumber(),view=Math.floor(current/perView);
+    const frame=stop==='long'?view*perView+13:
+      stop==='short'?perView+85:
+      stop==='counter'?(view===2?2:0)*perView+85:
+      Math.min(total-1,Math.max(0,current+Number(step)));
+    video.currentTime=(frame+.5)/fps;
+  }
+  updateReplay();
+};
+document.querySelector('a[href="#inspection"]').onclick=()=>video.pause();
+let fighter='trajan',kit='stock',pose='guard',range='far',face=7,serial=0;
+// Keep the small manifests and at most one full turn of image pages.
+const manifests=new Map(),images=new Map();
+function load(path){
+  const json=path.endsWith('.json'),memo=json?manifests:images;
+  let lookup=memo.get(path);
+  if(lookup)memo.delete(path);
+  else{
+    lookup=json?fetch(path).then(r=>{if(!r.ok)throw Error(path);return r.json()}):
+      new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=path});
+    lookup.catch(()=>{if(memo.get(path)===lookup)memo.delete(path)});
+  }
+  memo.set(path,lookup);
+  if(!json&&memo.size>8)memo.delete(memo.keys().next().value);
+  return lookup;
+}
+function buttons(id,options,value,select){
+  const group=el(id);
+  group.replaceChildren(...Object.entries(options).map(([key,label])=>{
+    const button=document.createElement('button');button.textContent=label;button.dataset.key=key;
+    button.setAttribute('aria-pressed',key===value);
+    button.onclick=()=>{select(key);controls();group.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});render()};
+    return button;
+  }));
+}
+for(const b of el('fighters').children)b.onclick=()=>{
+  fighter=b.dataset.key;kit='stock';pose='guard';range='far';controls();render();
+};
+el('compare').onclick=()=>{
+  const show=el('token').hidden;
+  el('compare').setAttribute('aria-expanded',show);
+  el('compare').textContent=show?'Return to hands and poses':'Compare the printed token';
+  el('token').hidden=!show;el('kitPanel').hidden=show;
+};
+function controls(){
+  const hunter=fighter==='trajan';
+  for(const b of el('fighters').children)b.setAttribute('aria-pressed',b.dataset.key===fighter);
+  const token=el('token'),filename=hunter?'venatore_figure.webp':'veteranus_figure.webp';
+  if(token.getAttribute('href')!==filename){
+    token.href=filename;
+    token.firstElementChild.src=filename;
+    token.firstElementChild.alt='Original '+(hunter?'Venatore':'Veteranus')+' token at full size';
+  }
+  buttons('kits',{stock:hunter?'Hasta':'Wooden rudis',empty:'Empty'},kit,key=>kit=key);
+  el('reachPanel').hidden=!hunter||kit==='empty';
+  buttons('ranges',{near:'One tile',far:'Two tiles'},range,key=>{
+    range=key;
+    if(pose==='guard'||pose==='step')pose='thrust';
+  });
+  const options={guard:'Guard',step:'Stride'};
+  if(kit==='stock')Object.assign(options,{ready:'Wind-up'},hunter?{thrust:'Thrust'}:{cut:'Counter'},{follow:'Recovery'});
+  if(!(pose in options))pose='guard';
+  buttons('poses',options,pose,key=>pose=key);
+  el('description').textContent=kit==='empty'?'Compare the bend of the free arms at rest and in stride.':
+    hunter?'Turn Trajan to 90° and switch between one and two tiles. Watch where he grips the shaft as he draws back, thrusts and recovers.':
+    'Cato carries the rudis in his right hand. Turn him in profile to follow the free arm from wind-up to recovery.';
+}
+async function draw(){
+  const request=++serial,angle=face,role=fighter,empty=kit==='empty';
+  const root=empty?'grips1/':'cast1/',armed=role==='trajan'&&!empty;
+  const keys={guard:['0'],step:['w2'],ready:['47'],thrust:['53','52'],cut:['52'],follow:['59']}[pose];
+  const reach=range==='near'?0:1;
+  const key=keys[reach]||keys[0];
+  const [db,sockets]=await Promise.all([
+    load(root+role+(empty?'-enhanced.json':'-ultra.json')),
+    armed?load('grips1/trajan-sockets.json'):null
+  ]);
+  if(request!==serial)return;
+  const [page,x,y,w,h,ax,ay,unit]=db.cells[role][key][angle];
+  const image=await load(root+db.pages[page].file);
+  if(request!==serial)return;
+  // Frame both reaches at the same scale and base so the difference is visible.
+  const spears=armed?[1,2].map(tiles=>{
+    const k=keys[tiles-1]||keys[0];
+    return Hasta.pose(sockets[k],angle,k,tiles);
+  }):[];
+  const spear=spears[reach];
+  let left=0,right=0,top=0,bottom=0;
+  for(const k of keys){
+    const [,,,width,height,dx,dy,u]=db.cells[role][k][angle];
+    left=Math.max(left,dx/u);right=Math.max(right,(width-dx)/u);
+    top=Math.max(top,dy/u);bottom=Math.max(bottom,(height-dy)/u);
+  }
+  for(const {tip,butt} of spears)for(const p of [tip,butt]){
+    left=Math.max(left,.05-p.x);right=Math.max(right,.05+p.x);
+    top=Math.max(top,.05-p.y);bottom=Math.max(bottom,.05+p.y);
+  }
+  // 437 stores pxmm = unit * MINI_BASE / 25.4. 311 scales the cell by TW / unit.
+  const tile=Math.min(389,(piece.width-40)/(left+right),(piece.height-40)/(top+bottom));
+  const cx=Math.max(20+tile*left,Math.min(piece.width/2,piece.width-20-tile*right));
+  const cy=Math.max(20+tile*top,Math.min(548,piece.height-20-tile*bottom));
+  const scale=tile/unit;
+  ctx.clearRect(0,0,piece.width,piece.height);
+  if(spear)Hasta.paint(ctx,spear,cx,cy,tile,false);
+  ctx.drawImage(image,x,y,w,h,cx-ax*scale,cy-ay*scale,w*scale,h*scale);
+  if(spear)Hasta.paint(ctx,spear,cx,cy,tile,true);
+  el('angle').textContent=['Front','45°','90°','135°','Back','225°','270°','315°'][angle];
+}
+function render(){
+  const pending=draw(),request=serial;
+  pending.catch(()=>{
+    if(request!==serial)return;
+    ctx.clearRect(0,0,piece.width,piece.height);
+    el('angle').textContent='Unavailable';
+    el('description').textContent='Select the pose again to retry loading this fighter.';
+  });
+}
+function rotate(n){face=(face+n+8)%8;render()}
+el('previous').onclick=()=>rotate(-1);el('next').onclick=()=>rotate(1);
+piece.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rotate(e.key==='ArrowRight'?1:-1)}};
+let start;
+piece.onpointerdown=e=>{start=e.clientX;piece.setPointerCapture(e.pointerId)};
+piece.onpointermove=e=>{if(start!=null&&Math.abs(e.clientX-start)>40){rotate(e.clientX>start?1:-1);start=e.clientX}};
+piece.onpointerup=piece.onpointercancel=piece.onlostpointercapture=()=>start=null;
+controls();render();
+</script>
+</body>
+</html>
