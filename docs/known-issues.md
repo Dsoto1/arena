@@ -2,10 +2,12 @@
 
 
 ## 2026-12-28 · eight Enhanced fighters (measured by the specialist session, C12-qa, and the lead)
-- **Open, proposal for after the beta · a fighter still slides or strikes in its resting pose now and then:** 1.3 to 1.7 % of the figures drawn over 35 s of eight-seat play on a slow line
-  (2.6 to 2.9 % before 462; the build with three Enhanced fighters had the same rate per fighter). Not the download any more: the picture
-  budget. With changed hands on everybody, the two resting pictures per fighter take 10.5 of Enhanced's 20 MiB, and the rest holds about five moving pages where one
-  exchange wants six. Idea: do not keep the resting picture of the kit a fighter is not wearing; must never show the stock figure when a weapon returns.
+- **Open, after the beta · a fighter still slides or strikes in its resting pose now and then:** about 1.7 % of the figures drawn on a slow line (2.8 % before
+  462; the same rate per fighter as with three Enhanced). Not the picture budget: with 28 instead of 20 MiB nearly as many pages were thrown out (166, not 180)
+  and as many resting poses drawn (273, not 281). What helps is decoding the right page earlier. Next step: the current player's walk pages before the
+  others' attack and recovery pages; on 150 ms and 5 Mbit/s nothing is fetched ahead in the first 4 s, and moving at once shows the resting pose for about half a second.
+- **Open, after the beta, rare · one fighter's list of pictures that never arrives keeps the whole roster as stock figures** for that match (437 load() waits for all
+  lists; a hanging request has no time limit). A picture that hangs costs only its own fighter. Idea: a time limit per list.
 - **Open, older than this work · the page's memory grows during a match,** in Classic too (Chromium, one match, 1.1 to between 1.5 and 1.8 GB for the page process, most with three
   Enhanced fighters). The fighters' own pictures stay within their limit and are let go in the menu. Not yet traced.
 
