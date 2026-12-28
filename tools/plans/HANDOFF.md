@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A12-cast-five · 2026-12-28 · Weapon light follow-up · 2/5
+
+On `wip/astra-cast-five`, Astra resumed from `2bf40e3112`. For the owner's report of detached FX, apply `6e53c4beae43aa3deb2329fbbd65ce18e2fa1c3c` after the art commits below. [Revised duel and comparison](../../docs/audits/astra/thraex/README.md) in `0acb34238a`. This remains an isolated preview for owner review.
+
+- Suppress the old tile arc for the pair's own right-hand weapons. Project the light from the attack key and facing drawn by 437. Use the actual 446 transform on changed equipment. No additional texture pages. The page grew by 4,303 bytes before transfer compression. Other weapons retain the earlier effect. The shorter changed-kit reach remains a separate issue.
+- All three views passed frame checks. Chromium and Playwright WebKit each passed 56 stock and 56 retained-weapon samples, all eight directions, missing pages and FX off. Four targeted HTTP regressions passed. The gallery passed 200 pose combinations. Physical Apple hardware remains untested.
+- Next is the owner's visual review. Lead retains the packaging and integration decisions. No shipping, beta, rules, balance or save changes.
+
 ## A12-cast-five · 2026-12-28 · Thraex and Varinius for visual review · 2/5
 
 Astra resumed `wip/astra-cast-five` at `29c2755638`, still isolated on `e41b5e1869`. [Replay, stills, grip audit and browser results](../../docs/audits/astra/thraex/README.md) in `4e2a8c280b`. [Models and local setup](cast-five/README.md). For review in order use the first Varinius commit `d862ced79aa9825f54da9dd41de57460436e8d28`, Thraex and updated Varinius `2317cbe2de445e123f8579c49c97af3e7b7cd9dd`, then the diagonal cut `e4444c339c4737061b191bad747f0e73210e4924`.
