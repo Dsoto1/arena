@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A12-cast-five · 28 December 2026 · Trajan Falto and Cato · 4/5
+
+Astra resumed `wip/astra-cast-five` at `68ed0084e7`. [Visual review, replay, browser checks and measured costs](../../docs/audits/astra/trajan/README.md) at `04cc61e85d`. After the previous Cato cache change `2727468e78`, take only feature `cb51e9abaf` for this step. See [staging and reproduction](cast-five/README.md). This is a review branch. No shipping game, save, rule, balance, hand-drawn artwork or deployment changes.
+
+- Trajan wears the purple crest and silver galea from the original Venatore token. Stock sprites contain the grip. The independent spear pass reads the same grip for a changed off hand. Project the point and light together. The one-tile jab uses a bent elbow in 53, the two-tile lunge uses 52. Preserve the regular throw, Zora and other equipment paths.
+- Six scripted Practice takes. Chromium and Linux WebKit checked 24 offsets both ways, the real thrust and throw, 20 swaps and 136 gallery combinations apiece. The original cold-page check ran ahead of the stock image after a gear switch. A fallback shows the guard without a detached effect. A timed WebKit run was repeated without the outer cutoff. Four targeted HTTP tests, original and staged minified builds and the offline deploy mock passed.
+- Seven printed plus one native across all tiers, then seven plus Aulus at Standard. Zoom sweeps requested no new fighter pages and missed none. The first Varinius stride used 1–5 fallback samples. The separate 2,304-case guard check fitted the current cap. Repeat both rosters on real Apple devices. Confirm the first cold attack and the last fighter before treating the cache as final.
+- Trajan adds 12,929,737 bytes, including 90,869 for the Enhanced manifest plus idle. The four staged packs add 56,523,946 bytes together. Against `9a5a4bb3a2`, that is 45,700,572 bytes above the 210 MiB packaging guard. The owner allows beta updates when needed. Lead owns distribution, integration and combined tests. Owner review of this duel comes next. Damnatio remains a study.
+
 ## A12-cast-five · 28 December 2026 · Cato and Thraex · 3/5
 
 Astra resumed the isolated branch at `3c1bf5b869`. [Duel, poses, costs and browser evidence](../../docs/audits/astra/cato/README.md). After the previous tip fix `6e53c4beae` the feature order is `adf9dfe4dd` for Cato, `3a7df9a900` for recording headroom and `2727468e78` for the Standard memory check and fallback. Keep these files in tools/plans/cast-five until the lead prepares the real registration, packaging and release tests.
