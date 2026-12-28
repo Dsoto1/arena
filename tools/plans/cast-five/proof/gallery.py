@@ -13,7 +13,7 @@ game, out = args.game.resolve(), args.out.resolve()
 if any(p == out or p in out.parents for p in (game, here.parents[3])):
     cli.error('Choose a new directory outside the repository and game')
 out.mkdir(parents=True, exist_ok=False)
-for name in ('facings.jpg', 'rounds.jpg', 'round-blocks.jpg', 'diagonal.jpg', 'strike.jpg', 'block.jpg', 'poster.jpg', 'duel.mp4'):
+for name in ('tip.jpg', 'effects.mp4', 'facings.jpg', 'rounds.jpg', 'round-blocks.jpg', 'diagonal.jpg', 'strike.jpg', 'block.jpg', 'poster.jpg', 'duel.mp4'):
     shutil.copyfile(proof / name, out / name)
 for name in ('marcellus-sc-latin-400-normal', 'alegreya-sans-latin-500-normal'):
     shutil.copy(game / 'assets' / (name + '.woff2'), out)

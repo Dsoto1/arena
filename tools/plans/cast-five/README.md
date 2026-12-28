@@ -129,3 +129,24 @@ python3 -m http.server 5873 --bind 127.0.0.1 --directory "$RUN/review-site"
 The gallery copies the checked-in recording and stills. In another shell from the repository root, run `node tools/plans/cast-five/proof/check-gallery.cjs http://127.0.0.1:5873/` for playback, frame selection, 200 equipment and facing combinations, canvas edge checks and mobile width. The other shield holders have a [separate pose study](proof/ROUND-STUDY.md).
 
 For stock Thraex the nine keys in `diagonal.json` add a deeper reach when the opponent occupies a diagonally adjacent space. The renderer samples the full rig twice for these keys. The packer takes the four even facings from that longer step. No extra game pages or hand matrices are added. `bake.cjs` with mode `all` produces both sets. Mode `diagonal` rebuilds the nine additional stock strips. Keep the shared changed-hand pass on its original path so equipment still sits in the palms from every side.
+
+## Weapon trail correction
+
+The local builder inserts [blade-trail.js](blade-trail.js) and the stock tip data into the staged 437 and adds a point projection to 446. Animation, the trail and the shield response use the same pose clock. A recorded contact can be held by the game. The trail fades while the blade holds. For changed hands, projection takes place after the painter's edge-on correction. The two original right-hand blades have this coverage. Other attacks keep the original effect.
+
+After changing a weapon, its grip, pose or step distance, regenerate its millimetre coordinates alongside the art. Mode `tips` is sufficient when the WebP pages already match the rig. The full bake also writes these two tables.
+
+```sh
+for role in thraex varinius; do
+  node "$PLAN/bake.cjs" "$S" "$B" "$RUN" "$role" tips
+  cmp "$RUN/$role/strips/tips.json" "$PLAN/$role-tips.json"
+done
+(
+  cd "$RUN/play" || exit 1
+  node "$PLAN/proof/check-tips.cjs" chromium
+  node "$PLAN/proof/check-tips.cjs" webkit
+  REGHTTP=1 REGNOEXPAND=1 node tools/smartreg.js -j 2 tfitDuel tfitArt tfitCast tv101f
+)
+```
+
+The test checks the canvas position of the glint against opaque stock pixels and the actual vector transforms for held weapons. The earlier guard, attack and block tests still apply. The frame review also checks each illuminated sample against the rig data for that facing. To reproduce the side-by-side video, record the profile with `SIDES=2` on both the pre-correction revision `2bf40e3112` and this revision in their respective scratch games. Pass the two capture directories and a new MP4 path to `bash "$PLAN/proof/effects.sh"`. The script uses FFmpeg with drawtext.

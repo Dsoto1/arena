@@ -4,6 +4,18 @@
 
 [Practice replay](duel.mp4) · [Full board](strike.jpg) · [Shield block](block.jpg) · [Eight directions](facings.jpg) · [Aulus and Cassius](round-blocks.jpg)
 
+## Weapon light · follow-up
+
+[Watch the earlier and revised effects together at 40% speed](effects.mp4) · [Still frame](tip.jpg) · [Coordinates and checks](tip-checks.json)
+
+![Previous tile arc on the left and the new trail reaching the sica on the right](tip.jpg)
+
+The old effect followed a fixed arc centered near the tile for 192–480 ms. The fitted attack and the weapon moved on a different clock. The local renderer now ends the trail at the tip of the sica on the current frame and keeps the pugio glint on the dagger from guard to point. Thraex's diagonal step uses its own longer reach. The effect follows the actual pose even if the game chooses a different generic attack label. A nearer figure or shield can obscure the point. This change does not alter how the two actors overlap.
+
+The correction covers these two fighters using their own right-hand blades. For a retained weapon after an equipment change, the light follows the final hand projection, including adjustments made to keep thin edges visible. The effect stays off during an idle fallback and when the weapon is removed. Other weapons and Classic retain their existing behavior. The updated isolated page adds 4,303 uncompressed bytes, with no new fighter textures, requests or animation loop.
+
+The recorded Practice exchange includes 51 frames with weapon light and 381 without it. Each visible effect was checked against the rig, facing and common animation clock. Linux Chromium and WebKit each checked 56 stock and 56 changed-equipment placements at Enhanced detail across eight directions. These tests compare the rendered glint with the visible sprite or the held weapon's drawing transform. They also cover FX disabled and cold pose pages. The comparison uses recordings of the same exchange before and after the change. The earlier footwork study below still shows the legacy effect.
+
 ![The two fighters in the local Practice arena](poster.jpg)
 
 ## What changed
@@ -25,7 +37,7 @@ The profile exposed daylight between the sica and Varinius. That matters because
 
 ![Original and revised profile at the hit flash](diagonal.jpg)
 
-Only stock Thraex has the longer step. The encoder uses the deeper pose for four of the eight facings, within the existing attack pages. Changed gear still uses the common hand sockets, so a retained sica can fall short on a diagonal. The white arc is the existing effect. It passes across the weapon during contact. Visible overlap in these views is a visual check, not a collision simulation for every possible opponent.
+Only stock Thraex has the longer step. The encoder uses the deeper pose for four of the eight facings, within the existing attack pages. Changed gear still uses the common hand sockets, so a retained sica can fall short on a diagonal. Visible overlap in these views is a visual check, not a collision simulation for every possible opponent.
 
 ## Arm and blade checks
 
@@ -53,7 +65,7 @@ The alternatives below lower Aulus's elbow by 90 mm and Cassius's by 44 mm. Cass
 
 ## Scope and measurements
 
-The code and art for review are on `wip/astra-cast-five`. The first Varinius commit `d862ced79aa9825f54da9dd41de57460436e8d28` supplies the tools. Apply `2317cbe2de445e123f8579c49c97af3e7b7cd9dd` and `e4444c339c4737061b191bad747f0e73210e4924` in that order to reproduce this art. The lead should review these files in isolation before game integration. The scratch builder applies the relevant changes to 436, 446 and Practice. The production registries and packer still need an integration pass.
+The code and art for review are on `wip/astra-cast-five`. The first Varinius commit `d862ced79aa9825f54da9dd41de57460436e8d28` supplies the tools. Apply `2317cbe2de445e123f8579c49c97af3e7b7cd9dd` and `e4444c339c4737061b191bad747f0e73210e4924` in that order to reproduce this art. Then apply the weapon light follow-up `6e53c4beae43aa3deb2329fbbd65ce18e2fa1c3c` for the new replay. The lead should review these files in isolation before game integration. The scratch builder applies the relevant changes to 436, 446 and Practice. The production registries and packer still need an integration pass.
 
 | Finished fighter | Stock, three tiers | Changed hands | Total |
 |---|---:|---:|---:|
@@ -63,7 +75,7 @@ The code and art for review are on `wip/astra-cast-five`. The first Varinius com
 
 All sizes above are bytes on disk. Each pack contains 132 WebP pages and five data files. The Enhanced idle page and manifest for Thraex total 101,022 bytes. The game requests more for the other seats and anticipated combat. On the isolated `e41b5e1869` base the assets grow from 209,360,627 to 238,440,630 bytes, **18,239,670 bytes over the existing 210 MiB guard**. The lead needs a packaging decision before any integration. No compression, quality or guard setting was changed for this test.
 
-The [frame trace summary](capture.json) covers 432 samples. Both attacks and Thraex’s block each show all 15 keys in order in each view. Varinius shows all eight hit keys. The attacks reach index 6 at the hit or block. Both fighters return to idle and the warmed replay adds zero cache misses. The second profile facing was checked separately in a shorter capture. The first two sequences keep the original short-step pages. The new diagonal pass changed only the four even attack pages per tier and their manifests.
+The [frame trace summary](capture.json) covers 432 samples. Both attacks and Thraex’s block each show all 15 keys in order in each view. Varinius shows all eight hit keys. The attacks reach index 6 at the hit or block. Both fighters return to idle and the warmed replay adds zero cache misses. The first two sequences use the original short-step pages. The new diagonal pass changed only the four even attack pages per tier and their manifests.
 
 [Browser measurements and equipment checks](measurements.json) · [Reproduction steps](../../../../tools/plans/cast-five/README.md#reproduce-the-current-handoff-locally)
 
@@ -77,6 +89,6 @@ The seeded Familia test uses eight printed seats. Five have fitted art, includin
 
 **Standard is the constraint for the next three.** If each new pair of idle pages took Thraex’s 1,011,680 bytes and the largest additional page stayed the same, the full set would exceed the Standard allowance by 76,472 bytes. That is a projection. Measure again after each fighter. Consider tighter idle crops or loading the changed-hand idle page on demand before raising device limits.
 
-The local minified build passed syntax checks. The HTTP regressions `tfitDuel`, `tfitArt` and `tfitCast` passed with no retries. The scratch copy adjusts two hard-coded cast counts. The gallery verified 200 pose, kit and direction combinations, the six playback controls and mobile width in Chromium. A guarded frame can briefly replace a cold stride and the original figure can appear while changed-hand pages load. The proof covers the printed pair with their starting equipment. Physical iPhone, iPad and Mac Safari, eight fitted seats, the release suite and hosted builds remain untested here.
+The local minified build passed syntax checks. The HTTP regressions `tfitDuel`, `tfitArt`, `tfitCast` and `tv101f` passed with no retries. The scratch copy adjusts two hard-coded cast counts. The gallery verified 200 pose, kit and direction combinations, all eight playback controls and mobile width in Chromium. A guarded frame can briefly replace a cold stride and the original figure can appear while changed-hand pages load. The proof covers the printed pair with their starting equipment. Physical iPhone, iPad and Mac Safari, eight fitted seats, the release suite and hosted builds remain untested here.
 
 These checks ran in Linux Chromium 156 and Playwright WebKit 26.5. Both passed 20 equipment changes. Both zoom sweeps had zero extra page requests or misses at all three detail levels. During the stress test the page cache evicted previous pages while retaining the idle pairs. The developer guard and current defaults remain in place.

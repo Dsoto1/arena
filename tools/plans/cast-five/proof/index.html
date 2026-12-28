@@ -53,12 +53,22 @@ main{padding-top:17px}.grid,aside{grid-template-columns:1fr}.control{padding:13p
 <header><div class="eyebrow">Flavius Rule &nbsp; ◆ &nbsp; Practice Arena</div>
 <h1>Thraex Murmillo <span class="gold">vs</span> Varinius Gracchi</h1></header>
 <article>
-<video id="duel" playsinline muted controls loop preload="metadata" poster="poster.jpg" data-clip="duel.mp4" aria-label="Staged Practice duel from three directions. Thraex cuts, Varinius counters and Thraex blocks."></video>
+<video id="duel" playsinline muted controls loop preload="metadata" poster="poster.jpg" data-clip="duel.mp4?tips=1" aria-label="Staged Practice duel from three directions. Thraex cuts, Varinius counters and Thraex blocks."></video>
 <div class="row"><div class="buttons" id="shots"><button data-second="0">Sword cut</button><button data-second="3">Shield block</button><button data-second="6">Reverse view</button><button data-second="12">Profile</button><button data-stop="0">Freeze cut</button><button data-stop="3">Freeze block</button></div>
-<nav><a href="#inspection">Inspect poses ↓</a><a href="strike.jpg">Full board</a><a href="block.jpg">Block</a><a href="duel.mp4">Video file</a></nav></div>
+<nav><a href="#effects">Compare effects ↓</a><a href="#inspection">Inspect poses ↓</a><a href="strike.jpg">Full board</a><a href="block.jpg">Block</a><a href="duel.mp4">Video file</a></nav></div>
 </article>
 <p>Staged in a local Practice match at Ultra detail. The exchange plays from three angles at 80% speed. Choose an angle, then freeze the cut or block at contact. The red flash marks a hit.</p>
-<details><summary>Compare the diagonal cut before and after the step</summary>
+<section class="head" id="effects">
+<small>Side by side &nbsp; ◆ &nbsp; 40% speed</small>
+<h2>Follow the blade</h2>
+<article>
+<video id="compare" playsinline muted controls loop preload="metadata" poster="tip.jpg" data-clip="effects.mp4" style="aspect-ratio:1280/600" aria-label="Previous tile arc on the left. Revised sword trail and dagger glint on the right."></video>
+<div class="row"><div class="buttons" id="cuts"><button data-time="0.875">Freeze swing</button><button data-time="4.625">Freeze thrust</button></div>
+<nav><a href="effects.mp4">Comparison file</a><a href="tip.jpg">Still frame</a></nav></div>
+</article>
+<p>Watch the light on the right follow the curved point as Thraex cuts. When Varinius counters, the glint runs along his dagger. Both views use the same poses, distance and timing.</p>
+</section>
+<details><summary>Earlier study · Compare the diagonal step before the effects update</summary>
 <p>On the left the sica stops short. On the right Thraex steps onto his front foot and drives through the guard. His rear ankle and the two bases stay planted. The ordinary cut still covers the shorter distance between squares that share an edge.</p>
 <a href="diagonal.jpg"><img src="diagonal.jpg" alt="First and revised sica contact frames in profile" loading="lazy"></a></details>
 <section class="head" id="inspection"><small>Eight directions &nbsp; ◆ &nbsp; Fighter detail</small>
@@ -90,12 +100,25 @@ main{padding-top:17px}.grid,aside{grid-template-columns:1fr}.control{padding:13p
 <script>
 const el=id=>document.getElementById(id),video=el('duel'),piece=el('piece'),ctx=piece.getContext('2d');
 // A local static server may lack byte ranges. Keep seeking available on Safari.
-const shots=el('shots'),clip=video.dataset.clip;
+const shots=el('shots'),compare=el('compare'),cuts=el('cuts');
+function sourceFor(video,shots){
+const clip=video.dataset.clip;
 for(const b of shots.children)b.disabled=true;
 video.addEventListener('loadedmetadata',()=>{for(const b of shots.children)b.disabled=false});
 if(clip)fetch(clip).then(r=>{if(!r.ok)throw Error(clip);return r.blob()})
   .then(file=>{video.src=URL.createObjectURL(file)})
   .catch(()=>{video.src=clip});
+}
+sourceFor(video,shots);
+sourceFor(compare,cuts);
+compare.onplay=()=>video.pause();
+video.onplay=()=>compare.pause();
+cuts.onclick=e=>{
+  if(e.target.dataset.time!=null){
+    compare.pause();
+    compare.currentTime=Number(e.target.dataset.time);
+  }
+};
 shots.onclick=e=>{
   const {second,stop}=e.target.dataset;
   if(stop!=null){

@@ -24,6 +24,11 @@ const assert=require('node:assert/strict'),pw=require('playwright');
       await pg.waitForFunction(t=>duel.paused&&!duel.seeking&&Math.abs(duel.currentTime-t)<.025,target);
     }
   }
+  await pg.waitForFunction(()=>compare.duration===7&&compare.readyState>=2);
+  for(const t of [.875,4.625]){
+    await pg.click('[data-time="'+t+'"]');
+    await pg.waitForFunction(t=>compare.paused&&!compare.seeking&&Math.abs(compare.currentTime-t)<.025,t);
+  }
   const test=await pg.evaluate(async()=>{
    const count=[];
    const val=async k=>{

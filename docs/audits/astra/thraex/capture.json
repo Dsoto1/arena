@@ -30,7 +30,18 @@
               "stance": 11
             }
           },
-          "newCacheMisses": 0
+          "newCacheMisses": 0,
+          "trailFrames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
         },
         {
           "attacker": "varinius",
@@ -53,7 +64,17 @@
               "stance": 11
             }
           },
-          "newCacheMisses": 0
+          "newCacheMisses": 0,
+          "trailFrames": [
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87
+          ]
         }
       ]
     },
@@ -81,7 +102,18 @@
               "stance": 11
             }
           },
-          "newCacheMisses": 0
+          "newCacheMisses": 0,
+          "trailFrames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
         },
         {
           "attacker": "varinius",
@@ -104,7 +136,17 @@
               "stance": 11
             }
           },
-          "newCacheMisses": 0
+          "newCacheMisses": 0,
+          "trailFrames": [
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87
+          ]
         }
       ]
     },
@@ -132,7 +174,18 @@
               "stance": 11
             }
           },
-          "newCacheMisses": 0
+          "newCacheMisses": 0,
+          "trailFrames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
         },
         {
           "attacker": "varinius",
@@ -155,7 +208,17 @@
               "stance": 11
             }
           },
-          "newCacheMisses": 0
+          "newCacheMisses": 0,
+          "trailFrames": [
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87
+          ]
         }
       ]
     }
