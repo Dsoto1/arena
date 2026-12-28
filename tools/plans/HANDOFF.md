@@ -1,5 +1,9 @@
 # Arena handoff
 
+## C11-market-perf · 28 December 2026 · done (this branch, `wip/claude-a14perf`, diagnostics only)
+
+Measuring script `tools/ci/a14perf.js`, names for the Mac job in `tools/ci/a14/`. No game source, asset or page was changed. Report and raw output: [a14-market](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/a14-market/REPORT.md) on `wip/astra-oversight`. Nothing here needs integrating.
+
 ## A14-market · 27 December 2026 · Recruiting source recovered, rebuild pending
 
 [Results, tested page digest and exact remaining steps](../../docs/audits/astra/portrait-market/README.md). The owner asked for a faster first market without losing visual quality. The two complete desktop comparisons took 34% less time on average. The branch's built HTML could not be pushed after the Cloud workspace disconnected. **Do not use the beta helper on this topic until the rebuilt page is committed.** The older beta command below is for the earlier portrait candidate only.
