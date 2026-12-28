@@ -108,12 +108,24 @@ for(const side of sides){
      }
      const frame=await p.evaluate(t=>{
        window.__now=window.__start+t;
-       draw();
-       return {t,poses:S.players.map(p=>Fitted437.sample(p)),bytes:__grab(),misses:Fitted437.stats().misses};
+       const prior=AN100.trace;
+       AN100.trace=[];
+       let effects;
+       try{draw();effects=AN100.trace.filter(row=>row.vfx)}
+       finally{AN100.trace=prior}
+       return {t,effects,poses:S.players.map(p=>Fitted437.sample(p)),bytes:__grab(),misses:Fitted437.stats().misses};
      },t);
      const {bytes,...data}=frame;trace.push({phase,...data});
      assert.equal(frame.misses,initial,'unexpected cold page');
      assert(frame.poses.every(v=>!v.changed));
+     const attack=frame.poses[phase];
+     const hasTip=attack.name==='attack' && attack.i>=4 && attack.i<=(phase===0?7:6);
+     assert.equal(frame.effects.length,Number(hasTip),'Unexpected trail at '+t);
+     if(hasTip){
+       assert.equal(frame.effects[0].i,attack.i);
+       assert.equal(frame.effects[0].face,attack.face);
+       assert(frame.effects[0].tip.every(Number.isFinite));
+     }
      assert.equal(frame.poses[0].face,side);
      assert.equal(frame.poses[1].face,(side+4)%8);
      if(t>=420&&t<450){

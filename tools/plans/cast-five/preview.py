@@ -56,6 +56,52 @@ def practice(dest, roles):
            "'url(lineup-'+k.cls+'.png) center / contain no-repeat';"))
 
 
+def blade_fx(dest, study, actors):
+    """Use the rig data only for equipped weapons in the isolated build."""
+    tracks = {}
+    for actor in actors:
+        if actor in ('thraex', 'varinius'):
+            tracks[actor] = json.loads((study / f'{actor}-tips.json').read_text())
+    if not tracks:
+        return
+    # Let the changed-kit painter project the tip through the same axes
+    # it uses to place the weapon, even when it widens a thin profile.
+    patch(dest / 'src/board/446-handgear.js',
+          ('function paint(g,socket,face,key,hand,role,x,y,tw,front){',
+           'function paint(g,socket,face,key,hand,role,x,y,tw,front,point){'),
+          ('if((depth>0)!==front)return;', 'if(!point&&(depth>0)!==front)return;'),
+          ('    const scale=tw*factor,k=scale/1000;', """    const scale=tw*factor,k=scale/1000;
+    if(point)return {
+      x:scale*(c*cx+s*cz)+k*(a*point[0]+u*point[1]),
+      y:scale*(depth*.5-(cy+floor)*cos30)+k*(b*point[0]+v*point[1])
+    };"""),
+          ('  return {paint};', """  function tip(socket,face,role,key,point){
+    return paint(null,socket,face,key,'R',role,0,0,1,false,point);
+  }
+  return {paint,tip};"""))
+    lib = (study / 'blade-trail.js').read_text()
+    tables = json.dumps(tracks, separators=(',', ':'))
+    patch(dest / 'src/board/437-fitted.js',
+          ('  const slash = an100Slash;',
+           f'  const bladeTracks={tables};\n{lib}\n  const slash = an100Slash;'),
+          ('    shots.set(p,shot);', """    const track=bladeTracks[actor.role];
+    if(track && track.weapon===src.w.key && track.weapon===p.wR?.key && row!=='attack'){
+      // A recognized attack owns this effect, including when FX are off.
+      // Never queue an independent tile arc over a fallback or the trail.
+      shot.bladeRow=row;
+      if(SETTINGS.fx!==false){
+        shot.blade=track;
+        AN100.stats.vfx=(AN100.stats.vfx||0)+1;
+      }
+    }
+    shots.set(p,shot);"""),
+          ('    an100Kick(true);\n    return slash.apply(this, arguments);',
+           '    an100Kick(true);\n    if(!shot.bladeRow)return slash.apply(this, arguments);'),
+          ('    drawn.set(p,{role:src.role,',
+           """    if(image && P.name==='attack' && top!=null)bladeTrail(p,src,P,changed,face,x,y);
+    drawn.set(p,{role:src.role,"""))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('dest', type=Path, help='New, unused directory outside the checkout')
@@ -102,6 +148,7 @@ def main():
     if {'thraex', 'varinius'}.intersection(args.actors):
         from thraex_gear import dress
         dress(dest / 'src/board/446-handgear.js')
+        blade_fx(dest, study, args.actors)
     if 'thraex' in args.actors:
         patch(dest / 'tools/perf95/cast-game.cjs', ('[...cast,null]', "[...cast,'thraex']"))
     if args.practice:

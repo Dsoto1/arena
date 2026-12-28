@@ -27,3 +27,42 @@ for p in proofs:
     assert posekeys[0,0,'attack']==posekeys[1,1,'attack']==posekeys[1,0,'block']==15
     assert posekeys[0,1,'hit']==8
     print(p.parent.name,posekeys)
+
+# Verify actual canvas coordinates in the recorded frames independently
+# of playback speed, the video crop and the order that the pieces draw.
+import math
+studio = Path(__file__).resolve().parents[1]
+tracks = {name: json.loads((studio / (name+'-tips.json')).read_text())
+          for name in ('thraex', 'varinius')}
+keys = {4: '49', 5: '51', 6: '52', 7: '53'}
+for path in proofs:
+    seen = set()
+    active = 0
+    worst = 0
+    for sample in json.loads(path.read_text()):
+        i = sample['phase']
+        action = sample['poses'][i]
+        frame = action['i']
+        expected = action['name'] == 'attack' and 4 <= frame <= (7 if i == 0 else 6)
+        assert len(sample['effects']) == int(expected)
+        if not expected:
+            continue
+        active += 1
+        seen.add((i, frame))
+        effect, = sample['effects']
+        angle = action['face']
+        assert effect['face'] == angle and effect['i'] == frame
+        assert not action['changed'] and not effect['changed']
+        source = tracks[action['role']]['points']
+        key = keys[frame]
+        if i == 0 and angle % 2 == 0:
+            key = 'd'+key
+        x, y, z = (v/1000 for v in source[key])
+        # Rotate the measured model point into the 30-degree camera.
+        u = complex(x,z)*complex(math.cos(angle*math.pi/4),-math.sin(angle*math.pi/4))
+        scale = effect['unit']*.8*32.5/1.85/25.4
+        px = effect['base'][0]+u.real*scale
+        py = effect['base'][1]+(u.imag/2-(y+3.2*1.85/32.5)*math.sqrt(.75))*scale
+        worst = max(worst,math.dist(effect['tip'],(px,py)))
+    assert worst < .001 and len(seen) == 7
+    print(path.parent.name, active, 'tracked frames, max canvas placement error',worst)

@@ -12,7 +12,8 @@ assert.equal(keys.length,69);
 // shares hand sockets across all eight directions.
 const diagonal=(require('./diagonal.json')[id]||[]).map(k=>'d'+k);
 const poses=keys.concat(diagonal);
-const selected=['all','check','study'].includes(mode)?poses:mode==='diagonal'?diagonal:mode==='detail'?['0']:mode.split(',');
+const attacks=[...new Set(profile.clips.attack.map(String))];
+const selected=mode==='tips'?attacks.concat(diagonal):['all','check','study'].includes(mode)?poses:mode==='diagonal'?diagonal:mode==='detail'?['0']:mode.split(',');
 assert(selected.every(k=>poses.includes(k)));
 async function bake(){
   fs.mkdirSync(out,{recursive:true});
@@ -41,12 +42,12 @@ async function bake(){
     ])await pg.addScriptTag({path});
     assert.deepEqual(errors,[]);
     await pg.evaluate(async role=>{window.actor=await sculpt(THREE93,role)},role);
-    const rows={},sockets={};
+    const rows={},sockets={},grips={};
     for(const frame of selected){
-      const check=mode==='check'||(mode==='study'&&!['0','52','20'].includes(frame));
+      const check=mode==='tips'||mode==='check'||(mode==='study'&&!['0','52','20'].includes(frame));
       // Thraex has a separate compact guard when his starting kit changes.
       // The hand matrices belong to the second pass, never the stock guard.
-      const passes=mode==='detail'?['detail']:frame.startsWith('d')?['stock']:role.shield?['stock','hands']:['both'];
+      const passes=mode==='detail'?['detail']:mode==='tips'||frame.startsWith('d')?['stock']:role.shield?['stock','hands']:['both'];
       const stats={};
       for(const pass of passes){
         mesh=null;
@@ -61,6 +62,8 @@ async function bake(){
         const {mounts,...pose}=q;
         if(pass==='hands')stats.changed=pose;else Object.assign(stats,pose);
         if(pass!=='stock')sockets[frame]=mounts;
+        if(pass!=='hands'&&id==='varinius'&&attacks.includes(frame))
+          grips[frame]=mounts.R.slice(9).map(v=>Math.round(1000*v));
         if(!check){
           assert(mesh?.length);
           const args=[join(out,frame)];
@@ -74,6 +77,12 @@ async function bake(){
       console.log(new Date().toISOString(),id,frame,JSON.stringify(stats));
     }
     assert.deepEqual(errors,[]);
+    if((mode==='tips'||mode==='all')&&['thraex','varinius'].includes(id)){
+      const mm=xyz=>xyz.map(v=>Math.round(1000*v));
+      const local=mm(await pg.evaluate(()=>costume.tip));
+      const points=Object.fromEntries(attacks.concat(diagonal).map(k=>[k,mm(rows[k].tip)]));
+      fs.writeFileSync(join(out,'tips.json'),JSON.stringify({weapon:role.weapon,local,points,grips:id==='varinius'?grips:undefined},null,2)+'\n');
+    }
     if(mode==='all'){
       fs.writeFileSync(join(out,'sockets.json'),JSON.stringify(sockets));
       fs.writeFileSync(join(out,'poses.json'),JSON.stringify(rows));
