@@ -7,6 +7,7 @@ const role=require(join(root,'roles.json')).find(f=>f.id==='thraex');
 const profile=require(join(root,'../../../src/board/436-fighterpages')).profiles.find(f=>f.id===role.rig);
 const keys=[...new Set(Object.values(profile.clips).flat().map(String))];
 assert.equal(keys.length,69);
+keys.push(...require(join(root,'diagonal.json')).thraex.map(k=>'d'+k));
 async function check(){
   const browser=await chromium.launch();
   try{
@@ -48,14 +49,14 @@ async function check(){
       }
       const frames={},worst={},changed={};
       for(const key of keys){
-        positionActor(T,actor,key,true);
+        positionActor(T,actor,key.replace(/^d/,''),true);
         const shoulder=node('sL'),elbow=node('eL'),wrist=node('wL');
         changed[key]={
           drop:mm(shoulder.y-elbow.y),rise:mm(wrist.y-elbow.y),
           bend:deg(elbow.clone().sub(shoulder),wrist.clone().sub(elbow)),
           hand:left.getWorldPosition(V()).toArray().map(mm)
         };
-        positionActor(T,actor,key);
+        const {tip}=positionActor(T,actor,key);
         turn.updateMatrixWorld(true);
         const inv=board.matrixWorld.clone().invert();
         const [s,e,w]=['sL','eL','wL'].map(node);
@@ -63,6 +64,7 @@ async function check(){
         const local=o=>o.getWorldPosition(V()).applyMatrix4(inv);
         const grip=local(left);
         const row=frames[key]={
+          tip:tip.map(mm),ankles:['aL','aR'].map(k=>node(k).toArray().map(mm)),
           hand:left.getWorldPosition(V()).toArray().map(mm),
           drop:mm(s.y-e.y),rise:mm(w.y-e.y),bend:deg(e.clone().sub(s),w.clone().sub(e)),
           foreNormal:deg(w.clone().sub(e),n),grip:grip.toArray().map(mm),sicaGap:Infinity
@@ -139,6 +141,10 @@ async function check(){
       assert(r.body>0&&r.kit>0&&r.sica>0,'Shield intrusion at '+key);
       assert(r.grip[0]===0 && r.grip[1]===0 && r.grip[2]===-92,'Shield bar displaced at '+key);
     }
+    const short=result.frames['52'],long=result.frames.d52;
+    assert(long.tip[2]-short.tip[2]>250 && Math.abs(long.tip[0])<45,'Diagonal point of contact');
+    assert.deepEqual(long.ankles[1],short.ankles[1],'Planted rear foot');
+    assert(Math.abs(long.ankles[0][2]-short.ankles[0][2]-95)<1,'Lead step');
     for(const name of ['sica','body','kit'])assert(result.worst[name]?.score>0,'Check shield clearance for '+name);
   } finally {await browser.close()}
 }

@@ -44,12 +44,19 @@ def contract(actor, data=None):
 
 
 def strips(path, keys, bare):
+    diagonals = json.loads((HERE / 'diagonal.json').read_text()).get(path.parent.name, [])
     size, anchor, suffix = (360, 258, '-empty') if bare else (480, 344, '')
     for key in keys:
         strip = cast.load(path / f'{key}{suffix}.png')
         cast.require(strip.size == (size*8, size), f'Invalid strip {key}')
+        long_step = strip
+        if not bare and str(key) in diagonals:
+            long_step = cast.load(path / f'd{key}.png')
+            cast.require(long_step.size == strip.size, f'Invalid longer step {key}')
         for face in range(8):
-            yield key, face, strip.crop((size*face, 0, size*(face+1), size)), anchor
+            # Even facings cross the diagonal of a board square.
+            image = strip if face % 2 else long_step
+            yield key, face, image.crop((size*face, 0, size*(face+1), size)), anchor
 
 
 def audit(actor, files):

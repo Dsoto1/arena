@@ -8,8 +8,12 @@ const out=join(tmp,id,mode==='detail'?'detail':'strips');
 const profile=require('../../../src/board/436-fighterpages').profiles.find(f=>f.id===role.rig);
 const keys=[...new Set(Object.values(profile.clips).flat().map(String))];
 assert.equal(keys.length,69);
-const selected=['all','check','study'].includes(mode)?keys:mode==='detail'?['0']:mode.split(',');
-assert(selected.every(k=>keys.includes(k)));
+// Only the stock mesh can vary its stride per facing. Changed gear
+// shares hand sockets across all eight directions.
+const diagonal=(require('./diagonal.json')[id]||[]).map(k=>'d'+k);
+const poses=keys.concat(diagonal);
+const selected=['all','check','study'].includes(mode)?poses:mode==='diagonal'?diagonal:mode==='detail'?['0']:mode.split(',');
+assert(selected.every(k=>poses.includes(k)));
 async function bake(){
   fs.mkdirSync(out,{recursive:true});
   const browser=await chromium.launch();
@@ -42,7 +46,7 @@ async function bake(){
       const check=mode==='check'||(mode==='study'&&!['0','52','20'].includes(frame));
       // Thraex has a separate compact guard when his starting kit changes.
       // The hand matrices belong to the second pass, never the stock guard.
-      const passes=mode==='detail'?['detail']:role.shield?['stock','hands']:['both'];
+      const passes=mode==='detail'?['detail']:frame.startsWith('d')?['stock']:role.shield?['stock','hands']:['both'];
       const stats={};
       for(const pass of passes){
         mesh=null;

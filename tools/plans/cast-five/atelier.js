@@ -154,6 +154,8 @@ function underHelmet(api,face){
 function combatPose(T,hero,frame,changed){
   const {api,right,role,profile,grip,left}=hero,b=api.B.rig.bones;
   const V=(...p)=>new T.Vector3(...p);
+  const diagonal=frame.startsWith('d');
+  if(diagonal)frame=frame.slice(1);
   const key=frame[0],i=Number(frame.slice(1)),phase=Number(frame);
   const sample=rows=>Number.isFinite(phase)?duelSample(rows,phase):rows[0][1];
   const walk=key==='w'?Math.cos(i*Math.PI/4):0;
@@ -169,6 +171,16 @@ function combatPose(T,hero,frame,changed){
   api.turn.rotation.y=0;api.turn.position.setScalar(0);api.turn.updateMatrixWorld(true);
   const posed={...api,specPose(spec){
     if(!spec.h?.L)return api.specPose(spec);
+    // Adjacent corners are farther apart. Advance the lead foot, sink
+    // into the front knee and drive the shoulder. Leave the plinth planted.
+    if(diagonal){
+      const k=sample([[47,[0]],[49,[.25]],[51,[.8]],[52,[1]],[53,[1]],[54,[.91]],
+        [56,[.65]],[59,[.36]],[61,[.19]],[63,[.06]],[66,[0]]])[0];
+      spec.f.L[1]+=95*k;
+      spec.p[2]+=195*k;spec.p[1]-=48*k;
+      spec.j.sp[0]+=5*k;spec.j.ch[0]+=4*k;spec.j.ne[0]-=7*k;
+      spec.h.R[0]+=65*k;spec.h.R[1]-=47*k;spec.h.R[2]+=287*k;
+    }
     api.specPose(spec);
     function reach(sd,upper,fore,thumb){
       const s=b['s'+sd],e=b['e'+sd],w=b['w'+sd];
