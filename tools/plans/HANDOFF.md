@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A12-cast-five · 28 December 2026 · Damnatio and Trajan · 5/5
+
+Astra resumed `wip/astra-cast-five` at `5c989eb3c5`. Final [replay, eight directions, checks and costs](../../docs/audits/astra/damnatio/README.md) at `d0279db155`. The last feature is `b9626be61f` after Trajan `cb51e9abaf`. The [staging guide](cast-five/README.md) builds only a scratch copy. All eight printed fighters are ready for visual review. No shipping page, live art, game rules, save or deployment changes.
+
+- Damnatio keeps the printed wrap and collar with his starting helmet and belt. One stone follows the right wrist through key 52. The loose cord opens, the pouch empties, the tail follows the projected stone and hit feedback waits for impact. Include the two projectile painters and the board readout timing. Preserve the native paths and gameplay RNG.
+- Three angles, shots at five, three and two tiles and Trajan's two-tile spear return. Each of Chromium and Linux WebKit exercised 57 shots, 20 equipment changes, 160 gallery combinations and an actual last stone through doAttack. Five targeted regressions, the minified builds and the offline deploy mock passed. The recording stages repeatable hits. No device Safari results.
+- The eight printed seats passed at all three quality settings with no new fighter page requests or misses in either zoom sweep. First movement had 0–5 fallback samples. Keep the existing cache sizes and the Cato dormant guard release for mixed Standard. The synthetic ten-profile check covered 11,520 states. Recheck cold load, movement, first throw, gear return and sustained zoom on iPhone, iPad and Mac.
+- Damnatio adds 12,773,202 bytes, including 91,502 for Enhanced idle and manifest. Enhanced opening increased by 292,338 bytes, including preloaded attack and recovery. The five packs add 69,297,148 bytes, placing assets 58,473,774 above the 210 MiB guard against `9a5a4bb3a2`. Owner visual review, then lead packaging, integration and combined tests. Beta changes are permitted as needed. None in this handoff.
+
 ## A12-cast-five · 28 December 2026 · Trajan Falto and Cato · 4/5
 
 Astra resumed `wip/astra-cast-five` at `68ed0084e7`. [Visual review, replay, browser checks and measured costs](../../docs/audits/astra/trajan/README.md) at `04cc61e85d`. After the previous Cato cache change `2727468e78`, take only feature `cb51e9abaf` for this step. See [staging and reproduction](cast-five/README.md). This is a review branch. No shipping game, save, rule, balance, hand-drawn artwork or deployment changes.
