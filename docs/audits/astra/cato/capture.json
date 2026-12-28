@@ -1,0 +1,410 @@
+{
+  "capture": "Local Practice / Ultra",
+  "resolution": [
+    1088,
+    612
+  ],
+  "sourceHz": 30,
+  "playbackHz": 24,
+  "frames": 432,
+  "angles": [
+    {
+      "heroFacing": 3,
+      "veteranFacing": 7,
+      "crop": [
+        622,
+        128,
+        1298,
+        730
+      ],
+      "attackers": [
+        {
+          "role": "thraex",
+          "opponentAtContact": "hit",
+          "newMisses": 0,
+          "trail": {
+            "4": {
+              "key": "49",
+              "frames": [
+                8,
+                9
+              ],
+              "tipInVideoPx": [
+                589.31,
+                152.8
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "5": {
+              "key": "51",
+              "frames": [
+                10,
+                11
+              ],
+              "tipInVideoPx": [
+                613.78,
+                150.35
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "6": {
+              "key": "52",
+              "frames": [
+                12,
+                13,
+                14,
+                15
+              ],
+              "tipInVideoPx": [
+                619.69,
+                190.87
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "7": {
+              "key": "53",
+              "frames": [
+                16
+              ],
+              "tipInVideoPx": [
+                618.42,
+                197.68
+              ],
+              "offsetErrorPx": 0.0
+            }
+          }
+        },
+        {
+          "role": "cato",
+          "opponentAtContact": "block",
+          "newMisses": 0,
+          "trail": {
+            "4": {
+              "key": "49",
+              "frames": [
+                80,
+                81
+              ],
+              "tipInVideoPx": [
+                523.49,
+                53.83
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "5": {
+              "key": "51",
+              "frames": [
+                82,
+                83
+              ],
+              "tipInVideoPx": [
+                500.71,
+                96.33
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "6": {
+              "key": "54",
+              "frames": [
+                84,
+                85,
+                86,
+                87
+              ],
+              "tipInVideoPx": [
+                539.84,
+                166.99
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "7": {
+              "key": "54",
+              "frames": [
+                88
+              ],
+              "tipInVideoPx": [
+                539.84,
+                166.99
+              ],
+              "offsetErrorPx": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "heroFacing": 7,
+      "veteranFacing": 3,
+      "crop": [
+        530,
+        234,
+        1161,
+        653
+      ],
+      "attackers": [
+        {
+          "role": "thraex",
+          "opponentAtContact": "hit",
+          "newMisses": 0,
+          "trail": {
+            "4": {
+              "key": "49",
+              "frames": [
+                8,
+                9
+              ],
+              "tipInVideoPx": [
+                493.44,
+                67.35
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "5": {
+              "key": "51",
+              "frames": [
+                10,
+                11
+              ],
+              "tipInVideoPx": [
+                466.08,
+                172.63
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "6": {
+              "key": "52",
+              "frames": [
+                12,
+                13,
+                14,
+                15
+              ],
+              "tipInVideoPx": [
+                459.48,
+                275.23
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "7": {
+              "key": "53",
+              "frames": [
+                16
+              ],
+              "tipInVideoPx": [
+                460.89,
+                290.16
+              ],
+              "offsetErrorPx": 0.0
+            }
+          }
+        },
+        {
+          "role": "cato",
+          "opponentAtContact": "block",
+          "newMisses": 0,
+          "trail": {
+            "4": {
+              "key": "49",
+              "frames": [
+                80,
+                81
+              ],
+              "tipInVideoPx": [
+                567.02,
+                132.64
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "5": {
+              "key": "51",
+              "frames": [
+                82,
+                83
+              ],
+              "tipInVideoPx": [
+                592.49,
+                146.66
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "6": {
+              "key": "54",
+              "frames": [
+                84,
+                85,
+                86,
+                87
+              ],
+              "tipInVideoPx": [
+                548.74,
+                191.58
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "7": {
+              "key": "54",
+              "frames": [
+                88
+              ],
+              "tipInVideoPx": [
+                548.74,
+                191.58
+              ],
+              "offsetErrorPx": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "heroFacing": 2,
+      "veteranFacing": 6,
+      "crop": [
+        771,
+        227,
+        1161,
+        653
+      ],
+      "attackers": [
+        {
+          "role": "thraex",
+          "opponentAtContact": "hit",
+          "newMisses": 0,
+          "trail": {
+            "4": {
+              "key": "d49",
+              "frames": [
+                8,
+                9
+              ],
+              "tipInVideoPx": [
+                494.29,
+                122.29
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "5": {
+              "key": "d51",
+              "frames": [
+                10,
+                11
+              ],
+              "tipInVideoPx": [
+                612.69,
+                143.9
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "6": {
+              "key": "d52",
+              "frames": [
+                12,
+                13,
+                14,
+                15
+              ],
+              "tipInVideoPx": [
+                666.72,
+                198.72
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "7": {
+              "key": "d53",
+              "frames": [
+                16
+              ],
+              "tipInVideoPx": [
+                672.22,
+                207.49
+              ],
+              "offsetErrorPx": 0.0
+            }
+          }
+        },
+        {
+          "role": "cato",
+          "opponentAtContact": "block",
+          "newMisses": 0,
+          "trail": {
+            "4": {
+              "key": "d49",
+              "frames": [
+                80,
+                81
+              ],
+              "tipInVideoPx": [
+                623.75,
+                14.63
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "5": {
+              "key": "d51",
+              "frames": [
+                82,
+                83
+              ],
+              "tipInVideoPx": [
+                549.54,
+                59.64
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "6": {
+              "key": "d54",
+              "frames": [
+                84,
+                85,
+                86,
+                87
+              ],
+              "tipInVideoPx": [
+                522.86,
+                166.62
+              ],
+              "offsetErrorPx": 0.0
+            },
+            "7": {
+              "key": "d54",
+              "frames": [
+                88
+              ],
+              "tipInVideoPx": [
+                522.86,
+                166.62
+              ],
+              "offsetErrorPx": 0.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "stock": 64,
+      "changed": 64,
+      "checked": 16,
+      "masked": 497,
+      "off": 80,
+      "cold": 113,
+      "maxChangedPx": 3.177948419379985e-05,
+      "maxStockPx": 0.6785165732502956
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "stock": 64,
+      "changed": 64,
+      "checked": 16,
+      "masked": 436,
+      "off": 80,
+      "cold": 52,
+      "maxChangedPx": 1.2710574864626038e-13,
+      "maxStockPx": 0.6784151581063042
+    }
+  ]
+}

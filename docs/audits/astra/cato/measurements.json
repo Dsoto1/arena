@@ -1,0 +1,2033 @@
+{
+  "base": "e41b5e1869",
+  "assets": 209360627,
+  "limit": 220200960,
+  "packs": {
+    "varinius": {
+      "total": 13868495,
+      "standard": 2444254,
+      "enhanced": 4125969,
+      "ultra": 4486780,
+      "hands": 2811492,
+      "files": 137,
+      "idleAndManifest": {
+        "standard": 66536,
+        "enhanced": 96073,
+        "ultra": 97338,
+        "hands": 72719
+      },
+      "decodedIdlePairs": {
+        "standard": 954168,
+        "enhanced": 1310296,
+        "ultra": 1734360
+      }
+    },
+    "thraex": {
+      "total": 15211508,
+      "standard": 2701973,
+      "enhanced": 4682584,
+      "ultra": 4998032,
+      "hands": 2828919,
+      "files": 137,
+      "idleAndManifest": {
+        "standard": 69085,
+        "enhanced": 101022,
+        "ultra": 103184,
+        "hands": 71511
+      },
+      "decodedIdlePairs": {
+        "standard": 1011680,
+        "enhanced": 1406904,
+        "ultra": 1889940
+      }
+    },
+    "cato": {
+      "total": 14514206,
+      "standard": 2551104,
+      "enhanced": 4387285,
+      "ultra": 4717674,
+      "hands": 2858143,
+      "files": 137,
+      "idleAndManifest": {
+        "standard": 66028,
+        "enhanced": 97287,
+        "ultra": 98694,
+        "hands": 70575
+      },
+      "decodedIdlePairs": {
+        "standard": 977164,
+        "enhanced": 1358632,
+        "ultra": 1820272
+      }
+    }
+  },
+  "staged": 252954836,
+  "excess": 32753876,
+  "addedBytes": 43594209,
+  "existingPacks": {
+    "decimus": {
+      "total": 15851891,
+      "standard": 2576159,
+      "enhanced": 4409142,
+      "ultra": 4636722,
+      "hands": 4229868,
+      "files": 137,
+      "idleAndManifest": {
+        "standard": 68619,
+        "enhanced": 99738,
+        "ultra": 99864,
+        "hands": 97222
+      },
+      "decodedIdlePairs": {
+        "standard": 1056384,
+        "enhanced": 1436184,
+        "ultra": 1888992
+      }
+    },
+    "tullia": {
+      "total": 15249350,
+      "standard": 2671640,
+      "enhanced": 4631012,
+      "ultra": 4928935,
+      "hands": 3017763,
+      "files": 137,
+      "idleAndManifest": {
+        "standard": 68002,
+        "enhanced": 100760,
+        "ultra": 103511,
+        "hands": 73925
+      },
+      "decodedIdlePairs": {
+        "standard": 996856,
+        "enhanced": 1387252,
+        "ultra": 1862688
+      }
+    },
+    "don": {
+      "total": 14619633,
+      "standard": 2619531,
+      "enhanced": 4597426,
+      "ultra": 4701705,
+      "hands": 2700971,
+      "files": 137,
+      "idleAndManifest": {
+        "standard": 65901,
+        "enhanced": 98526,
+        "ultra": 98089,
+        "hands": 68201
+      },
+      "decodedIdlePairs": {
+        "standard": 1036872,
+        "enhanced": 1497528,
+        "ultra": 2066344
+      }
+    }
+  },
+  "sixPackBytes": 89315083,
+  "leadProjection": {
+    "ref": "origin/claude/flavius-game-improvements-yg8qx0",
+    "commit": "027a453572d182f20176daf8f08a1695cd9a8b22",
+    "assets": 209377586,
+    "deltaVsBase": 16959,
+    "staged": 252971795,
+    "excess": 32770835,
+    "replacedExistingFiles": []
+  },
+  "eightSeats": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "tier": "standard",
+      "classes": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus",
+        "venatore",
+        "damnatio"
+      ],
+      "expected": [
+        "varinius",
+        "thraex",
+        "decimus",
+        "tullia",
+        "don",
+        "cato",
+        null,
+        null
+      ],
+      "opening": {
+        "quality": "standard",
+        "bytes": 4535492,
+        "peak": 4535492,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 10,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 10,
+        "requested": "standard",
+        "loading": false,
+        "misses": 0,
+        "draws": 18,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 16,
+          "distinct": 16,
+          "distinctBytes": 671721,
+          "requestedBytes": 671721
+        }
+      },
+      "openingZoom": {
+        "draws": 54,
+        "misses": 0,
+        "requests": 0
+      },
+      "movement": {
+        "cls": "royalty",
+        "start": [
+          12,
+          12
+        ],
+        "end": [
+          9,
+          12
+        ],
+        "poses": [
+          "idle",
+          "walk",
+          "stop"
+        ],
+        "misses": 7,
+        "requests": 1
+      },
+      "afterMove": {
+        "quality": "standard",
+        "bytes": 5650628,
+        "peak": 5650628,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 11,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 11,
+        "requested": "standard",
+        "loading": false,
+        "misses": 7,
+        "draws": 276,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 17,
+          "distinct": 17,
+          "distinctBytes": 788841,
+          "requestedBytes": 788841
+        }
+      },
+      "temporaryNative": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus"
+      ],
+      "empty": {
+        "quality": "standard",
+        "bytes": 9560356,
+        "peak": 9560356,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 17,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 17,
+        "requested": "standard",
+        "loading": false,
+        "misses": 7,
+        "draws": 309,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 35,
+          "distinct": 35,
+          "distinctBytes": 1378591,
+          "requestedBytes": 1378591
+        }
+      },
+      "pressure": {
+        "pinned": 12,
+        "pinnedBytes": 6033124,
+        "largest": "bare-decimus-stride-4",
+        "largestBytes": 2471232,
+        "sweep": 49
+      },
+      "stressed": {
+        "quality": "standard",
+        "bytes": 9690964,
+        "peak": 10485364,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 14,
+        "pending": 0,
+        "evictions": 52,
+        "errors": 0,
+        "requests": 66,
+        "requested": "standard",
+        "loading": false,
+        "misses": 7,
+        "draws": 321,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 5600805,
+          "requestedBytes": 5740537
+        }
+      },
+      "restored": {
+        "quality": "standard",
+        "bytes": 9690964,
+        "peak": 10485364,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 14,
+        "pending": 0,
+        "evictions": 52,
+        "errors": 0,
+        "requests": 66,
+        "requested": "standard",
+        "loading": false,
+        "misses": 7,
+        "draws": 333,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 5600805,
+          "requestedBytes": 5740537
+        }
+      },
+      "returnZoom": {
+        "draws": 54,
+        "misses": 0,
+        "requests": 0
+      },
+      "disposed": true
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "tier": "enhanced",
+      "classes": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus",
+        "venatore",
+        "damnatio"
+      ],
+      "expected": [
+        "varinius",
+        "thraex",
+        "decimus",
+        "tullia",
+        "don",
+        "cato",
+        null,
+        null
+      ],
+      "opening": {
+        "quality": "enhanced",
+        "bytes": 9694516,
+        "peak": 9694516,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 10,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 10,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 0,
+        "draws": 24,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 16,
+          "distinct": 16,
+          "distinctBytes": 1036412,
+          "requestedBytes": 1036412
+        }
+      },
+      "openingZoom": {
+        "draws": 54,
+        "misses": 0,
+        "requests": 0
+      },
+      "movement": {
+        "cls": "royalty",
+        "start": [
+          12,
+          12
+        ],
+        "end": [
+          9,
+          12
+        ],
+        "poses": [
+          "idle",
+          "walk"
+        ],
+        "misses": 6,
+        "requests": 1
+      },
+      "afterMove": {
+        "quality": "enhanced",
+        "bytes": 12058088,
+        "peak": 12058088,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 11,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 11,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 6,
+        "draws": 240,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 17,
+          "distinct": 17,
+          "distinctBytes": 1245202,
+          "requestedBytes": 1245202
+        }
+      },
+      "temporaryNative": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus"
+      ],
+      "empty": {
+        "quality": "enhanced",
+        "bytes": 15967816,
+        "peak": 15967816,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 17,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 17,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 6,
+        "draws": 269,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 35,
+          "distinct": 35,
+          "distinctBytes": 1834952,
+          "requestedBytes": 1834952
+        }
+      },
+      "pressure": {
+        "pinned": 12,
+        "pinnedBytes": 8396796,
+        "largest": "don-stride-6",
+        "largestBytes": 3231904,
+        "sweep": 49
+      },
+      "stressed": {
+        "quality": "enhanced",
+        "bytes": 20027452,
+        "peak": 20970452,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 19,
+        "pending": 0,
+        "evictions": 47,
+        "errors": 0,
+        "requests": 66,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 6,
+        "draws": 281,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 7378516,
+          "requestedBytes": 7612540
+        }
+      },
+      "restored": {
+        "quality": "enhanced",
+        "bytes": 20027452,
+        "peak": 20970452,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 19,
+        "pending": 0,
+        "evictions": 47,
+        "errors": 0,
+        "requests": 66,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 6,
+        "draws": 293,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 7378516,
+          "requestedBytes": 7612540
+        }
+      },
+      "returnZoom": {
+        "draws": 54,
+        "misses": 0,
+        "requests": 0
+      },
+      "disposed": true
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "tier": "ultra",
+      "classes": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus",
+        "venatore",
+        "damnatio"
+      ],
+      "expected": [
+        "varinius",
+        "thraex",
+        "decimus",
+        "tullia",
+        "don",
+        "cato",
+        null,
+        null
+      ],
+      "opening": {
+        "quality": "ultra",
+        "bytes": 15844428,
+        "peak": 15844428,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 10,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 10,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 0,
+        "draws": 12,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 16,
+          "distinct": 16,
+          "distinctBytes": 1076002,
+          "requestedBytes": 1076002
+        }
+      },
+      "openingZoom": {
+        "draws": 54,
+        "misses": 0,
+        "requests": 0
+      },
+      "movement": {
+        "cls": "royalty",
+        "start": [
+          12,
+          12
+        ],
+        "end": [
+          9,
+          12
+        ],
+        "poses": [
+          "idle",
+          "walk",
+          "stop"
+        ],
+        "misses": 5,
+        "requests": 1
+      },
+      "afterMove": {
+        "quality": "ultra",
+        "bytes": 19699092,
+        "peak": 19699092,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 11,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 11,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 5,
+        "draws": 222,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 17,
+          "distinct": 17,
+          "distinctBytes": 1302292,
+          "requestedBytes": 1302292
+        }
+      },
+      "temporaryNative": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus"
+      ],
+      "empty": {
+        "quality": "ultra",
+        "bytes": 23608820,
+        "peak": 23608820,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 17,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 17,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 5,
+        "draws": 251,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 35,
+          "distinct": 35,
+          "distinctBytes": 1892042,
+          "requestedBytes": 1892042
+        }
+      },
+      "pressure": {
+        "pinned": 12,
+        "pinnedBytes": 11262596,
+        "largest": "don-stride-6",
+        "largestBytes": 5452144,
+        "sweep": 49
+      },
+      "stressed": {
+        "quality": "ultra",
+        "bytes": 37060000,
+        "peak": 37673448,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 24,
+        "pending": 0,
+        "evictions": 42,
+        "errors": 0,
+        "requests": 66,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 5,
+        "draws": 263,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 7648144,
+          "requestedBytes": 7897644
+        }
+      },
+      "restored": {
+        "quality": "ultra",
+        "bytes": 37060000,
+        "peak": 37673448,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 24,
+        "pending": 0,
+        "evictions": 42,
+        "errors": 0,
+        "requests": 66,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 5,
+        "draws": 275,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 7648144,
+          "requestedBytes": 7897644
+        }
+      },
+      "returnZoom": {
+        "draws": 54,
+        "misses": 0,
+        "requests": 0
+      },
+      "disposed": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "tier": "standard",
+      "classes": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus",
+        "venatore",
+        "damnatio"
+      ],
+      "expected": [
+        "varinius",
+        "thraex",
+        "decimus",
+        "tullia",
+        "don",
+        "cato",
+        null,
+        null
+      ],
+      "opening": {
+        "quality": "standard",
+        "bytes": 4535492,
+        "peak": 4535492,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 10,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 10,
+        "requested": "standard",
+        "loading": false,
+        "misses": 0,
+        "draws": 30,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 16,
+          "distinct": 16,
+          "distinctBytes": 671721,
+          "requestedBytes": 671721
+        }
+      },
+      "openingZoom": {
+        "draws": 66,
+        "misses": 0,
+        "requests": 0
+      },
+      "movement": {
+        "cls": "royalty",
+        "start": [
+          12,
+          12
+        ],
+        "end": [
+          9,
+          12
+        ],
+        "poses": [
+          "idle",
+          "walk",
+          "stop"
+        ],
+        "misses": 1,
+        "requests": 1
+      },
+      "afterMove": {
+        "quality": "standard",
+        "bytes": 5650628,
+        "peak": 5650628,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 11,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 11,
+        "requested": "standard",
+        "loading": false,
+        "misses": 1,
+        "draws": 174,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 17,
+          "distinct": 17,
+          "distinctBytes": 788841,
+          "requestedBytes": 788841
+        }
+      },
+      "temporaryNative": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus"
+      ],
+      "empty": {
+        "quality": "standard",
+        "bytes": 9560356,
+        "peak": 9560356,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 17,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 17,
+        "requested": "standard",
+        "loading": false,
+        "misses": 1,
+        "draws": 186,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 35,
+          "distinct": 35,
+          "distinctBytes": 1378591,
+          "requestedBytes": 1378591
+        }
+      },
+      "pressure": {
+        "pinned": 12,
+        "pinnedBytes": 6033124,
+        "largest": "bare-decimus-stride-4",
+        "largestBytes": 2471232,
+        "sweep": 49
+      },
+      "stressed": {
+        "quality": "standard",
+        "bytes": 9690964,
+        "peak": 10485364,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 14,
+        "pending": 0,
+        "evictions": 52,
+        "errors": 0,
+        "requests": 66,
+        "requested": "standard",
+        "loading": false,
+        "misses": 1,
+        "draws": 198,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 5600805,
+          "requestedBytes": 5740537
+        }
+      },
+      "restored": {
+        "quality": "standard",
+        "bytes": 9690964,
+        "peak": 10485364,
+        "limit": 10485760,
+        "reserved": 0,
+        "pages": 14,
+        "pending": 0,
+        "evictions": 52,
+        "errors": 0,
+        "requests": 66,
+        "requested": "standard",
+        "loading": false,
+        "misses": 1,
+        "draws": 210,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 5600805,
+          "requestedBytes": 5740537
+        }
+      },
+      "returnZoom": {
+        "draws": 72,
+        "misses": 0,
+        "requests": 0
+      },
+      "disposed": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "tier": "enhanced",
+      "classes": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus",
+        "venatore",
+        "damnatio"
+      ],
+      "expected": [
+        "varinius",
+        "thraex",
+        "decimus",
+        "tullia",
+        "don",
+        "cato",
+        null,
+        null
+      ],
+      "opening": {
+        "quality": "enhanced",
+        "bytes": 9694516,
+        "peak": 9694516,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 10,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 10,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 0,
+        "draws": 18,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 16,
+          "distinct": 16,
+          "distinctBytes": 1036412,
+          "requestedBytes": 1036412
+        }
+      },
+      "openingZoom": {
+        "draws": 72,
+        "misses": 0,
+        "requests": 0
+      },
+      "movement": {
+        "cls": "royalty",
+        "start": [
+          12,
+          12
+        ],
+        "end": [
+          9,
+          12
+        ],
+        "poses": [
+          "idle",
+          "walk"
+        ],
+        "misses": 1,
+        "requests": 1
+      },
+      "afterMove": {
+        "quality": "enhanced",
+        "bytes": 12058088,
+        "peak": 12058088,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 11,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 11,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 1,
+        "draws": 168,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 17,
+          "distinct": 17,
+          "distinctBytes": 1245202,
+          "requestedBytes": 1245202
+        }
+      },
+      "temporaryNative": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus"
+      ],
+      "empty": {
+        "quality": "enhanced",
+        "bytes": 15967816,
+        "peak": 15967816,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 17,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 17,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 1,
+        "draws": 186,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 35,
+          "distinct": 35,
+          "distinctBytes": 1834952,
+          "requestedBytes": 1834952
+        }
+      },
+      "pressure": {
+        "pinned": 12,
+        "pinnedBytes": 8396796,
+        "largest": "don-stride-6",
+        "largestBytes": 3231904,
+        "sweep": 49
+      },
+      "stressed": {
+        "quality": "enhanced",
+        "bytes": 20027452,
+        "peak": 20970452,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 19,
+        "pending": 0,
+        "evictions": 47,
+        "errors": 0,
+        "requests": 66,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 1,
+        "draws": 192,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 7378516,
+          "requestedBytes": 7612540
+        }
+      },
+      "restored": {
+        "quality": "enhanced",
+        "bytes": 20027452,
+        "peak": 20970452,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 19,
+        "pending": 0,
+        "evictions": 47,
+        "errors": 0,
+        "requests": 66,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 1,
+        "draws": 204,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 7378516,
+          "requestedBytes": 7612540
+        }
+      },
+      "returnZoom": {
+        "draws": 72,
+        "misses": 0,
+        "requests": 0
+      },
+      "disposed": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "tier": "ultra",
+      "classes": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus",
+        "venatore",
+        "damnatio"
+      ],
+      "expected": [
+        "varinius",
+        "thraex",
+        "decimus",
+        "tullia",
+        "don",
+        "cato",
+        null,
+        null
+      ],
+      "opening": {
+        "quality": "ultra",
+        "bytes": 15844428,
+        "peak": 15844428,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 10,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 10,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 0,
+        "draws": 6,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 16,
+          "distinct": 16,
+          "distinctBytes": 1076002,
+          "requestedBytes": 1076002
+        }
+      },
+      "openingZoom": {
+        "draws": 66,
+        "misses": 0,
+        "requests": 0
+      },
+      "movement": {
+        "cls": "royalty",
+        "start": [
+          12,
+          12
+        ],
+        "end": [
+          9,
+          12
+        ],
+        "poses": [
+          "idle",
+          "walk"
+        ],
+        "misses": 1,
+        "requests": 1
+      },
+      "afterMove": {
+        "quality": "ultra",
+        "bytes": 19699092,
+        "peak": 19699092,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 11,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 11,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 1,
+        "draws": 156,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 17,
+          "distinct": 17,
+          "distinctBytes": 1302292,
+          "requestedBytes": 1302292
+        }
+      },
+      "temporaryNative": [
+        "royalty",
+        "hero",
+        "soldier",
+        "amazonia",
+        "slave",
+        "veteranus"
+      ],
+      "empty": {
+        "quality": "ultra",
+        "bytes": 23608820,
+        "peak": 23608820,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 17,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 17,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 1,
+        "draws": 174,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 35,
+          "distinct": 35,
+          "distinctBytes": 1892042,
+          "requestedBytes": 1892042
+        }
+      },
+      "pressure": {
+        "pinned": 12,
+        "pinnedBytes": 11262596,
+        "largest": "don-stride-6",
+        "largestBytes": 5452144,
+        "sweep": 49
+      },
+      "stressed": {
+        "quality": "ultra",
+        "bytes": 37060000,
+        "peak": 37673448,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 24,
+        "pending": 0,
+        "evictions": 42,
+        "errors": 0,
+        "requests": 66,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 1,
+        "draws": 180,
+        "failures": 0,
+        "changed": [
+          "varinius",
+          "thraex",
+          "decimus",
+          "tullia",
+          "don",
+          "cato"
+        ],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 7648144,
+          "requestedBytes": 7897644
+        }
+      },
+      "restored": {
+        "quality": "ultra",
+        "bytes": 37060000,
+        "peak": 37673448,
+        "limit": 37748736,
+        "reserved": 0,
+        "pages": 24,
+        "pending": 0,
+        "evictions": 42,
+        "errors": 0,
+        "requests": 66,
+        "requested": "ultra",
+        "loading": false,
+        "misses": 1,
+        "draws": 192,
+        "failures": 0,
+        "changed": [],
+        "files": {
+          "requests": 84,
+          "distinct": 82,
+          "distinctBytes": 7648144,
+          "requestedBytes": 7897644
+        }
+      },
+      "returnZoom": {
+        "draws": 72,
+        "misses": 0,
+        "requests": 0
+      },
+      "disposed": true
+    }
+  ],
+  "equipment": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "start": [
+        [
+          "hero",
+          "sica",
+          "thracian",
+          "thraex",
+          false
+        ],
+        [
+          "veteranus",
+          "rudis",
+          null,
+          "cato",
+          false
+        ]
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "right": "sica",
+          "left": null,
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/R/sica"
+          ]
+        },
+        {
+          "i": 0,
+          "right": null,
+          "left": "thracian",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/thracian"
+          ]
+        },
+        {
+          "i": 0,
+          "right": null,
+          "left": null,
+          "role": "thraex",
+          "changed": true,
+          "painted": []
+        },
+        {
+          "i": 0,
+          "right": null,
+          "left": "sica",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/sica"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "thracian",
+          "left": "sica",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/sica",
+            "thraex/R/thracian"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "rudis",
+          "left": null,
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/R/rudis"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "gladius",
+          "left": "achilles",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/achilles",
+            "thraex/R/gladius"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "axe",
+          "left": "thracian",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/thracian",
+            "thraex/R/axe"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "sica",
+          "left": "scutum",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/scutum",
+            "thraex/R/sica"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "sica",
+          "left": "thracian",
+          "role": "thraex",
+          "changed": false,
+          "painted": []
+        },
+        {
+          "i": 1,
+          "right": "rudis",
+          "left": null,
+          "role": "cato",
+          "changed": false,
+          "painted": []
+        },
+        {
+          "i": 1,
+          "right": null,
+          "left": null,
+          "role": "cato",
+          "changed": true,
+          "painted": []
+        },
+        {
+          "i": 1,
+          "right": null,
+          "left": null,
+          "role": "cato",
+          "changed": true,
+          "painted": []
+        },
+        {
+          "i": 1,
+          "right": null,
+          "left": "rudis",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/rudis"
+          ]
+        },
+        {
+          "i": 1,
+          "right": null,
+          "left": "rudis",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/rudis"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "sica",
+          "left": "thracian",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/thracian",
+            "cato/R/sica"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "gladius",
+          "left": "achilles",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/achilles",
+            "cato/R/gladius"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "axe",
+          "left": "thracian",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/thracian",
+            "cato/R/axe"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "rudis",
+          "left": "scutum",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/scutum",
+            "cato/R/rudis"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "rudis",
+          "left": null,
+          "role": "cato",
+          "changed": false,
+          "painted": []
+        }
+      ],
+      "item": {
+        "generic": {
+          "n": 57937,
+          "green": 0,
+          "red": 3090,
+          "xTip": 252,
+          "yTip": 136
+        },
+        "hero": {
+          "n": 50032,
+          "green": 21192,
+          "red": 982,
+          "xTip": 189,
+          "yTip": 142
+        },
+        "retained": {
+          "n": 7864,
+          "green": 0,
+          "red": 131,
+          "xTip": 337,
+          "yTip": 188
+        },
+        "swapped": {
+          "n": 4286,
+          "green": 0,
+          "red": 182,
+          "xTip": 235,
+          "yTip": 215
+        },
+        "rudis": {
+          "n": 11932,
+          "green": 0,
+          "red": 6859,
+          "xTip": 252,
+          "yTip": 129
+        },
+        "normal": {
+          "n": 6287,
+          "green": 0,
+          "red": 2399,
+          "xTip": 255,
+          "yTip": 189
+        },
+        "genericAfter": {
+          "n": 57937,
+          "green": 0,
+          "red": 3090,
+          "xTip": 252,
+          "yTip": 136
+        },
+        "upgrade": {
+          "n": 76022,
+          "green": 0,
+          "red": 47524,
+          "xTip": 154,
+          "yTip": 105
+        }
+      },
+      "stats": {
+        "quality": "enhanced",
+        "bytes": 2765536,
+        "peak": 2765536,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 4,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 4,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 0,
+        "draws": 48,
+        "failures": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "start": [
+        [
+          "hero",
+          "sica",
+          "thracian",
+          "thraex",
+          false
+        ],
+        [
+          "veteranus",
+          "rudis",
+          null,
+          "cato",
+          false
+        ]
+      ],
+      "rows": [
+        {
+          "i": 0,
+          "right": "sica",
+          "left": null,
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/R/sica"
+          ]
+        },
+        {
+          "i": 0,
+          "right": null,
+          "left": "thracian",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/thracian"
+          ]
+        },
+        {
+          "i": 0,
+          "right": null,
+          "left": null,
+          "role": "thraex",
+          "changed": true,
+          "painted": []
+        },
+        {
+          "i": 0,
+          "right": null,
+          "left": "sica",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/sica"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "thracian",
+          "left": "sica",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/sica",
+            "thraex/R/thracian"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "rudis",
+          "left": null,
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/R/rudis"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "gladius",
+          "left": "achilles",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/achilles",
+            "thraex/R/gladius"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "axe",
+          "left": "thracian",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/thracian",
+            "thraex/R/axe"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "sica",
+          "left": "scutum",
+          "role": "thraex",
+          "changed": true,
+          "painted": [
+            "thraex/L/scutum",
+            "thraex/R/sica"
+          ]
+        },
+        {
+          "i": 0,
+          "right": "sica",
+          "left": "thracian",
+          "role": "thraex",
+          "changed": false,
+          "painted": []
+        },
+        {
+          "i": 1,
+          "right": "rudis",
+          "left": null,
+          "role": "cato",
+          "changed": false,
+          "painted": []
+        },
+        {
+          "i": 1,
+          "right": null,
+          "left": null,
+          "role": "cato",
+          "changed": true,
+          "painted": []
+        },
+        {
+          "i": 1,
+          "right": null,
+          "left": null,
+          "role": "cato",
+          "changed": true,
+          "painted": []
+        },
+        {
+          "i": 1,
+          "right": null,
+          "left": "rudis",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/rudis"
+          ]
+        },
+        {
+          "i": 1,
+          "right": null,
+          "left": "rudis",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/rudis"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "sica",
+          "left": "thracian",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/thracian",
+            "cato/R/sica"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "gladius",
+          "left": "achilles",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/achilles",
+            "cato/R/gladius"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "axe",
+          "left": "thracian",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/thracian",
+            "cato/R/axe"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "rudis",
+          "left": "scutum",
+          "role": "cato",
+          "changed": true,
+          "painted": [
+            "cato/L/scutum",
+            "cato/R/rudis"
+          ]
+        },
+        {
+          "i": 1,
+          "right": "rudis",
+          "left": null,
+          "role": "cato",
+          "changed": false,
+          "painted": []
+        }
+      ],
+      "item": {
+        "generic": {
+          "n": 57937,
+          "green": 0,
+          "red": 3090,
+          "xTip": 252,
+          "yTip": 136
+        },
+        "hero": {
+          "n": 50032,
+          "green": 21192,
+          "red": 982,
+          "xTip": 189,
+          "yTip": 142
+        },
+        "retained": {
+          "n": 7864,
+          "green": 0,
+          "red": 131,
+          "xTip": 337,
+          "yTip": 188
+        },
+        "swapped": {
+          "n": 4286,
+          "green": 0,
+          "red": 182,
+          "xTip": 235,
+          "yTip": 215
+        },
+        "rudis": {
+          "n": 11932,
+          "green": 0,
+          "red": 6863,
+          "xTip": 252,
+          "yTip": 129
+        },
+        "normal": {
+          "n": 6287,
+          "green": 0,
+          "red": 2399,
+          "xTip": 255,
+          "yTip": 189
+        },
+        "genericAfter": {
+          "n": 57937,
+          "green": 0,
+          "red": 3090,
+          "xTip": 252,
+          "yTip": 136
+        },
+        "upgrade": {
+          "n": 76022,
+          "green": 0,
+          "red": 47524,
+          "xTip": 154,
+          "yTip": 105
+        }
+      },
+      "stats": {
+        "quality": "enhanced",
+        "bytes": 2765536,
+        "peak": 2765536,
+        "limit": 20971520,
+        "reserved": 0,
+        "pages": 4,
+        "pending": 0,
+        "evictions": 0,
+        "errors": 0,
+        "requests": 4,
+        "requested": "enhanced",
+        "loading": false,
+        "misses": 0,
+        "draws": 50,
+        "failures": 0
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "engine": "chromium",
+      "tier": "standard",
+      "openingBytes": 671721,
+      "baselineEngine": "chromium",
+      "deltaVsThree": 329467,
+      "deltaVsFive": 66028,
+      "strideMisses": 7,
+      "zoomMisses": 0,
+      "zoomRequests": 0,
+      "peak": 10485364,
+      "evictions": 52,
+      "margin": 1981404,
+      "marginIfTwoMoreCatoIdlePairsAndSameLargestPage": 27076
+    },
+    {
+      "engine": "chromium",
+      "tier": "enhanced",
+      "openingBytes": 1036412,
+      "baselineEngine": "chromium",
+      "deltaVsThree": 503364,
+      "deltaVsFive": 97287,
+      "strideMisses": 6,
+      "zoomMisses": 0,
+      "zoomRequests": 0,
+      "peak": 20970452,
+      "evictions": 47,
+      "margin": 9342820,
+      "marginIfTwoMoreCatoIdlePairsAndSameLargestPage": 6625556
+    },
+    {
+      "engine": "chromium",
+      "tier": "ultra",
+      "openingBytes": 1076002,
+      "baselineEngine": "chromium",
+      "deltaVsThree": 525038,
+      "deltaVsFive": 98694,
+      "strideMisses": 5,
+      "zoomMisses": 0,
+      "zoomRequests": 0,
+      "peak": 37673448,
+      "evictions": 42,
+      "margin": 21033996,
+      "marginIfTwoMoreCatoIdlePairsAndSameLargestPage": 17393452
+    },
+    {
+      "engine": "webkit",
+      "tier": "standard",
+      "openingBytes": 671721,
+      "baselineEngine": "webkit",
+      "deltaVsThree": 329467,
+      "deltaVsFive": 66028,
+      "strideMisses": 1,
+      "zoomMisses": 0,
+      "zoomRequests": 0,
+      "peak": 10485364,
+      "evictions": 52,
+      "margin": 1981404,
+      "marginIfTwoMoreCatoIdlePairsAndSameLargestPage": 27076
+    },
+    {
+      "engine": "webkit",
+      "tier": "enhanced",
+      "openingBytes": 1036412,
+      "baselineEngine": "chromium",
+      "deltaVsThree": 503364,
+      "deltaVsFive": 97287,
+      "strideMisses": 1,
+      "zoomMisses": 0,
+      "zoomRequests": 0,
+      "peak": 20970452,
+      "evictions": 47,
+      "margin": 9342820,
+      "marginIfTwoMoreCatoIdlePairsAndSameLargestPage": 6625556
+    },
+    {
+      "engine": "webkit",
+      "tier": "ultra",
+      "openingBytes": 1076002,
+      "baselineEngine": "chromium",
+      "deltaVsThree": 525038,
+      "deltaVsFive": 98694,
+      "strideMisses": 1,
+      "zoomMisses": 0,
+      "zoomRequests": 0,
+      "peak": 37673448,
+      "evictions": 42,
+      "margin": 21033996,
+      "marginIfTwoMoreCatoIdlePairsAndSameLargestPage": 17393452
+    }
+  ]
+}
