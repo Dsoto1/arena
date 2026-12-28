@@ -1,0 +1,96 @@
+# A12-cast-five · Varinius and the four studies
+
+28 December 2026 · Base `e41b5e1869` · Art and tests `d862ced79aa9825f54da9dd41de57460436e8d28`
+
+**First handoff for visual review.** Only Varinius has a complete game-format pack. All files are staged here outside the shipping asset tree. The integration branch, generated game page, default detail, owner's drawings and current beta are unchanged. This work covers printed fighters only.
+
+![Five new models at the same scale with the printed tokens below](../../../docs/audits/astra/cast-five/lineup.jpg)
+
+| Printed fighter | Model and starting kit | State |
+|---|---|---|
+| Varinius Gracchi · Royalty | Horned blue and gold helmet, gilt scales, blue pleats, short right-hand pugio, left hand free | Full pack and local board test |
+| Thraex Murmillo · Hero | Grille, green crest and curved scutum at the braced left wrist, right-hand sica | Study. Check the profile of the blade and shield clearance in motion next |
+| Cato Quirinus · Veteranus | Silver shoulders, sun helmet, beard, ivory cloth and wooden rudis | Study. Check shoulders through the guard transition |
+| Trajan Falto · Venatore | Purple and silver, hunter's harness and long hasta | Study. Check spear clearance and two-tile contact. Zora stays separate |
+| Damnatio | Neck ring, dark leg wraps and stone sling, with the digital starting helmet and belt | Study. Review the sling arc and release before baking |
+
+The original references are in [ptokens81](../../art/ptokens81). Starting equipment follows [02-data](../../../src/core/02-data.js) with the existing [digital adjustments](../../../src/match/315-v100bal.js). The models use the in-house skeleton, original base, lighting, joint lengths and timing. The rig checks cover all 69 keys for each fighter. For the four studies only guard, block and contact have both stock and empty-hand renders from all eight directions. The sheet below uses those keys at game projection. The larger lineup uses a separate high-resolution render.
+
+![Guard, block and contact in class order](../../../docs/audits/astra/cast-five/poses.jpg)
+
+## Varinius on the board
+
+[Opening view](../../../docs/audits/astra/cast-five/table.jpg) · [Close view](../../../docs/audits/astra/cast-five/board.jpg) · Local Practice with Aulus at Ultra. The right panel is the original equipment art.
+
+![Varinius and Aulus in a local duel](../../../docs/audits/astra/cast-five/board.jpg)
+
+## Size and integration decision
+
+**13,919,306 bytes in 137 files** for Varinius. The three starting kits total 11,099,076 bytes. Changed hands add 2,820,230 bytes including their manifest and sockets. The 132 WebP pages cover 2,208 cells across the four sets. The normal encoder keeps WebP quality 88 and alpha quality 100. No budget or quality settings changed.
+
+| Detail | Full stock bytes | Manifest + idle | Eight-seat baseline | With Varinius | Added at opening |
+|---|---:|---:|---:|---:|---:|
+| Standard · 52 px/m | 2,454,828 | 66,758 | 342,254 | 538,480 | 196,226 |
+| Enhanced · 78 px/m | 4,144,144 | 96,494 | 533,048 | 841,204 | 308,156 |
+| Ultra · 104 px/m | 4,500,104 | 97,224 | 550,964 | 874,798 | 323,834 |
+
+Opening counts distinct fitted fighter file bytes for one seeded match, excluding headers, transport compression, beasts and other game assets. Varinius also warmed the attack and recovery pages in direction 4 in this opening. Placement can change this cost. The first stride needed a separate request. Classic requested zero fitted files.
+
+The existing assets occupy **209,360,627 bytes**. Copying only this pack into a disposable build brings the total to **223,279,933**, exceeding the helper's 210 MiB allowance by **3,078,973 bytes**. The lead should check the actual storage and fetch requirements before selecting a packaging strategy. Keep the full-quality masters and measure each fighter separately. Never copy the studies or evidence into game assets. Any integration needs owner approval and is outside the next beta.
+
+## Eight-seat test
+
+The local Familia match seats all eight printed classes in Roma, seed 437, at 1024 × 768. Four have new models here (Decimus, Tullia, Don, Varinius). The remaining four use their existing game figures. The baseline has three fitted seats. [Raw results](../../../docs/audits/astra/cast-five/measurements.json) include Chromium baselines for all tiers, a WebKit Standard baseline and the six staged runs.
+
+| Tier | Decoded page peak / limit (bytes) | Stress evictions | First walk misses, Chromium / WebKit | Zoom misses / requests in both sweeps |
+|---|---:|---:|---:|---:|
+| Standard | 10,456,144 / 10,485,760 | 34 | 5 / 1 | 0 / 0 |
+| Enhanced | 20,874,356 / 20,971,520 | 29 | 4 / 3 | 0 / 0 |
+| Ultra | 37,704,948 / 37,748,736 | 23 | 9 / 3 | 0 / 0 |
+
+- Linux Chromium 156 and WebKit 26.5 passed all three tiers. Opening and return zoom preserved game state and requested no extra fighter pages. The legal coin choice and three-tile move completed. While the stride loaded, some draws briefly used idle. Miss counts are draw attempts, not elapsed time.
+- A deliberate simultaneous hand removal fell back to native figures until the empty-hand pages arrived. After the stock and changed-hand stress sweep all four restored their kits, and returning to Classic disposed the cache. No page errors or failed requests. The peaks measure decoded fighter pages only. Physical Safari, GPU memory, real network latency and the full release suite remain untested.
+- Standard has the least headroom. Its pinned pages require 4,043,944 bytes and its largest additional page needs 2,471,232. Four more idle pairs exactly the size of Varinius's would leave only **155,256 bytes** after admitting that page. Thraex's shield or Trajan's spear could change this. Repeat the seated test after each pack and gate the complete set on a real eight-fitted-seat run.
+- [Pose checks](../../../docs/audits/astra/cast-five/pose-checks.json) record wrist flexion and deviation, clash depth and tip position. The bake checks elbow anatomy, mounts, wrist limits and tip clearance. These checks supplement the visual pass.
+- The unchanged checkout rebuilt byte for byte with required minification. Smart regression dry run selected 116 tests on the base. The offline deploy-helper mock passed there. In the disposable build, targeted HTTP tests `tfitArt`, `tfitDuel` and `tfitCast` passed on the first try. The staging script adjusts the two hard-coded cast counts for the extra role. No deployment was run.
+
+## Reproduce locally
+
+From the repository root with Node, Playwright browsers, esbuild, Python and Pillow available. Node must be able to resolve dependencies from the scratch tree as well. The preview script requires a new directory outside this checkout. It copies game code there, adds the selected profile and optional local Practice choice and adapts count assertions. Its patches are for isolated review only.
+
+```sh
+PLAN="$PWD/tools/plans/cast-five"
+RUN=$(mktemp -d)
+python3 -B "$PLAN/pack.py" varinius
+python3 -B "$PLAN/preview.py" "$RUN/play" varinius --practice
+(
+  cd "$RUN/play" || exit 1
+  BUILD_REQUIRE_MIN=1 sh build.sh
+  node "$PLAN/cast-eight.cjs" chromium
+  node "$PLAN/cast-eight.cjs" webkit
+  REGHTTP=1 REGNOEXPAND=1 node tools/smartreg.js -j 2 tfitDuel tfitArt tfitCast
+)
+```
+
+For the art tools only, use the pinned studio and prior cast sources below. The bake used Pillow 13.0.0 with libwebp 1.6.0, g++ with OpenMP, zlib, and Playwright Chromium. No compiler or studio code is required in the game.
+
+```sh
+git fetch origin wip/astra-performance wip/astra-cast-2b
+mkdir -p "$RUN/atelier" "$RUN/studies"
+git archive 35522d40f4bb61c9ef0827fd9330d970f79cf1c8 tools/plans/poser/aulus assets/three93.js assets/tok93.js | tar -x -C "$RUN/atelier"
+git archive a417c1a559522d42654dd65857d8d5f44f013ac6 tools/plans/soldier/mesh.js tools/plans/soldier/portrait.js tools/plans/soldier/lorica.js tools/plans/soldier/raster.cpp tools/plans/cast2b/rig.js | tar -x -C "$RUN/studies"
+S="$RUN/atelier/tools/plans/poser/aulus"
+B="$RUN/studies/tools/plans"
+g++ -std=c++17 -O3 -fopenmp -I "$B/soldier" "$PLAN/render.cpp" -lz -o "$RUN/render"
+node "$PLAN/bake.cjs" "$S" "$B" "$RUN" varinius all
+python3 -B "$PLAN/pack.py" varinius "$RUN"
+for id in thraex cato trajan damnatio; do
+  node "$PLAN/bake.cjs" "$S" "$B" "$RUN" "$id" study
+done
+for id in varinius thraex cato trajan damnatio; do
+  node "$PLAN/bake.cjs" "$S" "$B" "$RUN" "$id" detail
+done
+node "$PLAN/review.cjs" "$RUN" "$RUN/review"
+```
+
+Use `check` in place of `study` for just the 69 rig checks. The packer compares existing files and refuses to replace differing bytes. Validate each future actor against 436 before any local game test. The lead will need to extend the production packer's own class and budget checks if integration is approved.

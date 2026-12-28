@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A12-cast-five · 2026-12-28 · Varinius ready for visual review, four studies, no deployment
+
+Astra branch `wip/astra-cast-five` from `e41b5e1869`, game `2f92a210`. Art and local checks in `d862ced79aa9825f54da9dd41de57460436e8d28` under [cast-five](cast-five/README.md). [Lineup](../../docs/audits/astra/cast-five/lineup.jpg) · [Guard, block and contact](../../docs/audits/astra/cast-five/poses.jpg) · [Varinius vs Aulus](../../docs/audits/astra/cast-five/board.jpg) · [Measurements](../../docs/audits/astra/cast-five/measurements.json).
+
+- **Varinius only** has all 69 keys × 8 directions in the three stock tiers and a changed-hands set. 13,919,306 bytes total. A seeded Enhanced match added 308,156 fighter bytes at opening. Including the pack would exceed the asset allowance by 3,078,973 bytes. Preserve quality pending the lead's packaging assessment.
+- Thraex, Cato, Trajan and Damnatio have model sources, 69 checked poses each and three rendered key poses. Next art check is the sica and shield together in Thraex's movement.
+- Three targeted HTTP tests passed. Eight printed seats with four fitted actors passed all tiers on Linux Chromium and WebKit. Zero additional fighter page requests or misses in two zoom sweeps. First stride and simultaneous empty hands can briefly fall back. Recheck Standard after every pack, all eight fitted together and physical Apple hardware still outstanding.
+- Next owners are the game owner for visual review and the Claude lead for asset limits. No integration approval. Keep this work out of the upcoming beta. Only the scratch build uses the staged profile. No changes to shipping assets, Classic, game code, rules, saves, release tooling or the owner's art.
+
 
 ## A14 painted portraits (C10-portraits) · 2026-12-28 · integrated, Apple measurements open, NOT deployed
 
