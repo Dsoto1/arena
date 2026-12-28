@@ -59,11 +59,18 @@ const Fitted437=(()=>{
     const actor=actorFor(p),id=actor.role;
     return (stock(p,actor.profile)?'':'bare-')+FighterPages.pageName(id,clip,face);
   }
+  // A file fetched ahead (462) or a new request. One that failed ahead of
+  // need gets its own second chance here.
+  async function file(url,signal){
+    const early=pages?.ahead?.take(url.href);
+    if(early)try{return await early}catch{}
+    const response=await fetch(url,{signal});
+    if(!response.ok)throw Error('Fighter file unavailable '+url.pathname.split('/').pop());
+    return response.blob();
+  }
   const asset=(folder,file)=>new URL(assetURL('fighters/'+folder+'/'+file),document.baseURI);
   async function decode(folder,info,signal){
-    const response=await fetch(asset(folder,info.file),{signal});
-    if(!response.ok)throw Error('Fighter image unavailable '+info.file);
-    const blob=await response.blob();
+    const blob=await file(asset(folder,info.file),signal);
     let image;
     if(typeof createImageBitmap==='function')image=await createImageBitmap(blob);
     else{
@@ -78,7 +85,7 @@ const Fitted437=(()=>{
     atlases.add(image);
     return image;
   }
-  const stats=()=>({...pages?.stats(),requested,loading,misses,draws,failures});
+  const stats=()=>({...pages?.stats(),ahead:pages?.ahead?.stats()??null,requested,loading,misses,draws,failures});
 
   // Only invalidate the board once if several pages arrive in one frame.
   let scheduled=false;
@@ -99,10 +106,8 @@ const Fitted437=(()=>{
     return {move:{meta,bm:{idle:{bm:image,y0:0}}},offset:x/w};
   }
 
-  async function read(folder,file,signal){
-    const r=await fetch(asset(folder,file+'.json'),{signal});
-    if(!r.ok)throw Error('Missing fitted art '+file);
-    return r.json();
+  async function read(folder,name,signal){
+    return JSON.parse(await (await file(asset(folder,name+'.json'),signal)).text());
   }
   function folder(info){
     if(info.cast)return info.pack+(info.bare?'/grips1':'/cast1');
@@ -195,11 +200,13 @@ const Fitted437=(()=>{
       }
       const old=pages;
       pages=next;actors=ready;
+      next.ahead=Ahead462.store(next.signal,()=>!next.stats().pending);
       old?.dispose();
     }catch(error){next.dispose();throw error}
     finally{signal.removeEventListener('abort',cancel)}
     if(game===S){
       for(const p of S.players)plan(p,opponent(p));
+      scout();
       refresh();
     }
   }
@@ -259,6 +266,66 @@ const Fitted437=(()=>{
     want(pageFor(p,'stance',forward));
     if(b)want(pageFor(q,'stance',back));
   }
+
+  // What the next turns are likely to need, most likely first: the open
+  // first steps of the player whose turn it is, the walk toward and the
+  // recoil from the nearest opponent for this seat and the next two, and
+  // once per fighter the figure without its starting kit, those in reach of
+  // a blow first. Compressed files only.
+  function scout(){
+    if(!pages?.ahead||game!==S||Ahead462.off)return;
+    const tier=pages.tier,list=[],now=cur();
+    const page=key=>{
+      const info=tier.pages[key];
+      if(info&&!pages.get(key,false))list.push(asset(folder(info),info.file).href);
+    };
+    const hands=p=>{
+      const f=p&&profileFor(p),actor=f&&actors[f.id];
+      if(!actor||!f.cls||actor.body)return;
+      const dir=f.pack+'/grips1';
+      list.push(asset(dir,f.id+'-enhanced.json').href,asset(dir,f.id+'-sockets.json').href,
+        asset(dir,'enhanced-'+f.id+'-idle.webp').href);
+    };
+    const seats=S.players.map((_,i)=>S.players[(S.cur+i)%S.players.length]).filter(p=>p&&p.alive&&!p.exited);
+    if(now&&!now.cpu&&actorFor(now))for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+      const r=now.r+dr,c=now.c+dc;
+      if((dr||dc)&&HL.get(r*N+c)?.t==='move')page(pageFor(now,'walk',facing(now,{r,c})));
+    }
+    for(const [i,p] of seats.slice(0,3).entries()){
+      const q=opponent(p);
+      if(!q)continue;
+      if(actorFor(p))page(pageFor(p,'walk',facing(p,q)));
+      if(!i||cheb(p,q)<=2){hands(p);if(q.cls)hands(q)}
+      if(actorFor(p))page(pageFor(p,'hit',facing(p,q)));
+    }
+    for(const p of seats)hands(p);
+    pages.ahead.wish(list);
+  }
+  // A CPU fighter thinks before it walks. Decode the likeliest first step
+  // meanwhile. A person points first: decode that step or that attack.
+  BUS.on('turn.begin',e=>{
+    if(!pages||game!==S||HEADLESS||e.sim)return;
+    const p=S.players[e.seat],q=p&&actorFor(p)&&opponent(p);
+    if(q&&p.cpu&&an100Motion()&&!an100Still(p))want(pageFor(p,'walk',facing(p,q)));
+    setTimeout(scout,0);
+  });
+  BUS.on('phase',e=>{if(e.to==='action'&&pages&&!HEADLESS)setTimeout(scout,60)});
+  let resting=0;
+  function pointed(t){
+    if(!pages||!t||game!==S||S.busy||S.phase!=='action'||!humanTurn()||!an100Motion())return;
+    const p=cur(),h=HL.get(t.r*N+t.c);
+    if(!h||!actorFor(p)||an100Still(p))return;
+    if(h.t==='atk'&&h.target?.ref)plan(p,h.target.ref);
+    else if(h.t==='move'){
+      const step=reach(p).path(t.r*N+t.c)?.[0],k=typeof step==='number'?step:step?.k;
+      if(k!=null)want(pageFor(p,'walk',facing(p,{r:Math.floor(k/N),c:k%N})));
+    }
+  }
+  cv.addEventListener('pointermove',e=>{
+    if(!pages||e.pointerType==='touch')return;
+    clearTimeout(resting);resting=setTimeout(()=>pointed(hoverTile),70);
+  },{passive:true});
+  cv.addEventListener('pointerdown',e=>{if(pages)pointed(pick(e))},{passive:true});
 
   function actorFor(p){
     if(!actors||game!==S||!p?.alive||p.exited||!an100On())return null;
@@ -784,7 +851,13 @@ const Fitted437=(()=>{
       an100Kick(true);
     };
     try {
-      const result=move.apply(this,arguments);
+      // A breath before the first step beats sliding in the resting pose.
+      // Only while its page decodes, never longer than the cap, and never
+      // in an Online match, whose clocks run elsewhere.
+      const key=pageFor(p,'walk',facing(p,first)),state=S,args=arguments;
+      const result=pages.get(key,false)||S.onl||ONL.live ? move.apply(this,args) :
+        Promise.race([pages.request(key,true).catch(()=>{}),new Promise(r=>setTimeout(r,SPEED==='fast'?60:150))])
+          .then(()=>S===state&&p.alive ? move.apply(this,args) : undefined);
       Promise.resolve(result).then(finish,finish);
       return result;
     } catch (err) {

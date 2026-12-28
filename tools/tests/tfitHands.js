@@ -48,7 +48,8 @@ async function run(){
       draw();return S.players.map(p=>[p.cls,p.wR?.key,p.wL?.key??null,Fitted437.sample(p)?.role,Fitted437.sample(p)?.changed]);
     });
     assert.deepEqual(start,[player,opponent]);
-    assert(!files.some(x=>x.includes('/grips1/')),'changed hands loaded at stock');
+    // The resting set may be fetched ahead (462), never the hands' own attacks and walks.
+    assert(!files.some(x=>x.includes('/grips1/')&&!/(-enhanced|-sockets)\.json$|-idle\.webp$/.test(x)),'changed hands loaded at stock');
     const rows=await page.evaluate(async trajan=>{
       const initial=S.players.map(p=>[p.wR,p.wL]),paint=Hand446.paint,rows=[];
       const painted=new Set();

@@ -86,7 +86,9 @@ async function run(){
     assert.deepEqual(await roles(),['don','tullia']);
     assert.deepEqual(await p.evaluate(()=>S.players.map(p=>[p.wR?.key,p.wL?.key??null])),[['trident',null],['axe',null]]);
     const human=files.filter(f=>!f.includes('/wild1/'));
-    assert(human.length&&human.every(f=>f.includes('/cast1/')&&!f.includes('decimus')),human.join(','));
+    // Only the two seated fighters. Of the changed hands at most the small resting set, fetched ahead and not decoded (462).
+    assert(human.length&&human.every(f=>/\/(don|tullia)-/.test(f)&&(f.includes('/cast1/')||/(-enhanced|-sockets)\.json$|-idle\.webp$/.test(f))),human.join(','));
+    assert(!await p.evaluate(()=>S.players.some(v=>an100SrcFor(v,tokenForP(v))?.body)),'changed hands in use at stock');
     // A real two-tile melee target. Reload the selected tier in this
     // fixture to exercise opening prefetch at exactly the trident's reach.
     await detail('classic');
