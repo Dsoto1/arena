@@ -18,7 +18,9 @@ Owner's go of 27 December ([decisions](../../docs/decisions.md), last lines). On
 
 **Next beta, prepared 28 December on his "prep the next beta once C11 is in":** build `599ce923`, page `10e49e93021191b0`, badge still v1.18. On top of the above: translations (part-166, 56 texts, seven languages), the What's new card, colour swatch names in the player's language, tables marked so `prep.sh` leaves them alone, `tools/release.sh 1.18` clean, both deploy tests green, assets 209,377,586 bytes. C11's report: `docs/audits/claude/a14-market/REPORT.md` on the queue branch; no blocker, Recruiting faster, matches about 2 % slower on Linux Chromium (open observation). **Final full regression over http, run 52203062009: 463 at once, tv100s and tv105a second try, 0 fail. Linux WebKit, run 52203064165: 8 of 8.** Hosted Mac, macOS 26, run 52202614203 (C47, A14-market against A14-world, four first visits each): all visible portraits 5.0 to 5.8 s before, 3.6 to 4.4 s new; the selected card overlaps (1.75 to 3.09, 1.67 to 2.17); 105 portrait entries, 0 differ; leaving while it paints clean. **Recommendation: ready for the owner's beta. He publishes it himself with `bash flavius.sh beta`; until he says so it is not deployed.**
 
-**Open:** Mac set C48 (memory, iPad and phone size) · no physical Apple device has seen this build.
+Last Mac set, macOS 15, run 52205953658 (C48, four first visits each, ranges do not overlap): all visible portraits at iPad size 6.4 → 4.2 s, at iPhone size 3.4 → 2.3 s on average. Memory at Mac size, one pass a page: page process 0.7 to 0.76 GiB in the menu, 1.0 to 1.2 GiB around Recruiting on both pages, small copies 0 after closing. That compares A14-market with A14-world only, not with the game before A14.
+
+**Open:** memory on a physical iPhone (watch for Safari reloading the page) · no physical Apple device has seen this build.
 
 ## A12 + A13 integration · 2026-12-27 · integrated and tested, NOT deployed; the next beta is the owner's decision
 
