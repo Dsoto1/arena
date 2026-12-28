@@ -53,6 +53,20 @@ for(const [k,v] of Object.entries(inf))ok(v,'infirmary '+k);
 /* ---------- buildings take weeks ---------- */
 const bld=await ev(pg,async()=>{const q=s=>document.querySelector(s);const r={};const w=W_(),pm=me();pm.coin=2000;pm.fac=pm.fac||{};pm.fac.barracks=1;pm.facWk=null;delete pm.bp104;await GO('ludus');
   q('.k-school').click();await W8(500);r.tiles=document.querySelectorAll('.lu102fac .bp104t').length>=6&&!!q('.lu102fac .bp104t .bp104pair .bp104a.nx img');
+  const panel=q('.lu102fac'),box=panel.querySelector('.bp104box');
+  r.desktopFit=panel.clientWidth>1200&&[panel,box].every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1);
+  // Every before/after pair uses the actual level's art, including the completed state.
+  const art=new Set(),tpl=document.createElement('template');
+  r.stages=true;
+  for(let l=0;l<=3;l++){
+    tpl.innerHTML=lu102FacHTML(w,{...pm,fac:Object.fromEntries(Object.keys(FAC).map(k=>[k,l]))});
+    for(const k of Object.keys(FAC)){
+      const pics=Array.from(tpl.content.querySelectorAll('[data-bp104="'+k+'"] .bp104pair img'),i=>i.getAttribute('src'));
+      if(pics.length!==(l<3?2:1)||!pics.every((url,i)=>url===assetURL('ludus_fac_'+k+(l+i)+'.webp')))r.stages=false;
+      if(pics[0])art.add(pics[0]);
+    }
+  }
+  r.unique=art.size===32;
   const bb=q('.lu102fac [data-mg="build"][data-id="barracks"]');r.can=!!bb&&!bb.disabled;bb.click();await W8(500);
   r.start=!!pm.bp104&&pm.bp104.k==='barracks'&&pm.bp104.l===2&&pm.bp104.end===w.week+1&&facLvl(pm,'barracks')===1&&pm.coin===2000-FAC_COST[1];
   q('.k-school')&&q('.k-school').click();await W8(400);const yb=q('.lu102fac [data-mg="build"][data-id="yard"]');r.busy=!!yb&&yb.disabled;
@@ -64,7 +78,8 @@ const bld=await ev(pg,async()=>{const q=s=>document.querySelector(s);const r={};
   {const R2=w.mgrs.find(m=>!m.isPlayer&&!m.dead&&m!==R);R2.coin=5000;R2.fac=R2.fac||{};R2.fac.stands=1;delete R2.bp104;facBuild(R2,'stands',true);const wk=W_().week;bp104Week(W_());const half=!!R2.bp104&&R2.bp104.n===1;bp104Week(W_());r.frozen=half&&!R2.bp104&&facLvl(R2,'stands')===2&&W_().week===wk}
   pm.coin=10;pm.facWk=null;await GO('ludus');q('.k-school').click();await W8(400);const sb=q('.lu102fac [data-mg="build"][data-id="stables"]');r.poor=!!sb&&sb.disabled&&!!q('.lu102fac .bp104why');
   q('[data-lu102fac="0"]')&&q('[data-lu102fac="0"]').click();await W8(300);
-  q('[data-mg="run"][data-id="promote"]').click();/* the room redraws on its own clock: wait for the art tiles (up to 8 s) instead of a fixed half second, which a loaded runner overruns */let pms=0;for(;pms<8000&&document.querySelectorAll('.pr104g .pr104t .pr104a img').length<3;pms+=100)await W8(100);r.pms=pms;r.promote=document.querySelectorAll('.pr104g .pr104t .pr104a img').length>=3;
+  q('[data-mg="run"][data-id="promote"]').click();/* the room redraws on its own clock: wait for the art tiles (up to 8 s) instead of a fixed half second, which a loaded runner overruns */let pms=0;for(;pms<8000&&document.querySelectorAll('.pr104g .pr104t .pr104a img').length<3;pms+=100)await W8(100);r.pms=pms;const tiles=[...document.querySelectorAll('.pr104g .pr104t')];
+  r.promote=tiles.length===4&&tiles.every(t=>t.querySelector('.pr104a img')?.getAttribute('src')===assetURL('ludus_pr_'+(t.dataset.mg||'pg84')+'.webp')&&t.querySelector('.pr104desc')?.textContent.trim());
   pm.coin=900;return r});
 for(const [k,v] of Object.entries(bld))ok(v,'buildings '+k);
 
