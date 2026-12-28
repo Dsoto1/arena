@@ -88,7 +88,7 @@ def main():
         if target.exists():
             raise ValueError(f'Already registered in this checkout: {f.name}')
         shutil.copy2(f, target)
-    # Put the null default before the class data so Thraex keeps his scutum.
+    # Put the null default before the class data so Thraex keeps his Thracian shield.
     anchor = '\n  ].map(f=>({...FIGHTERS'
     patch(dest / 'src/board/436-fighterpages.js',
           (anchor, ',\n    ' + ',\n    '.join(map(json.dumps, roles)) + anchor),
@@ -99,6 +99,9 @@ def main():
     patch(dest / 'tools/tests/tfitCast.js',
           ('Object.keys(pack.pages).length,330', 'Object.keys(pack.pages).length,66*(F.profiles.length+F.cast.length)'),
           ('Object.keys(pack.hands.cells).length,5', 'Object.keys(pack.hands.cells).length,F.profiles.length+F.cast.length'))
+    if {'thraex', 'varinius'}.intersection(args.actors):
+        from thraex_gear import dress
+        dress(dest / 'src/board/446-handgear.js')
     if 'thraex' in args.actors:
         patch(dest / 'tools/perf95/cast-game.cjs', ('[...cast,null]', "[...cast,'thraex']"))
     if args.practice:

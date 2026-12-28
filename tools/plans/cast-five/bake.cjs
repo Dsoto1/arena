@@ -39,26 +39,34 @@ async function bake(){
     await pg.evaluate(async role=>{window.actor=await sculpt(THREE93,role)},role);
     const rows={},sockets={};
     for(const frame of selected){
-      mesh=null;
       const check=mode==='check'||(mode==='study'&&!['0','52','20'].includes(frame));
-      const q=await pg.evaluate(async({frame,check})=>{
-        const T=THREE93,pose=positionActor(T,actor,frame);
+      // Thraex has a separate compact guard when his starting kit changes.
+      // The hand matrices belong to the second pass, never the stock guard.
+      const passes=mode==='detail'?['detail']:role.shield?['stock','hands']:['both'];
+      const stats={};
+      for(const pass of passes){
+        mesh=null;
+        const q=await pg.evaluate(async({frame,check,pass})=>{
+          const T=THREE93,pose=positionActor(T,actor,frame,pass==='hands');
+          if(!check){
+            const data=soldierMesh(T,actor.api,['base','handItem']);
+            if(!(await fetch(location.href,{method:'POST',body:data})).ok)throw Error('Mesh transfer');
+          }
+          return pose;
+        },{frame,check,pass});
+        const {mounts,...pose}=q;
+        if(pass==='hands')stats.changed=pose;else Object.assign(stats,pose);
+        if(pass!=='stock')sockets[frame]=mounts;
         if(!check){
-          const data=soldierMesh(T,actor.api,['base','handItem']);
-          if(!(await fetch(location.href,{method:'POST',body:data})).ok)throw Error('Mesh transfer');
+          assert(mesh?.length);
+          const args=[join(out,frame)];
+          if(pass!=='both')args.push(pass);
+          const r=spawnSync(join(tmp,'render'),args,{input:mesh,stdio:['pipe','inherit','inherit'],
+            env:{...process.env,OMP_NUM_THREADS:process.env.OMP_NUM_THREADS||'4'}});
+          if(r.status!==0)throw r.error||Error('Render failed at '+frame);
         }
-        return pose;
-      },{frame,check});
-      const {mounts,...stats}=q;
-      sockets[frame]=mounts;rows[frame]=stats;
-      if(!check){
-        assert(mesh?.length);
-        const args=[join(out,frame)];
-        if(mode==='detail')args.push('detail');
-        const r=spawnSync(join(tmp,'render'),args,{input:mesh,stdio:['pipe','inherit','inherit'],
-          env:{...process.env,OMP_NUM_THREADS:process.env.OMP_NUM_THREADS||'4'}});
-        if(r.status!==0)throw r.error||Error('Render failed at '+frame);
       }
+      rows[frame]=stats;
       console.log(new Date().toISOString(),id,frame,JSON.stringify(stats));
     }
     assert.deepEqual(errors,[]);

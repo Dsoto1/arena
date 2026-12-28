@@ -1,6 +1,6 @@
 [
   {"id":"varinius","cls":"royalty","weapon":"pugio","shield":null,"rig":"cassius"},
-  {"id":"thraex","cls":"hero","weapon":"sica","shield":"scutum","rig":"cassius"},
+  {"id":"thraex","cls":"hero","weapon":"sica","shield":"thracian","rig":"cassius"},
   {"id":"cato","cls":"veteranus","weapon":"rudis","shield":null,"rig":"cassius"},
   {"id":"trajan","cls":"venatore","weapon":"hasta","shield":null,"rig":"cassius"},
   {"id":"damnatio","cls":"damnatio","weapon":"sling","shield":null,"rig":"cassius"}

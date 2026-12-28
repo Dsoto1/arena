@@ -1,6 +1,6 @@
 // Varinius Gracchi, Capua. The gilt guard and blue pendants reference
 // the owner's Royalty token. A bare off hand keeps the short blade readable.
-const costume={skin:'#be774a',hair:'#1d1310',dye:'#204584',face:null,lift:105,
+const costume={skin:'#be774a',hair:'#1d1310',dye:'#204584',face:null,
   grip:{R:{radius:14,tilt:38},L:{radius:14,tilt:55}},tip:[0,.417,0]};
 function outfit(T,actor,k){
   const {api,right}=actor;

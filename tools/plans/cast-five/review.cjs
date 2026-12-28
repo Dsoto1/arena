@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'../../..'),source=path.resolve(process.argv[2
 const out=path.resolve(process.argv[3]);
 const roles=require('./roles.json');
 const names=['Varinius Gracchi','Thraex Murmillo','Cato Quirinus','Trajan Falto','Damnatio'];
-const kit=['Pugio','Sica & scutum','Wooden rudis','Hasta','Stone sling'];
+const kit=['Pugio','Sica & Thracian shield','Wooden rudis','Hasta','Stone sling'];
 const accent=['#4f94d2','#5bb572','#d6b78e','#b992df','#aaa099'];
 const uri=(p,type)=>'data:'+type+';base64,'+fs.readFileSync(p).toString('base64');
 const font=f=>uri(path.join(root,'assets',f+'.woff2'),'font/woff2');

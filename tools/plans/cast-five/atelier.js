@@ -19,18 +19,14 @@ async function sculpt(T,role){
   const actor={role,api,side:1,profile:FIGHTERS[1],grip};
   actor.right=mountCast(T,api,'R','handItem',grip.R.tilt);
   if(role.shield){
-    // Keep the full Sol wrist, handle and braces. Swap only the round blank.
-    const parts=b.wL.children;
-    actor.left=parts.find(m=>m.userData.shieldPart==='handle');
-    actor.shield=parts.find(m=>m.userData.g102&&m.geometry.parameters?.radiusTop===.34);
-    for(const m of parts)if(m.userData.shieldPart){m.visible=true;m.userData.layer='handItem'}
-    actor.shield.visible=true;
-    actor.shield.geometry=new T.BufferGeometry();
-    actor.shield.geometry.setAttribute('position',new T.Float32BufferAttribute([],3));
-    actor.shield.geometry.setAttribute('normal',new T.Float32BufferAttribute([],3));
+    // Keep the actual bar gripped in the fingers. Thraex carries a
+    // centre-grip Thracian shield, so the round shield and arm strap stay hidden.
+    actor.left=b.wL.children.find(m=>m.userData.shieldPart==='handle');
+    actor.left.visible=true;
+    actor.left.userData.layer='handItem';
     actor.board=new T.Group();
     actor.board.userData.layer='handItem';
-    actor.shield.add(actor.board);
+    b.wL.add(actor.board);
   }else actor.left=mountCast(T,api,'L','handItem',grip.L.tilt);
   const fit=(joint,label,draw,end)=>{
     const g=new T.Group();b[joint].add(g);
@@ -47,7 +43,7 @@ async function sculpt(T,role){
   return actor;
 }
 
-function positionActor(T,hero,frame){
+function positionActor(T,hero,frame,changed=false){
   const {api,right,left,grip}=hero;
   // The trident drives low to put the long point at the ribs. Shorter
   // blades carry the fist higher through contact on the same footwork.
@@ -56,7 +52,7 @@ function positionActor(T,hero,frame){
     if(spec.h?.R)spec.h.R[1]+=lift*costume.lift;
     return api.specPose(spec);
   }}}:hero;
-  const {ok,wrists,clash}=hero.board?shieldPose(T,hero,frame):castPose(T,posed,frame);
+  const {ok,wrists,clash}=hero.board||hero.role.id==='varinius'?combatPose(T,hero,frame,changed):castPose(T,posed,frame);
   if(!ok||!(clash<=.015)||wrists.some(([x,y])=>!(Math.abs(x)<=15&&Math.abs(y)<=10)))
     throw Error('Anatomy '+frame+' '+JSON.stringify({ok,clash,wrists}));
   const V=(...p)=>new T.Vector3(...p);
@@ -151,4 +147,65 @@ function underHelmet(api,face){
     if(y>-.05&&w>1)h.setXYZ(i,x/w,.119+y/w,z/w-.006);
   }
   head.geometry.computeVertexNormals();
+}
+
+// Drive the elbow and the wrist from the same shoulder after the spine and
+// feet have settled. All vectors are in the figure's frame, never the camera.
+function combatPose(T,hero,frame,changed){
+  const {api,right,role,profile,grip,left}=hero,b=api.B.rig.bones;
+  const V=(...p)=>new T.Vector3(...p);
+  const key=frame[0],i=Number(frame.slice(1)),phase=Number(frame);
+  const sample=rows=>Number.isFinite(phase)?duelSample(rows,phase):rows[0][1];
+  const walk=key==='w'?Math.cos(i*Math.PI/4):0;
+  const hit=key==='h'?Math.sin(i*Math.PI/7):0;
+  const step=key==='l'?Math.sin(i*Math.PI/5):key==='p'||key==='s'?Math.sin(i*Math.PI/7):0;
+  const settle=key==='g'?Math.sin(i*Math.PI/5):0;
+  const [brace,yielding]=sample([[0,[0,0]],[11,[.21,0]],[15,[.62,0]],[18,[.95,0]],
+    [20,[1,0]],[21,[1,.36]],[23,[.87,1]],[26,[.71,.68]],[30,[.22,.15]],[35,[0,0]],[72,[0,0]]]);
+  const [draw,drive]=sample([[0,[0,0]],[36,[0,0]],[45,[.94,0]],[47,[1,0]],
+    [49,[.43,.28]],[51,[0,.87]],[52,[0,1]],[53,[0,1]],[54,[0,.94]],[56,[0,.71]],
+    [59,[0,.36]],[63,[0,.07]],[67,[0,0]],[72,[0,0]]]);
+  const targets={},shield=!!hero.board;
+  api.turn.rotation.y=0;api.turn.position.setScalar(0);api.turn.updateMatrixWorld(true);
+  const posed={...api,specPose(spec){
+    if(!spec.h?.L)return api.specPose(spec);
+    api.specPose(spec);
+    function reach(sd,upper,fore,thumb){
+      const s=b['s'+sd],e=b['e'+sd],w=b['w'+sd];
+      const origin=api.turn.worldToLocal(s.getWorldPosition(V()));
+      const u=V(...upper).setLength(e.position.length()),f=V(...fore).setLength(w.position.length());
+      spec.h[sd]=origin.add(u).add(f).multiplyScalar(1000).toArray();
+      spec.hp[sd]=u.sub(f).toArray();
+      targets[sd]=thumb;
+    }
+    if(shield)shieldTrack(spec,reach,{changed,walk,hit,step,settle,brace,yielding,draw,drive,sample,targets});
+    else{
+      // A free hand protects the throat and ribs, retracting inside the
+      // dagger's line. The elbow travels with the hip on the lunge.
+      reach('L',[.29+.05*drive,-.89+.29*brace,.47+.33*brace-.075*drive+.12*walk+.06*step],
+        [-.46-.14*brace-.09*drive,.54+.38*brace+.11*drive-.12*walk+.10*draw+.06*settle,.90-.07*drive-.07*hit],
+        [-.42,1,-.06]);
+      reach('R',[-.39+.03*drive,-.87+.25*drive,-.13-.57*draw+1.18*drive-.13*walk],
+        [-.16+.41*drive,.24-.48*drive-.16*draw-.13*hit,1],[-.18+.24*drive,1,.35]);
+    }
+    return api.specPose(spec);
+  },align(sd,opts){
+    if(sd==='R'&&targets.roll!=null)opts={tf:[targets.roll,...opts.tf.slice(1)]};
+    api.align(sd,targets[sd]?{tf:targets[sd]}:opts);
+  }};
+  let pivot=0;
+  switch(key){
+    case 'w':matchWalk(posed,1,i/8,profile);break;
+    case 'h':matchHit(posed,1,i/7,profile);break;
+    case 'l':matchLaunch(posed,i/5,profile);break;
+    case 'g':matchStance(posed,i/10,profile);break;
+    case 'p':case 's':pivot=matchPlant(posed,i/7,key==='p'?45:0,profile);break;
+    default:duelPose(posed,1,phase);
+  }
+  if(shield)seatShield(T,hero,{brace,drive,draw,hit,yielding,walk});
+  api.turn.rotation.y=pivot*Math.PI/180;
+  api.turn.updateMatrixWorld(true);
+  checkMount(T,api,'R',right,grip.R.tilt);
+  checkMount(T,api,'L',left,grip.L.tilt,shield);
+  return {ok:api.elbows().anatOk,wrists:Object.values(api.wrists()).map(w=>[w.flex,w.dev]),clash:api.clash().worst.depth};
 }
