@@ -1,0 +1,410 @@
+{
+  "before-chromium": {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lineup": {
+      "name": "Procella Grave-Digger",
+      "cls": "veteranus",
+      "from": 1,
+      "tier": "under",
+      "bouts": 4,
+      "face": "full"
+    },
+    "results": [
+      {
+        "vw": 1800,
+        "width": 1785,
+        "button": [
+          1179.98,
+          149.55,
+          548.02,
+          111.13
+        ],
+        "u": [
+          1237.98,
+          225.67,
+          20,
+          20
+        ],
+        "portrait": [
+          1238.98,
+          226.67,
+          20,
+          20
+        ],
+        "layer": [
+          1180.98,
+          150.55,
+          546.02,
+          109.13
+        ],
+        "canvas": [
+          1180.98,
+          150.55,
+          546.02,
+          109.13
+        ],
+        "resolution": 418,
+        "offsetParent": "lu100mw",
+        "bounded": false,
+        "content": "⚔\nMatch Week\nVerona · 4 bouts · your fighters on 1 · fresh tired worn\nFRI · UNDERCARD\nProcella Grave-Digger\nFRI ★ · SPECIAL\n— no fighter\nSAT · FEATURE\n— no fighter\nSUN · MAIN\n— no fighter",
+        "assigned": "Procella Grave-Digger",
+        "overflow": false,
+        "bouts": 4,
+        "buttonReachable": true,
+        "tag": "desktop"
+      },
+      {
+        "vw": 390,
+        "width": 390,
+        "button": [
+          21,
+          228.55,
+          348,
+          110.13
+        ],
+        "u": [
+          76,
+          304.67,
+          20,
+          20
+        ],
+        "portrait": [
+          77,
+          305.67,
+          20,
+          20
+        ],
+        "layer": [
+          22,
+          229.55,
+          346,
+          108.13
+        ],
+        "canvas": [
+          22,
+          229.55,
+          346,
+          108.13
+        ],
+        "resolution": 418,
+        "offsetParent": "lu100mw",
+        "bounded": false,
+        "content": "⚔\nMatch Week\nVerona · 4 bouts · your fighters on 1\nFRI\nFRI ★\nSAT\nSUN",
+        "assigned": "Procella Grave-Digger",
+        "overflow": false,
+        "bouts": 4,
+        "buttonReachable": true,
+        "tag": "phone"
+      }
+    ],
+    "errors": [],
+    "opensNight": true
+  },
+  "before-webkit": {
+    "engine": "webkit",
+    "version": "26.5",
+    "lineup": {
+      "name": "Procella Grave-Digger",
+      "cls": "veteranus",
+      "from": 1,
+      "tier": "under",
+      "bouts": 4,
+      "face": "full"
+    },
+    "results": [
+      {
+        "vw": 1800,
+        "width": 1800,
+        "button": [
+          1212.64,
+          149.55,
+          530.36,
+          111.13
+        ],
+        "u": [
+          1270.64,
+          225.67,
+          20,
+          20
+        ],
+        "portrait": [
+          1271.64,
+          226.67,
+          20,
+          20
+        ],
+        "layer": [
+          1213.64,
+          150.55,
+          528.36,
+          109.13
+        ],
+        "canvas": [
+          1213.64,
+          150.55,
+          528.36,
+          109.13
+        ],
+        "resolution": 418,
+        "offsetParent": "lu100mw",
+        "bounded": false,
+        "content": "⚔\nMatch Week\nVerona · 4 bouts · your fighters on 1 · fresh tired worn\nFRI · UNDERCARD\nProcella Grave-Digger\nSAT · FEATURE\n— no fighter\nSAT ★ · SPECIAL\n— no fighter\nSUN · MAIN\n— no fighter",
+        "assigned": "Procella Grave-Digger",
+        "overflow": false,
+        "bouts": 4,
+        "buttonReachable": true,
+        "tag": "desktop"
+      },
+      {
+        "vw": 390,
+        "width": 390,
+        "button": [
+          21,
+          228.55,
+          348,
+          110.13
+        ],
+        "u": [
+          76,
+          304.67,
+          20,
+          20
+        ],
+        "portrait": [
+          77,
+          305.67,
+          20,
+          20
+        ],
+        "layer": [
+          22,
+          229.55,
+          346,
+          108.13
+        ],
+        "canvas": [
+          22,
+          229.55,
+          346,
+          108.13
+        ],
+        "resolution": 418,
+        "offsetParent": "lu100mw",
+        "bounded": false,
+        "content": "⚔\nMatch Week\nVerona · 4 bouts · your fighters on 1\nFRI\nSAT\nSAT ★\nSUN",
+        "assigned": "Procella Grave-Digger",
+        "overflow": false,
+        "bouts": 4,
+        "buttonReachable": true,
+        "tag": "phone"
+      }
+    ],
+    "errors": [],
+    "opensNight": true
+  },
+  "after-chromium": {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lineup": {
+      "name": "Procella Grave-Digger",
+      "cls": "veteranus",
+      "from": 1,
+      "tier": "under",
+      "bouts": 4,
+      "face": "full"
+    },
+    "results": [
+      {
+        "vw": 1800,
+        "width": 1785,
+        "button": [
+          1179.98,
+          149.55,
+          548.02,
+          111.13
+        ],
+        "u": [
+          1237.98,
+          225.67,
+          20,
+          20
+        ],
+        "portrait": [
+          1238.98,
+          226.67,
+          18,
+          18
+        ],
+        "layer": [
+          1238.98,
+          226.67,
+          18,
+          18
+        ],
+        "canvas": [
+          1238.98,
+          226.67,
+          18,
+          18
+        ],
+        "resolution": 128,
+        "offsetParent": "portrait",
+        "bounded": true,
+        "content": "⚔\nMatch Week\nVerona · 4 bouts · your fighters on 1 · fresh tired worn\nFRI · UNDERCARD\nProcella Grave-Digger\nFRI ★ · SPECIAL\n— no fighter\nSAT · FEATURE\n— no fighter\nSUN · MAIN\n— no fighter",
+        "assigned": "Procella Grave-Digger",
+        "overflow": false,
+        "bouts": 4,
+        "buttonReachable": true,
+        "tag": "desktop"
+      },
+      {
+        "vw": 390,
+        "width": 390,
+        "button": [
+          21,
+          228.55,
+          348,
+          110.13
+        ],
+        "u": [
+          76,
+          304.67,
+          20,
+          20
+        ],
+        "portrait": [
+          77,
+          305.67,
+          18,
+          18
+        ],
+        "layer": [
+          77,
+          305.67,
+          18,
+          18
+        ],
+        "canvas": [
+          77,
+          305.67,
+          18,
+          18
+        ],
+        "resolution": 128,
+        "offsetParent": "portrait",
+        "bounded": true,
+        "content": "⚔\nMatch Week\nVerona · 4 bouts · your fighters on 1\nFRI\nFRI ★\nSAT\nSUN",
+        "assigned": "Procella Grave-Digger",
+        "overflow": false,
+        "bouts": 4,
+        "buttonReachable": true,
+        "tag": "phone"
+      }
+    ],
+    "errors": [],
+    "opensNight": true
+  },
+  "after-webkit": {
+    "engine": "webkit",
+    "version": "26.5",
+    "lineup": {
+      "name": "Procella Grave-Digger",
+      "cls": "veteranus",
+      "from": 1,
+      "tier": "under",
+      "bouts": 4,
+      "face": "full"
+    },
+    "results": [
+      {
+        "vw": 1800,
+        "width": 1800,
+        "button": [
+          1212.64,
+          149.55,
+          530.36,
+          111.13
+        ],
+        "u": [
+          1270.64,
+          225.67,
+          20,
+          20
+        ],
+        "portrait": [
+          1271.64,
+          226.67,
+          18,
+          18
+        ],
+        "layer": [
+          1271.64,
+          226.67,
+          18,
+          18
+        ],
+        "canvas": [
+          1271.64,
+          226.67,
+          18,
+          18
+        ],
+        "resolution": 128,
+        "offsetParent": "portrait",
+        "bounded": true,
+        "content": "⚔\nMatch Week\nVerona · 4 bouts · your fighters on 1 · fresh tired worn\nFRI · UNDERCARD\nProcella Grave-Digger\nSAT · FEATURE\n— no fighter\nSAT ★ · SPECIAL\n— no fighter\nSUN · MAIN\n— no fighter",
+        "assigned": "Procella Grave-Digger",
+        "overflow": false,
+        "bouts": 4,
+        "buttonReachable": true,
+        "tag": "desktop"
+      },
+      {
+        "vw": 390,
+        "width": 390,
+        "button": [
+          21,
+          228.55,
+          348,
+          110.13
+        ],
+        "u": [
+          76,
+          304.67,
+          20,
+          20
+        ],
+        "portrait": [
+          77,
+          305.67,
+          18,
+          18
+        ],
+        "layer": [
+          77,
+          305.67,
+          18,
+          18
+        ],
+        "canvas": [
+          77,
+          305.67,
+          18,
+          18
+        ],
+        "resolution": 128,
+        "offsetParent": "portrait",
+        "bounded": true,
+        "content": "⚔\nMatch Week\nVerona · 4 bouts · your fighters on 1\nFRI\nSAT\nSAT ★\nSUN",
+        "assigned": "Procella Grave-Digger",
+        "overflow": false,
+        "bouts": 4,
+        "buttonReachable": true,
+        "tag": "phone"
+      }
+    ],
+    "errors": [],
+    "opensNight": true
+  }
+}

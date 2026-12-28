@@ -1,0 +1,1567 @@
+{
+  "chromium": {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lineup": {
+      "week": 1,
+      "school": "Aulus Vettius Crispus"
+    },
+    "build": {
+      "project": {
+        "k": "barracks",
+        "l": 2,
+        "s": 1,
+        "n": 2,
+        "end": 2
+      },
+      "coin": 1400,
+      "expectedCoin": 1400
+    },
+    "promote": {
+      "coin": 1394,
+      "hours": 99
+    },
+    "errors": [],
+    "series": [
+      {
+        "item": "yard",
+        "current": [
+          "ludus_fac_yard0.webp",
+          "ludus_fac_yard1.webp",
+          "ludus_fac_yard2.webp",
+          "ludus_fac_yard3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "stands",
+        "current": [
+          "ludus_fac_stands0.webp",
+          "ludus_fac_stands1.webp",
+          "ludus_fac_stands2.webp",
+          "ludus_fac_stands3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "valet",
+        "current": [
+          "ludus_fac_valet0.webp",
+          "ludus_fac_valet1.webp",
+          "ludus_fac_valet2.webp",
+          "ludus_fac_valet3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "kitchen",
+        "current": [
+          "ludus_fac_kitchen0.webp",
+          "ludus_fac_kitchen1.webp",
+          "ludus_fac_kitchen2.webp",
+          "ludus_fac_kitchen3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "barracks",
+        "current": [
+          "ludus_fac_barracks0.webp",
+          "ludus_fac_barracks1.webp",
+          "ludus_fac_barracks2.webp",
+          "ludus_fac_barracks3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "armory",
+        "current": [
+          "ludus_fac_armory0.webp",
+          "ludus_fac_armory1.webp",
+          "ludus_fac_armory2.webp",
+          "ludus_fac_armory3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "shrine",
+        "current": [
+          "ludus_fac_shrine0.webp",
+          "ludus_fac_shrine1.webp",
+          "ludus_fac_shrine2.webp",
+          "ludus_fac_shrine3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "stables",
+        "current": [
+          "ludus_fac_stables0.webp",
+          "ludus_fac_stables1.webp",
+          "ludus_fac_stables2.webp",
+          "ludus_fac_stables3.webp"
+        ],
+        "consistent": true
+      }
+    ],
+    "states": [
+      {
+        "menu": "school",
+        "label": "desktop",
+        "headOverlap": false,
+        "viewport": [
+          1800,
+          900
+        ],
+        "rect": [
+          153,
+          115,
+          1480,
+          670
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1496,
+            716,
+            104,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "desktop",
+        "headOverlap": false,
+        "viewport": [
+          1800,
+          900
+        ],
+        "rect": [
+          343,
+          279,
+          1100,
+          342
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            1165,
+            348,
+            257,
+            252
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "desktop-campaign",
+        "headOverlap": false,
+        "viewport": [
+          1800,
+          900
+        ],
+        "rect": [
+          343,
+          63,
+          1100,
+          774
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            1165,
+            132,
+            257,
+            252
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "phone",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          25,
+          374,
+          793
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            696,
+            2201
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            256,
+            760,
+            104,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "phone",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          213,
+          374,
+          418
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            19,
+            546,
+            352,
+            74
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "phone-campaign",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          25,
+          374,
+          793
+        ],
+        "scrolls": [
+          [
+            "DIV.runpanel",
+            775,
+            1288
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            19,
+            358,
+            352,
+            74
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "laptop",
+        "headOverlap": false,
+        "viewport": [
+          1366,
+          768
+        ],
+        "rect": [
+          20,
+          57,
+          1311,
+          653
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1198,
+            645,
+            104,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "laptop",
+        "headOverlap": false,
+        "viewport": [
+          1366,
+          768
+        ],
+        "rect": [
+          126,
+          215,
+          1100,
+          337
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            949,
+            281,
+            259,
+            253
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "tablet",
+        "headOverlap": false,
+        "viewport": [
+          1024,
+          768
+        ],
+        "rect": [
+          13,
+          23,
+          983,
+          722
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            653,
+            1481
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            866,
+            682,
+            104,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "tablet",
+        "headOverlap": false,
+        "viewport": [
+          1024,
+          768
+        ],
+        "rect": [
+          13,
+          220,
+          983,
+          328
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            751,
+            282,
+            231,
+            251
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "narrow",
+        "headOverlap": false,
+        "viewport": [
+          320,
+          640
+        ],
+        "rect": [
+          6,
+          19,
+          307,
+          602
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            504,
+            2061
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            187,
+            562,
+            104,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "narrow",
+        "headOverlap": false,
+        "viewport": [
+          320,
+          640
+        ],
+        "rect": [
+          6,
+          86,
+          307,
+          468
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            17,
+            453,
+            285,
+            90
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "short",
+        "headOverlap": false,
+        "viewport": [
+          844,
+          390
+        ],
+        "rect": [
+          9,
+          12,
+          810,
+          367
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            300,
+            1385
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            692,
+            318,
+            104,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "short",
+        "headOverlap": false,
+        "viewport": [
+          844,
+          390
+        ],
+        "rect": [
+          9,
+          12,
+          810,
+          367
+        ],
+        "scrolls": [
+          [
+            "DIV.runpanel",
+            346,
+            560
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            419,
+            128,
+            388,
+            241
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "level1",
+        "headOverlap": false,
+        "viewport": [
+          1440,
+          800
+        ],
+        "rect": [
+          21,
+          67,
+          1382,
+          666
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1266,
+            666,
+            107,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "level2",
+        "headOverlap": false,
+        "viewport": [
+          1440,
+          800
+        ],
+        "rect": [
+          21,
+          67,
+          1382,
+          666
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1254,
+            666,
+            119,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "level3",
+        "headOverlap": false,
+        "viewport": [
+          1440,
+          800
+        ],
+        "rect": [
+          21,
+          56,
+          1382,
+          688
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "cards": 8,
+        "images": 8,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "construction",
+        "headOverlap": false,
+        "viewport": [
+          1800,
+          900
+        ],
+        "rect": [
+          153,
+          101,
+          1480,
+          697
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": -15,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1496,
+            708,
+            104,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      }
+    ]
+  },
+  "webkit": {
+    "engine": "webkit",
+    "version": "26.5",
+    "lineup": {
+      "week": 1,
+      "school": "Aulus Vettius Crispus"
+    },
+    "build": {
+      "project": {
+        "k": "barracks",
+        "l": 2,
+        "s": 1,
+        "n": 2,
+        "end": 2
+      },
+      "coin": 1400,
+      "expectedCoin": 1400
+    },
+    "promote": {
+      "coin": 1394,
+      "hours": 99
+    },
+    "errors": [],
+    "series": [
+      {
+        "item": "yard",
+        "current": [
+          "ludus_fac_yard0.webp",
+          "ludus_fac_yard1.webp",
+          "ludus_fac_yard2.webp",
+          "ludus_fac_yard3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "stands",
+        "current": [
+          "ludus_fac_stands0.webp",
+          "ludus_fac_stands1.webp",
+          "ludus_fac_stands2.webp",
+          "ludus_fac_stands3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "valet",
+        "current": [
+          "ludus_fac_valet0.webp",
+          "ludus_fac_valet1.webp",
+          "ludus_fac_valet2.webp",
+          "ludus_fac_valet3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "kitchen",
+        "current": [
+          "ludus_fac_kitchen0.webp",
+          "ludus_fac_kitchen1.webp",
+          "ludus_fac_kitchen2.webp",
+          "ludus_fac_kitchen3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "barracks",
+        "current": [
+          "ludus_fac_barracks0.webp",
+          "ludus_fac_barracks1.webp",
+          "ludus_fac_barracks2.webp",
+          "ludus_fac_barracks3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "armory",
+        "current": [
+          "ludus_fac_armory0.webp",
+          "ludus_fac_armory1.webp",
+          "ludus_fac_armory2.webp",
+          "ludus_fac_armory3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "shrine",
+        "current": [
+          "ludus_fac_shrine0.webp",
+          "ludus_fac_shrine1.webp",
+          "ludus_fac_shrine2.webp",
+          "ludus_fac_shrine3.webp"
+        ],
+        "consistent": true
+      },
+      {
+        "item": "stables",
+        "current": [
+          "ludus_fac_stables0.webp",
+          "ludus_fac_stables1.webp",
+          "ludus_fac_stables2.webp",
+          "ludus_fac_stables3.webp"
+        ],
+        "consistent": true
+      }
+    ],
+    "states": [
+      {
+        "menu": "school",
+        "label": "desktop",
+        "headOverlap": false,
+        "viewport": [
+          1800,
+          900
+        ],
+        "rect": [
+          160,
+          115,
+          1480,
+          670
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1504,
+            716,
+            103,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "desktop",
+        "headOverlap": false,
+        "viewport": [
+          1800,
+          900
+        ],
+        "rect": [
+          350,
+          279,
+          1100,
+          342
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            1172,
+            348,
+            257,
+            252
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "desktop-campaign",
+        "headOverlap": false,
+        "viewport": [
+          1800,
+          900
+        ],
+        "rect": [
+          350,
+          60,
+          1100,
+          780
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            1172,
+            129,
+            257,
+            252
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "phone",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          26,
+          374,
+          793
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            696,
+            2201
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            256,
+            760,
+            103,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "phone",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          214,
+          374,
+          416
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            19,
+            545,
+            352,
+            73
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "phone-campaign",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          26,
+          374,
+          793
+        ],
+        "scrolls": [
+          [
+            "DIV.runpanel",
+            775,
+            1288
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            19,
+            357,
+            352,
+            73
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "laptop",
+        "headOverlap": false,
+        "viewport": [
+          1366,
+          768
+        ],
+        "rect": [
+          28,
+          58,
+          1311,
+          653
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1206,
+            645,
+            103,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "laptop",
+        "headOverlap": false,
+        "viewport": [
+          1366,
+          768
+        ],
+        "rect": [
+          133,
+          216,
+          1100,
+          337
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            956,
+            282,
+            259,
+            253
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "tablet",
+        "headOverlap": false,
+        "viewport": [
+          1024,
+          768
+        ],
+        "rect": [
+          21,
+          23,
+          983,
+          722
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            653,
+            1481
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            874,
+            682,
+            103,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "tablet",
+        "headOverlap": false,
+        "viewport": [
+          1024,
+          768
+        ],
+        "rect": [
+          21,
+          221,
+          983,
+          327
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            758,
+            283,
+            231,
+            251
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "narrow",
+        "headOverlap": false,
+        "viewport": [
+          320,
+          640
+        ],
+        "rect": [
+          7,
+          19,
+          307,
+          602
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            504,
+            2061
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            187,
+            561,
+            103,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "narrow",
+        "headOverlap": false,
+        "viewport": [
+          320,
+          640
+        ],
+        "rect": [
+          7,
+          88,
+          307,
+          465
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            18,
+            452,
+            285,
+            90
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "short",
+        "headOverlap": false,
+        "viewport": [
+          844,
+          390
+        ],
+        "rect": [
+          17,
+          12,
+          810,
+          367
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            300,
+            1385
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            700,
+            318,
+            103,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "short",
+        "headOverlap": false,
+        "viewport": [
+          844,
+          390
+        ],
+        "rect": [
+          17,
+          12,
+          810,
+          367
+        ],
+        "scrolls": [
+          [
+            "DIV.runpanel",
+            346,
+            559
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            427,
+            127,
+            388,
+            240
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "level1",
+        "headOverlap": false,
+        "viewport": [
+          1440,
+          800
+        ],
+        "rect": [
+          29,
+          67,
+          1382,
+          666
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1272,
+            666,
+            109,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "level2",
+        "headOverlap": false,
+        "viewport": [
+          1440,
+          800
+        ],
+        "rect": [
+          29,
+          67,
+          1382,
+          666
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1264,
+            666,
+            116,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "level3",
+        "headOverlap": false,
+        "viewport": [
+          1440,
+          800
+        ],
+        "rect": [
+          29,
+          56,
+          1382,
+          688
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "cards": 8,
+        "images": 8,
+        "failed": []
+      },
+      {
+        "menu": "school",
+        "label": "construction",
+        "headOverlap": false,
+        "viewport": [
+          1800,
+          900
+        ],
+        "rect": [
+          160,
+          102,
+          1480,
+          697
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            1504,
+            708,
+            103,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      }
+    ]
+  },
+  "touch": {
+    "engine": "chromium",
+    "version": "156.0.8078.79",
+    "lineup": {
+      "week": 1,
+      "school": "Aulus Vettius Crispus"
+    },
+    "errors": [],
+    "states": [
+      {
+        "menu": "school",
+        "label": "phone",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          25,
+          374,
+          793
+        ],
+        "scrolls": [
+          [
+            "DIV.lu100pop.lu102fb.bp104box",
+            696,
+            2201
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "swipe": {
+          "start": {
+            "scroll": 0,
+            "outer": 0,
+            "close": 34.3203125
+          },
+          "end": {
+            "scroll": 340,
+            "outer": 0,
+            "close": 34.3203125
+          },
+          "ok": true
+        },
+        "lastControl": {
+          "button": "stables",
+          "hit": true,
+          "rect": [
+            256,
+            760,
+            104,
+            36
+          ]
+        },
+        "cards": 8,
+        "images": 16,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "phone",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          213,
+          374,
+          418
+        ],
+        "scrolls": [],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            19,
+            546,
+            352,
+            74
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      },
+      {
+        "menu": "promote",
+        "label": "phone-campaign",
+        "headOverlap": false,
+        "viewport": [
+          390,
+          844
+        ],
+        "rect": [
+          8,
+          25,
+          374,
+          793
+        ],
+        "scrolls": [
+          [
+            "DIV.runpanel",
+            775,
+            1288
+          ]
+        ],
+        "overflow": [],
+        "cut": [],
+        "bodyOverflow": 0,
+        "swipe": {
+          "start": {
+            "scroll": 0,
+            "outer": 0,
+            "close": 37.3203125
+          },
+          "end": {
+            "scroll": 487,
+            "outer": 0,
+            "close": 37.3203125
+          },
+          "ok": true
+        },
+        "lastControl": {
+          "button": "open",
+          "hit": true,
+          "rect": [
+            19,
+            358,
+            352,
+            74
+          ]
+        },
+        "cards": 4,
+        "images": 4,
+        "failed": []
+      }
+    ]
+  }
+}

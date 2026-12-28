@@ -1,5 +1,16 @@
 # Arena handoff
 
+## Painted Manager menus, portraits and new recruits · 28 December 2026
+
+**For the C12 lead** — Base `9a5a4bb3a2`. Take the three feature commits below on integration. Keep the integration baton, handoff and release page. Rebuild instead of taking the generated review page `48b0e9eb9d`. [Review and screenshots](https://github.com/Dsoto1/arena/tree/wip/astra-portrait-frame/docs/audits/astra/portrait-frame).
+
+1. A14-frame `2aa1901e282a234a4f278bb7df0baa33bf078922` fits portraits in the event lineup and keeps Match Week thumbnails beside their bouts.
+2. A14-pool `9ab795ddaec45c9f1cf8eebe88685580c2d381bc` targets 20% female among new generated Manager recruits, honoring the Thysdrus specialty. No existing roster migration.
+3. A13-school `8379f111b9a84e7cd2e37809295700da87b8dd21` paints all 32 facility stages and 4 Promote actions and removes nested menu scrolling. Include all 36 root assets (+1,078,546 bytes). No changes to building or promotion costs and effects.
+
+All 14 distinct targeted tests passed. Chromium and WebKit passed desktop and phone layouts and actions. The local standalone included every painting. Scratch builds with the lead’s `4ed805f2b4` and then `1f50eea8bb` compiled. Lead still owns the combined test run, final package, Apple device check and beta. No deployment by Astra.
+
+
 
 ## A14 painted portraits (C10-portraits) · 2026-12-28 · integrated, prepared as the next beta, NOT deployed
 
