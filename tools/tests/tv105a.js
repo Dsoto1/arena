@@ -6,7 +6,7 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};const out={};
 const open=async(off,vw)=>{const pg=await b.newPage({viewport:vw||{width:1440,height:1000}});await pg.route(/fonts\./,r=>r.abort());pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');if(o)localStorage.setItem('flavius_v105aoff','1')},off?1:0);
-  await pg.goto('file://'+process.argv[2],{timeout:90000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});return pg};
+  await require('./_wait').boot(pg,{menu:false,seed:+process.env.SEED||105});await pg.goto('file://'+process.argv[2],{timeout:90000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});return pg};
 const mgr=async pg=>pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if(CUR_MODAL)CUR_MODAL.done(null);menuHide();openManager();for(let i=0;i<40&&typeof newWorld!=='function';i++)await W8(100);await W8(500);
     newWorld({type:'pre',key:MGR_PRE[0].key});MGR.view=null;const w=W_(),pm=me();w.welc99=1;pm.coin=9000;w.train='off';w.tplan=null;w.pend=[];
     for(let k=0;k<5&&CUR_MODAL;k++){CUR_MODAL.done(null);await W8(200)}
@@ -154,7 +154,7 @@ ok(!(await pg.evaluate(()=>typeof errNew92==='function'?errNew92(window.RM_MARK|
 /* ---- B45 (374-v105mwban): the slim banner. Measured against the old one (kill switch flavius_v105mwbanoff=1), chips centred, no overlap, phone stack ---- */
 {const bp=async(vw,offK)=>{const p=await b.newPage({viewport:vw});await p.route(/fonts\./,r=>r.abort());p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(k=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');if(k){localStorage.setItem('flavius_v105mwbanoff','1');localStorage.setItem('flavius_v105sqoff','1')}},offK?1:0);
-  await p.goto('file://'+process.argv[2],{timeout:90000});await p.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});await mgr(p);
+  await require('./_wait').boot(p,{menu:false,seed:+process.env.SEED||105});await p.goto('file://'+process.argv[2],{timeout:90000});await p.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});await mgr(p);
   await p.evaluate(async()=>{const w=W_();let g=0;const away=()=>{const t=travelState(w);return t&&t.cost>0&&t.paid&&!t.gone&&!w.night.bye&&!w.night.selfBye&&w.night.bouts.some(b=>b.ents.some(id=>{const x=gById(id);return x&&x.contract&&x.contract.mgr===me().id}))};
     while(!away()&&g++<6)await PW();w.pend=[];await NIGHT();mw105Go(w);MGR_REDRAW();await W8(700)});return p};
   const meas=p=>p.evaluate(()=>{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];const hd=q('.roomhd.mw105ban');const R=e=>e.getBoundingClientRect();

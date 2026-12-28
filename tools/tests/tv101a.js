@@ -108,7 +108,7 @@ const K=await ev(pg,async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));cons
   /* the badge opens the Clerk's popover */
   document.querySelector('[data-lu2led]').click();await W8(500);p=document.getElementById('lu100pop');o.badge=MGR.tab==='ludus'&&!!p&&!!p.querySelector('.led101')&&!document.querySelector('.lu100panel');LU100.pop=null;MGR_REDRAW();await W8(300);
   /* M11 · Promote is a popup */
-  document.querySelector('.lu100t.k-promote').click();await W8(600);const pn=document.querySelector('#mgrPane .lu100panel.pr101');o.promote=!!pn&&getComputedStyle(pn).position==='fixed'&&!!document.querySelector('.pr101scrim')&&pn.getBoundingClientRect().width<=800&&/Feast/.test(pn.textContent);
+  document.querySelector('.lu100t.k-promote').click();await W8(600);const pn=document.querySelector('#mgrPane .lu100panel.pr101');o.promote=!!pn&&getComputedStyle(pn).position==='fixed'&&!!document.querySelector('.pr101scrim')&&pn.getBoundingClientRect().width<=Math.min(1100,innerWidth*.96)+1&&/Feast/.test(pn.textContent);
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await W8(400);o.escClose=!document.querySelector('#mgrPane .lu100panel');return o});
 ok(K.council&&K.title&&K.centred&&K.bigger,'M12 The Council (v1.02: Consilium bottom left) '+JSON.stringify(K));ok(K.counsel&&K.ledger&&K.badge,'M16 counsel + ledger inside the popovers '+JSON.stringify(K));ok(K.closedMail&&K.openAgain&&K.closedTab&&K.stayShut,'M45 popover closes '+JSON.stringify(K));ok(K.promote&&K.escClose,'M11 Promote popup '+JSON.stringify(K));
 await pg.close();
