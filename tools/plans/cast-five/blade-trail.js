@@ -2,6 +2,14 @@
 // the actual pose and facing. Offsets are relative to the base in tile widths.
 // bladeTracks is emitted by the offline bake, in millimetres.
 const bladeViews=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+// One existing attack cell holds Cato's shorter stroke against a raised
+// shield. Read that same cell for both the picture and its point of light.
+// Keep the combat clock, contact index and changed-gear sockets intact.
+function strikeCell(src,P,changed,i){
+  if(src.role!=='cato'||changed||P.name!=='attack')return i;
+  if(i===8)return 9;
+  return P.outcome==='block'&&(i===6||i===7)?8:i;
+}
 function bladePoint(track,src,changed,key,face,grip=false){
   if(changed){
     // Use 446's final basis, including its edge-on thickness correction.
@@ -17,11 +25,11 @@ function bladeTrail(p,src,P,changed,face,x,y){
   const shot=playing(p),track=shot?.blade;
   if(!track||shot.p!==p||track.weapon!==p.wR?.key||SETTINGS.fx===false||
       !an100Motion()||an100Still(p))return;
-  const i=P.i,contact=src.contact,cut=track.weapon==='sica';
+  const i=P.i,contact=src.contact,cut=track.weapon==='sica'||track.weapon==='rudis';
   // Only the forward stroke leaves light. The point stops at the held
   // contact key and the residual light disappears before the wrist returns.
   if(i<contact-2||i>contact+(cut?1:0))return;
-  const at=(index,grip)=>bladePoint(track,src,changed,src.profile.clips.attack[index],face,grip);
+  const at=(index,grip)=>bladePoint(track,src,changed,src.profile.clips.attack[strikeCell(src,P,changed,index)],face,grip);
   const head=at(i);
   if(!head)return;
   const now=paintTime??an100Now();

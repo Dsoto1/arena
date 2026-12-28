@@ -1,8 +1,14 @@
-# A12-cast-five · Thraex and Varinius
+# A12-cast-five · Cato, Thraex and Varinius
+
+**Third handoff · 28 December 2026** · [Cato and Thraex on the board](../../../docs/audits/astra/cato/README.md) · [Replay](../../../docs/audits/astra/cato/duel.mp4) · [Eight directions](../../../docs/audits/astra/cato/facings.jpg)
+
+Cato now has a full Veteranus pack, a separate unarmed guard and a checked stroke against a shield. His extended attack uses keys 52 and 53. His shorter stroke reuses key 54 on the same page when the outcome is a full block. The image and effect both use `strikeCell`. At attack index 8 the stock motion goes directly to recovery. The equipment overlay has its own hand poses. This staging branch keeps the printed figures outside shipping assets. Trajan and Damnatio remain studies.
+
+## Second handoff record
 
 **Second handoff · 28 December 2026** · [Duel, pose checks and current costs](../../../docs/audits/astra/thraex/README.md) · [Eight angles](../../../docs/audits/astra/thraex/facings.jpg) · [Shield study](../../../docs/audits/astra/thraex/round-blocks.jpg)
 
-Both fighters now have full packs for isolated review. The active Hero kit is a sica and green Thracian shield. The original study used the earlier scutum entry. See [103-v74](../../../src/gear/103-v74.js) and [123-v81art](../../../src/gear/123-v81art.js) for the later digital overrides. The preview applies role-specific hand artwork and registers the two profiles only in a scratch game. The source in this folder now reproduces the second handoff. Three studies remain.
+Both fighters now have full packs for isolated review. The active Hero kit is a sica and green Thracian shield. The original study used the earlier scutum entry. See [103-v74](../../../src/gear/103-v74.js) and [123-v81art](../../../src/gear/123-v81art.js) for the later digital overrides. The preview applies role-specific hand artwork and registers the two profiles only in a scratch game. Three studies remained at that handoff. The earlier pair can still be staged without Cato.
 
 ## First handoff record
 
@@ -71,7 +77,9 @@ PLAN="$PWD/tools/plans/cast-five"
 RUN=$(mktemp -d)
 python3 -B "$PLAN/pack.py" varinius
 python3 -B "$PLAN/pack.py" thraex
-python3 -B "$PLAN/preview.py" "$RUN/play" varinius thraex --practice
+python3 -B "$PLAN/pack.py" cato
+python3 -B "$PLAN/preview.py" "$RUN/play" varinius thraex cato --practice
+export CATO=1
 (
   cd "$RUN/play" || exit 1
   BUILD_REQUIRE_MIN=1 sh build.sh
@@ -79,7 +87,9 @@ python3 -B "$PLAN/preview.py" "$RUN/play" varinius thraex --practice
   node "$PLAN/cast-eight.cjs" webkit
   node "$PLAN/cast-hands.cjs" chromium
   node "$PLAN/cast-hands.cjs" webkit
-  REGHTTP=1 REGNOEXPAND=1 node tools/smartreg.js -j 2 tfitDuel tfitArt tfitCast
+  node "$PLAN/proof/check-tips.cjs" chromium
+  node "$PLAN/proof/check-tips.cjs" webkit
+  REGHTTP=1 REGNOEXPAND=1 node tools/smartreg.js -j 2 tfitDuel tfitArt tfitCast tv101f
 )
 ```
 
@@ -98,7 +108,10 @@ python3 -B "$PLAN/pack.py" varinius "$RUN"
 node "$PLAN/bake.cjs" "$S" "$B" "$RUN" thraex all
 python3 -B "$PLAN/pack.py" thraex "$RUN"
 node "$PLAN/check-shield.cjs" "$S" "$B" "$PLAN"
-for id in cato trajan damnatio; do
+node "$PLAN/bake.cjs" "$S" "$B" "$RUN" cato all
+python3 -B "$PLAN/pack.py" cato "$RUN"
+node "$PLAN/check-cato.cjs" "$S" "$B" "$PLAN"
+for id in trajan damnatio; do
   node "$PLAN/bake.cjs" "$S" "$B" "$RUN" "$id" study
 done
 for id in varinius thraex cato trajan damnatio; do
@@ -111,7 +124,7 @@ Use `check` in place of `study` for just the 69 rig checks. The packer compares 
 
 ## Replay and private pose viewer
 
-Start with the scratch game above. The script uses isolated browser contexts on loopback. Do not aim it at a hosted game. The two existing subjects on the board are given repeatable adjacent positions and a staged one-point hit and block. The capture samples the live board at 30 Hz. The encoder plays back at 24 fps. See [the review](../../../docs/audits/astra/thraex/README.md) for the resulting video and limitations.
+Start with the scratch game above. The script uses isolated browser contexts on loopback. Do not aim it at a hosted game. The two existing subjects on the board are given repeatable adjacent positions and a staged one-point hit and block. The capture samples the live board at 30 Hz. The encoder plays back at 24 fps. See [the review](../../../docs/audits/astra/cato/README.md) for the resulting video and limitations.
 
 ```sh
 (
@@ -122,22 +135,24 @@ python3 -B "$PLAN/proof/review.py" "$RUN/frames"
 bash "$PLAN/proof/encode.sh" "$RUN/frames" 3 7 2
 node "$PLAN/proof/facings.cjs" "$RUN/facings.jpg"
 node "$PLAN/proof/facings.cjs" "$RUN/rounds.jpg" --round
-python3 -B "$PLAN/proof/gallery.py" "$RUN/play" "$RUN/review-site"
+python3 -B "$PLAN/proof/cato-gallery.py" "$RUN/play" "$RUN/review-site"
 python3 -m http.server 5873 --bind 127.0.0.1 --directory "$RUN/review-site"
 ```
 
-The gallery copies the checked-in recording and stills. In another shell from the repository root, run `node tools/plans/cast-five/proof/check-gallery.cjs http://127.0.0.1:5873/` for playback, frame selection, 200 equipment and facing combinations, canvas edge checks and mobile width. The other shield holders have a [separate pose study](proof/ROUND-STUDY.md).
+The gallery copies the checked-in recording and stills. In another shell from the repository root, run `node tools/plans/cast-five/proof/check-cato.cjs http://127.0.0.1:5873/` for playback, frame selection, 208 equipment and facing combinations, canvas edge checks and mobile width. The other shield holders have a [separate pose study](proof/ROUND-STUDY.md).
 
-For stock Thraex the nine keys in `diagonal.json` add a deeper reach when the opponent occupies a diagonally adjacent space. The renderer samples the full rig twice for these keys. The packer takes the four even facings from that longer step. No extra game pages or hand matrices are added. `bake.cjs` with mode `all` produces both sets. Mode `diagonal` rebuilds the nine additional stock strips. Keep the shared changed-hand pass on its original path so equipment still sits in the palms from every side.
+For stock Thraex and Cato the nine keys in `diagonal.json` add a deeper reach when the opponent occupies a diagonally adjacent space. The renderer samples the full rig twice for these keys. The packer takes the four even facings from that longer step. No extra game pages or hand matrices are added. `bake.cjs` with mode `all` produces both sets. Mode `diagonal` rebuilds the nine additional stock strips. Keep the shared changed-hand pass on its original path so equipment still sits in the palms from every side.
+
+To reproduce the earlier Varinius duel, omit Cato from the staged roster, unset `CATO` and use `proof/gallery.py` and `proof/check-gallery.cjs`. The gallery builders copy the corresponding handoff media from the repository.
 
 ## Weapon trail correction
 
-The local builder inserts [blade-trail.js](blade-trail.js) and the stock tip data into the staged 437 and adds a point projection to 446. Animation, the trail and the shield response use the same pose clock. A recorded contact can be held by the game. The trail fades while the blade holds. For changed hands, projection takes place after the painter's edge-on correction. The two original right-hand blades have this coverage. Other attacks keep the original effect.
+The local builder inserts [blade-trail.js](blade-trail.js) and the stock tip data into the staged 437 and adds a point projection to 446. Animation, the trail and the shield response use the same pose clock. A recorded contact can be held by the game. The trail fades while the blade holds. For changed hands, projection takes place after the painter's edge-on correction. The sica, pugio and rudis have this coverage. Other attacks keep the original effect.
 
-After changing a weapon, its grip, pose or step distance, regenerate its millimetre coordinates alongside the art. Mode `tips` is sufficient when the WebP pages already match the rig. The full bake also writes these two tables.
+After changing a weapon, its grip, pose or step distance, regenerate its millimetre coordinates alongside the art. Mode `tips` is sufficient when the WebP pages already match the rig. The full bake also writes these tables.
 
 ```sh
-for role in thraex varinius; do
+for role in thraex varinius cato; do
   node "$PLAN/bake.cjs" "$S" "$B" "$RUN" "$role" tips
   cmp "$RUN/$role/strips/tips.json" "$PLAN/$role-tips.json"
 done

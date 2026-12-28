@@ -33,17 +33,18 @@ for p in proofs:
 import math
 studio = Path(__file__).resolve().parents[1]
 tracks = {name: json.loads((studio / (name+'-tips.json')).read_text())
-          for name in ('thraex', 'varinius')}
+          for name in ('thraex', 'varinius', 'cato')}
 keys = {4: '49', 5: '51', 6: '52', 7: '53'}
 for path in proofs:
     seen = set()
+    cato = False
     active = 0
     worst = 0
     for sample in json.loads(path.read_text()):
         i = sample['phase']
         action = sample['poses'][i]
         frame = action['i']
-        expected = action['name'] == 'attack' and 4 <= frame <= (7 if i == 0 else 6)
+        expected = action['name'] == 'attack' and 4 <= frame <= (6 if action['role'] == 'varinius' else 7)
         assert len(sample['effects']) == int(expected)
         if not expected:
             continue
@@ -53,9 +54,13 @@ for path in proofs:
         angle = action['face']
         assert effect['face'] == angle and effect['i'] == frame
         assert not action['changed'] and not effect['changed']
+        cato |= action["role"] == "cato"
         source = tracks[action['role']]['points']
         key = keys[frame]
-        if i == 0 and angle % 2 == 0:
+        if action['role'] == 'cato' and frame in (6, 7):
+            assert action['outcome'] == 'block'
+            key = '54'
+        if 'd'+key in source and angle % 2 == 0:
             key = 'd'+key
         x, y, z = (v/1000 for v in source[key])
         # Rotate the measured model point into the 30-degree camera.
@@ -64,5 +69,5 @@ for path in proofs:
         px = effect['base'][0]+u.real*scale
         py = effect['base'][1]+(u.imag/2-(y+3.2*1.85/32.5)*math.sqrt(.75))*scale
         worst = max(worst,math.dist(effect['tip'],(px,py)))
-    assert worst < .001 and len(seen) == 7
+    assert worst < .001 and len(seen) == (8 if cato else 7)
     print(path.parent.name, active, 'tracked frames, max canvas placement error',worst)

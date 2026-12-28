@@ -45,9 +45,9 @@ async function bake(){
     const rows={},sockets={},grips={};
     for(const frame of selected){
       const check=mode==='tips'||mode==='check'||(mode==='study'&&!['0','52','20'].includes(frame));
-      // Thraex has a separate compact guard when his starting kit changes.
+      // Thraex and Cato have separate guards when starting gear changes.
       // The hand matrices belong to the second pass, never the stock guard.
-      const passes=mode==='detail'?['detail']:mode==='tips'||frame.startsWith('d')?['stock']:role.shield?['stock','hands']:['both'];
+      const passes=mode==='detail'?['detail']:mode==='tips'||frame.startsWith('d')?['stock']:role.shield||id==='cato'?['stock','hands']:['both'];
       const stats={};
       for(const pass of passes){
         mesh=null;
@@ -77,7 +77,7 @@ async function bake(){
       console.log(new Date().toISOString(),id,frame,JSON.stringify(stats));
     }
     assert.deepEqual(errors,[]);
-    if((mode==='tips'||mode==='all')&&['thraex','varinius'].includes(id)){
+    if((mode==='tips'||mode==='all')&&['thraex','varinius','cato'].includes(id)){
       const mm=xyz=>xyz.map(v=>Math.round(1000*v));
       const local=mm(await pg.evaluate(()=>costume.tip));
       const points=Object.fromEntries(attacks.concat(diagonal).map(k=>[k,mm(rows[k].tip)]));

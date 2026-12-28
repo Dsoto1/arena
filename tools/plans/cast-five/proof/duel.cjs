@@ -1,9 +1,9 @@
-// Run from a local staged game (preview.py ... varinius thraex --practice).
+// Run from a local staged game (preview.py ... varinius thraex [cato] --practice).
 const {chromium}=require('playwright'),path=require('node:path'),assert=require('node:assert/strict');
 const T=require(process.cwd()+'/tools/tests/_wait'),serve=require(process.cwd()+'/tools/perf95/serve');
 const fs=require('node:fs');
 const out=path.resolve(process.argv[2]||__dirname+'/proof');
-const hero='Thraex';
+const hero='Thraex',veteran=process.env.CATO==='1';
 const frameByFrame=process.env.PROBE!=='1';
 const sides=process.env.SIDES?.split(',').map(Number)||[3,7,2];
 fs.mkdirSync(out,{recursive:true});
@@ -22,7 +22,7 @@ await p.goto(url);await T.ready(p,120000);
 await p.evaluate(async()=>{while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}SETTINGS.briefing=SETTINGS.rulePops=false;menuShow()});
 async function snap(name){await p.screenshot({path:out+'/'+name+'.jpg',quality:93,type:'jpeg'});console.log('shot',name)}
 await p.evaluate(()=>{playNowMenu()});await p.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();
-await p.selectOption('#duel439cpu','royalty');
+await p.selectOption('#duel439cpu',veteran?'veteranus':'royalty');
 await p.selectOption('#mBody #fighterDetail','ultra');
 await p.locator('#mBtns button').filter({hasText:hero}).click();
 await p.mouse.move(4,4);
@@ -31,7 +31,7 @@ await p.evaluate(async()=>{await __W.frames(4);draw()});
 const sample=await p.evaluate(()=>S.players.map(p=>[p.name,p.cls,p.r,p.c,Fitted437.sample(p)]));
 console.log('initial',JSON.stringify(sample));
 assert.equal(sample[0][4].role,hero.toLowerCase());
-assert.equal(sample[1][4].role,'varinius');
+assert.equal(sample[1][4].role,veteran?'cato':'varinius');
 assert(sample.every(h=>h[4].changed===false),'Unexpected alternative gear');
 console.log('setup',await p.evaluate(async()=>{
    const [a,b]=S.players;
@@ -119,7 +119,7 @@ for(const side of sides){
      assert.equal(frame.misses,initial,'unexpected cold page');
      assert(frame.poses.every(v=>!v.changed));
      const attack=frame.poses[phase];
-     const hasTip=attack.name==='attack' && attack.i>=4 && attack.i<=(phase===0?7:6);
+     const hasTip=attack.name==='attack' && attack.i>=4 && attack.i<=(phase===0||veteran?7:6);
      assert.equal(frame.effects.length,Number(hasTip),'Unexpected trail at '+t);
      if(hasTip){
        assert.equal(frame.effects[0].i,attack.i);

@@ -1,11 +1,14 @@
 // From a staging tree prepared with preview.py varinius thraex --practice:
 // node /path/to/cast-hands.cjs chromium    (or webkit)
+// Set CATO=1 for a preview with Cato as the opponent, otherwise Varinius.
 // A fresh local Practice game. Hands are swapped in memory as a draw fixture.
 const assert = require('node:assert/strict'), path = require('node:path');
 const root = process.cwd(), pw = require('playwright');
 const T = require(path.join(root,'tools/tests/_wait')), serve = require(path.join(root,'tools/perf95/serve'));
 const [engine='chromium'] = process.argv.slice(2);
 assert(['chromium','webkit'].includes(engine));
+const cato=process.env.CATO==='1';
+const opponent=cato?['veteranus','rudis',null,'cato',false]:['royalty','pugio',null,'varinius',false];
 
 async function run(){
   const url = await serve(path.join(root,'flavius-arena.html'));
@@ -33,7 +36,7 @@ async function run(){
       menuShow();playNowMenu();return snapshot();
     });
     await page.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();
-    await page.selectOption('#duel439cpu','royalty');
+    await page.selectOption('#duel439cpu',opponent[0]);
     await page.selectOption('#mBody #fighterDetail','enhanced');
     await page.locator('#mBtns button').filter({hasText:'Thraex'}).click();
     await page.waitForFunction(()=>DUEL439.active()&&humanTurn()&&!S.busy&&!CUR_MODAL&&
@@ -41,7 +44,7 @@ async function run(){
     const start=await page.evaluate(()=>{
       draw();return S.players.map(p=>[p.cls,p.wR?.key,p.wL?.key??null,Fitted437.sample(p)?.role,Fitted437.sample(p)?.changed]);
     });
-    assert.deepEqual(start,[['hero','sica','thracian','thraex',false],['royalty','pugio',null,'varinius',false]]);
+    assert.deepEqual(start,[['hero','sica','thracian','thraex',false],opponent]);
     assert(!files.some(x=>x.includes('/grips1/')),'changed hands loaded at stock');
     const rows=await page.evaluate(async()=>{
       const initial=S.players.map(p=>[p.wR,p.wL]),paint=Hand446.paint,rows=[];
@@ -74,12 +77,12 @@ async function run(){
       assert.equal(changed,right!==r||left!==l);
       assert.deepEqual(painted,changed?[left&&role+'/L/'+left,right&&role+'/R/'+right].filter(Boolean):[]);
     }
-    for(const role of ['varinius','thraex'])for(const name of [role+'-enhanced.json',role+'-sockets.json','enhanced-'+role+'-idle.webp']){
+    for(const role of [opponent[3],'thraex'])for(const name of [role+'-enhanced.json',role+'-sockets.json','enhanced-'+role+'-idle.webp']){
       assert.equal(files.filter(f=>f.endsWith('/grips1/'+name)).length,1,name);
     }
     // Render with explicit screen-facing weapon planes to check the exact
     // item's silhouette independently of the game camera and lighting.
-    const item=await page.evaluate(()=>{
+    const item=await page.evaluate(cato=>{
       const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
       const g=canvas.getContext('2d',{willReadFrequently:true}),m=[1,0,0,0,1,0,0,0,1,0,0,0];
       function pixels(role,key){
@@ -98,14 +101,23 @@ async function run(){
         }
         return {n,green,red,xTip,yTip};
       }
-      const generic=pixels('varinius','thracian'),hero=pixels('thraex','thracian'),
-        retained=pixels('thraex','sica'),swapped=pixels('varinius','sica');
-      return {generic,hero,retained,swapped,pugio:pixels('varinius','pugio'),normal:pixels('thraex','pugio'),genericAfter:pixels('varinius','thracian'),upgrade:pixels('thraex','scutum')};
-    });
+      const rival=cato?'cato':'varinius',key=cato?'rudis':'pugio';
+      const generic=pixels(rival,'thracian'),hero=pixels('thraex','thracian'),
+        retained=pixels('thraex','sica'),swapped=pixels(rival,'sica');
+      return {generic,hero,retained,swapped,[key]:pixels(rival,key),normal:pixels('thraex',key),
+        genericAfter:pixels(rival,'thracian'),upgrade:pixels('thraex','scutum')};
+    },cato);
     assert(item.hero.green>item.hero.n*.3&&item.generic.green<item.generic.n*.1&&item.upgrade.red>item.upgrade.n*.3,JSON.stringify(item));
     assert.deepEqual(item.genericAfter,item.generic);
     assert(item.retained.xTip>320&&item.swapped.xTip<255,JSON.stringify(item));
-    assert(item.normal.yTip-item.pugio.yTip>45,JSON.stringify(item));
+    assert(item.normal.yTip-item[opponent[1]].yTip>45,JSON.stringify(item));
+    if(cato){
+      // The printed wood blade reaches 733 mm from the fist. A generic
+      // rudis ends at 570 mm even when it is painted after Cato's.
+      const y=mm=>468-770*26/(1.85*25.4)*Math.sqrt(.75)*(mm/1000+3.2*1.85/32.5);
+      assert(Math.abs(item.rudis.yTip-y(733))<5,JSON.stringify(item.rudis));
+      assert(Math.abs(item.normal.yTip-y(570))<5,JSON.stringify(item.normal));
+    }
     const stats=await page.evaluate(()=>Fitted437.stats());
     assert(stats.peak<=stats.limit&&!stats.errors&&!stats.failures,JSON.stringify(stats));
     await page.evaluate(()=>{menuAsk()});

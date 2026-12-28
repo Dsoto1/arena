@@ -52,7 +52,7 @@ function positionActor(T,hero,frame,changed=false){
     if(spec.h?.R)spec.h.R[1]+=lift*costume.lift;
     return api.specPose(spec);
   }}}:hero;
-  const {ok,wrists,clash}=hero.board||hero.role.id==='varinius'?combatPose(T,hero,frame,changed):castPose(T,posed,frame);
+  const {ok,wrists,clash}=hero.board||hero.role.id==='varinius'||hero.role.id==='cato'?combatPose(T,hero,frame,changed):castPose(T,posed,frame);
   if(!ok||!(clash<=.015)||wrists.some(([x,y])=>!(Math.abs(x)<=15&&Math.abs(y)<=10)))
     throw Error('Anatomy '+frame+' '+JSON.stringify({ok,clash,wrists}));
   const V=(...p)=>new T.Vector3(...p);
@@ -181,6 +181,7 @@ function combatPose(T,hero,frame,changed){
       spec.j.sp[0]+=5*k;spec.j.ch[0]+=4*k;spec.j.ne[0]-=7*k;
       spec.h.R[0]+=65*k;spec.h.R[1]-=47*k;spec.h.R[2]+=287*k;
     }
+    if(role.id==='cato')veteranStep(spec,phase,diagonal,changed);
     api.specPose(spec);
     function reach(sd,upper,fore,thumb){
       const s=b['s'+sd],e=b['e'+sd],w=b['w'+sd];
@@ -191,6 +192,7 @@ function combatPose(T,hero,frame,changed){
       targets[sd]=thumb;
     }
     if(shield)shieldTrack(spec,reach,{changed,walk,hit,step,settle,brace,yielding,draw,drive,sample,targets});
+    else if(role.id==='cato')veteranTrack(spec,reach,{phase,diagonal,changed,walk,hit,step,settle,brace,yielding,draw,drive,sample,targets});
     else{
       // A free hand protects the throat and ribs, retracting inside the
       // dagger's line. The elbow travels with the hip on the lunge.

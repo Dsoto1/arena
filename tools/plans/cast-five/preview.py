@@ -60,7 +60,7 @@ def blade_fx(dest, study, actors):
     """Use the rig data only for equipped weapons in the isolated build."""
     tracks = {}
     for actor in actors:
-        if actor in ('thraex', 'varinius'):
+        if actor in ('thraex', 'varinius', 'cato'):
             tracks[actor] = json.loads((study / f'{actor}-tips.json').read_text())
     if not tracks:
         return
@@ -97,6 +97,8 @@ def blade_fx(dest, study, actors):
     shots.set(p,shot);"""),
           ('    an100Kick(true);\n    return slash.apply(this, arguments);',
            '    an100Kick(true);\n    if(!shot.bladeRow)return slash.apply(this, arguments);'),
+          ('src.frames[P.name]?.[P.i]?.[face]',
+           'src.frames[P.name]?.[strikeCell(src,P,changed,P.i)]?.[face]'),
           ('    drawn.set(p,{role:src.role,',
            """    if(image && P.name==='attack' && top!=null)bladeTrail(p,src,P,changed,face,x,y);
     drawn.set(p,{role:src.role,"""))
@@ -145,7 +147,7 @@ def main():
     patch(dest / 'tools/tests/tfitCast.js',
           ('Object.keys(pack.pages).length,330', 'Object.keys(pack.pages).length,66*(F.profiles.length+F.cast.length)'),
           ('Object.keys(pack.hands.cells).length,5', 'Object.keys(pack.hands.cells).length,F.profiles.length+F.cast.length'))
-    if {'thraex', 'varinius'}.intersection(args.actors):
+    if {'thraex', 'varinius', 'cato'}.intersection(args.actors):
         from thraex_gear import dress
         dress(dest / 'src/board/446-handgear.js')
         blade_fx(dest, study, args.actors)

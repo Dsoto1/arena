@@ -1,5 +1,6 @@
 /* A12-cast-five. Run from the root of a staged game:
    node /path/to/tools/plans/cast-five/cast-eight.cjs chromium [standard enhanced ultra]
+   Set CATO=1 to require all six fitted seats, including Veteranus.
    Disposable, local-only profiles. Normal Familia opening, zoom, legal move.
    The equipment and isolated request probes after movement are stress fixtures.
    No timing gates. Each tier boots a separate browser context. */
@@ -51,6 +52,10 @@ async function measure(browser, url, tier) {
       startEvent({ev:'familia',loc:6,seed:437,order:seats.map((_,i)=>i),seats,opts:{spect:0,mods:false}});
       return classes.map(cls=>FighterPages.cast.find(f=>f.cls===cls)?.id||null);
     },classes);
+    if(process.env.CATO==='1'){
+      // A missing class registration must not silently reduce the test load.
+      assert.deepEqual(expected,['varinius','thraex','decimus','tullia','don','cato',null,null]);
+    }
     await page.waitForFunction(()=>{
       if (CUR_MODAL) {CUR_MODAL.done(CUR_MODAL.closeB?.value??null); return false}
       return __W.isTurnReady(true);

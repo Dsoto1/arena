@@ -3,6 +3,8 @@
 const assert=require('node:assert/strict'),path=require('node:path'),pw=require('playwright');
 const T=require(process.cwd()+'/tools/tests/_wait'),serve=require(process.cwd()+'/tools/perf95/serve');
 const engine=process.argv[2]||'chromium';
+// Set CATO=1 for the longer rudis cut in place of the pugio thrust.
+const cato=process.env.CATO==='1';
 async function run(){
   const url=await serve(path.resolve('flavius-arena.html'));
   assert(url.startsWith('http://127.0.0.1:'));
@@ -22,18 +24,18 @@ async function run(){
       menuShow();playNowMenu();
     });
     await page.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();
-    await page.selectOption('#duel439cpu','royalty');
+    await page.selectOption('#duel439cpu',cato?'veteranus':'royalty');
     await page.selectOption('#mBody #fighterDetail','enhanced');
     await page.locator('#mBtns button').filter({hasText:'Thraex'}).click();
     await page.waitForFunction(()=>DUEL439.active()&&humanTurn()&&!S.busy&&!CUR_MODAL&&
       !Fitted437.stats().loading&&!Fitted437.stats().pending);
     await page.evaluate(async()=>{await __W.frames(4);draw()});
     await page.waitForFunction(()=>S.players.every(p=>an100SrcFor(p,tokenForP(p))?.role));
-    const checks=await page.evaluate(async()=>{
+    const checks=await page.evaluate(async cato=>{
       const players=S.players,now=performance.now.bind(performance);
       let time=now()+1000;
       const kits=players.map(p=>p.wL);
-      const result={stock:0,changed:0,masked:0,off:0,cold:0,maxChangedPx:0,maxStockPx:0};
+      const result={stock:0,changed:0,checked:0,masked:0,off:0,cold:0,maxChangedPx:0,maxStockPx:0};
       const check=(ok,why)=>{if(!ok)throw Error(why)};
       const sources=p=>an100SrcFor(p,tokenForP(p));
       const wait=async fn=>{
@@ -55,10 +57,16 @@ async function run(){
           await wait(()=>players.every(p=>sources(p)?.role));
           for(const [index,p] of players.entries()){
             const q=players[1-index],src=sources(p);
-            const right=p.wR,blade=index?[0,417]:[192,572];
+            const right=p.wR,blade=index?[0,cato?733:417]:[192,572];
+            check(src.role===(index?(cato?'cato':'varinius'):'thraex'),'Unexpected fighter');
+            check(right?.key===(index?(cato?'rudis':'pugio'):'sica'),'Unexpected blade');
+            const lastFrame=index&&!cato?6:7;
             let im;
             const capture=(face,i,mode='normal')=>{
               let flash,weapon,base;
+              const checked=mode==='block',visible=checked?8:i;
+              const blit=an100CellCanvas;
+              let found=false;
               const x=430,y=560;
               AN100.cur=p;AN100.trace=[];
               ctx.save();
@@ -72,10 +80,17 @@ async function run(){
                 };
                 if(mode==='off')SETTINGS.fx=false;
                 if(mode==='empty')p.wR=null;
-                an100Cell(src,{set:'move',name:'attack',i,face},face,x,y);
+                if(checked){
+                  const [,sx,sy,w,h]=src.frames.attack[visible][face];
+                  an100CellCanvas=function(image,key,x,y,width,height){
+                    if(Math.abs(x-sx)<.01&&y===sy&&width===w&&height===h)found=true;
+                    return blit.apply(this,arguments);
+                  };
+                }
+                an100Cell(src,{set:'move',name:'attack',i,face,outcome:checked?'block':'hit'},face,x,y);
                 base=Fitted437.sample(p);
               }finally{
-                ctx.restore();ctx.arc=arc;
+                ctx.restore();ctx.arc=arc;an100CellCanvas=blit;
                 p.wR=right;SETTINGS.fx=true;
               }
               if(base.name==='idle'){
@@ -83,7 +98,7 @@ async function run(){
               }
               check(base.face===face&&base.i===i&&base.changed===changed,'Wrong pose');
               if(mode==='warm')return true;
-              if(mode!=='normal'||i<4||i>(index?6:7)){
+              if((!checked&&mode!=='normal')||i<4||i>lastFrame){
                 check(!flash,'Unexpected glow '+mode+' at '+i);
                 if(mode==='normal')result.masked++;else result.off++;
                 return true;
@@ -107,7 +122,7 @@ async function run(){
                 check(err<.01,'Held tip error '+err);
                 result.maxChangedPx=Math.max(result.maxChangedPx,err);result.changed++;
               }else{
-                const [,sx,sy,w,h,ax,ay,unit]=src.frames.attack[i][face];
+                const [,sx,sy,w,h,ax,ay,unit]=src.frames.attack[visible][face];
                 const u=ax+(flash[0]-x)*unit/TW,v=ay+(flash[1]-y)*unit/TW;
                 const canvas=document.createElement('canvas');canvas.width=canvas.height=9;
                 const g=canvas.getContext('2d');
@@ -118,7 +133,10 @@ async function run(){
                 for(let n=0;n<81;n++)if(data[4*n+3]>20)
                   distance=Math.min(distance,Math.hypot(ox+n%9+.5-u,oy+Math.floor(n/9)+.5-v));
                 check(distance<3,'Off sprite '+[src.role,face,i,distance]);
-                result.maxStockPx=Math.max(result.maxStockPx,distance);result.stock++;
+                result.maxStockPx=Math.max(result.maxStockPx,distance);
+                if(checked){
+                  check(found,'Missing short cut at '+[face,i]);result.checked++;
+                }else result.stock++;
               }
               return true;
             };
@@ -138,6 +156,7 @@ async function run(){
               time+=350;
               await wait(()=>capture(face,0)&&capture(face,6,'warm'));
               for(let i=0;i<15;i++)check(capture(face,i),'Unexpected fallback');
+              if(cato&&index&&!changed)for(const i of [6,7])check(capture(face,i,'block'),'Blocked fallback');
               capture(face,6,'off');
               if(changed)capture(face,6,'empty');
               time+=1200; // Disable before a fresh attack, after the previous shot expires.
@@ -151,8 +170,9 @@ async function run(){
         delete performance.now;AN100.cur=cur;AN100.trace=trace;
         players.forEach((p,i)=>p.wL=kits[i]);
       }
-    });
-    assert.equal(checks.stock,56);assert.equal(checks.changed,56);assert.deepEqual(errors,[]);
+    },cato);
+    const expected=8*(4+(cato?4:3));
+    assert.equal(checks.stock,expected);assert.equal(checks.changed,expected);assert.equal(checks.checked,cato?16:0);assert.deepEqual(errors,[]);
     console.log(JSON.stringify({engine,version:browser.version(),...checks}));
   }finally{await browser.close()}
 }

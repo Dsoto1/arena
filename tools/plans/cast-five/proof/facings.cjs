@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'../../../../assets');
 const output=path.resolve(process.argv[2]);
-const round=process.argv.includes('--round');
+const round=process.argv.includes('--round'),veteran=process.env.CATO==='1';
 const assets=round?root+'/fighters/v1/':path.resolve(__dirname,'../packs/cast1')+'/';
 const data=(file,type)=>'data:'+type+';base64,'+fs.readFileSync(file).toString('base64');
 const faces=[0,1,2,3,4,5,6,7];
@@ -14,8 +14,8 @@ const getCell=(id,k,f)=>{
  if(!loaded[page])loaded[page]=data(assets+table.pages[page].file,'image/webp');
  return {page,x,y,w,h,ax,ay};
 };
-const rows=(round?['aulus','cassius']:['thraex','varinius']).flatMap(id=>{
- const poses=id==='varinius'?{Guard:0,Thrust:52,Recovery:59}:
+const rows=(round?['aulus','cassius']:['thraex',veteran?'cato':'varinius']).flatMap(id=>{
+ const poses=id==='cato'?{Guard:0,Strike:52,Checked:54}:id==='varinius'?{Guard:0,Thrust:52,Recovery:59}:
    {Guard:0,Block:id==='aulus'?52:20,Strike:id==='aulus'?20:52};
  return Object.entries(poses).map(([tag,k])=>({id,k,tag,cells:faces.map(f=>getCell(id,k,f))}));
 });
@@ -40,7 +40,7 @@ const rows=(round?['aulus','cassius']:['thraex','varinius']).flatMap(id=>{
  div{height:278px;border-left:1px solid #4c4132;position:relative;background:radial-gradient(ellipse at 50% 52%,#8b67404a,transparent 74%),linear-gradient(#202523,#382c21 73%,#644529)}
  canvas{position:absolute;top:0;left:0;width:100%;height:100%}
  </style>
- <main><nav><h1>${round?'Shield arm &nbsp;·&nbsp; Aulus &amp; Cassius':'Thraex &amp; Varinius &nbsp;·&nbsp; Guard and contact'}</h1><span>Flavius Rule &nbsp; / &nbsp; Ultra &nbsp; / &nbsp; Eight board facings</span></nav>
+ <main><nav><h1>${round?'Shield arm &nbsp;·&nbsp; Aulus &amp; Cassius':veteran?'Cato &amp; Thraex &nbsp;·&nbsp; Guard and contact':'Thraex &amp; Varinius &nbsp;·&nbsp; Guard and contact'}</h1><span>Flavius Rule &nbsp; / &nbsp; Ultra &nbsp; / &nbsp; Eight board facings</span></nav>
  <header><span>Pose</span>${names.map(x=>'<span>'+x+'</span>').join('')}</header>
  ${rows.map(r=>'<article><label><b>'+r.id[0].toUpperCase()+r.id.slice(1)+'</b>'+r.tag+'</label>'+r.cells.map(()=>'<div><canvas width="220" height="278"></canvas></div>').join('')+'</article>').join('')}</main>`);
  await p.evaluate(async({rows,loaded})=>{

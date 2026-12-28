@@ -1,8 +1,8 @@
 """Keep the printed fighter's own gear in the local 446 preview."""
 
-# These shapes use the same millimetre coordinates as thraex.js and varinius.js. Keep the
+# These shapes use the same millimetre coordinates as the three sculpts. Keep the
 # shared items and cache entries untouched when another class holds a sica,
-# pugio or Thracian shield. The main renderer still owns the sockets, projection and depth.
+# pugio, rudis or Thracian shield. The main renderer still owns the sockets, projection and depth.
 SHAPES = """    if(signature && type==='dagger'){
       // Gold and blue pugio, measured from the fist to the leaf tip.
       path('M-44 89Q-26 150 -51 216Q-56 295 0 417Q56 295 51 216Q26 150 44 89Z',silver,dark,8);
@@ -13,6 +13,17 @@ SHAPES = """    if(signature && type==='dagger'){
       line('M-51 79H51',bronze,29);line('M-51 79H51',gold,16);
       for(const s of [-1,1])dot(51*s,77,13,light,bronze,6);
       for(const y of [-88,79])dot(0,y,y<0?22:16,'#12427a',gold,12);
+    }else if(signature && type==='rudis'){
+      // Cato's practice sword has a rounded end and a visible wood grain.
+      path('M-50 103Q-37 345 -55 628Q-56 728 0 733Q56 728 55 628Q37 345 50 103Z','#dda05f','#5a311c',8);
+      path('M-42 104Q-30 345 -48 628Q-50 709 0 728V104Z','#b66a37');
+      line('M-23 116C-12 271 -34 493 -21 667M14 107C4 227 24 481 13 694','#8b4725',4);
+      line('M42 108Q30 339 46 620Q46 688 23 708','#ffdc96',6);
+      round=true;
+      line('M0 -91V-46M0 46V81','#834528',30);
+      line('M-65 86H65','#6a351f',43);line('M-65 86H65','#bc6735',32);
+      for(const s of [-1,1])dot(65*s,86,17,'#e2a667');
+      dot(0,-91,30,'#e2a667','#723b20',6);
     }else if(signature && type==='parma'){
       const panel='M-230 -276Q-228 -311 -140 -310H140Q228 -311 230 -276V276Q228 311 140 310H-140Q-228 311 -230 276Z';
       path(panel,back?'#593522':'#115338',ink,34);
@@ -69,7 +80,7 @@ def dress(path):
         ('function make(type,back){', 'function make(type,back,signature){'),
         ("    if(type==='round'||type==='parma'||type==='scutum'){", SHAPES),
         ("    const id=back?type+'-back':type;",
-         "    const signature=role==='thraex'&&(key==='sica'||key==='thracian')||role==='varinius'&&key==='pugio';\n"
+         "    const signature=role==='thraex'&&(key==='sica'||key==='thracian')||role==='varinius'&&key==='pugio'||role==='cato'&&key==='rudis';\n"
          "    const id=(signature?role+'-':'')+type+(back?'-back':'');"),
         ('item=make(type,back);', 'item=make(type,back,signature);'),
         ('const width=shield ? .067 :', 'const width=shield ? .067 : signature ? .14 :'),
