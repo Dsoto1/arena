@@ -16,7 +16,9 @@ Owner's go of 27 December ([decisions](../../docs/decisions.md), last lines). On
 | Helper | offline checks and release rehearsal green (peak 540 MB of the 620 it asks for) |
 | Speed | C11 (`wip/claude-a14perf`): open |
 
-**Open:** C11 and the beta recommendation · 63 untranslated texts of A12 to A14 (a release step) · no physical Apple device has seen this build.
+**Next beta, prepared 28 December on his "prep the next beta once C11 is in":** build `599ce923`, page `10e49e93021191b0`, badge still v1.18. On top of the above: translations (part-166, 56 texts, seven languages), the What's new card, colour swatch names in the player's language, tables marked so `prep.sh` leaves them alone, `tools/release.sh 1.18` clean, both deploy tests green, assets 209,377,586 bytes. C11's report: `docs/audits/claude/a14-market/REPORT.md` on the queue branch; no blocker, Recruiting faster, matches about 2 % slower on Linux Chromium (open observation). Final full regression over http: run 52203062009; Linux WebKit: run 52203064165. The owner publishes it himself; nothing is deployed until then.
+
+**Open:** results of those two runs · Mac sets C47 and C48 (Recruiting times, pixels, memory on Apple's engine) · no physical Apple device has seen this build.
 
 ## A12 + A13 integration · 2026-12-27 · integrated and tested, NOT deployed; the next beta is the owner's decision
 

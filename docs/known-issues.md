@@ -3,6 +3,9 @@
 
 ## 2026-12-27 · found while integrating A14 (painted portraits)
 - **REPAIRED · the match briefing never showed a custom fighter's own face** (since v1.0): 301 looked in `CLASSES[…].custom.portrait`, but `custom` is only a flag, so the face was drawn from the name and a woman could get a beard. Now `portraitOf(CLASSES[…])`; guard in tportraitguard.
+- **Open, cosmetic · German phone menu (390 px):** "Einstellungen" under the menu icons breaks over two lines (453). For Astra's next menu pass.
+- **Open, cosmetic · Recruiting on a phone (461):** when the selected recruit is off screen, one portrait is composed that nobody sees, once per visit (found by the specialist, C11). No effect on speed measured.
+- **Open observation · matches about 2 % slower on Linux Chromium with A14** (C11: -2.5, -3.3, -1.3 %; controls within 0.3 %). No cause found; not shown on the hosted Mac, whose figures are too coarse for 2 %.
 - **REPAIRED (owner's go, 27 December) · a custom fighter saved to the Ludus rolls or freed got a face drawn from the id** (reproduced; `saveGladiator`, `claimFreedom`), so a woman could be stored as a man. Now `ownPortrait` (11-extra). Rolls already stored with a drawn face show the right one when they load, as long as the character still exists in the Studio; the record itself changes with its next save. Not repaired: Liberti freed before this fix (their entry keeps no link to the character's roll). Guard in tportraitguard.
 - Tests that open the page from a file never see the painted portraits (they need http). A regression meant to cover them: dispatch regression.yml with `http=yes`.
 - 63 texts of A12 to A14 are not translated yet (counted with tools/i18n/prep.sh in a scratch copy); a release step.
