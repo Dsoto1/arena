@@ -1,6 +1,6 @@
 # C11-market-perf · Recruiting with painted portraits, measured independently
 
-Claude, specialist session (performance and rendering) · 28 December 2026 · Linux complete; hosted Mac: all but memory and the iPad and iPhone sizes
+Claude, specialist session (performance and rendering) · 28 December 2026 · complete, except for physical Apple devices
 
 Script and names: branch [`wip/claude-a14perf`](https://github.com/Dsoto1/arena/tree/wip/claude-a14perf), `tools/ci/a14perf.js` and `tools/ci/a14/`. Raw output: [`out/`](out/). No game source, asset or page was changed, nothing integrated, nothing deployed.
 
@@ -15,11 +15,11 @@ Each page ran with its own assets. The integrated page differs from **new** only
 ## 1. In short
 
 - **The gain is real.** On the first visit all visible portraits are there after 4.0 s instead of 5.4 s on the hosted Mac (mean of four loads, -26 %), and after 3.1 s instead of 4.9 s on Linux WebKit (PC size). At every size and in both engines the slowest load of the new page beat the fastest load of the old one, on the Mac too.
-- **The selected recruit's card is not shown to be quicker on the Mac.** Linux WebKit had 1.0 s instead of 3.7 s; on the Mac it is 1.9 instead of 2.3 s and the loads overlap. The large Linux figure should not be quoted for Apple computers.
+- **The selected recruit's card** is quicker at iPad size on the Mac (1.7 instead of 2.8 s, no overlap) and not shown to be at Mac size (1.9 instead of 2.3 s, loads overlap). Linux WebKit had 1.0 instead of 3.7 s; that figure should not be quoted for Apple computers.
 - **Nothing is paid for it in looks:** every compared portrait is identical in look, size and RGBA, in both engines.
 - **No loss** in memory, on changing the selection, on leaving while it paints, or in a match afterwards.
 - **Two small remarks**, neither a blocker: section 4.
-- **Where the evidence comes from:** the match also ran on a hosted Mac. Recruiting's times, pixels and behaviour ran on both. **Memory and the iPad and iPhone sizes come from Linux only** so far. Nothing comes from a physical Apple device or from Safari itself.
+- **Where the evidence comes from:** the match also ran on a hosted Mac. So did every other part. Nothing comes from a physical Apple device or from Safari itself.
 
 **Recommendation:** from the performance side A14-market can stay in the integration. On the hosted Mac no loss in a match is shown, with a wide margin of error. One observation stays open: the whole of A14, not the market step, was about 2 % slower in a match on Chromium.
 
@@ -95,6 +95,14 @@ On a **return** to the room all portraits come from the cache on both pages, aft
 | The very first portrait | 1984 (1532 to 2488) | 1892 (1674 to 2164) | overlap, no difference shown |
 | The redraw itself | 437 (338 to 563) | 328 (290 to 374) | overlap, leans quicker |
 
+**Hosted Mac, tablet and phone size** (viewport only; macOS 15 (darwin 24.6.0), so not to be set against the table above; WebKit 26.0, four loads each; run [C48](https://github.com/Dsoto1/arena/actions/runs/52205953658)), mean:
+
+| First visit | Before | New | |
+|---|---:|---:|---|
+| iPad size, all visible portraits | 6411 (5027 to 7030) | 4232 (3668 to 4727) | -34 %, no overlap |
+| iPad size, card of the selected recruit | 2766 (2172 to 3111) | 1714 (1466 to 1883) | -38 %, no overlap |
+| iPhone size, all visible portraits | 3414 (3021 to 3936) | 2347 (2070 to 2520) | -31 %, no overlap |
+
 ## 4. Pixels, behaviour, memory
 
 - **Pixels:** three leagues of 24 recruits, the whole list scrolled, plus card and roster. Chromium at PC size, WebKit with two leagues at PC and one at iPhone size: 0 differences. The room's HTML is the same too, apart from the bytes of the fallback JPEGs, which WebKit does not encode the same way twice even on one page.
@@ -102,7 +110,7 @@ On a **return** to the room all portraits come from the cache on both pages, aft
 - **Changing the selection**, eight times: right card every time; middle 314 / 326 ms on WebKit, 112 / 110 on Chromium (before / new): no difference.
 - **Scrolling** to rows not painted yet, 5 new faces on WebKit: 1088 / 792 ms.
 - **Leaving for the roster 0, 250 and 900 ms into the painting, and closing Manager while it paints:** no late portrait lands in the roster, its pixels stay the same, queue, cache and worker are released after 2.0 to 2.3 s, no error. Both engines, both pages.
-- **Memory:** page process on Chromium after first visit, ten more visits, whole list and four times opened and closed: 678, 729, 699, 720 MiB before; 695 to 698, 721 to 725, 670, 709 to 712 new. WebKit: no growth on the new page either. Small copies at most 2.28 MiB, 0 after closing.
+- **Memory:** page process on Chromium after first visit, ten more visits, whole list and four times opened and closed: 678, 729, 699, 720 MiB before; 695 to 698, 721 to 725, 670, 709 to 712 new. WebKit: no growth on the new page either. Hosted Mac (C48), one pass each: menu 694 before, 760 new; highest value 1178 and 1170; at the end 1178 and 955. One pass shows no loss and proves no gain. Small copies at most 2.28 MiB, 0 after closing.
 
 Remarks:
 
@@ -143,5 +151,5 @@ An early version used stretches of 3 s and showed -2 to -5 % everywhere, also fo
 
 ## 6. Still open
 
-- Hosted Mac: C48 (`mmemory`, `mipad`, `mphone`), commit `e4fc47ec`. Three tries before C46 got no machine and ran nothing.
+- The 2 % observation of section 5: no cause, and too small for the Mac runs to show or exclude.
 - Physical iPhone, iPad and Mac with Safari: not tested by anyone.

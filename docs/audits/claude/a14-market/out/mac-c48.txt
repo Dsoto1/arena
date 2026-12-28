@@ -1,0 +1,162 @@
+REPORT a14perf · memory · webkit 26.0 · Mac 1440x900@2 (viewport only, no physical device) · darwin 24.6.0 · Apple M1 (Virtual) ×3 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+
+== base
+  menu                         page process   694 MiB · small copies 0.00 MiB · workers 1
+  roster                       page process   891 MiB · small copies 0.72 MiB · workers 2
+  Recruiting, first visit      page process  1009 MiB · small copies 1.84 MiB · workers 2
+  10 more visits               page process  1133 MiB · small copies 1.84 MiB · workers 2
+  whole list scrolled          page process  1084 MiB · small copies 2.28 MiB · workers 2
+  Manager closed               page process  1028 MiB · small copies 0.00 MiB · workers 1
+  4 times opened and closed    page process  1178 MiB · small copies 0.00 MiB · workers 1
+
+== cand
+  menu                         page process   760 MiB · small copies 0.00 MiB · workers 1
+  roster                       page process   955 MiB · small copies 0.72 MiB · workers 2
+  Recruiting, first visit      page process  1019 MiB · small copies 1.84 MiB · workers 2
+  10 more visits               page process  1170 MiB · small copies 1.84 MiB · workers 2
+  whole list scrolled          page process  1127 MiB · small copies 2.28 MiB · workers 2
+  Manager closed               page process  1130 MiB · small copies 0.00 MiB · workers 1
+  4 times opened and closed    page process   955 MiB · small copies 0.00 MiB · workers 1
+cand: SKIPPED, no time left
+base: SKIPPED, no time left
+295 s in all
+ERRS []
+== ../ci/a14/mipad == PASS 215s
+REPORT a14perf · visit · webkit 26.0 · iPad size 820x1180@2 (viewport only, no physical device) · darwin 24.6.0 · Apple M1 (Virtual) ×3 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+
+== base · recruits the same as in the first load
+  first  redraw  514 · first  2163 · card  2977 · all  7030 ms · longest frame  530 · over 50 ms in all 1119 · 24 visible, 23 painted, 0 from the cache
+  again  redraw  161 · first   165 · card   170 · all   170 ms · longest frame  398 · over 50 ms in all  467 · 24 visible, 0 painted, 23 from the cache
+  third  redraw  126 · first   133 · card   137 · all   137 ms · longest frame  230 · over 50 ms in all  266 · 24 visible, 0 painted, 23 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  238 · first  1883 · card  1883 · all  4727 ms · longest frame  298 · over 50 ms in all 1229 · 24 visible, 23 painted, 0 from the cache
+  again  redraw  102 · first   105 · card   111 · all   111 ms · longest frame  299 · over 50 ms in all  308 · 24 visible, 0 painted, 23 from the cache
+  third  redraw  120 · first   124 · card   130 · all   130 ms · longest frame  203 · over 50 ms in all  231 · 24 visible, 0 painted, 23 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  262 · first  1466 · card  1466 · all  3668 ms · longest frame  273 · over 50 ms in all  741 · 24 visible, 23 painted, 0 from the cache
+  again  redraw  104 · first   109 · card   113 · all   113 ms · longest frame  285 · over 50 ms in all  298 · 24 visible, 0 painted, 23 from the cache
+  third  redraw   86 · first    89 · card    96 · all    96 ms · longest frame  200 · over 50 ms in all  194 · 24 visible, 0 painted, 23 from the cache
+
+== base · recruits the same as in the first load
+  first  redraw  360 · first  1968 · card  2805 · all  6614 ms · longest frame  377 · over 50 ms in all 1040 · 24 visible, 23 painted, 0 from the cache
+  again  redraw  116 · first   119 · card   123 · all   123 ms · longest frame  364 · over 50 ms in all  385 · 24 visible, 0 painted, 23 from the cache
+  third  redraw  118 · first   123 · card   130 · all   130 ms · longest frame  260 · over 50 ms in all  289 · 24 visible, 0 painted, 23 from the cache
+
+== base · recruits the same as in the first load
+  first  redraw  383 · first  2144 · card  3111 · all  6973 ms · longest frame  396 · over 50 ms in all  876 · 24 visible, 23 painted, 0 from the cache
+  again  redraw  101 · first   104 · card   108 · all   108 ms · longest frame  337 · over 50 ms in all  344 · 24 visible, 0 painted, 23 from the cache
+  third  redraw  158 · first   161 · card   168 · all   168 ms · longest frame  268 · over 50 ms in all  335 · 24 visible, 0 painted, 23 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  272 · first  1877 · card  1879 · all  4558 ms · longest frame  375 · over 50 ms in all 1109 · 24 visible, 23 painted, 0 from the cache
+  again  redraw   94 · first    99 · card   108 · all   108 ms · longest frame  255 · over 50 ms in all  261 · 24 visible, 0 painted, 23 from the cache
+  third  redraw  135 · first   139 · card   146 · all   146 ms · longest frame  214 · over 50 ms in all  256 · 24 visible, 0 painted, 23 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  285 · first  1628 · card  1629 · all  3976 ms · longest frame  294 · over 50 ms in all  843 · 24 visible, 23 painted, 0 from the cache
+  again  redraw  105 · first   108 · card   113 · all   113 ms · longest frame  308 · over 50 ms in all  319 · 24 visible, 0 painted, 23 from the cache
+  third  redraw   73 · first    77 · card    82 · all    82 ms · longest frame  259 · over 50 ms in all  240 · 24 visible, 0 painted, 23 from the cache
+
+== base · recruits the same as in the first load
+  first  redraw  405 · first  1694 · card  2172 · all  5027 ms · longest frame  417 · over 50 ms in all  793 · 24 visible, 23 painted, 0 from the cache
+  again  redraw  132 · first   135 · card   140 · all   140 ms · longest frame  271 · over 50 ms in all  309 · 24 visible, 0 painted, 23 from the cache
+  third  redraw   93 · first    97 · card   101 · all   101 ms · longest frame  198 · over 50 ms in all  198 · 24 visible, 0 painted, 23 from the cache
+
+== together, ms: middle (every load)
+  first  sync   base 405 (514, 360, 383, 405) · cand 272 (238, 262, 272, 285)
+  first  first  base 2144 (2163, 1968, 2144, 1694) · cand 1877 (1883, 1466, 1877, 1628)
+  first  card   base 2977 (2977, 2805, 3111, 2172) · cand 1879 (1883, 1466, 1879, 1629)
+  first  all    base 6973 (7030, 6614, 6973, 5027) · cand 4558 (4727, 3668, 4558, 3976)
+  first  worst  base 417 (530, 377, 396, 417) · cand 298 (298, 273, 375, 294)
+  first  slow   base 1040 (1119, 1040, 876, 793) · cand 1109 (1229, 741, 1109, 843)
+  again  sync   base 132 (161, 116, 101, 132) · cand 104 (102, 104, 94, 105)
+  again  first  base 135 (165, 119, 104, 135) · cand 108 (105, 109, 99, 108)
+  again  card   base 140 (170, 123, 108, 140) · cand 113 (111, 113, 108, 113)
+  again  all    base 140 (170, 123, 108, 140) · cand 113 (111, 113, 108, 113)
+  again  worst  base 364 (398, 364, 337, 271) · cand 299 (299, 285, 255, 308)
+  again  slow   base 385 (467, 385, 344, 309) · cand 308 (308, 298, 261, 319)
+  third  sync   base 126 (126, 118, 158, 93) · cand 120 (120, 86, 135, 73)
+  third  first  base 133 (133, 123, 161, 97) · cand 124 (124, 89, 139, 77)
+  third  card   base 137 (137, 130, 168, 101) · cand 130 (130, 96, 146, 82)
+  third  all    base 137 (137, 130, 168, 101) · cand 130 (130, 96, 146, 82)
+  third  worst  base 260 (230, 260, 268, 198) · cand 214 (203, 200, 214, 259)
+  third  slow   base 289 (266, 289, 335, 198) · cand 240 (231, 194, 256, 240)
+214 s in all
+ERRS []
+== ../ci/a14/mphone == PASS 165s
+REPORT a14perf · visit · webkit 26.0 · iPhone size 390x844@3 (viewport only, no physical device) · darwin 24.6.0 · Apple M1 (Virtual) ×3 · base 30d49c89 ebe7e614826ea1f1 · cand 86d78ac1 e83384e8d75eff5e · own assets of each: 4 files
+
+== base · recruits the same as in the first load
+  first  redraw  380 · first  1345 · card     - · all  3462 ms · longest frame  386 · over 50 ms in all  506 · 11 visible, 10 painted, 0 from the cache
+  again  redraw  108 · first   111 · card     - · all   115 ms · longest frame  166 · over 50 ms in all  180 · 11 visible, 0 painted, 10 from the cache
+  third  redraw  159 · first   167 · card     - · all   171 ms · longest frame  170 · over 50 ms in all  158 · 11 visible, 0 painted, 10 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  251 · first   939 · card     - · all  2410 ms · longest frame  263 · over 50 ms in all  517 · 11 visible, 10 painted, 0 from the cache
+  again  redraw   91 · first    95 · card     - · all   100 ms · longest frame  239 · over 50 ms in all  238 · 11 visible, 0 painted, 10 from the cache
+  third  redraw  103 · first   108 · card     - · all   112 ms · longest frame  111 · over 50 ms in all  110 · 11 visible, 0 painted, 10 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  208 · first  1015 · card     - · all  2520 ms · longest frame  220 · over 50 ms in all  727 · 11 visible, 10 painted, 0 from the cache
+  again  redraw  116 · first   122 · card     - · all   127 ms · longest frame  212 · over 50 ms in all  238 · 11 visible, 0 painted, 10 from the cache
+  third  redraw  126 · first   130 · card     - · all   136 ms · longest frame  135 · over 50 ms in all  168 · 11 visible, 0 painted, 10 from the cache
+
+== base · recruits the same as in the first load
+  first  redraw  276 · first  1081 · card     - · all  3237 ms · longest frame  283 · over 50 ms in all  339 · 11 visible, 10 painted, 0 from the cache
+  again  redraw  112 · first   115 · card     - · all   124 ms · longest frame  252 · over 50 ms in all  275 · 11 visible, 0 painted, 10 from the cache
+  third  redraw  194 · first   197 · card     - · all   201 ms · longest frame  200 · over 50 ms in all  196 · 11 visible, 0 painted, 10 from the cache
+
+== base · recruits the same as in the first load
+  first  redraw  446 · first  1508 · card     - · all  3936 ms · longest frame  464 · over 50 ms in all  660 · 11 visible, 10 painted, 0 from the cache
+  again  redraw  115 · first   118 · card     - · all   123 ms · longest frame  176 · over 50 ms in all  198 · 11 visible, 0 painted, 10 from the cache
+  third  redraw  116 · first   119 · card     - · all   124 ms · longest frame  124 · over 50 ms in all  119 · 11 visible, 0 painted, 10 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  235 · first  1014 · card     - · all  2388 ms · longest frame  247 · over 50 ms in all  402 · 11 visible, 10 painted, 0 from the cache
+  again  redraw  104 · first   107 · card     - · all   112 ms · longest frame  160 · over 50 ms in all  171 · 11 visible, 0 painted, 10 from the cache
+  third  redraw  128 · first   131 · card     - · all   135 ms · longest frame  134 · over 50 ms in all  122 · 11 visible, 0 painted, 10 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  179 · first   857 · card     - · all  2070 ms · longest frame  189 · over 50 ms in all  278 · 11 visible, 10 painted, 0 from the cache
+  again  redraw   78 · first    81 · card     - · all    85 ms · longest frame   84 · over 50 ms in all   62 · 11 visible, 0 painted, 10 from the cache
+  third  redraw   77 · first    80 · card     - · all    84 ms · longest frame   83 · over 50 ms in all   58 · 11 visible, 0 painted, 10 from the cache
+
+== base · recruits the same as in the first load
+  first  redraw  310 · first  1125 · card     - · all  3021 ms · longest frame  321 · over 50 ms in all  342 · 11 visible, 10 painted, 0 from the cache
+  again  redraw   79 · first    82 · card     - · all    85 ms · longest frame   95 · over 50 ms in all   80 · 11 visible, 0 painted, 10 from the cache
+  third  redraw  103 · first   107 · card     - · all   110 ms · longest frame  110 · over 50 ms in all   97 · 11 visible, 0 painted, 10 from the cache
+
+== together, ms: middle (every load)
+  first  sync   base 380 (380, 276, 446, 310) · cand 235 (251, 208, 235, 179)
+  first  first  base 1345 (1345, 1081, 1508, 1125) · cand 1014 (939, 1015, 1014, 857)
+  first  card   base - (-, -, -, -) · cand - (-, -, -, -)
+  first  all    base 3462 (3462, 3237, 3936, 3021) · cand 2410 (2410, 2520, 2388, 2070)
+  first  worst  base 386 (386, 283, 464, 321) · cand 247 (263, 220, 247, 189)
+  first  slow   base 506 (506, 339, 660, 342) · cand 517 (517, 727, 402, 278)
+  again  sync   base 112 (108, 112, 115, 79) · cand 104 (91, 116, 104, 78)
+  again  first  base 115 (111, 115, 118, 82) · cand 107 (95, 122, 107, 81)
+  again  card   base - (-, -, -, -) · cand - (-, -, -, -)
+  again  all    base 123 (115, 124, 123, 85) · cand 112 (100, 127, 112, 85)
+  again  worst  base 176 (166, 252, 176, 95) · cand 212 (239, 212, 160, 84)
+  again  slow   base 198 (180, 275, 198, 80) · cand 238 (238, 238, 171, 62)
+  third  sync   base 159 (159, 194, 116, 103) · cand 126 (103, 126, 128, 77)
+  third  first  base 167 (167, 197, 119, 107) · cand 130 (108, 130, 131, 80)
+  third  card   base - (-, -, -, -) · cand - (-, -, -, -)
+  third  all    base 171 (171, 201, 124, 110) · cand 135 (112, 136, 135, 84)
+  third  worst  base 170 (170, 200, 124, 110) · cand 134 (111, 135, 134, 83)
+  third  slow   base 158 (158, 196, 119, 97) · cand 122 (110, 168, 122, 58)
+165 s in all
+ERRS []
+WEBKIT-MAC SUMMARY pass 3 · fail 0
+Post job cleanup.
+(node:12315) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+git version 2.56.1
+Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/90529a60-0ffc-469d-b431-e8d955111a7f/.gitconfig'
+Temporarily overriding HOME='/Users/runner/work/_temp/90529a60-0ffc-469d-b431-e8d955111a7f' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+http.https://github.com/.extraheader
+Cleaning up orphan processes
