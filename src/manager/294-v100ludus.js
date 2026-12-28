@@ -67,7 +67,7 @@ const lu100Carve=s=>String(s||'').toUpperCase().replace(/U/g,'V');
 const lu100Plain=h=>String(h||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 function lu100Tpl(h){const t=document.createElement('template');t.innerHTML=h||'';return t}
 /* a fighter's head for a 20 px disc: his portrait, cropped to the face */
-function lu100Face(g){try{return gArt(g,'xs').replace('viewBox="0 0 100 140"','viewBox="22 12 56 56"')}catch(e){return ''}}
+function lu100Face(g){try{return gArt(g,'xs')}catch(e){return ''}}
 function lu100Mine(pm){return new Set(rosterOf(pm).map(g=>g.id))}
 /* the live letters by advisor: {k:{key,title,unread}} (newest first) */
 function lu100Lit(w){const out={};try{const R=new Set(w.mailRead||[]);const items=mailLive('').items.slice();const B=DK99.body;if(B&&B.wk===w.week&&B.s===w.season)for(const x of B.items)if(!items.some(y=>y.key===x.key))items.push(x);
@@ -276,8 +276,9 @@ button.lu100mw:hover{filter:brightness(1.12)}
 .lu100mw .bc em{font:700 9.5px var(--mono);letter-spacing:.6px;font-style:normal;color:#f6dd95;text-transform:uppercase}
 .lu100mw .bc>span{display:flex;align-items:center;gap:5px;font:700 13px var(--body,inherit);color:#fff1cf;white-space:nowrap;min-width:0}
 .lu100mw .bc .gn{overflow:hidden;text-overflow:ellipsis;min-width:0}.lu100mw .bc.none .gn{font-weight:400;color:#e8c9a8}
-.lu100mw .bc u{text-decoration:none;flex:none;width:20px;height:20px;border-radius:50%;overflow:hidden;border:1px solid #f0cf7d;display:block;background:#2a1a0e}
-.lu100mw .bc u>*{position:static!important;width:20px!important;height:20px!important;display:block;margin:0!important;border-radius:50%;overflow:hidden}.lu100mw .bc u img,.lu100mw .bc u svg{position:static!important;inset:auto!important;width:20px!important;height:20px!important;object-fit:cover}
+/* Anchor the painted face to the chip. A static wrapper lets the absolute layer fill the Match Week button. */
+.lu100mw .bc u{position:relative;text-decoration:none;flex:none;width:20px;height:20px;border-radius:50%;overflow:hidden;border:1px solid #f0cf7d;display:block;background:#2a1a0e}
+.lu100mw .bc u>*{position:relative!important;width:100%!important;height:100%!important;display:block;margin:0!important;border-radius:50%;overflow:hidden}.lu100mw .bc u img,.lu100mw .bc u svg{position:static!important;inset:auto!important;width:100%!important;height:100%!important;object-fit:contain}
 .lu100mw .bc .ok{color:#9fd77e}
 s.fd{display:inline-block;width:9px;height:9px;border-radius:50%;text-decoration:none;flex:none;margin:0 2px 0 3px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 s.fd.fresh{background:#7ccf4f}s.fd.tired{background:#e8c23a}s.fd.worn{background:#e0573f}.lu100mw .bc s.fd{margin-left:auto}

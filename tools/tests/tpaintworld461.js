@@ -216,6 +216,29 @@ const server=http.createServer((req,res)=>{
     const same=pg.locator('#mgrBody [data-mg="lsel"][data-id="'+id+'"] .portrait fr-paint461[data-p461="ready"]').first();
     await same.waitFor({state:'attached'});
     assert.deepEqual(await same.evaluate(paintedData),face,'Manager redraw preserves identity');
+    // Measure the actual shadow canvases. A correctly sized outer ring can
+    // still conceal either a magnified face or a layer spanning the button.
+    await pg.evaluate(()=>{
+      const g=rosterOf(me())[0],w=W_();
+      const box=document.createElement('div');
+      box.id='castProbe';
+      box.style.cssText='position:fixed;inset:16px auto auto 16px;z-index:999999;width:520px';
+      const night={...w.night,bye:false,bouts:[{tier:'under',ents:[g.id]}]};
+      box.innerHTML=bf100Seat({...g,alive:true,mgrGid:g.id})+lu100MatchCard({...w,night},me());
+      document.body.append(box);
+    });
+    for(const target of ['.bf100fc','.lu100mw .bc u']){
+      const slot=pg.locator('#castProbe '+target);
+      await slot.locator('fr-paint461[data-p461="ready"]').waitFor({state:'attached'});
+      const fits=await slot.evaluate(ring=>{
+        const r=ring.getBoundingClientRect();
+        const c=ring.querySelector('fr-paint461').shadowRoot.querySelector('canvas').getBoundingClientRect();
+        return c.width===ring.clientWidth&&c.height===ring.clientHeight&&c.width===c.height&&
+          Math.abs(c.x-r.x-ring.clientLeft)<1&&Math.abs(c.y-r.y-ring.clientTop)<1;
+      });
+      assert.ok(fits,'whole portrait inside '+target);
+    }
+    await remove();
     const used=await stats();
     assert.ok(used.cached>0&&used.cached<=48&&used.bytes>0&&used.bytes<=3*1024*1024,'bounded thumbnail cache');
     await pg.evaluate(()=>CUR_MODAL.done(null));

@@ -201,7 +201,7 @@ function bf100Unmark(){try{const m=document.getElementById('modal');if(m)m.class
 .bf100strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
 .bf100st{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid #3a2c1e;border-left:4px solid var(--pc);background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 16%,#2a1f17),#211811 70%);min-width:0}
 .bf100fc{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:#2a1f30;box-shadow:0 0 0 2px var(--pc),0 3px 8px #000a}
-.bf100fc .portrait{position:absolute!important;left:-18px;top:-22px;width:92px!important;height:129px!important;clip-path:circle(28px at 46px 50px);pointer-events:none}
+.bf100fc .portrait{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:50%;overflow:hidden;box-shadow:none;pointer-events:none}
 .bf100fc .portrait>*{width:100%!important;height:100%!important}
 .bf100fc i{position:absolute;right:-7px;bottom:-5px;width:26px;height:26px;border-radius:50%;background-size:cover;box-shadow:0 0 0 1.5px #140f0b,0 2px 4px #000b;z-index:1}
 .bf100fc i.bf100tc{display:grid;place-items:center;font:700 12px var(--display);font-style:normal;color:#140f0b}
