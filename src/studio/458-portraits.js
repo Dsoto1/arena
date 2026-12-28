@@ -3,6 +3,7 @@
 (()=>{
   if(typeof DF99==='undefined'||DF99.off||!FACE2.on||FACE99.off||!window.customElements||!/^https?:$/.test(location.protocol))return;
   try{if(localStorage.getItem('flavius_paint458off')==='1')return}catch{}
+  /* i18n:skip-begin · these tables are translated where they are shown (_T(name)); their keys are in tools/i18n/src/part-166.json */
   const models=[
     {id:'lucia',name:'Lucia',woman:true,skin:3,hair:2,eyes:1,cloak:0,hs:['','curly','braid','crop','long','twinbraid'],cut:['Ivory band','Curls','Braided crown','Short','Loose waves','Twin braids'],start:{ear:'hoop'}},
     {id:'valeria',name:'Valeria',woman:true,skin:7,hair:1,eyes:0,cloak:1,hs:['','curly','braid','bald','long','twinbraid'],cut:['Ivory band','Curls','Braided crown','Shaved','Loose waves','Twin braids'],start:{hs:'twinbraid',mark:'scar',fx:'00000000002',ear:'1'}},
@@ -33,6 +34,7 @@
     {decimus:'Decimus',varinius:'Varinius',thraex:'Thraex',trajan:'Trajan',cato:'Cato',gallic:'Damnatio'},
     {tullia:'Tullia',meroe:'Meroë',junia:'Junia'}
   ];
+  /* i18n:skip-end */
   function recipeData(key){
     if(!Object.hasOwn(recipes,key))return null;
     const [paintId,likeness,helm,garb,paintCloak,skin,hair,eye,hs,bs,ear]=recipes[key];
@@ -217,7 +219,7 @@
       const b=df99El('button','p458-dot');
       b.type='button';b.dataset.p458Color=k;b.dataset.ix=i;
       b.style.setProperty('--swatch',color);
-      b.title=(k==='hair'&&i>=10?_T('Dye')+' · ':'')+names[i];
+      b.title=(k==='hair'&&i>=10?_T('Dye')+' · ':'')+_T(names[i]);
       b.setAttribute('aria-label',b.title);
       b.setAttribute('aria-pressed',String(i===selected));
       (dyes&&i>=10?dyes:row).append(b);
@@ -248,10 +250,12 @@
     if(roll){roll.textContent=_T('Random look');roll.classList.add('p458-roll')}
     const inks=DF99.card(_T('Palette'),'','p458-inks',[]);
     const cols=df99El('div','p458-pair');
+    /* i18n:skip-begin · palette() translates its title */
     cols.append(palette(root,'eyes','Eyes',EYES.map(x=>x[0]),EYES.map(x=>x[1]),v.eye),
       palette(root,'paintCloak','Mantle',cloaks,cloakNames,v.cloak));
     DF99.put(inks,palette(root,'skin','Skin',SKINS,SKIN_NAMES,v.skin),
       palette(root,'hair','Hair',HAIRS,HAIR_NAMES,v.hair),cols);
+    /* i18n:skip-end */
     const grid=df99El('div','p458-fields');
     const only=[];
     let hair;
@@ -349,7 +353,7 @@
     const read=sel=>sel?.selectedOptions[0]?.textContent;
     add(_T('Base'),m.name);
     add(_T('Likeness'),read(root.querySelector('select[data-p459-face]')));
-    for(const [key,title] of Object.entries({skin:'Skin',hair:'Hair',eyes:'Eyes',hs:'Hairstyle',helm:'Headgear',garb:'Garb',bs:'Beard',ear:'Earring',mark:'Marks',neck:'Neck',face:'Face',smile:'Expression'})){
+    for(const [key,title] of Object.entries({skin:'Skin',hair:'Hair',eyes:'Eyes',hs:'Hairstyle',helm:'Headgear',garb:'Garb',bs:'Beard',ear:'Earring',mark:'Marks',neck:'Neck',face:'Face',smile:'Expression'})){ /* i18n:skip · add() below translates the title */
       const sel=field(root,key);
       if(sel&&(sel.value||key==='hs'||key==='garb'))add(_T(title),read(sel));
     }

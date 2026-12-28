@@ -51,7 +51,8 @@
   sheet.id='interface452';
   const face=(family,file,weight)=>'@font-face{font-family:'+family+';font-style:normal;font-weight:'+weight+
     ';font-display:swap;src:url("'+assetURL(file+'-latin-'+weight+'-normal.woff2')+'") format("woff2")}';
-  sheet.textContent=pictures+face('Marcellus','marcellus-sc',400)+[400,500,700].map(w=>face('Alegreya','alegreya-sans',w)).join('')+`
+  /* i18n:skip-begin · font names */
+  sheet.textContent=pictures+face('Marcellus','marcellus-sc',400)+[400,500,700].map(w=>face('Alegreya','alegreya-sans',w)).join('')+/* i18n:skip-end */`
 html.fr452{
   --fr-heading:Marcellus,Georgia,serif; --fr-body:Alegreya,system-ui,sans-serif;
   --fr-deep:#0d1a19; --fr-panel:#142523; --fr-panel2:#1b302d;

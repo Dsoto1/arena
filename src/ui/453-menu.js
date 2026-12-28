@@ -19,7 +19,9 @@
   const icons=Object.entries(glyphs).map(([key,path])=>{
     const mark='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="'+path+'" fill="none" stroke="black" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const attr=key==='tut'?'data-mm82':'data-mm';
+    /* i18n:skip-begin · a style rule */
     return 'html.fr452 #mainMenu button['+attr+'="'+key+'"]{--mark:url("data:image/svg+xml,'+encodeURIComponent(mark)+'")}';
+    /* i18n:skip-end */
   }).join('\n');
   const gallery=document.createElement('figure');
   gallery.id='aulus453';
@@ -28,7 +30,7 @@
   const handle=dir=>'<button type="button" data-turn="'+dir+'" aria-label="'+esc(_T('Rotate')+' · '+(dir===1?_T('Right'):_T('Left')))+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(dir===1?'M9 5l7 7-7 7':'M15 5l-7 7 7 7')+'"/></svg></button>';
   gallery.innerHTML='<svg class="halo453" viewBox="0 0 640 640" aria-hidden="true">'+circles+ticks+'</svg>'+
     '<div class="ground453"></div><img alt="Aulus" width="640" height="781" draggable="false" decoding="async">'+
-    '<figcaption>'+handle(-1)+'<div><strong translate="no">Aulus</strong><span>'+esc(_T('Axe'))+' &amp; '+esc(_T('Shield'))+'</span></div>'+handle(1)+'</figcaption>';
+    /* i18n:skip · a name */'<figcaption>'+handle(-1)+'<div><strong translate="no">Aulus</strong><span>'+esc(_T('Axe'))+' &amp; '+esc(_T('Shield'))+'</span></div>'+handle(1)+'</figcaption>';
   const figure=gallery.querySelector('img');
   const angles=['cover','view45','view90','view135','view180','view-135','view-90','view-45'];
   let index=0;
