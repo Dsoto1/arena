@@ -200,7 +200,7 @@ const Fitted437=(()=>{
       }
       const old=pages;
       pages=next;actors=ready;
-      next.ahead=Ahead462.store(next.signal,()=>!next.stats().pending);
+      next.ahead=Ahead462.store(next.signal,()=>!next.stats().pending&&!zoom444Active());
       old?.dispose();
     }catch(error){next.dispose();throw error}
     finally{signal.removeEventListener('abort',cancel)}

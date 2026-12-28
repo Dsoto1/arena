@@ -9,7 +9,7 @@ const Ahead462=(()=>{
     const c=typeof navigator!=='undefined'&&navigator.connection;
     return !!c&&(c.saveData===true||/2g|3g/.test(c.effectiveType||''));
   }
-  // idle() says whether the board is waiting for a file of its own.
+  // idle() is false while the board waits for a file of its own or zooms.
   function store(signal,idle){
     const files=new Map();
     let queue=[],bytes=0,running=false;
