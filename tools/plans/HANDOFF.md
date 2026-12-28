@@ -14,10 +14,10 @@ Final game page `65d468afcce2d199`, unchanged since `24d4a3c8`; later commits ar
 
 | Check | Result |
 |---|---|
-| Full regression over http | `80cef5d2` run 52322712397: 468 at once, 4 on a second try (tv104h tv95c tv87w tb1), 1 fail: tv105a, a test fault (its limit followed the fonts), repaired in `616f472a` |
+| Full regression over http | `80cef5d2` run 52322712397: 468 at once, 4 on a second try (tv104h tv95c tv87w tb1), 1 fail: tv105a, a test fault (its limit followed the fonts), repaired in `616f472a` · smart run 52331313101 on `616f472a`: green |
 | Linux WebKit | run 52315799022: 6 of 8; tfitSeats second try, tv104d failed twice (page never ready), then passed in run 52327605049 |
 | Page closes by itself on Linux WebKit | same script, alternating builds (`tools/ci/seatdeath.js`, runs 52322709015 and 52327605049): `599ce923` 2 of 19, this build 3 of 17. No meaningful difference; also on `main` (weekly run 52323086194) |
-| Apple's engine, GitHub Mac | run 52315804529: 4 of 4 (tfitAhead tfitSeats tfitHands tfitHasta) · run 52321319668: 3 of 4 (tfitBlade tzoom444 tpaintworld461; tv104d could not open its page there, test repaired, Mac rerun waiting) |
+| Apple's engine, GitHub Mac | run 52315804529: 4 of 4 (tfitAhead tfitSeats tfitHands tfitHasta) · run 52321319668: 3 of 4 (tfitBlade tzoom444 tpaintworld461; tv104d could not open its page there, test repaired) · run 52330226385: 3 of 3 (tv104d tfitSeats tfitCast) |
 | Helper | v26 `update`, v27 `beta`, back to `599ce923` and forward: rehearsed by both sessions, peak 308 MB |
 | Speed, memory, loading | [C12-qa report](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/roster-qa/REPORT.md) |
 
