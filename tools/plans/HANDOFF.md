@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A12-cast-five · 2026-12-28 · Thraex and Varinius for visual review · 2/5
+
+Astra resumed `wip/astra-cast-five` at `29c2755638`, still isolated on `e41b5e1869`. [Replay, stills, grip audit and browser results](../../docs/audits/astra/thraex/README.md) in `4e2a8c280b`. [Models and local setup](cast-five/README.md). For review in order use the first Varinius commit `d862ced79aa9825f54da9dd41de57460436e8d28`, Thraex and updated Varinius `2317cbe2de445e123f8579c49c97af3e7b7cd9dd`, then the diagonal cut `e4444c339c4737061b191bad747f0e73210e4924`.
+
+- Thraex wields the sica and green Thracian shield from his final digital kit. The deeper stock cut meets Varinius's guard across diagonally adjacent tiles. Hand changes still share one set of sockets. A retained sica can fall short across a diagonal. The Aulus and Cassius block alternatives are single poses awaiting owner review and further contact work.
+- Thraex takes 15,211,508 bytes. Revised Varinius takes 13,868,495. Both bring the isolated base to 238,440,630 asset bytes, 18,239,670 over its guard. The Claude lead owns packaging. The Enhanced opening in the eight-seat test used 939,125 fighter bytes.
+- Three targeted HTTP tests passed. Linux Chromium and WebKit checked the 20 hand changes and eight printed seats with five fitted figures in all three tiers. The two zoom sweeps added no misses. Check cold strides and changed equipment on real Apple hardware. The remaining three may exceed Standard's budget. Repeat after each pack.
+- Owner visual review next. Cato, Trajan and Damnatio remain studies. No approval to integrate or deploy. The game, owner's artwork, rules, balance, saves, Classic default and beta are unchanged.
+
 ## A12-cast-five · 2026-12-28 · Varinius ready for visual review, four studies, no deployment
 
 Astra branch `wip/astra-cast-five` from `e41b5e1869`, game `2f92a210`. Art and local checks in `d862ced79aa9825f54da9dd41de57460436e8d28` under [cast-five](cast-five/README.md). [Lineup](../../docs/audits/astra/cast-five/lineup.jpg) · [Guard, block and contact](../../docs/audits/astra/cast-five/poses.jpg) · [Varinius vs Aulus](../../docs/audits/astra/cast-five/board.jpg) · [Measurements](../../docs/audits/astra/cast-five/measurements.json).
