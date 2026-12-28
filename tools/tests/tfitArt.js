@@ -52,7 +52,7 @@ for(const name of Object.keys(pages.limits)){
     SETTINGS.fighterDetail=name;applySettings(false);draw();
   },name);
   await quality('enhanced');
-  await p.waitForFunction(()=>Fitted437.stats().quality==='enhanced'&&Wild438.stats().draws>0);
+  await p.waitForFunction(()=>!Fitted437.stats().loading&&Fitted437.stats().quality==='enhanced'&&Wild438.stats().draws>0);
   await p.evaluate(()=>draw());
   assert.deepEqual(await p.evaluate(()=>S.players.map(v=>Fitted437.sample(v)?.role)),['cassius','aulus']);
   assert.deepEqual((await p.evaluate(()=>S.npcs.map(v=>Wild438.sample(v)?.key))).sort(),['brutum','ursa']);
@@ -64,7 +64,7 @@ for(const name of Object.keys(pages.limits)){
   assert.equal(failed.failures,1);
   assert.equal(failed.quality,'enhanced');
   await quality('standard');
-  await p.waitForFunction(()=>Fitted437.stats().quality==='standard');
+  await p.waitForFunction(()=>!Fitted437.stats().loading&&Fitted437.stats().quality==='standard');
   assert.deepEqual(await snapshot(),before);
   const checked=await p.evaluate(()=>{
     const p=cur(),w=p.wR;
@@ -87,7 +87,7 @@ for(const name of Object.keys(pages.limits)){
   // Make both choices through hurt(), including a decision slow enough
   // to outlast the swing. Armor alone must never count as a shield use.
   await quality('enhanced');
-  await p.waitForFunction(()=>Fitted437.stats().quality==='enhanced');
+  await p.waitForFunction(()=>!Fitted437.stats().loading&&Fitted437.stats().quality==='enhanced');
   // Exercise the real draw path. Empty hands paint nothing and the
   // opponent's complete kit must not change who the figure represents.
   const hands=await p.evaluate(()=>{

@@ -1,6 +1,14 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
 
+## 2026-12-28 · eight Enhanced fighters (measured by the specialist session, C12-qa, and the lead)
+- **Open, proposal for after the beta · a fighter still slides or strikes in its resting pose now and then:** 1.3 to 1.7 % of the figures drawn over 35 s of eight-seat play on a slow line
+  (2.6 to 2.9 % before 462; the build with three Enhanced fighters had the same rate per fighter). Not the download any more: the picture
+  budget. With changed hands on everybody, the two resting pictures per fighter take 10.5 of Enhanced's 20 MiB, and the rest holds about five moving pages where one
+  exchange wants six. Idea: do not keep the resting picture of the kit a fighter is not wearing; must never show the stock figure when a weapon returns.
+- **Open, older than this work · the page's memory grows during a match,** in Classic too (Chromium, one match, 1.1 to between 1.5 and 1.8 GB for the page process, most with three
+  Enhanced fighters). The fighters' own pictures stay within their limit and are let go in the menu. Not yet traced.
+
 ## 2026-12-27 · found while integrating A14 (painted portraits)
 - **REPAIRED · the match briefing never showed a custom fighter's own face** (since v1.0): 301 looked in `CLASSES[…].custom.portrait`, but `custom` is only a flag, so the face was drawn from the name and a woman could get a beard. Now `portraitOf(CLASSES[…])`; guard in tportraitguard.
 - **Open, cosmetic · German phone menu (390 px):** "Einstellungen" under the menu icons breaks over two lines (453). For Astra's next menu pass.

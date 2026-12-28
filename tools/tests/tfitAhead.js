@@ -61,8 +61,32 @@ async function run(browser,url,mode){
     assert(out.pages<=10&&out.stats.peak<=out.stats.limit&&out.ahead.bytes<=out.cap+1e6,JSON.stringify(out));
   }finally{await page.close()}
 }
+// One fighter's picture hangs: the others appear without it. A change of quality at that moment is clean.
+async function opening(browser,url){
+  const page=await browser.newPage({viewport:{width:1024,height:768}}),errors=[];let free;const held=new Promise(k=>free=k);
+  try{
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route(/enhanced-thraex-idle\.webp/,async r=>{await held;r.continue().catch(()=>{})});
+    await T.boot(page,{seed:437});await page.goto(url,{timeout:120000});await T.ready(page,90000);
+    const roles=()=>page.evaluate(()=>S.players.map(p=>an100SrcFor(p,tokenForP(p))?.role||null));
+    await page.evaluate(async()=>{
+      while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}
+      SETTINGS.briefing=SETTINGS.rulePops=false;SETTINGS.fighterDetail='enhanced';applySettings(false);menuHide();
+      startEvent({ev:'familia',loc:6,seed:437,order:[0,1,2,3],opts:{spect:0,mods:false},
+        seats:['royalty','hero','venatore','damnatio'].map((cls,i)=>({cls,cpu:i>0,team:i%2?'B':'A'}))});
+      if(!await __W.until(()=>{if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?.value??null);return S.players.filter(p=>an100SrcFor(p,tokenForP(p))?.role).length===3},'three of four',60000))throw Error('nobody appeared');
+    });
+    assert.deepEqual(await roles(),['varinius',null,'trajan','damnatio']);
+    await page.evaluate(async()=>{SETTINGS.fighterDetail='standard';applySettings(false);for(let i=0;i<20;i++){draw();await __W.frames(1)}
+      if(!await __W.until(()=>!Fitted437.stats().loading&&Fitted437.stats().quality==='standard','standard',60000))throw Error('no standard')});
+    assert.deepEqual(await roles(),['varinius','thraex','trajan','damnatio']);
+    free();await page.evaluate(async()=>{for(let i=0;i<20;i++){draw();await __W.frames(1)}});
+    assert.deepEqual(await roles(),['varinius','thraex','trajan','damnatio']);
+    assert.deepEqual(errors,[]);
+  }finally{free();await page.close()}
+}
 (async()=>{
   const url=await serve(file),browser=await chromium.launch();
-  try{await run(browser,url,'on');await Promise.all([run(browser,url,'off'),run(browser,url,'saver')])}finally{await browser.close()}
+  try{await run(browser,url,'on');await Promise.all([run(browser,url,'off'),run(browser,url,'saver')]);await opening(browser,url)}finally{await browser.close()}
   console.log('PASS files ahead\nERRS []');
 })().catch(e=>{console.error(e);process.exitCode=1});

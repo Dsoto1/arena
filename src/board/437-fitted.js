@@ -61,8 +61,11 @@ const Fitted437=(()=>{
   }
   // A file fetched ahead (462) or a new request. One that failed ahead of
   // need gets its own second chance here.
+  // Resting pictures of an opening, all fetched together (load below).
+  const soon=new Map();
   async function file(url,signal){
-    const early=pages?.ahead?.take(url.href);
+    const early=soon.get(url.href)||pages?.ahead?.take(url.href);
+    soon.delete(url.href);
     if(early)try{return await early}catch{}
     const response=await fetch(url,{signal});
     if(!response.ok)throw Error('Fighter file unavailable '+url.pathname.split('/').pop());
@@ -155,7 +158,15 @@ const Fitted437=(()=>{
       if(!signal.aborted)failures++;
       return null;
     }):null,
-      Promise.all(printed.map(f=>read(f.pack+'/cast1',f.id+'-'+name,signal).catch(()=>null)))]);
+      Promise.all(printed.map(async f=>{
+        const set=await read(f.pack+'/cast1',f.id+'-'+name,signal).catch(()=>null);
+        const idle=set?.pages?.[f.id+'-idle'];
+        if(idle&&!signal.aborted){
+          const url=asset(f.pack+'/cast1',idle.file),blob=file(url,signal);
+          blob.catch(()=>{});soon.set(url.href,blob);
+        }
+        return set;
+      }))]);
     if(signal.aborted)return;
     let tier=base||{pages:{},cells:{}};
     if(name==='standard'&&original&&printed.length>=6&&S.players.length<=8)tier.guards=()=>{
@@ -171,10 +182,22 @@ const Fitted437=(()=>{
       try{tier=FighterPages.withCast(name,tier,f,sets[i])}catch{failures++}
     }
     const next=FighterPages.cache(name,tier,(info,abort)=>decode(folder(info),info,abort));
-    const cancel=()=>next.dispose();
+    // Fighters already shown let go of this store before it closes.
+    const cancel=()=>{
+      if(pages===next){pages=null;actors=null}
+      next.dispose();
+    };
     signal.addEventListener('abort',cancel,{once:true});
     try{
-      const ready={};
+      // At an opening every fighter appears as soon as it is ready. A change
+      // of quality keeps the old pictures until the whole roster has new ones.
+      const ready={},opening=!actors;
+      const show=()=>{
+        const old=pages;
+        pages=next;actors=ready;
+        next.ahead=Ahead462.store(next.signal,()=>!next.stats().pending&&!zoom444Active());
+        old?.dispose();
+      };
       await Promise.all(roster.map(async profile=>{
         const role=profile.id,table=tier.cells[role];
         if(!table)return;
@@ -192,18 +215,20 @@ const Fitted437=(()=>{
         ready[role]={role,profile,frames,move,body:guard?body:null,
           sockets:guard?tier.hands.sockets[role]:null,key:'fitted:'+role,contact:profile.contact,
           act:{meta:{rows:{}},bm:{}}};
+        if(opening&&game===S){
+          if(actors!==ready)show();
+          refresh();
+        }
       }));
       if(signal.aborted)return;
       // Keep a working tier across a failed quality switch.
       if(!Object.keys(ready).length||roster.some(f=>actors?.[f.id]&&!ready[f.id])){
         next.dispose();return;
       }
-      const old=pages;
-      pages=next;actors=ready;
-      next.ahead=Ahead462.store(next.signal,()=>!next.stats().pending&&!zoom444Active());
-      old?.dispose();
-    }catch(error){next.dispose();throw error}
-    finally{signal.removeEventListener('abort',cancel)}
+      if(actors!==ready)show();
+    }catch(error){
+      cancel();throw error;
+    }finally{soon.clear();signal.removeEventListener('abort',cancel)}
     if(game===S){
       for(const p of S.players)plan(p,opponent(p));
       scout();
