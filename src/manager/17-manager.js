@@ -1111,12 +1111,19 @@ function mgrHTML(){return MGR.world?(MGR.world.dead?deadHTML():hubHTML()):startH
 /* deadHTML — the screen of a fallen house. */
 function deadHTML(){
   const w=W_(),m=me(),d=w.dead;
-  return `<div style="text-align:center;padding:18px 8px">${mgrPortrait(m,'md')}
-    <div style="font:400 26px var(--display);color:var(--blood2);margin-top:10px">${_T`${esc(m.ludus)} has collapsed`}</div>
-    <p style="max-width:56ch;margin:10px auto">${_T`${esc(d.why[0].toUpperCase()+d.why.slice(1))} finished you in week ${wkOf(d.week)} of season ${d.season}. The creditors seized the sand, your fighters walked free, and <b>${esc(m.name)}</b>'s name was struck from the lanistae's rolls. In this game the sand keeps what it takes: there is no buying your way back in.`}</p>
+  // The terminal record also covers retirement, voluntary closure and the
+  // Debtor's Gambit. Only a collapse should use the creditors' explanation.
+  const closed=d.retired||d.shut||d.fell;
+  const heading=closed?esc(m.ludus):_T`${esc(m.ludus)} has collapsed`;
+  const account=closed?esc(d.why):_T`${esc(d.why[0].toUpperCase()+d.why.slice(1))} finished you in week ${wkOf(d.week)} of season ${d.season}. The creditors seized the sand, your fighters walked free, and <b>${esc(m.name)}</b>'s name was struck from the lanistae's rolls. In this game the sand keeps what it takes: there is no buying your way back in.`;
+  return `<div style="text-align:center;padding:18px 8px">
+    <div class="ending465" data-result465="legacy">${mgrPortrait(m,'md')}<div>
+      <div style="font:400 26px var(--display);color:var(--gold2);margin-top:10px">${heading}</div>
+      <p style="max-width:56ch;margin:10px auto">${account}</p>
+    </div></div>
     ${(w.scatter||[]).length?`<div class="card2" style="max-width:640px;margin:10px auto;text-align:left"><div class="sect" style="margin-top:0">${_T`Where your fighters went`}</div>${w.scatter.map(x=>`<div style="font-size:13px">${x.to.startsWith('free agency')?'🕊':'⛓'} <b>${esc(x.name)}</b> <span class="rc-sub">(${x.ovr})</span> — ${esc(x.to)}</div>`).join('')}<p class="rc-sub" style="margin:6px 0 0">${_T`Those who reached free agency will be in the recruiting pool of your next career.`}</p></div>`:''}
-    <div class="badges" style="justify-content:center"><span class="badge">${_T`Final fame ${d.fame} · ${mgrTier(d.fame)}`}</span><span class="badge">${_T`Record ${d.record}`}</span><span class="badge bad">${_T`Treasury ${coinAmt87(d.coin)}`}</span><span class="badge">${_T`Betting ${(m.betNet||0)>=0?'+':''}${m.betNet||0}`}</span><span class="badge">${_T`Deaths ${m.deaths||0}`}</span></div>
-    <div class="mbtns" style="justify-content:center;margin-top:14px"><button class="btn primary" type="button" data-mg="quit">${_T`Leave the ruin<small>the career stays in your list as a monument</small>`}</button><button class="btn" type="button" data-mg="delcareer" data-id="${w.id}">${_T`Delete this career`}</button></div></div>`;
+    <div class="badges" style="justify-content:center"><span class="badge">${_T`Final fame ${d.fame} · ${mgrTier(d.fame)}`}</span><span class="badge">${_T`Record ${d.record}`}</span><span class="badge${closed?'':' bad'}">${_T`Treasury ${coinAmt87(d.coin)}`}</span><span class="badge">${_T`Betting ${(m.betNet||0)>=0?'+':''}${m.betNet||0}`}</span><span class="badge">${_T`Deaths ${m.deaths||0}`}</span></div>
+    <div class="mbtns" style="justify-content:center;margin-top:14px"><button class="btn primary" type="button" data-mg="quit">${closed?_T('Close'):_T`Leave the ruin<small>the career stays in your list as a monument</small>`}</button><button class="btn" type="button" data-mg="delcareer" data-id="${w.id}">${_T`Delete this career`}</button></div></div>`;
 }
 /* RULE_LIST9 — the sandbox house rules: [key, name, description]. */
 const RULE_LIST9=[['death',_T('Lethality'),_T('How often a condemned Fate actually kills. Below 100%, the editor shows clemency the rest of the time.')],['blood',_T('Blood money prices'),_T('What the editor charges to buy back a condemned fighter.')],['inj',_T('Injuries'),_T('Bout and training injury rates.')],['gain',_T('Training gains'),_T('How fast drills improve ratings.')],['rookies',_T('Rookie influx'),_T('How quickly the league refills with new blood.')],['rand',_T('Deaths beyond the sand'),_T('Fevers, bookies, roof tiles.')],['arena',_T('Arena-time pressure'),_T('How much a big roster puts off recruits who want to fight every week (0% = roster size never matters).')],['rookmercy',_T('Rookie mercy'),_T('Chance the editor spares a condemned fighter with fewer than 3 bouts — lets young talent survive long enough to grow.')]];
