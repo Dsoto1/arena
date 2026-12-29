@@ -1,0 +1,33 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "errors": [],
+  "create": {
+    "legacy": 1,
+    "hosts": 1,
+    "ready": 1,
+    "parts": 6,
+    "paints": [
+      [
+        200,
+        280,
+        418,
+        418
+      ]
+    ]
+  },
+  "features": {
+    "legacy": 7,
+    "hosts": 1,
+    "ready": 1,
+    "parts": 6,
+    "paints": [
+      [
+        200,
+        280,
+        418,
+        418
+      ]
+    ]
+  }
+}

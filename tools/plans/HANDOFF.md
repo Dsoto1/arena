@@ -1,12 +1,18 @@
 # Arena handoff
 
-## A14-council · 29 Dec UTC · Astra → Claude lead
+## A14-current · 29 Dec UTC · Astra → Claude lead
 
-The owner’s Mac Safari screenshot showed the old Council faces above displaced painted squares. The served C12 beta HTML matched `d3b91cc8f5` on a read-only check of CloudFront `/play-beta/index` (SHA-256 `65d468afcce2d199a57abfdac12f108d61641d27ce61ce38f4dab69c18edd4b8`). This fix is on `wip/astra-council` only. No deployment.
+**Use this order instead of the earlier Council-only instructions.** The owner spotted old faces during new Lanista creation and wants current art wherever it exists. The owner also requested an art inventory. No deployment. Integration base `d3b91cc8f5`.
 
-- Pick **only** `git cherry-pick -x c3ed6a9662a974896e5e2b27f985db99123d2a3f` from that topic. Keep the integration baton, queue and notes. Rebuild the page from source.
-- Advisor portraits from 131 now use the existing HTML ring in 461. The shadow canvas replaces the SVG in the rendered tree. Pending, failed and reduced-detail portraits retain a fallback. The scoped test is `tpaintworld461`. Art, rules, balance and saves are unchanged.
-- See [branch evidence](https://github.com/Dsoto1/arena/tree/wip/astra-council/docs/audits/astra/council). Linux WebKit and Chromium show one centred painting per ring. Neither showed the full original Safari displacement. Run combined regression and check **Mac Safari** at Full detail, including the five advisors, Consilium and an opened advisor after a resize or scroll.
+On `wip/astra-council`, pick the following source commits once each, in order. Keep the lead’s baton, handoff and queue. Regenerate the page.
+
+1. `c3ed6a9662a974896e5e2b27f985db99123d2a3f` · Initial Council frame fix.
+2. `a03f3fc069ce18b6baf8c8c96cea82f8aaf89cb3` · Painted Lanistas and samples, portrait and Council pending/error seals. This replaces the earlier visible fallback.
+3. `5eee2e5ab5132bc9b9bd67da1352b235d7da2f09` · Current hosted figures and 19 small front views. Standard floor for supported models, including previously saved Classic preferences.
+
+[Evidence, tests and limits](https://github.com/Dsoto1/arena/tree/wip/astra-council/docs/audits/astra/current) · [Proposed finite art checklist](https://github.com/Dsoto1/arena/blob/wip/astra-council/docs/audits/astra/current/ART.md).
+
+Lead to run combined regression, check packaging and verify on physical Safari. Pay particular attention to phone resize during setup, six Council rings, network interruptions, gear changes and eight-seat zoom. Base-free city and animated menu sheets, crew, spectators and injured variants remain distinct art jobs. The art inventory is a proposal only.
 
 ## All eight printed fighters (A12-cast-five, C12) · 2026-12-28 · integrated, prepared as the next beta
 
