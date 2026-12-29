@@ -28,7 +28,8 @@ He is still sending notes. **Only what is marked BUILT is built (not in the publ
 6. **Rubble:** still the old grey drawing. 7. **Snakes:** current model; reads thin and small on the board.
 
    **Drawn by Astra, 29 December (A20-props, `wip/astra-props`, Tested, not integrated):** bodies, rubble, both snakes, spikes; module 468, switch `flavius_props468off`.
-   REPLACES the A15-life spikes. Her own zoom timings were inconsistent: check on a Mac before the beta. **INTEGRATED on his "Build all three".**
+   REPLACES the A15-life spikes. Her own zoom timings were inconsistent: check on a Mac before the beta. **INTEGRATED on his "Build all three".** Speed on a GitHub Mac
+   (run 52580939608, tools/ci/props468.js, 1920x990 at 2x, off / on / on / off, median frame): still 17 / 19 / 17 / 17 ms, first zoom 76 / 57 / 56 / 77, second zoom 66 / 66 / 56 / 79, a hit 17 in all four. Not slower. Not a physical-device test.
 
 ## Question: "how would you improve the weekly tasks section?"
 8. Proposal given. **His answer: "Mock up weekly tasks"** = Astra draws it (queue row A20-tasks, brief docs/briefs/weekly-tasks.md on wip/astra-oversight); he picks, then it is built. REPLACES, if he agrees: the lineup card under the tasks (442, v1.18). Keeps his m1a
