@@ -12,7 +12,9 @@ const Foot437=(()=>{
   // in the background, never on a draw tick. After three failures or 12 seconds
   // figures move uncut (their old base shows) until the outlines arrive.
   let failed=0,since;
-  const whole=new Path2D('M-450-450h900v900h-900z');
+  // Built on first use: the Ranked referee loads this file without a canvas.
+  let whole;
+  const uncut=()=>whole??=new Path2D('M-450-450h900v900h-900z');
   function start(){
     if(pending||motion)return;
     since??=performance.now();
@@ -50,7 +52,7 @@ const Foot437=(()=>{
   }
   function outline(id,key,face,bare){
     const m=key==='idle0'||key===0||key==='0'?rest:motion;
-    if(!m&&(failed>2||performance.now()-since>12000))return whole;
+    if(!m&&(failed>2||performance.now()-since>12000))return uncut();
     return path((bare&&m?.['-'+id]?.[key]?.[face])||m?.[id]?.[key]?.[face]);
   }
   function clip(p,x,y,k){
