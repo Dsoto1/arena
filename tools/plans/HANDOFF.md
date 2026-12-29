@@ -1,6 +1,6 @@
 # Arena handoff
 
-## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · tested, ready for the owner's two commands, NOT yet deployed
+## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · published by the owner (his word, 29 December), served page not yet confirmed
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
 
