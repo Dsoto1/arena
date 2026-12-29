@@ -118,7 +118,13 @@
       if(visible.has(this))this.enqueue();
     }
     clear(){
-      if(this.canvas){this.canvas.width=this.canvas.height=0;this.canvas.remove();this.canvas=null}
+      if(this.canvas){
+        this.canvas.width=this.canvas.height=0;
+        this.canvas.remove();this.canvas=null;
+        // Only advisor hosts have light DOM. Restore their fallback when
+        // scrolled away or recycled, until show() replaces the slot again.
+        if(this.firstElementChild)this.shadowRoot.replaceChildren(document.createElement('slot'));
+      }
       this.dataset.p461='pending';
       waiting.delete(this);stats.queued=waiting.size;
     }
@@ -165,10 +171,10 @@
     }
   });
 
-  function layer(data,inline=false){
+  function layer(data,inline=false,fallback=''){
     const pos=inline?'':'position:absolute;inset:0;';
     return '<fr-paint461 aria-hidden="true" data-p461="pending" data-look="'+esc(JSON.stringify(data))+
-      '" style="'+pos+'display:block;width:100%;height:100%;pointer-events:none"></fr-paint461>';
+      '" style="'+pos+'display:block;width:100%;height:100%;pointer-events:none">'+fallback+'</fr-paint461>';
   }
   // Keep the source identity through existing adapters that pass only a
   // name and a look to portraitHTML. The scope ends with the synchronous
@@ -306,7 +312,15 @@
     }
     try{
       const p=opt.spec||fromSpect99(look,opt.mantle,opt.city);
-      return inside(svg,px>=FACE99.CHIP_PX?'chip':'head',paint.translate(p,{}));
+      const data=paint.translate(p,{});
+      // Safari can composite a canvas inside foreignObject at the SVG
+      // viewBox offset, outside the advisor's ring. Use the HTML host as
+      // the frame. Its shadow canvas replaces the SVG in the rendered tree.
+      if(opt.advisor&&data){
+        const fallback=svg.replace('<svg ','<svg style="display:block;width:100%;height:100%" ');
+        return layer(data,true,fallback);
+      }
+      return inside(svg,px>=FACE99.CHIP_PX?'chip':'head',data);
     }catch{return svg}
   };
 })();
