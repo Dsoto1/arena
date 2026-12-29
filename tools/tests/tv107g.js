@@ -54,7 +54,7 @@ const sizes=p=>p.evaluate(async([z,nb,force])=>{const W8=ms=>new Promise(r=>setT
   await W8(1200);SPEED='snap';for(let i=0;i<120&&!(humanTurn()&&!CUR_MODAL);i++){await W8(150);if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null)}
   SPEED='normal';XRAY='off';S.npcs=S.npcs.filter(n=>n.alive);S.npcs.forEach(n=>{n.r=0;n.c=12});S.players.forEach((q,i)=>{q.r=12;q.c=i});
   const kinds=[['bear','Ursa'],['wolf','Valencia'],['lion','Leo'],['tholo','Tholo'],['snake','Glykon'],['zora','Zora'],['snake','Arenosus']];const pairs=[];
-  kinds.forEach(([t,k],i)=>{const r=i===6?4:1+i*2,a=mkNPC(t,k,r,3),d=mkNPC(t,k,r,8);S.npcs.push(a,d);pairs.push([a,d])});
+  kinds.forEach(([t,k],i)=>{const r=i===6?5:1+i*2,a=mkNPC(t,k,r,i===6?5:3),d=mkNPC(t,k,r,i===6?10:8);S.npcs.push(a,d);pairs.push([a,d])});
   if(z>1.01){CAM.z=z;S.zoomIn=true}for(let i=0;i<8;i++){draw();await W8(120)}
   for(const [a,d] of pairs){d.alive=false;try{BUS.emit('hit',{target:{id:d.id,name:d.name,npc:true},amount:9,after:{hp:0}})}catch(e){}}
   const keepA=window.animOn;window.animOn=()=>false;const G=S.players[2];G.r=11;G.c=6;try{eliminate(G,{type:'env'})}finally{window.animOn=keepA}
@@ -96,7 +96,7 @@ const sizes=p=>p.evaluate(async([z,nb,force])=>{const W8=ms=>new Promise(r=>setT
     const cells=!snake&&FIT&&FIT.cells[key];if(cells)for(const q of ops)for(const [name,faces] of Object.entries(cells))for(const r of faces)if(name===expected&&r[1]===(q.img.from?q.img.from[0]:q.sx)&&r[2]===(q.img.from?q.img.from[1]:q.sy)&&r[3]===q.sw&&r[4]===q.sh&&(q.img.from||q.img.width===FIT.pages[r[0]].w&&q.img.height===FIT.pages[r[0]].h))/* img.from: a kept cut-out (437) names its crop in the page */{big=q;unit=r[7];pose=name}
     const m=center(n.r,n.c),tx=T.a*m.x+T.c*m.y+T.e,ty=T.b*m.x+T.d*m.y+T.f;
     return k?{pose,snake:!!snake,lin:Math.sqrt(k),kpx:big.dw*Math.hypot(big.m[0],big.m[1])*(unit?unit/big.sw:1/(n.alive?M.iw[0]:M.aw[0])),offx:(X0+sx/k-tx)/tw,offy:(Y0+sy/k-ty)/tw}:null};
-  const out=pairs.map(([a,d])=>{const A=body(rec.get(a),a),D=body(rec.get(d),d);return {t:a.key,serpent:a.t==='snake',A,D}});const st={...CV107.stats};const qs0=qs.slice();
+  const out=pairs.map(([a,d])=>{if(!a.alive||d.alive)throw Error('Lost the reference pair '+a.key+' at '+a.r+','+a.c);const A=body(rec.get(a),a),D=body(rec.get(d),d);return {t:a.key,serpent:a.t==='snake',A,D}});const st={...CV107.stats};const qs0=qs.slice();
   let forced=null;const KU=FIT?'wild:ursa':'ursa';if(force){const bc=bst100Cell;bst100Cell=function(k,f,po,x,y){if(po&&po.name==='die4'&&k==='ursa'){ctx.save();ctx.translate(x,y);ctx.scale(2.5,2.5);ctx.translate(-x,-y);try{return bc.apply(this,arguments)}finally{ctx.restore()}}return bc.apply(this,arguments)};
     const l0=CV107.stats.lie;for(let i=0;i<4;i++){draw();await W8(60)}bst100Cell=bc;forced={bad:[...CV107.bad],lie:CV107.stats.lie-l0};
     /* v1.08c: a die frame the probe cannot see (nothing measured) is not trusted either; and an absolute size cap (tiles) */
