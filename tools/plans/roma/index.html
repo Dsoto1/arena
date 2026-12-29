@@ -99,5 +99,5 @@
  </aside>
 </div>
 </main>
-<script>const isMatch=!new URLSearchParams(location.search).has("exhibition")</script><script src="pages.js"></script><script src="surface.js"></script><script src="terraces.js?v=2"></script><script src="stage.js?v=2"></script><script src="box.js"></script><script src="fans.js"></script><script src="duel.js"></script><script src="runner.js"></script><script src="bout.js"></script><script src="timing.js"></script><script src="exhibition.js?v=4"></script>
+<script>const params=new URLSearchParams(location.search),isStudy=params.has("limbs"),isLast=!isStudy&&params.has("lastarm"),isMatch=isStudy||isLast||!params.has("exhibition")</script><script src="pages.js"></script><script src="surface.js"></script><script src="terraces.js?v=2"></script><script src="stage.js?v=2"></script><script src="box.js"></script><script src="fans.js"></script><script src="duel.js"></script><script src="runner.js"></script><script src="bout.js"></script><script src="injuries.js"></script><script src="timing.js"></script><script src="exhibition.js?v=4"></script>
 </body></html>

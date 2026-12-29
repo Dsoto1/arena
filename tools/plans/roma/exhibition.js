@@ -7,7 +7,7 @@ if(!ctx){
   const next=view.cloneNode(false);view.replaceWith(next);view=next;
   ctx=view.getContext('2d',{alpha:false});
 }
-const show=isMatch?new Bout():new Exhibition();
+const show=isStudy?new InjuryStudy():isLast?new LastArm():isMatch?new Bout():new Exhibition();
 const settings={night:false,paused:false,sound:false,speed:1};
 const cam={x:WIDTH/2,y:HEIGHT/2,z:1,tx:WIDTH/2,ty:HEIGHT/2,tz:1,follow:false};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,19 +54,24 @@ function logLine(message,clear=false){
   while($('log').childElementCount>5)$('log').lastChild.remove();
 }
 function status(){
+  if(isStudy)return;
   if(isMatch){
     const {job:j,state,record}=show;
     for(const [i,k] of ['aulus','cassius'].entries()){
       $(k).classList.toggle('active',j.side===i);
       const p=state.players[i],cell=$(i?'blue':'red');
       const text=p.alive?p.hp+' HP · '+p.ap+' AP · '+p.cf+' CF':'Fallen';
-      const key=text+p.shield;
+      const key=text+p.shield+(isLast?String(p.R)+p.mask+p.hpByLoc.rarm:'');
       if(cell.dataset.value!==key){
         cell.dataset.value=key;
         const [,v,h]=cell.children;
         if(v.textContent!==text)v.textContent=text;
-        const guard=p.L?'Shield · '+p.shield:'No shield';
+        const guard=isLast?(!p.alive?'Both arms lost':i?'Gladius · No legs':p.R?'Axe · One arm':'Empty hand'):p.L?'Shield · '+p.shield:'No shield';
         if(h.textContent!==guard)h.textContent=guard;
+        if(isLast){
+          const loc=p.hpByLoc;
+          cell.lastElementChild.textContent=p.alive?'Right arm · '+loc.rarm+' HP':'Head '+loc.head+' · Chest '+loc.chest;
+        }
       }
     }
     if(chosen.label!==chosen.name+chosen.stand+chosen.backing)select(chosen);
@@ -103,6 +108,7 @@ function pause(on){
 }
 function cue(type,who){
   if(!loaded)return;
+  if(isStudy){show.selectPose(who,show.mask);return}
   if(isMatch){ringside(true);return}
   pause(false);show.cue(type,who);
   if(cam.tz>1&&!cam.follow)ringside(true);
@@ -117,12 +123,12 @@ function focus(x,y,z,instant=false){
   if($('ringside').getAttribute('aria-pressed')!==String(cam.follow))press('ringside',cam.follow);changed=true;
 }
 function ringside(on){
-  cam.follow=on;focus(CX,on?CY-61:HEIGHT/2,on?2.55:1);
+  cam.follow=on;focus(CX,on?CY-61:HEIGHT/2,on?(isStudy?4.25:isLast?3.1:2.55):1);
   $('ringside').querySelector('span').textContent=on?'Arena':'Ringside';
   icon('ringside',on?'fit':'lens');
 }
 function camera(dt){
-  if(cam.follow&&(!settings.paused||show.now!==rendered)){
+  if(cam.follow&&!isStudy&&(!settings.paused||show.now!==rendered)){
     const a=show.figure(0),b=show.figure(1),j=show.job;
     let x=(a.x+b.x)/2,y=(a.y+b.y)/2-65,z=2.55;
     if(j.fan&&show.beat<j.span-570){
@@ -130,6 +136,7 @@ function camera(dt){
       x=(j.to[target].x+f.x)/2;y=(j.to[target].y+f.y)/2-87;
       z=Math.min(2.25,WIDTH/(Math.abs(f.x-j.to[target].x)+315),HEIGHT/(Math.abs(f.y-j.to[target].y)+352));
     }
+    if(isLast){z=3.1;y+=10}
     focus(x,y,z);
   }
   const u=1-Math.exp(-dt*.012);
@@ -141,7 +148,7 @@ function camera(dt){
     changed=true;
   }
 }
-let presentAgain=false;
+let presentAgain=0;
 function render(){
   const c=ctx,xs=view.width/WIDTH,ys=view.height/HEIGHT;
   c.setTransform(xs,0,0,ys,0,0);
@@ -153,8 +160,8 @@ function render(){
   c.translate(jx*.55,jy*.55);show.draw(c,settings.night);
   if(c.gpu)c.end();
   // A paused WebKit compositor can present the previous backing store after
-  // a resize or a single step. Submit the same pose once more on the next tick.
-  presentAgain=!!c.gpu&&settings.paused&&changed;
+  // a resize or a single step. Resubmit briefly without advancing the animation.
+  presentAgain=c.gpu&&settings.paused?(changed?2:Math.max(0,presentAgain-1)):0;
   rendered=show.now;changed=false;
 }
 function resize(){
@@ -166,7 +173,8 @@ function resize(){
 }
 function controls(){
   const click=(k,fn)=>$(k).addEventListener('click',fn);
-  if(isMatch){
+  if(isStudy)show.controls();
+  else if(isMatch){
     document.body.classList.add('matchmode');
     for(let i=0;i<5;i++)$('log').append(document.createElement('li'));
     for(const [i,id] of ['red','blue'].entries()){
@@ -179,7 +187,19 @@ function controls(){
     $('replay').title='Replay this bout (R)';$('replay').setAttribute('aria-label','Replay this bout');
     $('aulus').title=$('cassius').title='Watch from ringside';
     $('new').disabled=true;
-    click('new',async()=>{
+    const menu=document.querySelector('.manage');
+    if(isLast){
+      for(const id of ['red','blue'])$(id).append(document.createElement('small'));
+      document.querySelector('h1 span').textContent='Last arm';
+      document.querySelector('.painting h2').textContent='Last arm';
+      document.querySelector('.hint').textContent='Both fighters start injured.';
+      $('new').textContent='Last blow';
+      menu.querySelector('a').outerHTML='<a href="?limbs">Fighter study</a><a class="wide" href="?">Return to full kits</a>';
+      click('new',()=>show.lastBlow());
+    }else{
+      menu.insertAdjacentHTML('beforeend','<a href="?lastarm&view=ringside">Last arm duel</a><a href="?limbs">Fighter study</a>');
+    }
+    if(!isLast)click('new',async()=>{
       const button=$('new'),list=[...games.keys()],id=list[(list.indexOf(show.record.seed)+1)%list.length];
       button.disabled=true;button.textContent='Preparing…';
       try{
@@ -204,7 +224,7 @@ function controls(){
     press('sound',settings.sound);icon('sound',settings.sound?'audio':'mute');
     if(settings.sound)sound.play('cheer',.24);
   });
-  click('prev',()=>shift(-1));click('forward',()=>shift(1));
+  if(!isStudy){click('prev',()=>shift(-1));click('forward',()=>shift(1))}
   for(const key of ['offer','stone','cheer'])click(key,()=>cue(key,chosen));
   click('aulus',()=>cue('attack',0));click('cassius',()=>cue('attack',1));
   click('run',()=>pause(!settings.paused));
@@ -283,6 +303,7 @@ function controls(){
       dragging=true;
     }
     if(!dragging){
+      if(isStudy){ringside(true);return}
       const [x,y]=world(pt(e)),f=house.pick(x,y);
       if(f)select(f);
       else if(Math.abs(x-755)<76&&y<142)house.react('hail',show.now);
@@ -339,7 +360,9 @@ async function boot(){
     }
     if(query.get('light')==='night')toggleNight(true);
     loaded=true;if(!lost){warm();render();$('loader').hidden=true}
-    if(reduced)pause(true);if(query.get('view')==='ringside')ringside(true);
+    if(reduced)pause(true);
+    if(isStudy||query.get('view')==='ringside')ringside(true);
+    if(isLast&&query.has('finish')){show.lastBlow();if(reduced)pause(true)}
     requestAnimationFrame(tick);
   }catch(e){console.error(e);$('loader').innerHTML='<strong>Roma</strong><span>Unable to load the arena. Reload to try again.</span>'}
 }

@@ -59,12 +59,15 @@ const [, ,engine='webkit',url='http://127.0.0.1:3000/roma-match/']=process.argv;
           for(const i of [0,1]){
             const f=show.figure(i);
             check(f.frame?.sprite&&Number.isFinite(f.x+f.y),'frame '+f.name);
-            if(!j.before.players[i].L)check(f.frame===show.bare[i].clips[f.name][f.n],'lost shield');
+            if(f.name==='fallen')check(f.frame===show.fallen.clips[romans[i].toLowerCase()][f.n]&&!show.state.players[i].alive,'incorrect fallen body');
+            else if(!j.before.players[i].L)check(f.frame===show.bare[i].clips[f.name][f.n],'lost shield');
           }
           show.now=then;
         }
         if(j.type==='end'){
           check(show.state.players[g.winner].alive&&!show.state.players[1-g.winner].alive,'outcome');
+          const body=show.figure(1-g.winner);
+          check(body.name==='fallen'&&body.n===7&&show.tracker,'final pose and tracker');
           render();break;
         }
         show.advance(j.total-show.elapsed);

@@ -89,6 +89,7 @@ class Exhibition {
       this.bare=[atlas.bare.aulus,atlas.bare.cassius];
       this.actors.forEach((a,i)=>Object.assign(a.clips,this.guards[i].clips));
     }
+    if(isMatch)[this.fallen,this.tracker]=await Promise.all([artPage('fallen'),loadTracker()]);
     await sprites.choose(isMatch?this.record.seed:'stage');
     this.reset();
   }
@@ -267,8 +268,6 @@ class Exhibition {
   draw(g,night){
     const j=this.job,t=this.beat,figs=[this.figure(0),this.figure(1)];
     for(const p of figs){
-      if(p.fade===0)continue;
-      if(p.fade!=null){g.save();g.globalAlpha*=p.fade}
       const {frame:f,x,y}=p;
       haze(g,x+(night?10:24),y+6,67,17,night?'#35153173':'#4a2a1a85',.26);
       for(const foot of f.feet){
@@ -276,17 +275,14 @@ class Exhibition {
         haze(g,a,b+4,18,7,foot[2]>.04?'#42222342':'#2e160fbd');
         if(p.name==='walk')dust(g,a,b,(this.elapsed+foot[0]*890+2000)%335,.48);
       }
-      if(p.fade!=null)g.restore();
     }
     const order=j.type==='attack'&&(j.block?j.side===1:j.side===0)?[figs[1],figs[0]]:figs;
     for(const p of order){
-      if(p.fade===0)continue;
-      if(p.fade!=null){g.save();g.globalAlpha*=p.fade}
       const {x,y,n,name,i,frame:f}=p,a=this.actors[i],s=HUMAN/f.unit;
       if(name.startsWith('attack'))trail(g,p,a.clips[name],n,t-j.wind);
       g.drawImage(f.sprite,x-f.ax*s,y-f.ay*s,f.w*s,f.h*s);
-      if(night){g.save();g.globalCompositeOperation='lighter';haze(g,x,y-70,46,73,'#ff6b171b');g.restore()}
-      if(p.fade!=null)g.restore();
+      if(name==='fallen'&&n===7)markTile(g,this.tracker,p);
+      if(night&&name!=='fallen'){g.save();g.globalCompositeOperation='lighter';haze(g,x,y-70,46,73,'#ff6b171b');g.restore()}
     }
     if(j.type==='attack'&&!j.evade){
       const u=t-j.wind;

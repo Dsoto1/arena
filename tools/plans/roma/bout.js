@@ -3,8 +3,8 @@
 'use strict';
 const games=new Map([[6,'h2286806110'],[98,'h728555349'],[49,'h4166610097'],[58,'h1016423456'],[42,'h1924168112']]);
 class Bout extends Exhibition {
-  async load(){
-    const game=await fetch('featured.json').then(r=>r.json());
+  async load(path='featured.json'){
+    const game=await fetch(path).then(r=>r.json());
     let spect=game.initial.spect;
     for(const {after} of game.events){
       const next=spect.slice();
@@ -38,7 +38,9 @@ class Bout extends Exhibition {
     house.sync(after);
     if(e.type==='attack'){
       const broke=before.players[e.target].L&&!after.players[e.target].L;
-      this.note(e.text+(broke?' '+romans[e.target]+' loses his shield.':''));
+      if(e.thrown)this.note('Aulus throws his axe. Cassius loses '+e.damage+' chest armor.');
+      else if(isLast&&!after.players[e.target].alive)this.note('Aulus loses his last arm and falls. His tracker stays on the sand.');
+      else this.note(e.text+(broke?' '+romans[e.target]+' loses his shield.':''));
     }
     if(e.type==='cheer'){
       for(const f of house.people)if(f.sec===e.sec&&!f.gone)
@@ -51,10 +53,25 @@ class Bout extends Exhibition {
       this.audio('step',.28);
     }
     if(e.type==='end'){
-      this.note(romans[e.side]+' wins. '+e.text);
+      this.note(isLast?'Cassius wins with one arm and no legs.':romans[e.side]+' wins. '+e.text);
       house.react('favor',this.now);house.acclaim(e.side,this.now,.93);this.audio('cheer',.53);
     }
     this.update();
+  }
+  attack(j,e){
+    const side=e.side;
+    // Contact moves from the defender's shield to their torso when
+    // the shield is gone. The impact stays fixed on the attack pose.
+    const hit=(e.bash?this.guards:this.actors)[side].impact;
+    const chest=this.actors[1-side].clips.hit[0].chest;
+    j.gap=e.miss||e.dodge?1.27:e.block?(e.bash?this.guards[side].spacing:this.data.spacing):
+      Math.abs(hit[0]-chest[0]);
+    j.evade=e.miss||e.dodge;
+    j.block=e.block;j.bash=e.bash;j.alt=!j.bash&&this.combo[side]++%2===1;
+    j.wind=j.bash?351:side?370:445;
+    j.hold=j.evade?24:j.block?97:75;
+    j.end=j.wind+j.hold+(side?450:520);
+    j.total=j.end+144;
   }
   next(){
     if(this.index>=this.record.events.length){this.reset();return}
@@ -66,18 +83,7 @@ class Bout extends Exhibition {
     if(type==='turn'&&this.index===1)j.total=820;
     if(type==='end')j.total=3400;
     if(type==='attack'){
-      // Contact moves from the defender's shield to their torso when
-      // the shield is gone. The impact stays fixed on the attack pose.
-      const hit=(e.bash?this.guards:this.actors)[side].impact;
-      const chest=this.actors[1-side].clips.hit[0].chest;
-      j.gap=e.miss||e.dodge?1.27:e.block?(e.bash?this.guards[side].spacing:this.data.spacing):
-        Math.abs(hit[0]-chest[0]);
-      j.evade=e.miss||e.dodge;
-      j.block=e.block;j.bash=e.bash;j.alt=!j.bash&&this.combo[side]++%2===1;
-      j.wind=j.bash?351:side?370:445;
-      j.hold=j.evade?24:j.block?97:75;
-      j.end=j.wind+j.hold+(side?450:520);
-      j.total=j.end+144;
+      this.attack(j,e);
     }else if(type!=="move"){this.commit();return}
     this.update();
   }
@@ -87,7 +93,7 @@ class Bout extends Exhibition {
       this.now+=delta;dt-=delta;
       if(j.type==='attack'){
         const crossed=t=>t0<t&&this.elapsed>=t;
-        if(crossed(j.wind-130))this.audio('whoosh',.38);
+        if(crossed(j.throw?j.launch:j.wind-130))this.audio('whoosh',.38);
         if(crossed(j.wind)){
           this.commit();
           if(!j.evade){
@@ -115,12 +121,11 @@ class Bout extends Exhibition {
     if(j.type==='end'&&i===j.side&&t<1460){
       p.name='taunt';p.n=sampleFrames(0,14,t/1460);
     }
-    if(j.type==='end'&&i!==j.side){
-      p.name='hit';p.n=5;p.fade=0;
-    }
-    if(j.type==='attack'&&!this.state.players[i].alive){
-      p.fade=1-smooth((t-j.wind-95)/365);
-      if(t>j.wind+220){p.name='hit';p.n=5}
+    if(!this.state.players[i].alive&&(j.type==='end'||t>=j.wind+85)){
+      p.name='fallen';
+      p.n=j.type==='end'?7:sampleFrames(0,7,(t-j.wind-85)/535);
+      p.frame=this.fallen.clips[romans[i].toLowerCase()][p.n];
+      return p;
     }
     const bare=!j.before.players[i].L;
     p.frame=(bare?this.bare[i].clips:this.actors[i].clips)[p.name][p.n];

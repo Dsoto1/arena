@@ -171,3 +171,51 @@ body{background:#10211d}
 body.night{background:#10151f}
 .board,aside{background:#102620}
 .board{border-radius:0}
+
+.manage .wide{grid-column:1/-1}
+.study aside>.seat,.study aside>.history{display:none}
+.study .painting{min-height:94px}
+#study{padding:15px 16px 13px}
+#study[aria-busy]{opacity:.7;pointer-events:none}
+#mobility{font-size:20px}
+#equipment{color:#cfceb9;min-height:21px;margin:3px 0 15px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.options button{border:1px solid var(--line);background:#081c18;padding:4px;gap:2px;flex-direction:column;line-height:1.05}
+.options button:hover{border-color:#e6af65}
+.options small{font-size:14px;color:#b6c8af}
+.options [aria-pressed=true]{background:#74281e;border-color:#d39652}
+.options [aria-pressed=true] small{color:#ffd49a}
+#reason{margin:11px 0 14px;min-height:38px;font-size:16px;color:var(--g)}
+.actions24 [aria-pressed=true]{background:#6e4e2d}
+#act-collapse{grid-column:1/-1}
+#study .manage{margin-top:14px}
+@media(max-width:960px){
+ .study aside{display:grid;grid-template-columns:1fr 2fr}
+ .study .painting{height:100%;max-height:none}
+}
+@media(max-width:650px){
+ .study aside{display:block;padding-top:0}
+ .study .painting{display:none}
+ #study{padding:10px}#equipment{margin-bottom:9px}
+ .options{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .options button{font-size:16px;min-height:44px}
+ #reason{margin:9px 0;min-height:20px}
+ #act-collapse{grid-column:auto}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){
+ .study aside{display:block;padding-top:86px}
+ .study .painting,.study #study .eyebrow{display:none}
+ #study{padding:5px 7px}
+ #study .options,#study .manage{margin-top:5px;gap:4px}
+ #study .options{grid-template-columns:repeat(2,1fr)}
+ #study .options button,#study .manage a{font-size:14px;min-height:28px;padding:3px 0}
+ #study .options button small{font-size:12px}
+ #study .actions24{grid-template-columns:repeat(3,1fr)}
+ #act-collapse{grid-column:auto}
+ #mobility{font-size:16px}
+ #equipment,#reason{margin:3px 0;font-size:14px;min-height:16px}
+ .matchmode .manage{margin-top:4px}
+ .matchmode .selector{margin-bottom:5px;min-height:34px}
+ .matchmode #patron{font-size:16px}
+ .matchmode #score>div{padding:3px 0}
+}

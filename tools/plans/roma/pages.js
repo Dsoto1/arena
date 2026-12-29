@@ -105,5 +105,5 @@ const sprites=(()=>{
     }
     return {bytes,source,pages};
   }
-  return {init,fixed,choose,stats,restore,invalidate(){generation++}};
+  return {init,fixed,release,choose,stats,restore,invalidate(){generation++}};
 })();
