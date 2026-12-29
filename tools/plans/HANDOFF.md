@@ -1,5 +1,11 @@
 # Arena handoff
 
+## A17-results · After the Arena · 2026-12-29 · independent art review
+
+On `wip/astra-results` from `52ed30d09f`. [Art, desktop and phone captures, checks and integration notes](../../docs/audits/astra/results/README.md). The Verdict covers any unresolved player Thumb, including a winner's, and the Manager decision. Victory uses the fighter's existing post-bout portrait. Legacy covers the Liberti, retired houses, the Clerk's fallen ledger and completed careers. Voluntary exits and the Debtor's Gambit now show their saved ending instead of the bankruptcy message. No rules, saves, packs or deployments changed.
+
+Claude lead can pick `029f3463ca` then `f46f0c717c` with `-x` when scheduled. Keep the lead's lists if registration overlaps A16-winter and add `src/meta/465-results.js` immediately before `src/core/08-setup.js` and `tresults465` once to the default tests. Keep the lead's baton and handoff, rebuild the page and run combined regression. The new test passed on Chromium and Linux WebKit. Ten adjacent checks passed across runs. The known `tv100fh` Manager simulation tip failure persists (docs/known-issues.md, line 83). Keep the travel fixture repair with test tooling. See the current queue for status. No deployment from this review branch.
+
 ## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · tested, ready for the owner's two commands, NOT yet deployed
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
