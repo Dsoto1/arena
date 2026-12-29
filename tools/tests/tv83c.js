@@ -17,13 +17,13 @@ const o=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms)
   MGR.mailOpen='L:grow-t83';MGR_REDRAW();await W8(600);
   const d=q('details.mail[data-mail="L:grow-t83"]'),dc=q('details.mail[data-mail="L:consil-t83"]'),ds=q('details.mail[data-mail="L:sica-t83"]');
   const doc=C.find(a=>a.k==='doctore');
-  r.open=!!d&&d.open&&!!d.querySelector('.mbody .adv83 svg.sface')&&d.querySelector('.adv83').textContent.includes(doc.name)&&/Doctore/.test(d.querySelector('.adv83').textContent);
-  r.env=[...document.querySelectorAll('details.mail summary')].every(s=>!s.querySelector('.adv83,svg.sface'));
+  r.open=!!d&&d.open&&!!d.querySelector('.mbody .adv83 :is(svg.sface,fr-paint461)')&&d.querySelector('.adv83').textContent.includes(doc.name)&&/Doctore/.test(d.querySelector('.adv83').textContent);
+  r.env=[...document.querySelectorAll('details.mail summary')].every(s=>!s.querySelector('.adv83,:is(svg.sface,fr-paint461)'));
   r.closedSame=!!dc&&!dc.open&&/from the Consilium/.test(dc.querySelector('summary').textContent);
   r.consil=!!dc&&dc.querySelector('.mbody .adv83').textContent.includes(C[0].name);
   r.sica=!!ds&&!ds.querySelector('.adv83');
   /* the Council card */
-  const cc0=q('#mgrPane #council83');const cc=cc0&&(cc0.closest('.lu100t.k-adv')||cc0); /* v1.02 (333 M10): the Consilium's head sits at the tile's bottom left */r.card=!!cc0&&cc.querySelectorAll('.c83p').length===6&&cc.querySelectorAll('.c83p svg.sface').length===6&&C.every(a=>cc.textContent.includes(a.name.split(' ')[0].toUpperCase().replace(/U/g,'V'))&&!![...cc.querySelectorAll('.c83p')].find(p=>(p.getAttribute('aria-label')||'').includes(a.name)))&&/Barracks master/i.test(cc.textContent);
+  const cc0=q('#mgrPane #council83');const cc=cc0&&(cc0.closest('.lu100t.k-adv')||cc0); /* v1.02 (333 M10): the Consilium's head sits at the tile's bottom left */r.card=!!cc0&&cc.querySelectorAll('.c83p').length===6&&cc.querySelectorAll('.c83p :is(svg.sface,fr-paint461)').length===6&&C.every(a=>cc.textContent.includes(a.name.split(' ')[0].toUpperCase().replace(/U/g,'V'))&&!![...cc.querySelectorAll('.c83p')].find(p=>(p.getAttribute('aria-label')||'').includes(a.name)))&&/Barracks master/i.test(cc.textContent);
   r.place=!!cc&&(!!cc.closest('.lu100t.k-adv')||(cc.previousElementSibling&&(cc.previousElementSibling.classList.contains('landing')||cc.previousElementSibling.id==='mailBox'||cc.previousElementSibling.id==='desk99'||cc.previousElementSibling.classList.contains('lrow91')))); /* v1.0: the frieze in the Advisors tile (294) */
   /* other tabs: no card */
   MGR.tab='roster';MGR_REDRAW();await W8(300);r.onlyLudus=!q('#council83');MGR.tab='ludus';MGR_REDRAW();await W8(300);

@@ -101,7 +101,7 @@ const server=http.createServer((req,res)=>{
     const idle=()=>pg.waitForFunction(()=>!PAINT461.stats.cached&&!PAINT461.stats.queued,{},{timeout:18000});
     await idle();
 
-    // A missing source sheet must preserve a readable SVG. The next mount
+    // A missing source sheet must preserve the frame without an old face. The next mount
     // can recover. Make two identical copies without touching player storage.
     const mount=async(p,count)=>pg.evaluate(({p,count})=>{
       const box=document.createElement('div');
@@ -123,7 +123,9 @@ const server=http.createServer((req,res)=>{
       const lib=await import(new URL(assetURL('paint458-render.js'),document.baseURI).href);
       return lib.stats.worker;
     }),'a missing file does not move other portraits onto the main thread');
-    await pg.locator('#castProbe .portrait svg').first().waitFor({state:'visible'});
+    const failedFrame=pg.locator('#castProbe .portrait');
+    assert.equal(await failedFrame.locator('svg,canvas').count(),0,'no old face or stale paint on failure');
+    assert.ok(await failedFrame.locator('fr-paint461').evaluate(h=>h.offsetWidth>0&&getComputedStyle(h).backgroundImage!=='none'),'seal on failed art');
     await remove();
     block=false;
     await idle();
@@ -169,7 +171,7 @@ const server=http.createServer((req,res)=>{
         has(mgrPortrait({name:player.name,portrait:raw},'sm')),
         has(portraitSVG(raw)),
         has(face99Spect({},{px:58})),
-        !has(face99Spect({},{px:20})),
+        !has(face99Spect({},{px:20}))&&face99Spect({},{px:20}).includes('paint458-faces.webp'),
         !has(classCardSVG({name:'Legion',portrait:raw}))
       ];
       const stale=document.createElement('div');
@@ -182,7 +184,7 @@ const server=http.createServer((req,res)=>{
       try{
         for(const mode of ['light','off']){
           SETTINGS.face99=mode;
-          results.push(!has(onl80Face(player,'md'))&&!has(portraitSVG(raw)));
+          results.push(has(onl80Face(player,'md'))&&has(portraitSVG(raw))&&!onl80Face(player,'md').includes('<svg'));
         }
       }finally{SETTINGS.face99=prior}
       return results;
@@ -195,6 +197,25 @@ const server=http.createServer((req,res)=>{
     // faces and actual Manager roster markup, including the city banner choice.
     await pg.evaluate(()=>{menuHide();MM.fromMenu=true;openManager()});
     assert.ok(await T.mgrDrawn(pg,'#mgrBody',60000));
+    // A Lanista's live preview and their actual feature options must have
+    // the same identity, even after a fast edit while requests are pending.
+    await pg.locator('#mgrBody [data-mg="create"]').first().click();
+    const editor=pg.locator('.ln99mgr');
+    await editor.locator('[data-df99t="look"]').first().click();
+    await editor.locator('[data-fx99p="ns"]').click();
+    await editor.locator('[data-fx99o="ns:brk"]').click();
+    await editor.locator('[data-nmpt="helm"]').selectOption('laurel');
+    await editor.locator('.fx99opts').scrollIntoViewIfNeeded();
+    await pg.waitForFunction(()=>document.querySelectorAll('.ln99mgr .fx99o fr-paint461[data-p461="ready"]').length===6);
+    await editor.locator('#nmPortrait fr-paint461[data-p461="ready"]').waitFor();
+    assert.equal(await editor.locator('#nmPortrait svg,.fx99o svg').count(),0);
+    assert.ok(await pg.evaluate(()=>{
+      const look=document.querySelector('#nmPortrait fr-paint461').dataset.look;
+      return JSON.parse(look).helm==='laurel'&&look===JSON.stringify(PAINT458.translate(NEWMGR.portrait,NEWMGR))&&
+        document.querySelector('.ln99mgr .fx99o.on fr-paint461').dataset.look===look&&
+        [...document.querySelectorAll('.ln99mgr .fx99o fr-paint461')].every(h=>JSON.parse(h.dataset.look).helm==='laurel');
+    }),'Lanista preview and each painted choice reflect the current design');
+    await pg.evaluate(()=>{NEWMGR=null;MGR.view=null});
     await pg.evaluate(()=>{
       newWorld({type:'pre',key:MGR_PRE[0].key});
       const w=W_(),m=me();
@@ -253,7 +274,7 @@ const server=http.createServer((req,res)=>{
       const fits=await pg.locator(selector).evaluateAll(rows=>rows.every(r=>{
         const h=r.querySelector('fr-paint461'),svg=r.querySelector('svg.sface');
         const c=h.shadowRoot.querySelector('canvas').getBoundingClientRect(),b=r.getBoundingClientRect();
-        return !h.closest('svg')&&svg&&svg.getBoundingClientRect().width===0&&
+        return !h.closest('svg')&&!svg&&
           c.width>0&&c.width===c.height&&c.width<=b.width&&c.width>=b.width-12&&
           Math.abs(c.x+c.width/2-b.x-b.width/2)<1&&Math.abs(c.y+c.height/2-b.y-b.height/2)<1;
       }));
@@ -262,11 +283,11 @@ const server=http.createServer((req,res)=>{
     await checkAdvisors(rings,6);
     const fallback=await pg.locator(rings+' fr-paint461').first().evaluate(h=>{
       h.clear();
-      const visible=!h.shadowRoot.querySelector('canvas')&&h.querySelector('svg.sface').getBoundingClientRect().width>0;
+      const visible=!h.shadowRoot.querySelector('canvas')&&!h.querySelector('svg')&&getComputedStyle(h).backgroundImage!=='none';
       h.enqueue();
       return visible;
     });
-    assert.ok(fallback,'clearing the painting restores the advisor SVG');
+    assert.ok(fallback,'clearing the painting shows only a neutral seal');
     await pg.evaluate(()=>MGR_REDRAW());
     await checkAdvisors(rings,6);
     await pg.locator(council+' [data-c83="doctore"]').first().click();

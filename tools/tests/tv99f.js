@@ -7,7 +7,9 @@
    passes the online cleanLook / cleanPatron; the 🧬 Features card in the Character / Studio lanista / new-career designers writes fx and a saved
    character keeps it; Keep hair colour; kill switch flavius_face99off=1 = phase 1 untouched; no new errors. */
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1440,height:900}});await pg.route(/fonts\./,r=>r.abort());const errs=[];pg.on('pageerror',e=>errs.push(String(e.message)));
-await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_tok93auto','0')});
+// This suite checks the legacy SVG renderer itself, including file exports.
+// tpaintworld461 covers its hosted replacement without disabling any art.
+await pg.addInitScript(()=>{localStorage.setItem('flavius_paint458off','1');Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_tok93auto','0')});
 await pg.goto('file://'+process.argv[2],{timeout:90000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
 const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};const mark=await pg.evaluate(()=>ERR92.n);
 const r=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(null);await W8(100)}const o={};

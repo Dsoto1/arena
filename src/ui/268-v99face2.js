@@ -701,7 +701,7 @@ function fx99Draft(ctx){try{if(ctx==='char'&&typeof ST!=='undefined'&&ST.draft)r
 function fx99BodyHTML(d){const pt=(d&&d.portrait)||{};const P=fx99Parts(pt);const L=FX99_LBL();const part=L[FX99.part]?FX99.part:'fs';const vals=FX99_PARTS.find(p=>p[0]===part)[1];
   const tabs=FX99_KEYS.map(k=>{const i=Math.max(0,FX99_PARTS.find(p=>p[0]===k)[1].indexOf(P[k]||''));return `<button type="button" class="fx99t${k===part?' on':''}${i?' set':''}" data-fx99p="${k}" aria-pressed="${k===part}">${esc(L[k][0])}<small>${esc(L[k][1][i])}</small></button>`}).join('');
   const col=(d&&d.color)||'#c0433a';
-  const opts=vals.map((v,i)=>{const on=(P[part]||'')===v;const fx=fx99Pack({...P,[part]:v});const face=face99({...pt,fx},{frame:'face',size:44,w:44,color:col});
+  const opts=vals.map((v,i)=>{const on=(P[part]||'')===v;const fx=fx99Pack({...P,[part]:v});const face=window.PAINT461?.feature(d,fx)??face99({...pt,fx},{frame:'face',size:44,w:44,color:col});
     return `<button type="button" class="fx99o${on?' on':''}" data-fx99o="${part}:${v}" aria-pressed="${on}" title="${esc(L[part][1][i])}">${face}<span>${esc(L[part][1][i])}</span></button>`}).join('');
   return `${face99Detail()==="off"?`<p class="rc-sub fx99off">${_T`Portrait detail is Off in Settings — the features show with Light or Full.`}</p>`:""}<div class="fx99tabs" role="group" aria-label="${_T`Feature`}">${tabs}</div><div class="fx99opts">${opts}</div>
     <div class="fx99row"><label class="fx99kh"><input type="checkbox" data-fx99kh="1" ${P.kh?'checked':''}> ${_T`Keep the hair colour when old`}</label><span class="fx99sp"></span><button type="button" class="btn tksm" data-fx99r="1">${_T`🎲 Random features`}</button><button type="button" class="btn tksm" data-fx99z="1">${_T`↺ Usual shape`}</button></div>`}
@@ -736,10 +736,10 @@ if(FACE2.on&&typeof document!=='undefined'){const st=document.createElement('sty
 .fx99card .fx99t.on{border-color:var(--gold,#d6ab4c);background:rgba(214,171,76,.16)}
 .fx99card .fx99opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px}
 .fx99card .fx99o{display:grid;justify-items:center;gap:2px;padding:4px 2px 3px;border:1px solid var(--line,#4a3826);border-radius:8px;background:rgba(0,0,0,.2);color:var(--txt,#efe3cc);cursor:pointer;font:500 10.5px/1.15 var(--sans,system-ui)}
-.fx99card .fx99o svg{width:44px;height:44px;border-radius:50%;display:block}
+.fx99card .fx99o :is(svg,.preview461){width:44px;height:44px;border-radius:50%;display:block;overflow:hidden}
 .fx99card .fx99o.on{border-color:var(--gold,#d6ab4c);box-shadow:0 0 0 1px var(--gold,#d6ab4c) inset;background:rgba(214,171,76,.14)}
 .fx99card .fx99o span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fx99card .fx99row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
 .fx99card .fx99kh{display:flex;align-items:center;gap:5px;font-size:12px}
 .fx99card .fx99sp{flex:1}
-@media (max-width:700px){.fx99card .fx99opts{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.fx99card .fx99o svg{width:38px;height:38px}}`;(document.head||document.documentElement).appendChild(st)}
+@media (max-width:700px){.fx99card .fx99opts{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.fx99card .fx99o :is(svg,.preview461){width:38px;height:38px}}`;(document.head||document.documentElement).appendChild(st)}

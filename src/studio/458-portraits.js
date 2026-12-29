@@ -1,5 +1,5 @@
 /* A14 · Painted portraits, authoring and shared portrait choices. The existing
-   character stores choices, never pixels. Keep the SVG and all its options. */
+   character stores choices, never pixels. Keep the shared form controls. */
 (()=>{
   if(typeof DF99==='undefined'||DF99.off||!FACE2.on||FACE99.off||!window.customElements||!/^https?:$/.test(location.protocol))return;
   try{if(localStorage.getItem('flavius_paint458off')==='1')return}catch{}
@@ -109,16 +109,12 @@
     return label;
   }
   const options=(a,more={})=>[...new Set([...a.map(([k])=>k),...Object.keys(more)])];
-  const limits={bs:whiskers,mark:marks,helm:options(HELMS,equipment.helm),face:options(FACES),
-    hs:options(HAIRSTYLES),garb:options(GARBS,equipment.garb),neck:options(NECKS),smile:['','1']};
+  const limits={helm:options(HELMS,equipment.helm),face:options(FACES),
+    hs:options(HAIRSTYLES),garb:options(GARBS,equipment.garb),neck:options(NECKS)};
   // Keep the foundations stable as the hair, clothes, age or mantle change.
   const resolve=p=>models.find(m=>m.id===p.paintId&&m.woman===!!p.fem)||
     models[(p.fem?0:2)+(SKINS.indexOf(p.skin)>7?1:0)];
-  const views=new WeakMap(), choices=new WeakMap();
-  const classic=d=>!!views.get(d);
-  function classicDetail(d){
-    if(!classic(d))views.set(d,'auto');
-  }
+  const choices=new WeakMap();
   const ix=(a,v,i)=>a.includes(v)?a.indexOf(v):i;
   function fresh(m,bg){
     return {paintId:m.id,likeness:'original',garb:'',fem:m.woman,skin:SKINS[m.skin],hair:HAIRS[m.hair],eyes:EYES[m.eyes][0],
@@ -142,7 +138,6 @@
     if(p.paintId===resolve(p).id)looks.set(p.paintId,{...p});
     d.portrait={...(looks.get(m.id)||fresh(m,p.bg))};
     if(m.woman)clearPortraitBeard(d.portrait);
-    views.delete(d);
   }
   function shuffle(d){
     const m=resolve(d.portrait),p=fresh(m,d.portrait.bg);
@@ -192,7 +187,6 @@
   window.PAINT458=Object.freeze({translate,recipe:recipeData,
     printed(key){const p=recipeData(key);return p?translate(p):null},
     banner(key){return typeof flagURIk==='function'?flagURIk(key):null}});
-  function supported(k,v){return !limits[k]||limits[k].includes(v)}
   const field=(root,k)=>root.querySelector('[data-f="portrait.'+k+'"]');
   function palette(root,k,title,colors,names,selected){
     const box=df99El('div','p458-palette p458-'+k);
@@ -257,7 +251,6 @@
       palette(root,'hair','Hair',HAIRS,HAIR_NAMES,v.hair),cols);
     /* i18n:skip-end */
     const grid=df99El('div','p458-fields');
-    const only=[];
     let hair;
     for(const k of ['fem','hs','helm','garb','bs','mark','ear','face','smile','neck']){
       const sel=field(root,k);if(!sel)continue;
@@ -266,32 +259,25 @@
       if(k==='fem'){sel.options[0].textContent=_T('Man');sel.options[1].textContent=_T('Woman')}
       if(k==='hs')hair=sel;
       if(equipment[k]){
-        // Add visual variants locally. The shared Classic lists, random
+        // Add visual variants locally. The shared option lists, random
         // rolls and class equipment definitions remain unchanged.
         const first=sel.options[0];
-        if(k==='garb'&&!classic(d))first.textContent=_T('Draped mantle');
+        if(k==='garb')first.textContent=_T('Draped mantle');
         let after=first;
         for(const [id,name] of Object.entries(equipment[k])){
           const current=[...sel.options].find(o=>o.value===id);
           const opt=current||new Option(_T(name),id,p[k]===id,p[k]===id);
-          if(!classic(d))opt.textContent=_T(name);
+          opt.textContent=_T(name);
           after.after(opt);after=opt;
         }
         if(p[k])sel.value=p[k];
       }
       label.style.removeProperty('grid-column');
-      for(const o of sel.options){
-        if(supported(k,o.value,m))continue;
-        if(o.selected)only.push(o.textContent);
-        o.textContent+=' · '+_T('Classic');
-      }
       grid.append(label);
       if(k==='fem')grid.append(faceList(m,p));
     }
     const details=DF99.card(_T('Appearance'),'','p458-details',[grid]);
-    if(only.length&&p.paintId&&!views.has(d))classicDetail(d);
-    if(!only.length&&views.get(d)==='auto')views.delete(d);
-    if(hair&&!classic(d))for(const o of hair.options){
+    if(hair)for(const o of hair.options){
       const i=m.hs.indexOf(o.value);
       if(i>=0)o.textContent=_T(m.cut[i]);
     }
@@ -299,17 +285,14 @@
     tokens.querySelector('header').innerHTML=`<b>${_T('Board tokens')}</b>`;
     features.querySelector('header').innerHTML=`<b>${_T('Facial features')}</b>`;
     pane.replaceChildren(head,inks,details,features,back,tokens);
-    const status=df99El('div','p458-note');
-    if(only.length)status.textContent=_T('Shown in Classic')+' · '+only.join(', ');
-    side.querySelector('.df99pvh').replaceWith(df99El('div','p458-modes',
-      `<button type="button" data-p458-mode="paint">${_T('Painted')}</button><button type="button" data-p458-mode="classic">${_T('Classic')}</button>`));
-    const card=df99El('fr-portrait','p458-frame',`<button type="button" class="p458-zoom" aria-label="${_T('Enlarge portrait')}"><canvas data-p458-view width="418" height="418"></canvas><span aria-hidden="true"></span></button>`);
-    card.style.setProperty("--slot",models.indexOf(m)*100/3+"%");
+    const retry=df99El('button','p458-retry',_T('↻ Try again'));
+    retry.type='button';
+    const card=df99El('fr-portrait','p458-frame',`<button type="button" class="p458-zoom" disabled aria-label="${_T('Enlarge portrait')}"><canvas data-p458-view width="418" height="418"></canvas><span aria-hidden="true"></span></button>`);
     side.querySelector('#stPortrait').before(card);
     const sheet=df99El('button','p459-open',_T('View portrait recipe')+'  ›');
     sheet.type='button';
-    side.querySelector('.df99pvname').after(status,sheet);
-    side.dataset.p458State=classic(d)?'classic':'pending';
+    side.querySelector('.df99pvname').after(retry,sheet);
+    side.dataset.p458State='pending';
   }
   const original=studioHTML;
   studioHTML=function(){
@@ -419,6 +402,7 @@
     show(image,key,model){
       const canvas=this.querySelector('canvas');
       copy(image,canvas);canvas.dataset.key=key;canvas.dataset.model=model;
+      this.querySelector('.p458-zoom').disabled=false;
       this.side.dataset.p458State='ready';
     }
     async update(){
@@ -437,15 +421,15 @@
       }
       const d=ST.draft;
       if(!d?.portrait||ST.tab!=='chars')return;
-      const old=classic(d);
-      for(const btn of this.side.querySelectorAll('[data-p458-mode]'))btn.setAttribute('aria-pressed',String((btn.dataset.p458Mode==='classic')===old));
-      this.root.classList.toggle('p458-classic',old);
-      if(old){this.side.dataset.p458State='classic';return}
       if(this.root.dataset.tab==='list')return;
       const job=this.task={},current=()=>this.isConnected&&this.task===job&&ST.draft===d;
       const data=translate(d.portrait),key=JSON.stringify(data);
       const reuse=last?.draft===d&&last.model===data.id;
       if(reuse)this.show(last.image,last.key,last.model);
+      else{
+        this.querySelector('.p458-zoom').disabled=true;
+        this.side.dataset.p458State='pending';
+      }
       try{
         if(!renderer){
           const loaded=await import(new URL(assetURL('paint458-render.js'),document.baseURI).href);
@@ -458,10 +442,10 @@
         last={key,image,model:data.id,draft:d};
         this.show(image,key,data.id);
         if(this.root.dataset.tab==='look'&&renderer.stats.worker)this.samples(input,current);
-      }catch(e){
-        if(!current()||e.name==='AbortError')return;
+      }catch{
+        if(!current())return;
+        this.querySelector('.p458-zoom').disabled=true;
         this.side.dataset.p458State='error';
-        this.side.querySelector('.p458-note').textContent=_T('Painting unavailable. Showing Classic.');
       }
     }
     /* Paint option thumbnails only when visible and settled. Limit the queue
@@ -495,13 +479,11 @@
   function activate(){
     const d=ST.draft;
     d.portrait.paintId=resolve(d.portrait).id;
-    views.set(d,false);
   }
   function refresh(button){
     const focus=button===document.activeElement&&button.matches(':focus-visible');
     const sel=button.dataset.p459Class?'[data-p459-class="'+button.dataset.p459Class+'"]':
       button.dataset.p459Return?'[data-df99t="look"]':button.dataset.p458Id?'[data-p458-id="'+button.dataset.p458Id+'"]':
-      button.dataset.p458Mode?'[data-p458-mode="'+button.dataset.p458Mode+'"]':
       button.dataset.p458Color?'[data-p458-color="'+button.dataset.p458Color+'"][data-ix="'+button.dataset.ix+'"]':'[data-st="rlook"]';
     studioRedraw();
     if(focus)document.querySelector('#studio .p458 '+sel)?.focus({preventScroll:true});
@@ -509,7 +491,7 @@
   document.addEventListener('click',e=>{
     const b=e.target.closest?.('button');
     if(!b||!b.closest('#studio .p458'))return;
-    const d=ST.draft,k=b.dataset.p458Color,mode=b.dataset.p458Mode;
+    const d=ST.draft,k=b.dataset.p458Color;
     if(!d?.portrait)return;
     if(b.dataset.p459Class){
       browse(d,b.dataset.p459Class);
@@ -520,8 +502,8 @@
       const m=models.find(x=>x.id===b.dataset.p458Id);
       if(!m)return;
       choose(d,m);
-    }else if(mode){
-      if(mode==='paint')activate();else views.set(d,true);
+    }else if(b.matches('.p458-retry')){
+      e.preventDefault();e.stopPropagation();b.closest('.df99pv').querySelector('fr-portrait').update();return;
     }else if(k){
       const idx=+b.dataset.ix,p=d.portrait;
       if(k==='paintCloak'){activate();p.paintCloak=idx}
@@ -533,7 +515,7 @@
       e.preventDefault();e.stopPropagation();recipe(b);return;
     }else if(b.matches('.p458-zoom')){
       e.preventDefault();e.stopPropagation();enlarge(b.closest('fr-portrait'));return;
-    }else if(b.dataset.st==='rlook'&&!classic(d)){
+    }else if(b.dataset.st==='rlook'){
       shuffle(d);
     }else{
       return;
@@ -552,14 +534,13 @@
       p.paintId=t.value?'lucia':'vibius';p.likeness='original';
       if(t.value)clearPortraitBeard(p);
     }
-    if(!supported(k,t.value))classicDetail(d);
-    else if(k==='hs'&&!classic(d)&&!['diadem','band','circlet','flowers','goldwreath'].includes(p.helm))p.helm='none';
+    if(k==='hs'&&!['diadem','band','circlet','flowers','goldwreath'].includes(p.helm))p.helm='none';
   },true);
   const css=document.createElement('style');
   css.id='paint458style';
   css.textContent=`
   #studio .p458{--p458-ink:#122823;--p458-brass:#d4a665;--p458-stroke:#95734980;--p458-cream:#f3dca9;--p458-type:var(--fr-heading,Georgia,serif)}
-  #studio .p458 :is(.p458-model,.p458-dot,.p458-zoom),#studio .p458 .p458-modes button{appearance:none;cursor:pointer;color:inherit;background:none;box-shadow:none;padding:0;min-width:0;min-height:0;border:0;font:inherit;touch-action:manipulation}
+  #studio .p458 :is(.p458-model,.p458-dot,.p458-zoom){appearance:none;cursor:pointer;color:inherit;background:none;box-shadow:none;padding:0;min-width:0;min-height:0;border:0;font:inherit;touch-action:manipulation}
   #studio .p458 button:focus-visible{outline:2px solid #ffda94;outline-offset:3px}
   #studio .p458 .df99look:not([hidden]){grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:12px;align-items:stretch}
   #studio .p458 .df99panehd{display:flex;gap:10px;flex-wrap:nowrap;min-width:0}
@@ -599,14 +580,14 @@
   #studio .p458 .fx99t.on,#studio .p458 .fx99o.on{background:#503022;border-color:#e3b775;color:#ffe5ad}
   #studio .p458 .fx99opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
   #studio .p458 .fx99o{flex:1;max-width:120px;min-width:68px;font:400 14px var(--fr-body,Georgia,serif);min-height:84px}
-  #studio .p458 .fx99o canvas{width:58px;height:58px;border-radius:50%;box-shadow:0 0 0 1px #a9804f}
-  #studio .p458:not(.p458-classic) .fx99o canvas~svg,#studio .p458-classic .fx99o canvas{display:none}
+  /* The shared form still updates #stPortrait and creates SVG feature
+     samples. Keep them out of every frame, including network failures. */
+  #studio .p458 #stPortrait,#studio .p458 .fx99o svg{display:none!important}
+  #studio .p458 .fx99o canvas,#studio .p458 .fx99o:not(:has(canvas))::before{width:58px;height:58px;border-radius:50%;box-shadow:0 0 0 1px #a9804f}
+  #studio .p458 .fx99o:not(:has(canvas))::before{content:""}
   #studio .p458 .fx99o>span{max-width:100%;font-size:13px}
   #studio .p458 .df99save{z-index:5}
   #studio .p458 .df99pv{background:linear-gradient(160deg,#263a2f,#10231e 63%,#192f27);border:1px solid #c1995c;border-radius:7px;padding:14px;box-shadow:inset 0 0 0 3px #12211d,inset 0 0 0 4px #ac844742}
-  #studio .p458 .p458-modes{display:flex;justify-self:stretch;border:1px solid #af8b52a1;border-radius:4px;background:#0c1d19;overflow:hidden}
-  #studio .p458 .p458-modes button{flex:1;font:500 15px var(--fr-body,Georgia,serif);color:#ccbea6;min-height:33px}
-  #studio .p458 .p458-modes button[aria-pressed=true]{background:linear-gradient(#9d3f29,#6e2218);color:#ffebc7;box-shadow:inset 0 0 0 1px #e6ad64a8}
   #studio .p458 .p458-frame{display:block;width:100%;position:relative;min-width:0;aspect-ratio:1;padding:6px;background:linear-gradient(125deg,#e2b575,#774421 29%,#c08a57 53%,#8a5326 75%,#efce86);box-shadow:0 3px 13px #0009,inset 0 0 0 1px #efd391,inset 0 0 0 3px #3c2417;border-radius:3px;box-sizing:border-box}
   #studio .p458 .p458-zoom{display:block;width:100%;height:100%;cursor:zoom-in;background:#36281d}
   #studio .p458 .p458-zoom canvas{width:100%;height:auto;display:block;box-shadow:0 0 0 1px #2f1b11}
@@ -617,14 +598,18 @@
   #studio .p458 .p458-zoom span{position:absolute;right:14px;bottom:14px;width:29px;height:29px;border:1px solid #eac8819c;border-radius:50%;background:#100d09ac}
   #studio .p458 .p458-zoom span:before{content:'';position:absolute;left:7px;top:6px;width:8px;height:8px;border:1.5px solid #ffe4a5;border-radius:50%}
   #studio .p458 .p458-zoom span:after{content:'';position:absolute;width:8px;height:2px;left:15px;top:17px;transform:rotate(45deg);background:#ffe4a5}
-  #studio .p458 [data-p458-state=pending] .p458-frame:after{content:'';position:absolute;inset:6px;background:#1c2d25 url("assets/paint458-faces.webp") var(--slot) center/400% 100%;pointer-events:none}
-  #studio .p458 [data-p458-state=pending] .p458-zoom{pointer-events:none}
-  #studio .p458 [data-p458-state=ready] #stPortrait,#studio .p458 [data-p458-state=pending] #stPortrait,
-  #studio .p458 [data-p458-state=classic] .p458-frame,#studio .p458 [data-p458-state=error] .p458-frame,
-  #studio .p458 .p458-note:empty,#studio .p458 .df99pv [data-df99v=nick]:empty{display:none!important}
+  #studio .p458 .df99pv:not([data-p458-state=ready]) .p458-zoom{visibility:hidden}
+  #studio .p458 .df99pv:not([data-p458-state=ready]) .p458-frame:after{content:"";position:absolute;inset:6px;pointer-events:none}
+  /* One static seal scales from tiny medallions to the editor frame.
+     It needs no sheet request, worker, animation or extra DOM node. */
+  fr-paint461:not([data-p461=ready]),
+  #studio .p458 .fx99o:not(:has(canvas))::before,
+  #studio .p458 .df99pv:not([data-p458-state=ready]) .p458-frame:after{
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='25' fill='none' stroke='%239d7945'/%3E%3Cpath fill='%23ab8045' d='M37 37 50 43 63 37 57 50 63 63 50 57 37 63 43 50Z'/%3E%3Cpath fill='%23e4bd78' d='M50 29 55 45 71 50 55 55 50 71 45 55 29 50 45 45Z'/%3E%3Ccircle cx='50' cy='50' r='3' fill='%236f4526'/%3E%3C/svg%3E") center/contain no-repeat,radial-gradient(circle,#364135,#182f27 40%,#0b1715)
+  }
+  #studio .p458 .df99pv:not([data-p458-state=error]) .p458-retry,#studio .p458 .df99pv [data-df99v=nick]:empty{display:none!important}
   #studio .p458 .df99pvtok:has([data-df99v=t3d]>.t93none){grid-template-columns:repeat(2,1fr)}
   #studio .p458 .df99pvtok>div:has([data-df99v=t3d]>.t93none){display:none}
-  #studio .p458 .p458-note{text-align:center;color:#e8c995;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
   #studio .p458 .df99pvname b{font:500 23px/1.14 var(--p458-type);color:#f2d49b}
   #studio .p458 .df99pvname span{font:italic 16px/1.15 var(--fr-body,Georgia,serif)}
   #studio .p458 .df99pvname small{font:400 14px/1.15 var(--fr-body,Georgia,serif);color:#ccbc99}
@@ -659,11 +644,8 @@
   }
   @media(max-width:700px){
     #studio .p458 .df99pv{position:sticky;top:0;z-index:3;padding:10px;gap:7px 12px;grid-template-columns:clamp(86px,30vw,150px) minmax(0,1fr)}
-    #studio .p458 .p458-frame,#studio .p458 #stPortrait{grid-column:1;grid-row:1/3}
+    #studio .p458 .p458-frame{grid-column:1;grid-row:1/3}
     #studio .p458 .df99pvname{grid-column:2;grid-row:1}
-    #studio .p458 .p458-modes{grid-column:2;grid-row:2}
-    #studio .p458 .p458-note{grid-column:1/-1;font-size:13px}
-    #studio .p458 .p458-modes button{font-size:14px;min-height:32px}
     #studio .p458 .df99pvname b{font-size:18px}
     #studio .p458 .df99pvtok{display:none}
     #studio .p458 .p458-zoom span{display:none}
@@ -734,8 +716,8 @@
 
   `;
   css.textContent+=`
-  #studio .p458 .p459-open{background:transparent;box-shadow:none;color:#edd099;font:500 14px/1.25 var(--fr-body,Georgia,serif);border:1px solid #b38d504f;cursor:pointer;padding:5px 12px;border-radius:4px;width:100%}
-  #studio .p458 .p459-open:hover{background:#273d32;border-color:#e8c18c}
+  #studio .p458 :is(.p459-open,.p458-retry){background:transparent;box-shadow:none;color:#edd099;font:500 14px/1.25 var(--fr-body,Georgia,serif);border:1px solid #b38d504f;cursor:pointer;padding:5px 12px;border-radius:4px;width:100%}
+  #studio .p458 :is(.p459-open,.p458-retry):hover{background:#273d32;border-color:#e8c18c}
   #studio .p458 .df99pv:not([data-p458-state=ready]) .p459-open{display:none}
   #studio .p458 .p459-sheet{max-width:min(94vw,710px);width:100%;max-height:90vh;overflow:auto;margin:auto;border:1px solid #dbb780;box-shadow:0 15px 60px #000d,inset 0 0 0 3px #14231f,inset 0 0 0 4px #80683f;background:linear-gradient(155deg,#1b362d,#0f211c 70%);color:var(--p458-cream);padding:20px}
   #studio .p458 .p459-sheet::backdrop{background:#05100fe0}
@@ -754,7 +736,7 @@
   #studio .p458 .p459-sheet dt{color:#b9bdac}
   #studio .p458 .p459-sheet dd{text-align:right;padding-left:9px}
   @media(max-width:700px){
-    #studio .p458 .p459-open{grid-column:1/-1;padding:5px}
+    #studio .p458 :is(.p459-open,.p458-retry){grid-column:2;grid-row:2;padding:5px}
     #studio .p458 .p459-sheet{padding:15px}
     #studio .p458 .p459-sheet section{grid-template-columns:1fr;gap:14px}
     #studio .p458 .p459-sheet figure{display:flex;align-items:center;gap:10px}

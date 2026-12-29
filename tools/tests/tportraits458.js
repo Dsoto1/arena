@@ -51,7 +51,7 @@ const server=http.createServer((req,res)=>{
     const studio=pg.locator('#studio'),designer=studio.locator('.ch99');
     const tab=k=>designer.locator('[data-df99t="'+k+'"]').click();
     const choose=id=>designer.locator('[data-p458-id="'+id+'"]').click();
-    const mode=m=>designer.locator('[data-p458-mode="'+m+'"]').click();
+    const oldFaces=designer.locator('#stPortrait:visible,.fx99o svg:visible');
     const field=k=>designer.locator('[data-f="portrait.'+k+'"]');
     const portrait=()=>pg.evaluate(()=>ST.draft.portrait);
     const identity=()=>pg.evaluate(()=>{
@@ -61,7 +61,7 @@ const server=http.createServer((req,res)=>{
     // A changed cache key alone would not catch a blank canvas or stale bitmap.
     async function rendered(id,previous){
       await pg.waitForFunction(({id,old})=>{
-        const c=document.querySelector('#studio canvas[data-p458-view]');
+        const c=document.querySelector('#studio [data-p458-state="ready"] canvas[data-p458-view]');
         return c&&c.offsetWidth&&c.dataset.model===id&&c.dataset.key&&c.dataset.key!==old;
       },{id,old:previous?.key});
       const result=await designer.locator('canvas[data-p458-view]').evaluate(c=>{
@@ -89,6 +89,17 @@ const server=http.createServer((req,res)=>{
     const kept=await identity();
     assert.equal(kept.name,name);
     await tab('look');
+    // Inspect the first layout synchronously, before any worker response.
+    assert.ok(await designer.evaluate(root=>{
+      const id=PAINT458.translate(ST.draft.portrait).id==='vibius'?'lucia':'vibius';
+      root.querySelector('[data-p458-id="'+id+'"]').click();
+      const view=document.querySelector('#studio .ch99');
+      const pending=view.querySelector('[data-p458-state="pending"] .p458-frame');
+      return pending&&pending.getBoundingClientRect().width>0&&
+        getComputedStyle(pending,'::after').backgroundImage!=='none'&&
+        !view.querySelector('[data-p458-mode]')&&
+        [...view.querySelectorAll('#stPortrait,.fx99o svg')].every(n=>!n.getBoundingClientRect().width);
+    }),'a neutral frame replaces the old portrait and feature thumbnails during loading');
     await choose('vibius');
     await rendered('vibius');
     assert.equal((await portrait()).paintId,'vibius');
@@ -117,10 +128,7 @@ const server=http.createServer((req,res)=>{
     await designer.locator('.fx99card [data-fx99o^="ns:"][aria-pressed="false"]').first().click();
     const edited=await rendered('valeria',recolored);
     assert.deepEqual(await identity(),kept,'portrait choices must not reroll character data');
-    await mode('classic');
-    await designer.locator('#stPortrait svg').first().waitFor({state:'visible'});
-    await mode('paint');
-    assert.deepEqual(await rendered('valeria'),edited,'returning to Paint preserves edits');
+    assert.equal(await oldFaces.count(),0,'feature edits never expose an old face');
 
     await field('helm').selectOption('phrygian');
     const cap=await rendered('valeria',edited);
@@ -158,18 +166,23 @@ const server=http.createServer((req,res)=>{
     await studio.locator('.ln99studio').waitFor();
     assert.equal(await studio.locator('canvas[data-p458-view],[data-p458-id]').count(),0,'character-only controls');
 
-    // A new session with no source sheets must keep the working classic face.
+    // A failed sheet must keep the frame, hide the old face and allow retry.
     missing=true;
     await section('chars');
     await tab('look');
     await choose('lucia');
     await designer.locator('[data-p458-state="error"]').first().waitFor({state:'attached'});
     assert.ok(failed>0,'expected an unavailable sheet');
-    await designer.locator('#stPortrait svg').first().waitFor({state:'visible'});
+    assert.equal(await oldFaces.count(),0,'missing sheets never expose an old face');
+    assert.ok(await designer.locator('.p458-frame').isVisible());
+    assert.ok(await designer.locator('.p458-zoom').isDisabled());
     await clean('lucia');
+    const failedLook=await portrait();
     missing=false;
-    await choose('lucia');
+    await designer.locator('.p458-retry').click();
     await rendered('lucia');
+    assert.deepEqual(await portrait(),failedLook,'retry preserves the edited look');
+    assert.ok(await designer.locator('.p458-retry').isHidden());
     const memory=()=>pg.evaluate(async()=>{
       const {stats}=await import(new URL(assetURL('paint458-render.js'),document.baseURI).href);
       return stats.cached+Number(stats.worker);
@@ -179,7 +192,7 @@ const server=http.createServer((req,res)=>{
     await pg.locator('#modal').waitFor({state:'hidden'});
     assert.equal(await memory(),0,'exit releases the worker and cached portraits');
     assert.deepEqual(errors,[]);
-    console.log('PASS portraits458 · four foundations, guards, colours, features, save/reopen, phone, fallback, recovery and cleanup');
+    console.log('PASS portraits458 · four foundations, guards, colours, features, save/reopen, phone, placeholders, retry and cleanup');
   }finally{
     await b.close();
     server.close();
