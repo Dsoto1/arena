@@ -21,12 +21,12 @@ Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Produ
 
 | Check | Result |
 |---|---|
-| Full regression over http | run 52467239594, still going |
+| Full regression over http | **`7afab32c` run 52467239594: 470 at once, 6 on a second try (tv95c tv98c tv100fh tv88m tv84 tv71), 0 fail; server suite passed** |
 | Before it, `0ce2ce24` | run 52462117076: 470 at once, 3 on a second try (tv104a tv100an tv100bs), 3 failed: tnode101 tv106g and the server suite on the referee fault, tv105f a test that watched the wrong drawing route. All repaired |
 | Linux WebKit | run 52467241894, still going |
 | Apple's engine, GitHub Mac | run 52467306697, still going |
 | Page deaths, GitHub Mac | runs 52452615711 and 52460622152, old and new alternating: none; one unexplained death earlier (run 52451540208, `4745b6ec`, Classic) |
-| Page deaths, Linux WebKit, Enhanced, 4 minutes | specialist: 3 of 6 before the worker change, 0 of 6 after; `d3b91cc8` 1 of 4 |
+| Page deaths, Linux WebKit, Enhanced, 4 minutes | specialist: 4 of 12 before the worker change, 1 of 12 after (can be chance; another cause remains); `d3b91cc8` 1 of 4 |
 | Helper | deploy-branches and deploy-status tests pass; publish, roll back to `d3b91cc8` and forward rehearsed on `7afab32c`, no pack sent again, peak 238 MB |
 
 **No physical Apple device has seen this build.**
