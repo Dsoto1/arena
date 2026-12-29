@@ -3,7 +3,7 @@
    lessons and all-CPU tables keep the standard view; Flavius's box sits at the top centre, clear of the tiles, every time. */
 const {chromium}=require('./_browser');(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1440,height:900}});await pg.route(/fonts\.g/,r=>r.abort());const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown')});
-await pg.goto('file://'+process.argv[2]);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:20000});
+await pg.goto('file://'+require('path').resolve(process.argv[2]));await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:20000});
 const miss=[];const out={};
 /* start an event with the given human seats and skip the opening windows; returns the turn and geometry facts */
 const run=(ev,humans,extra)=>pg.evaluate(async([ev,humans,extra])=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));
