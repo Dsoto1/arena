@@ -64,19 +64,22 @@ const sizes=p=>p.evaluate(async([z,nb,force])=>{const W8=ms=>new Promise(r=>setT
   const real=CanvasRenderingContext2D.prototype.drawImage,bn=BS101.nat;let cur=null;const rec=new Map();
   const fallen=Pages468.image('fallen'),first=FighterPages.cast.findIndex(f=>f.cls===G.cls)*8;
   let human=false;
+  /* 468 draws copies of its crops: a copy is read as its place on the sheet (same pixels), so every check below stays the sheet's */
+  const pc=Pages468.cell;Pages468.cell=function(k,im,at){const c=pc.apply(this,arguments);c._at=at;return c};
   const tap=function(img){
+    const L=img._at?[img.of,arguments[1]+img._at[0],arguments[2]+img._at[1],...[...arguments].slice(3)]:arguments;
     // Check the actual class crop and anchor independently of 404's scale guard.
-    if(fallen&&img===fallen&&this===ctx){
-      const [,sx,sy,w,h,x,y,dw,dh]=arguments,m=center(G.r,G.c);
+    if(fallen&&L[0]===fallen&&this===ctx){
+      const [,sx,sy,w,h,x,y,dw,dh]=L,m=center(G.r,G.c);
       for(const [u,v,W,H,ax,ay] of Cells468.fallen.list.slice(first,first+8))
         if(sx===u&&sy===v&&w===W&&h===H&&Math.abs(x+dw*ax/w-m.x)<.01&&Math.abs(y+dh*ay/h-m.y)<.01)human=true;
     }
-    if(cur&&this===ctx&&!img._l106){try{const A=arguments;let sx=0,sy=0,sw,sh,dx,dy,dw,dh;if(A.length>=9){[sx,sy,sw,sh,dx,dy,dw,dh]=[...A].slice(1)}else if(A.length>=5){sw=img.width;sh=img.height;[dx,dy,dw,dh]=[...A].slice(1)}else{sw=img.width;sh=img.height;dx=A[1];dy=A[2];dw=sw;dh=sh}
+    if(cur&&this===ctx&&!img._l106){try{const A=L,img=L[0];let sx=0,sy=0,sw,sh,dx,dy,dw,dh;if(A.length>=9){[sx,sy,sw,sh,dx,dy,dw,dh]=[...A].slice(1)}else if(A.length>=5){sw=img.width;sh=img.height;[dx,dy,dw,dh]=[...A].slice(1)}else{sw=img.width;sh=img.height;dx=A[1];dy=A[2];dw=sw;dh=sh}
       const m=this.getTransform();(rec.get(cur)||rec.set(cur,[]).get(cur)).push({img,sx,sy,sw,sh,dx,dy,dw,dh,cut:Foot437.aim.cut,shadow:Foot437.aim.shadow,m:[m.a,m.b,m.c,m.d,m.e,m.f],ga:this.globalAlpha})}catch(e){}}return real.apply(this,arguments)};
   const dn=drawNPC,dc=drawCorpseFig;const dead=S.npcs.filter(n=>!n.alive&&!n.gone);BS101.nat=tap;CanvasRenderingContext2D.prototype.drawImage=tap;
   drawNPC=function(n){const k=cur;cur=n.alive?n:cur;try{return dn.apply(this,arguments)}finally{cur=k}};
   drawCorpseFig=function(m){const k=cur;cur=dead.find(n=>{const c=center(n.r,n.c);return Math.abs(c.x-m.x)<0.5&&Math.abs(c.y-m.y)<0.5})||null;try{return dc.apply(this,arguments)}finally{cur=k}};
-  try{draw()}finally{BS101.nat=bn;CanvasRenderingContext2D.prototype.drawImage=real;drawNPC=dn;drawCorpseFig=dc}
+  try{draw()}finally{Pages468.cell=pc;BS101.nat=bn;CanvasRenderingContext2D.prototype.drawImage=real;drawNPC=dn;drawCorpseFig=dc}
   const T=ctx.getTransform(),tw=TW*Math.hypot(T.a,T.b);
   /* the fitted beasts (438) have their own pages: a cell's rect[7] = its sheet px per world unit, the same for every pose when drawn at one scale */
   const FIT=Fitted437.detail()==='classic'?null:await (await fetch(Fitted437.asset('wild1','index.json'))).json();

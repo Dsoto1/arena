@@ -1,5 +1,23 @@
 # Arena handoff
 
+## Weekly tasks, board art, faster panels (C14) · 2026-12-29 · next private beta v1.18 READY, not published
+
+Owner: "Build all three", plus his week banner and globe map. Production untouched, badge stays v1.18.
+
+**Page to publish:** `fbd906b78b632bfa`, built at `706ed2b82021e3d01a10ad16744c33e29f728cba`; later commits are tests and notes only. **Rollback point:** `7afab32c40ae149a793e530335d9b60fe7d436a3`, page `32fe3193a50e0be3` (the published beta).
+
+**In it:** 468 (Astra's A20-props), 469 (panel refresh, the specialist's E7 + E13), 470 (weekly tasks, Astra's A20-tasks), the globe map (295), the week banner (456), translations. Switches: `flavius_props468off`, `flavius_panels469off`, `flavius_tasks470off`.
+
+| Check | Result |
+|---|---|
+| Full regression over http, `706ed2b8` | run 52589432656: 474 at once, 4 on a second try (tv104a tv100an tv111s tv100f), 1 failed (tv107g: the test did not know the cut copies; repaired, passes locally on the same page); server suite passed |
+| Before it, `5a8f4465` | run 52582672645: 6 failed; two real faults repaired (known issues, 29 December), the rest tests |
+| Linux WebKit | run 52589436361: ttasks470 tprops468 tpanels469 tludus442 tv100mp tdepartments456 pass |
+| Apple's engine, GitHub Mac (Intel, slow machine) | run 52592153759, off / on / on / off, median frame: camera moving 40 / 37 / 33 / 47 ms, second zoom 158 / 120 / 114 / 160. The new art is not slower. No physical device was used |
+| Helper v28 | both rehearsal tests pass; the four new pictures are in art-check.txt |
+
+**For Astra:** compare 470 with your pictures; "Open slot" and "to do" replace "Open" and "open" (wrong meaning in other languages). 468 now draws from crops cut once, same pixels.
+
 ## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · published by the owner on 29 December, served page confirmed by Astra (14:49 UTC, page and five files, full SHA-256)
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
