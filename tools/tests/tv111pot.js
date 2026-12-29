@@ -1,3 +1,4 @@
+/* Exercise the procedural fallback. tarena463 covers the new atlas. */
 /* v1.11d — the jug speckles stay on the jug (425-v111dpot). drawPot is called for the same jug under three cameras (different OX/OY pans,
    a different zoom TW) with the 2D context's fillRect recorded: the speckle rects, relative to the jug (÷ its size s), are the same every time
    (positions within 0.02 s, sizes scale with s); the old screen seed gives a different pattern for a pan. Kill switch flavius_v111dpotoff=1 =
@@ -5,7 +6,7 @@
    node tools/tests/tv111pot.js <ABSOLUTE page path> → ERRS [] and exit 0. */
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,n)=>{if(!c)miss.push(n);console.log((c?'ok   ':'FAIL ')+n.slice(0,500))};
 const open=async ls=>{const c=await b.newContext({viewport:{width:1440,height:900}});await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message));
-  await c.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');for(const k in ls)localStorage.setItem(k,ls[k])},ls||{});
+  await c.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_arena463off','1');for(const k in ls)localStorage.setItem(k,ls[k])},ls||{});
   await pg.goto('file://'+process.argv[2]);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:120000});return pg};
 /* the pattern of one jug: fillRect calls (small ones, inside the body clip) relative to (x,y) and s */
 const PROBE=()=>{const rec=(x,y,s,tw,ox,oy,dx)=>{const out=[],f=ctx.fillRect;ctx.fillRect=function(a,b,w,h){out.push([a,b,w,h]);return f.apply(this,arguments)};

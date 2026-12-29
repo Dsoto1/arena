@@ -405,6 +405,7 @@ function ar91Pennant(F,T1){const T0=T1*(typeof flavK==='function'?flavK():1);con
     ctx.save();ctx.beginPath();ctx.ellipse(x,y0-th,rx,rx*0.6,0,0,Math.PI*2);ctx.clip();if(f)ctx.drawImage(f,x-rx,y0-th-rx*0.6,rx*2,rx*1.2);else{ctx.fillStyle='#d9b44a';ctx.fill();ctx.fillStyle='#5c3f0c';ctx.font=`700 ${Math.round(rx*0.8)}px Marcellus SC, serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('E',x,y0-th)} /* the gold round until the token sprite is in */
     ctx.restore();ctx.restore();AR91.cnt.eagle++;return}
   if(!(s>4))return base.apply(this,arguments);
+  if(typeof Arena463!=='undefined'&&Arena463.jug(x,y,s)){AR91.cnt.jug++;return}
   AR91.cnt.jug++;ctx.save();const body='#9c6f5c',lite='#c49a85',dark='#583a2e',ink='rgba(30,22,16,.85)';
   ctx.fillStyle='rgba(0,0,0,.26)';ell(x+s*0.05,y+1,s*0.32,s*0.11);ctx.fill();
   const path=()=>{ctx.beginPath();ctx.moveTo(x-s*0.12,y);ctx.bezierCurveTo(x-s*0.44,y-s*0.04,x-s*0.42,y-s*0.5,x-s*0.12,y-s*0.62);ctx.lineTo(x-s*0.1,y-s*0.76);
