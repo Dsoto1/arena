@@ -3,7 +3,7 @@
    (no cl96 items left in S.pillars), the work phases show figures + a guard, Full mode runs its frame loop and leaves comb lines,
    calm (Reduce motion) = static (no loop, no effects), Fast = no effects; the extra draw cost stays small; no errors. */
 const {chromium}=require('./_browser');
-const page=process.argv[2];
+const page=require('path').resolve(process.argv[2]); /* the WebKit jobs pass a relative path */
 (async()=>{const b=await chromium.launch();const out={};const errs=[];
   async function run(tag,off,calm){
     const ctx=await b.newContext({viewport:{width:1440,height:960}});

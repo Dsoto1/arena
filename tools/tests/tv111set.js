@@ -66,7 +66,7 @@ try{
       await pg.evaluate(()=>{SPEED='normal';const t=Date.now();return new Promise(r=>{const f=()=>{try{draw()}catch(e){}if(Date.now()-t<10000)setTimeout(f,120);else r()};f()})});
       const A3=await APPLIED(pg),P3=await PANEL(pg);
       ok(!same(A3,WANT,Object.keys(WANT)).length&&A3.lmode===lm&&!same(P3,P0,pk).length,`${path} ${sc}: still after 10 s (panel + applied) ${same(A3,WANT,Object.keys(WANT))} ${same(P3,P0,pk)}`);
-      if(sc==='A'){const rb=await pg.evaluate(()=>V111SET.st.rebake);ok(path==='webkit'?rb===1:rb===0,`${path}: P4 re-bake after load = ${rb}`)}
+      if(sc==='A'){const rb=await pg.evaluate(()=>V111SET.st.rebake);ok(path==='webkit'||process.env.PW_BROWSER==='webkit'?rb===1:rb===0,`${path}: P4 re-bake after load = ${rb}`)}
       await c.close()}}
 
   /* (2) P1 a refused write */
