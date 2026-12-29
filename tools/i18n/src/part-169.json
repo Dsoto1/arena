@@ -1,0 +1,66 @@
+[
+ {
+  "k": "Short by {0}",
+  "w": "466-travel.js:12"
+ },
+ {
+  "k": "Treasury {0} → {1}",
+  "w": "466-travel.js:13"
+ },
+ {
+  "k": "If <b>{0}</b> is left off the card, you owe {1}.",
+  "w": "466-travel.js:18"
+ },
+ {
+  "k": "Trip paid by the games",
+  "w": "466-travel.js:20"
+ },
+ {
+  "k": "Trip paid by {0}",
+  "w": "466-travel.js:21"
+ },
+ {
+  "k": "Fare paid · {0}",
+  "w": "466-travel.js:21"
+ },
+ {
+  "k": "Arrived",
+  "w": "466-travel.js:33"
+ },
+ {
+  "k": "Ready to depart",
+  "w": "466-travel.js:33"
+ },
+ {
+  "k": "Departure",
+  "w": "466-travel.js:33"
+ },
+ {
+  "k": "From {0}",
+  "w": "466-travel.js:35"
+ },
+ {
+  "k": "Set off to simulate bouts or end the week.",
+  "w": "466-travel.js:40"
+ },
+ {
+  "k": "Pay {0} and set off",
+  "w": "466-travel.js:50"
+ },
+ {
+  "k": "If the fighter is left off the card, you owe {0}.",
+  "w": "466-travel.js:53"
+ },
+ {
+  "k": "+1 fame · +6 fatigue for each uninjured fighter · 25% chance one is cut",
+  "w": "466-travel.js:80"
+ },
+ {
+  "k": "No effect",
+  "w": "466-travel.js:81"
+ },
+ {
+  "k": "Esc or tapping outside selects “{0}”.",
+  "w": "466-travel.js:85"
+ }
+]
