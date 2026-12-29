@@ -1,0 +1,622 @@
+{
+  "engine": "webkit",
+  "version": "26.5",
+  "errors": [],
+  "desktop": [
+    {
+      "id": "recruiter",
+      "ring": [
+        910.4,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        914.4,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        914.4,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 256
+    },
+    {
+      "id": "doctore",
+      "ring": [
+        1031,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        1035,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        1035,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 263
+    },
+    {
+      "id": "medicus",
+      "ring": [
+        1151.5,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        1155.5,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        1155.5,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 257
+    },
+    {
+      "id": "clerk",
+      "ring": [
+        1272.1,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        1276.1,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        1276.1,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 260
+    },
+    {
+      "id": "barracks",
+      "ring": [
+        1406.5,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        1410.5,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        1410.5,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 259
+    },
+    {
+      "id": "consilium",
+      "ring": [
+        879.8,
+        844.7,
+        54,
+        54
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        881.8,
+        846.7,
+        50,
+        50
+      ],
+      "canvas": [
+        881.8,
+        846.7,
+        50,
+        50
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 262
+    }
+  ],
+  "redraw": [
+    {
+      "id": "recruiter",
+      "ring": [
+        910.4,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        914.4,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        914.4,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 256
+    },
+    {
+      "id": "doctore",
+      "ring": [
+        1031,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        1035,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        1035,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 263
+    },
+    {
+      "id": "medicus",
+      "ring": [
+        1151.5,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        1155.5,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        1155.5,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 257
+    },
+    {
+      "id": "clerk",
+      "ring": [
+        1272.1,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        1276.1,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        1276.1,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 260
+    },
+    {
+      "id": "barracks",
+      "ring": [
+        1406.5,
+        699.7,
+        84,
+        84
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        1410.5,
+        703.7,
+        76,
+        76
+      ],
+      "canvas": [
+        1410.5,
+        703.7,
+        76,
+        76
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 259
+    },
+    {
+      "id": "consilium",
+      "ring": [
+        879.8,
+        844.7,
+        54,
+        54
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        881.8,
+        846.7,
+        50,
+        50
+      ],
+      "canvas": [
+        881.8,
+        846.7,
+        50,
+        50
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 262
+    }
+  ],
+  "advice": [
+    {
+      "ring": [
+        886.4,
+        251.7,
+        64,
+        64
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        888.4,
+        253.7,
+        60,
+        60
+      ],
+      "canvas": [
+        888.4,
+        253.7,
+        60,
+        60
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 263
+    }
+  ],
+  "phone": [
+    {
+      "id": "recruiter",
+      "ring": [
+        28.6,
+        590.2,
+        48,
+        48
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        31.6,
+        593.2,
+        42,
+        42
+      ],
+      "canvas": [
+        31.6,
+        593.2,
+        42,
+        42
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 256
+    },
+    {
+      "id": "doctore",
+      "ring": [
+        96.2,
+        590.2,
+        48,
+        48
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        99.2,
+        593.2,
+        42,
+        42
+      ],
+      "canvas": [
+        99.2,
+        593.2,
+        42,
+        42
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 263
+    },
+    {
+      "id": "medicus",
+      "ring": [
+        162.3,
+        590.2,
+        48,
+        48
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        165.3,
+        593.2,
+        42,
+        42
+      ],
+      "canvas": [
+        165.3,
+        593.2,
+        42,
+        42
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 257
+    },
+    {
+      "id": "clerk",
+      "ring": [
+        228.4,
+        590.2,
+        48,
+        48
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        231.4,
+        593.2,
+        42,
+        42
+      ],
+      "canvas": [
+        231.4,
+        593.2,
+        42,
+        42
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 260
+    },
+    {
+      "id": "barracks",
+      "ring": [
+        304.7,
+        590.2,
+        48,
+        48
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        307.7,
+        593.2,
+        42,
+        42
+      ],
+      "canvas": [
+        307.7,
+        593.2,
+        42,
+        42
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 259
+    },
+    {
+      "id": "consilium",
+      "ring": [
+        18,
+        704.5,
+        54,
+        54
+      ],
+      "svg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "host": [
+        20,
+        706.5,
+        50,
+        50
+      ],
+      "canvas": [
+        20,
+        706.5,
+        50,
+        50
+      ],
+      "parent": "SPAN",
+      "foreign": false,
+      "hidden": "visible",
+      "state": "ready",
+      "look": 262
+    }
+  ],
+  "light": 6,
+  "lightPaint": 0
+}
