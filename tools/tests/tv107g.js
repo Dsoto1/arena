@@ -3,7 +3,7 @@
      fell with Animations Off (no 311 ghost) as the last frame of his fall row; 07's old corpse picture (tokenImg of the spec) is never asked;
    2 sheets blocked (the standalone download): the lying pose made from the still107 sheets, built once and cached (no rebuild a frame);
    3 a corpse the crew cleared (gone) is not drawn; 4 the kill switch flavius_v107corpseoff=1 = 07's corpse (tokenImg) exactly; no errors. */
-const {chromium}=require('playwright');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');
+const {chromium}=require('./_browser');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');
 (async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m)};
 const mk=async(o={})=>{const pg=await b.newPage({viewport:{width:1280,height:860},deviceScaleFactor:o.dpr||1});await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
   if(o.block)await pg.route(/anim100_|beast100_/,r=>r.abort());const reqs=[];pg.on('request',r=>reqs.push(r.url()));pg.reqs=reqs;pg.on('pageerror',e=>errs.push(e.message));
