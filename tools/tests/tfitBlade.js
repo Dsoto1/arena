@@ -85,7 +85,8 @@ async function run(){
                 if(checked){
                   const [,sx,sy,w,h]=src.frames.attack[visible][face];
                   ctx.drawImage=function(image,x,y,width,height){
-                    if(Math.abs(x-sx)<.01&&y===sy&&width===w&&height===h)found=true;
+                    const [u,v]=image.from||[x,y]; // a kept cut-out names its crop
+                    if(Math.abs(u-sx)<.01&&v===sy&&width===w&&height===h)found=true;
                     return blit.apply(this,arguments);
                   };
                 }

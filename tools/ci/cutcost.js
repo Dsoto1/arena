@@ -1,4 +1,4 @@
-/* What the silhouette cut (437 Foot437.clip) costs a whole frame while the zoomed camera travels. Same page, same trip, cut on and off
+/* What the silhouette cut (437 Foot437.clip) costs a whole frame while the zoomed camera travels. Same page, same trip, kept cut-outs, a clip every time, and no cut,
    in turn. The canvas is read back once a frame so painting that the browser puts off is counted too. A measuring tool, not a test. */
 const {chromium}=require('../tests/_browser');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');
 (async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m);else console.log('ok',m.slice(0,160))};
@@ -32,10 +32,10 @@ const trip=(mode,n)=>pg.evaluate(async([mode,n])=>{const T=window.__T;const raf=
 
 
 await pg.evaluate(()=>{__T.cut=Foot437.clip;__T.sort=a=>a.sort((x,y)=>x-y)});
-const full=(cut,read)=>pg.evaluate(async([cut,read])=>{Foot437.clip=cut?__T.cut:()=>{};const T=__T,raf=()=>new Promise(r=>requestAnimationFrame(r));CAM.z=null;S.zoomIn=true;T.drive(true);const P=T.trip(72);
+const full=(cut,read)=>pg.evaluate(async([cut,read])=>{Foot437.kept.on=cut==='kept';Foot437.clip=cut?__T.cut:()=>{};const T=__T,raf=()=>new Promise(r=>requestAnimationFrame(r));CAM.z=null;S.zoomIn=true;T.drive(true);const P=T.trip(72);
  for(let i=0;i<14;i++){CAM.fr=P[0][0];CAM.fc=P[0][1];draw();await new Promise(r=>setTimeout(r,100))}
  const D=[],F=[];let last=await raf();for(const [r,c] of P){CAM.fr=r;CAM.fc=c;const t=performance.now();draw();if(read)ctx.getImageData(0,0,1,1);D.push(performance.now()-t);const n=await raf();F.push(n-last);last=n}
- T.drive(false);Foot437.clip=T.cut;const q=(a,p)=>+T.q(a,p).toFixed(1);return {draw50:q(D,.5),draw95:q(D,.95),mean:+(D.reduce((a,b)=>a+b)/D.length).toFixed(1),frame50:q(F,.5),frame95:q(F,.95)}},[cut,read]);
+ T.drive(false);Foot437.clip=T.cut;Foot437.kept.on=true;const q=(a,p)=>+T.q(a,p).toFixed(1);return {draw50:q(D,.5),draw95:q(D,.95),mean:+(D.reduce((a,b)=>a+b)/D.length).toFixed(1),frame50:q(F,.5),frame95:q(F,.95)}},[cut,read]);
 await full(true,false);await full(false,false);
-for(const read of [false,true])for(let k=0;k<3;k++)for(const cut of [true,false])console.log('PAN',read?'read':'plain',cut?'cut':'whole',JSON.stringify(await full(cut,read)));
-console.log('ERRS',JSON.stringify(errs));await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+for(const read of [false,true])for(let k=0;k<3;k++)for(const cut of ['kept',true,false])console.log('PAN',read?'read':'plain',cut==='kept'?'kept ':cut?'clip ':'whole',JSON.stringify(await full(cut,read)));
+console.log('KEPT',JSON.stringify(await pg.evaluate(()=>Foot437.kept)));console.log('REPORT done');console.log('ERRS',JSON.stringify(errs));await b.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -187,8 +187,9 @@ const Wild438=(()=>{
       if(!im)return Fitted437.marker(x,y,n);
       const top=y-ay*scale;
       Foot437.ground(x,y-2.94*unit*scale,Math.min(TW*MINI_FIT,M.base[0]*unit*scale));
-      Foot437.clip(Foot437.outline(k,'idle0',7),x,y,scale);
-      ctx.drawImage(im,x-ax*scale,top,im.naturalWidth*scale,im.naturalHeight*scale);
+      const outline=Foot437.outline(k,'idle0',7),cut=Foot437.cell(im,outline,0,0,im.naturalWidth,im.naturalHeight,ax,ay,1);
+      if(!cut)Foot437.clip(outline,x,y,scale);
+      ctx.drawImage(cut||im,x-ax*scale,top,im.naturalWidth*scale,im.naturalHeight*scale);
       return top;
     }finally{ctx.restore();Foot437.aim.cut=null}
   };
@@ -221,8 +222,10 @@ const Wild438=(()=>{
       if(opt?.filter)ctx.filter=opt.filter;
       const M=BEAST100_META[k],u=rect[7]*scale;
       if(!P.corpse)Foot437.ground(x,y-2.94*u,Math.min(TW*MINI_FIT,M.base[0]*u));
-      Foot437.clip(rect===rows.idle0[dir]?Foot437.outline(k,'idle0',dir):shape,x,y,scale);
-      ctx.drawImage(image,sx,sy,w,h,x-ax*scale,y-ay*scale,w*scale,h*scale);
+      const outline=rect===rows.idle0[dir]?Foot437.outline(k,'idle0',dir):shape;
+      const cut=Foot437.cell(image,outline,sx,sy,w,h,ax,ay,1);
+      if(!cut)Foot437.clip(outline,x,y,scale);
+      ctx.drawImage(cut||image,cut?0:sx,cut?0:sy,w,h,x-ax*scale,y-ay*scale,w*scale,h*scale);
     }finally{ctx.restore();Foot437.aim.cut=null}
     if(MINI_CUR)last.set(MINI_CUR,{key:k,pose:P.name,page:rect[0],face:dir});
     draws++;BST100.stats.cells++;

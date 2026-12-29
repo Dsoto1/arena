@@ -60,6 +60,41 @@ const Foot437=(()=>{
     aim.cut={p,m:ctx.getTransform()};
     ctx.setTransform(m);
   }
+  // A path clip on every figure of every frame is expensive in Safari (7 ms
+  // for eight figures on a Mac). A picture drawn a second time is cut once at
+  // its own resolution and kept. Cells are small (43 to 148 KB), 6 MiB at most.
+  const cells=new Map(),ids=new WeakMap(),kept={bytes:0,made:0,drawn:0,on:true};
+  try{kept.on=localStorage.getItem('flavius_cutcelloff')!=='1'}catch{}
+  let lastId=0;
+  const idOf=o=>{let i=ids.get(o);if(!i)ids.set(o,i=++lastId);return i};
+  // k = silhouette units to source pixels. null = draw it through clip().
+  function cell(art,p,sx,sy,w,h,ax,ay,k){
+    if(!kept.on||!p||p===whole)return null;
+    const key=idOf(art)+':'+idOf(p)+':'+sx+':'+sy;
+    let c=cells.get(key);
+    if(c===undefined){
+      cells.set(key,null);
+      if(cells.size>160)drop(cells.keys().next().value);
+      return null;
+    }
+    cells.delete(key);
+    if(!c){
+      c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);
+      c.src=art.src;c.from=[sx,sy]; // which picture this is, for diagnostics
+      const g=c.getContext('2d');
+      g.translate(ax,ay);g.scale(k,k);g.clip(p,'evenodd');
+      g.setTransform(1,0,0,1,0,0);
+      g.drawImage(art,sx,sy,w,h,0,0,w,h);
+      kept.bytes+=c.width*c.height*4;kept.made++;
+      for(const old of cells.keys()){if(kept.bytes<=6291456)break;drop(old)}
+    }
+    cells.set(key,c);kept.drawn++;
+    return c;
+  }
+  function drop(key){
+    const c=cells.get(key);cells.delete(key);
+    if(c)kept.bytes-=c.width*c.height*4;
+  }
   // A turned bronze edge, limestone inset and short radial chisel cuts.
   // One small, deterministic texture regardless of quantity, pose or zoom.
   function stone(){
@@ -137,7 +172,7 @@ const Foot437=(()=>{
     }
     ctx.restore();
   }
-  return {start,outline,clip,ground,aim,front:id=>path(rest[id+'F'])};
+  return {start,outline,clip,cell,kept,ground,aim,front:id=>path(rest[id+'F'])};
 })();
 
 // Optional fitted art. The stock board retains projection, glide, draw
@@ -592,8 +627,9 @@ const Fitted437=(()=>{
       const s=TW*MINI_BASE/120,dx=x-76*s,dy=y-165*s;
       const outline=Foot437.front(f.cls||f.id);
       Foot437.ground(x,y-13*s,TW*MINI_BASE,!opt?.filter&&p.color,outline);
-      Foot437.clip(outline,x,y,140.97*s/187.96);
-      ctx.drawImage(im,f.id==='cassius'?152:0,0,152,204,dx,dy,152*s,204*s);
+      const from=f.id==='cassius'?152:0,cut=Foot437.cell(im,outline,from,0,152,204,76,165,.75);
+      if(!cut)Foot437.clip(outline,x,y,140.97*s/187.96);
+      ctx.drawImage(cut||im,cut?0:from,0,152,204,dx,dy,152*s,204*s);
       return dy+10*s;
     }finally{ctx.restore();Foot437.aim.cut=null}
   };
@@ -1232,14 +1268,16 @@ const Fitted437=(()=>{
     const top=dy+h*scale*.05;
     ctx.save();
     try{
-      Foot437.clip(outline,x,y,TW/187.96);
+      const cut=Foot437.cell(art,outline,sx,sy,w,h,ax,ay,unit/187.96);
+      if(!cut)Foot437.clip(outline,x,y,TW/187.96);
+      const from=cut||art,fx=cut?0:sx,fy=cut?0:sy;
       if(opt?.dim)ctx.globalAlpha=opt.dim;
       if(opt?.filter)ctx.filter=opt.filter;
-      ctx.drawImage(art,sx,sy,w,h,dx,dy,w*scale,h*scale);
+      ctx.drawImage(from,fx,fy,w,h,dx,dy,w*scale,h*scale);
       const flash=P.flash??opt?.flash;
       if(flash){
         ctx.globalAlpha=flash;ctx.globalCompositeOperation='lighter';
-        ctx.drawImage(art,sx,sy,w,h,dx,dy,w*scale,h*scale);
+        ctx.drawImage(from,fx,fy,w,h,dx,dy,w*scale,h*scale);
       }
     }finally{ctx.restore();Foot437.aim.cut=null}
     AN100.stats.cells++;

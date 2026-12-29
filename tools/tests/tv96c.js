@@ -20,7 +20,7 @@ const page=require('path').resolve(process.argv[2]); /* the WebKit jobs pass a r
       eliminate(S.players[2],{type:'player',p:S.players[0]});eliminate(S.players[3],{type:'player',p:S.players[0]});
       window.__t96={ticks:0};{const bt=cleanTick9;cleanTick9=function(){__t96.ticks++;return bt.apply(this,arguments)}}const base=startCleanCrew;startCleanCrew=function(){const r=base.apply(this,arguments);if(S.clean&&!__t96.t0)__t96.t0=performance.now();return r};
       SPEED='normal'});
-    await pg.waitForTimeout(1000);
+    await pg.waitForFunction(()=>S.lastResult&&S.lastResult.rows&&S.lastResult.rows.some(x=>x.id===0),null,{timeout:30000,polling:20}); /* not a fixed second: a slow machine has no result yet */
     await pg.evaluate(()=>{const r=S.lastResult&&S.lastResult.rows&&S.lastResult.rows.find(x=>x.id===0);if(r)r.fate='Fatal Charades · Charun'});
     /* watch the show: duration, a look mid-blood, figures/guard/items */
     const R=await pg.evaluate(async()=>{const o={phases:[],items:0,guard:0,lines:0,figs:{},leak:0,ready:null,mode:null,loopFrames:0};const T=window.__t96;
