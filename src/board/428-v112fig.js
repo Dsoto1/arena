@@ -41,6 +41,7 @@ const f112Now=()=>performance.now();
 /* ---------------- the Worker (one, made on first need; a Blob URL — nothing downloaded) ---------------- */
 const F112_WSRC=`const J=new Map();
 const mk=(w,h)=>new OffscreenCanvas(w,h);
+const src=b=>{if(!b.px)return b;const c=mk(b.w,b.h);c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.px),b.w,b.h),0,0);return c};
 const halve=c=>{const d=mk(Math.ceil(c.width/2),Math.ceil(c.height/2));const g=d.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,d.width,d.height);return d};
 const box=(c,th)=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>th){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return [x0,y0,x1,y1]};
@@ -49,14 +50,14 @@ const pix=c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height);retu
 self.onmessage=async e=>{const q=e.data;try{
   if(q.t==='probe'){let ok=false;try{const c=mk(2,2);ok=!!c.getContext('2d')&&typeof c.convertToBlob==='function'}catch(x){}self.postMessage({t:'probe',ok});return}
   const o=job(q.j);
-  if(q.t==='cell'){let c=mk(q.S,q.S);c.getContext('2d').drawImage(q.bm,0,0,q.S,q.S,0,0,q.S,q.S);try{q.bm.close()}catch(x){}
+  if(q.t==='cell'){let c=mk(q.S,q.S);c.getContext('2d').drawImage(src(q.bm),0,0,q.S,q.S,0,0,q.S,q.S);try{q.bm.close()}catch(x){}
     for(let k=q.ss;k>1;k/=2)c=halve(c);(o.cells[q.ri]||(o.cells[q.ri]=[]))[q.k]={c,box:box(c,8)};return}
   if(q.t==='frame'){const cells=o.cells[q.ri],AX=q.AX,AY=q.AY;delete o.cells[q.ri];let L=0,Rr=0,T=0,Bm=0;
     for(const {box} of cells){L=Math.max(L,AX-box[0]);Rr=Math.max(Rr,box[2]+1-AX);T=Math.max(T,AY-box[1]);Bm=Math.max(Bm,box[3]+1-AY)}
     const half=Math.ceil(Math.max(L,Rr))+1,w=half*2,top=Math.ceil(T)+1,h=top+Math.ceil(Bm)+1;const x0=Math.floor(AX)-half,y0=Math.floor(AY)-top;
     const out=mk(w*cells.length,h),g=out.getContext('2d');cells.forEach(({c},i)=>g.drawImage(c,x0,y0,w,h,i*w,0,w,h));
     o.rows.push({name:q.name,c:out,m:[w,h,+(AX-x0).toFixed(1),+(AY-y0).toFixed(1)]});return}
-  if(q.t==='shc'){let c=mk(q.S,q.S);c.getContext('2d').drawImage(q.bm,0,0);try{q.bm.close()}catch(x){}
+  if(q.t==='shc'){let c=mk(q.S,q.S);c.getContext('2d').drawImage(src(q.bm),0,0);try{q.bm.close()}catch(x){}
     for(let k=q.ss;k>1;k/=2)c=halve(c);(o.sh[q.ri]||(o.sh[q.ri]=[]))[q.k]=c;return}
   if(q.t==='shrow'){const cells=o.sh[q.ri],AX=q.AX,AY=q.AY;delete o.sh[q.ri];let x0=1e9,y0=1e9,x1=-1,y1=-1;
     for(const c of cells){const b=box(c,4);if(b[0]<x0)x0=b[0];if(b[2]>x1)x1=b[2];if(b[1]<y0)y0=b[1];if(b[3]>y1)y1=b[3]}
@@ -102,7 +103,9 @@ function f112GL(shadow,w,h){const T=window.THREE93||window.THREE,F=F112,k=shadow
     F[k]=R}
   if(R.domElement.width!==w||R.domElement.height!==h)R.setSize(w,h,false);return R}
 /* the frame just drawn as an ImageBitmap (OffscreenCanvas: no copy and no GPU wait on this thread) */
-function f112Bm(R){const c=R.domElement;if(R.__oc&&typeof c.transferToImageBitmap==='function'){try{return Promise.resolve(c.transferToImageBitmap())}catch(e){}}return createImageBitmap(c)}
+/* WebKit gets plain pixels instead: its page process dies of a bitmap drawn and closed in a worker (412's rb108Pixels) */
+function f112Bm(R){const c=R.domElement;if(F112.webkit)try{const w=c.width,h=c.height;return Promise.resolve({px:rb108Pixels(c,0,0,w,h,w,h),w,h})}catch(e){return Promise.reject(e)}
+  if(R.__oc&&typeof c.transferToImageBitmap==='function'){try{return Promise.resolve(c.transferToImageBitmap())}catch(e){}}return createImageBitmap(c)}
 /* one job in the Worker (its answer arrives as a promise) */
 function f112Job(){const F=F112,j=++F.jid;let J;const p=new Promise((ok,no)=>{J={ok,no,p:null,tm:0}});J.p=p;J.arm=()=>{J.tm=setTimeout(()=>{if(F.jobs.delete(j))J.no(new Error('f112worker: time-out'))},F.jobMs)};F.jobs.set(j,J);p.catch(()=>{});return {j,J}}
 function f112Post(m,tr){const w=F112.w;if(!w)throw new Error('f112worker');w.postMessage(m,tr||[])}
@@ -126,7 +129,7 @@ async function f112Cells(api,C,j,ri,name,so,yy){const T=window.THREE93||window.T
     const hid=[];for(let i=2;i<turn.children.length;i++){const o=turn.children[i];if(o!==B.group&&o.visible){hid.push(o);o.visible=false}}   /* tok93 hideHandles: the pose editor's handles */
     try{turn.rotation.y=yaw*F112_D2R;turn.updateMatrixWorld(true);r.render(scene,cam)}finally{for(const o of hid)o.visible=true}
     turn.rotation.y=0;turn.updateMatrixWorld(true);
-    sent.push(f112Bm(r).then(bm=>f112Post({t:'cell',j,ri,k,bm,S,ss:s.ss},[bm])));
+    sent.push(f112Bm(r).then(bm=>f112Post({t:'cell',j,ri,k,bm,S,ss:s.ss},[bm.px||bm])));
     await C.w(yy())}   /* one yaw a task (the last one too: the shadow / the next pose start in a task of their own) */
   await C.w(Promise.all(sent));f112Post({t:'frame',j,ri,name,AX,AY})}
 /* the ground shadow of the current pose (311 shadowRow), one yaw a task; the Worker boxes and cuts the row */
@@ -143,7 +146,7 @@ async function f112Shadow(api,C,j,ri,name,pxmm,ss,yy){const T=window.THREE93||wi
   if(C.cmp&&C.cmp.s){C.cmp.s=0;const off=on();try{if(R2.compileAsync)await C.w(R2.compileAsync(sc,cam))}catch(e){}finally{off()}}
   const sent=[];
   for(let k=0;k<F112_YAW.length;k++){const yaw=F112_YAW[k];const off=on();
-    try{turn.rotation.y=yaw*Math.PI/180;turn.updateMatrixWorld(true);R2.render(sc,cam);sent.push(f112Bm(R2).then(bm=>f112Post({t:'shc',j,ri,k,bm,S,ss},[bm])))}finally{off()}
+    try{turn.rotation.y=yaw*Math.PI/180;turn.updateMatrixWorld(true);R2.render(sc,cam);sent.push(f112Bm(R2).then(bm=>f112Post({t:'shc',j,ri,k,bm,S,ss},[bm.px||bm])))}finally{off()}
     await C.w(yy())}   /* one yaw a task (the last one too: the shadow / the next pose start in a task of their own) */
   await C.w(Promise.all(sent));f112Post({t:'shrow',j,ri,name,AX,AY})}
 /* f112Render — 311's AN100L.render with the pixel passes in the Worker → {b, meta, sh:{b,m}|null, pix?, shpix?} */
