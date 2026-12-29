@@ -128,7 +128,7 @@ const RULE_TILE={
   zone:'Outside the zone: after your grace turns, ending your turn here costs 2 CF.',
   offer:_T('An offering in the sand: step on it to pick it up.')};
 /* RULE_ACT — the rule hint lines for the action buttons. */
-const RULE_ACT={'m-move':_T('Move: straight steps cost 1 movement, diagonals 2. Orange tiles show where you can go and what it costs.'),
+const RULE_ACT={'m-move':_T('Move: straight steps cost 1 movement, diagonals 2. Highlighted tiles show where you can go and what it costs.'),
   'm-push':_T('Push (2 movement): shove an adjacent pillar, gladiator or beast one tile away — onto spikes, or a pillar onto a tunnel.'),
   'm-topple':_T('Topple (3 movement): bring down an adjacent pillar. Anything on the next two tiles takes 3 damage; every pot on it breaks.'),
   'm-tunnel':_T('Tunnel (1 Arena Key): go underground and surface at another open tunnel. Ends your turn.'),

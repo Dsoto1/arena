@@ -1,6 +1,6 @@
 [
  {
-  "k": "Command <b>{0}</b>: click an orange tile to move{1}{2}{3}{4}.",
+  "k": "Command <b>{0}</b>: click a highlighted tile to move{1}{2}{3}{4}.",
   "w": "07-ui.js:2793"
  },
  {

@@ -1,5 +1,5 @@
 {
- "Command <b>{0}</b>: click an orange tile to move{1}{2}{3}{4}.": "<b>{0}</b>に命令：オレンジのマスをクリックして移動{1}{2}{3}{4}。",
+ "Command <b>{0}</b>: click a highlighted tile to move{1}{2}{3}{4}.": "<b>{0}</b>に命令：強調表示されたマスをクリックして移動{1}{2}{3}{4}。",
  "(it attacked, it may still move)": "（攻撃済み、まだ移動できます）",
  "⚖ Pay the +1 in coin instead": "⚖ +1をコインで支払う",
  "⚖ Pay the +1 in CF instead": "⚖ +1をCFで支払う",

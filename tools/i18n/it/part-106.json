@@ -1,5 +1,5 @@
 {
- "Command <b>{0}</b>: click an orange tile to move{1}{2}{3}{4}.": "Ordina a <b>{0}</b>: clicca una casella arancione per muoverlo{1}{2}{3}{4}.",
+ "Command <b>{0}</b>: click a highlighted tile to move{1}{2}{3}{4}.": "Ordina a <b>{0}</b>: clicca una casella evidenziata per muoverlo{1}{2}{3}{4}.",
  "(it attacked, it may still move)": "(ha attaccato, può ancora muoversi)",
  "⚖ Pay the +1 in coin instead": "⚖ Paga il +1 in monete",
  "⚖ Pay the +1 in CF instead": "⚖ Paga il +1 in CF",

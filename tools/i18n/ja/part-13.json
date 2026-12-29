@@ -362,7 +362,7 @@
  "The Arena Chest: 1 Arena Key opens it for a level-4 weapon. You can also pick it up and carry it (−1 movement while held).": "Arena Chest:Arena Key 1つで開けてレベル4の武器を得ます。拾って運ぶこともできます(持っている間は移動−1)。",
  "Dropped gear: standing on it, you may loot 1 item a turn (thrown weapons are always free to pick up).": "落ちた装備:その上に立てば1ターンに1品略奪できます(投げた武器はいつでも無料で拾えます)。",
  "An offering in the sand: step on it to pick it up.": "砂場の奉納品:踏めば拾えます。",
- "Move: straight steps cost 1 movement, diagonals 2. Orange tiles show where you can go and what it costs.": "移動:縦横は移動1、斜めは移動2。オレンジのマスは行ける場所とそのコストです。",
+ "Move: straight steps cost 1 movement, diagonals 2. Highlighted tiles show where you can go and what it costs.": "移動:縦横は移動1、斜めは移動2。強調表示されたマスは行ける場所とそのコストです。",
  "Push (2 movement): shove an adjacent pillar, gladiator or beast one tile away — onto spikes, or a pillar onto a tunnel.": "押す(移動2):隣の柱、剣闘士、猛獣を1マス押しやる — 棘の上へ、または柱をトンネルの上へ。",
  "Tunnel (1 Arena Key): go underground and surface at another open tunnel. Ends your turn.": "トンネル(Arena Key 1つ):地下に潜り、別の開いたトンネルから出ます。ターン終了。",
  "Open the Arena Chest (1 Arena Key): take a level-4 weapon.": "Arena Chest を開ける(Arena Key 1つ):レベル4の武器を得る。",

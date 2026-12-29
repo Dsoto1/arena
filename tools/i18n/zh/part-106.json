@@ -1,5 +1,5 @@
 {
- "Command <b>{0}</b>: click an orange tile to move{1}{2}{3}{4}.": "命令<b>{0}</b>：点击橙色格子移动{1}{2}{3}{4}。",
+ "Command <b>{0}</b>: click a highlighted tile to move{1}{2}{3}{4}.": "命令<b>{0}</b>：点击高亮格子移动{1}{2}{3}{4}。",
  "(it attacked, it may still move)": "（已攻击，仍可移动）",
  "⚖ Pay the +1 in coin instead": "⚖ 改用金币支付+1",
  "⚖ Pay the +1 in CF instead": "⚖ 改用CF支付+1",
