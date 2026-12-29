@@ -22,7 +22,11 @@ async function season(){
 async function inspect(){
   await __W.frames(2);await document.fonts.ready;
   const root=document.querySelector('.wq109'),ban=root.querySelector('.wq109ban'),title=ban.querySelector('.roomttl b');
-  const bounds=title.getBoundingClientRect(),box=ban.getBoundingClientRect();
+  // Marcellus can extend beyond its line box in Chromium. Measure the actual
+  // text against the clipping banner and the next line, including descenders.
+  const range=document.createRange();range.selectNodeContents(title);
+  const bounds=range.getBoundingClientRect(),box=ban.getBoundingClientRect();
+  const sub=title.nextElementSibling.getBoundingClientRect();
   const vertical=[...root.querySelectorAll('*')].filter(e=>e.clientHeight&&e.scrollHeight>e.clientHeight+1&&
     /auto|scroll/.test(getComputedStyle(e).overflowY)).map(e=>e.className);
   const scenes=[];
@@ -33,7 +37,8 @@ async function inspect(){
     scenes.push([key,m&&m[1]]);
   }
   return {scenes,vertical,step:root.querySelector('.wqs.cur[aria-current=step]').dataset.wq109,
-    full:bounds.width>0&&bounds.height>0&&title.scrollWidth<=title.clientWidth+1&&title.scrollHeight<=title.clientHeight+1&&
+    full:bounds.width>0&&bounds.height>0&&title.scrollWidth<=title.clientWidth+1&&bounds.bottom<=sub.top+1&&
+      (getComputedStyle(title).overflowY==='visible'||title.scrollHeight<=title.clientHeight+1)&&
       bounds.left>=box.left-1&&bounds.right<=box.right+1&&bounds.top>=box.top-1&&bounds.bottom<=box.bottom+1,
     fits:document.scrollingElement.scrollWidth<=innerWidth+1&&root.scrollWidth<=root.clientWidth+1};
 }
