@@ -158,9 +158,9 @@ const R2=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms
     rs[0].eq94.R=null;rs[0].eq94.L=null;rs[1].eq94.R=null;rs[1].eq94.L=null;
     const dmgP=arm94New(w4,'a','galea');dmgP.dmg=1;arm94H(m4).sh.push(dmgP);
     for(const b of W_().night.bouts)b.done=false;MGR.tab='ludus';MGR_REDRAW();await W8(700);
-    const own={groups:document.querySelectorAll('#desk99 .dk101g').length,bare:[...document.querySelectorAll('#desk99 .dk99row')].filter(x=>/bare hands/.test(x.textContent)).length};
+    const own={groups:document.querySelectorAll('#desk99 .dk101g').length,bare:[...document.querySelectorAll('#desk99 .dk99row')].filter(x=>/bare hands/.test(x.textContent)).length,rows:document.querySelectorAll('#desk99 .dk99row').length};
     Tasks470.on=false;DK99.c=null;MGR_REDRAW();await W8(300);
-    const grp=[...document.querySelectorAll('#desk99 .dk101g')];o.m40={own,groups:grp.length,adv:grp.map(x=>x.dataset.adv101)};
+    const grp=[...document.querySelectorAll('#desk99 .dk101g')];o.m40={own,lines:document.querySelectorAll('#desk99 .dk99row:not(.dk101g)').length,groups:grp.length,adv:grp.map(x=>x.dataset.adv101)};
     const g0=grp[0];if(g0){const subs=g0.querySelectorAll(':scope>.dk101lines>.dk99row');o.m40.subs=subs.length;o.m40.btns=[...subs].filter(s=>s.querySelector('button:not(.dk99x)')).length;
       o.m40.closed=g0.querySelector(':scope>.dk101lines').hidden;g0.querySelector('[data-dk101g]').click();await W8(150);o.m40.open=!g0.querySelector(':scope>.dk101lines').hidden;
       const before=document.querySelectorAll('#desk99 .dk99row').length;const fix=g0.querySelector('[data-arm94fixall]');o.m40.fixBtn=!!fix}
@@ -180,7 +180,7 @@ ok(R2.m28.bouts>=1&&R2.m28.lines&&R2.m28.cells>=1&&R2.m28.txt>=1&&R2.m28.sum,'M2
 ok(R2.m37.live&&R2.m37.deskGone&&R2.m37.cardGone,'M37 request gone once fought '+JSON.stringify(R2.m37));
 ok(R2.m37.fx>=1&&R2.m37.morale&&R2.m37.shown,'M37 review lists the outcome '+JSON.stringify(R2.m37));
 ok(R2.m35.exempt&&R2.m35.pendSkipped&&R2.m35.bed&&R2.m35.gear&&R2.m35.block&&R2.m35.yard,'M35 '+JSON.stringify(R2.m35));
-ok(R2.m40.own.groups===0&&R2.m40.own.bare>=2,'M40 since 470: two bare-handed fighters are two lines, no advisor row '+JSON.stringify(R2.m40.own));
+ok(R2.m40.own.groups===0&&R2.m40.own.bare>=1&&R2.m40.own.rows===R2.m40.lines,'M40 since 470: no advisor row, and every line the groups held is a line of its own '+JSON.stringify([R2.m40.own,R2.m40.lines])); /* a reserve never gets the bare-hands line (387) */
 ok(R2.m40.groups>=1&&R2.m40.subs>=2&&R2.m40.btns>=1&&R2.m40.closed&&R2.m40.open,'M40 one row per advisor '+JSON.stringify(R2.m40));
 ok(R2.kill.block,'kill switch '+JSON.stringify(R2.kill));
 ok(R2.errs===0,'part 2: no new errors in the 00c log: '+R2.errs);

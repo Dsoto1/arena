@@ -17,8 +17,9 @@ async function match(browser,url,off){
       const native=CanvasRenderingContext2D.prototype.drawImage;
       CanvasRenderingContext2D.prototype.drawImage=function(image,...a){
         const result=native.call(this,image,...a);
-        if(window.probe468&&this.canvas.id==='cv'&&image.src){
-          const match=image.src.match(/\/(glykon|arenosus|fallen)468-01\.webp(?:[?#]|$)/);
+        const src=image.src||image.of?.src; /* a crop cut once (468) names its sheet */
+        if(window.probe468&&this.canvas.id==='cv'&&src){
+          const match=src.match(/\/(glykon|arenosus|fallen)468-01\.webp(?:[?#]|$)/);
           if(match)window.probe468.push(match[1]);
         }
         return result;

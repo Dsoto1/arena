@@ -11,7 +11,9 @@ const {chromium}=require('./_browser'),T=require('./_wait');const {pathToFileURL
         rows:D.querySelectorAll('.dk99tw .dk99row').length,groups:D.querySelectorAll('.dk101g').length,todo:ludusTodo73(),rail:+(t(document.querySelector('.mcount.hot.dk99n'))||0),prog:t(D.querySelector('.lu100n2')),fin:t(D.querySelector('.fin470')),end:D.querySelectorAll('.fin470 [data-mg="endask"]').length,
         out:[...D.querySelectorAll('.lu100tl *,.dk99hd *')].filter(e=>e.getClientRects().length&&!e.closest('svg,.face470,.em470')&&e.getBoundingClientRect().right>D.getBoundingClientRect().right+1).length,old:D.querySelectorAll('.slate442').length}};
       window.__draw=async()=>{DK99.c=null;MGR_REDRAW();await __W.frames(4);await new Promise(r=>setTimeout(r,60))};
-      window.__skip=()=>{const w=W_();for(let k=0;k<4;k++){DK99.c=null;w.ckSkip={wk:w.week,s:w.season,keys:[...dk99Skips(w),...deskItems99().filter(r=>r.sec==='week'&&!r.done&&r.key).map(r=>r.key)]}}DK99.c=null}});
+      window.__skip=()=>{const w=W_();for(let k=0;k<4;k++){DK99.c=null;w.ckSkip={wk:w.week,s:w.season,keys:[...dk99Skips(w),...deskItems99().filter(r=>r.sec==='week'&&!r.done&&r.key).map(r=>r.key)]}}DK99.c=null};
+      /* what the bouts leave behind (a wound, a letter) differs from run to run: for the empty week every task counts as done */
+      {const b0=deskItems99;deskItems99=function(){const R=b0.apply(this,arguments);if(window.__clear)for(const r of R)if(r.sec==='week')r.done=true;return R}}});
     await T.mgrDrawn(p,'#desk99');return p};
   const p=await open(1650,1000);
   const A=await p.evaluate(async()=>{const w=W_(),n=w.night,mine=new Set(rosterOf(me()).map(g=>g.id));await __draw();return {...__q(),n:n.bouts.length,own:n.bouts.filter(x=>x.ents.some(i=>mine.has(i))).length}});
@@ -30,11 +32,11 @@ const {chromium}=require('./_browser'),T=require('./_wait');const {pathToFileURL
   ok('"Pick a fighter" opens that bout on Match Week and enters nobody',N.tab==='night'&&N.open&&N.same,N);
   await p.close();const e2=await open(1650,1000); /* a fresh career: once Match Week is entered the game no longer lets a script simulate the bouts (397) */
   const E=await e2.evaluate(async()=>{const r={};const w=W_();__skip();await __draw();r.prep=__q();for(let i=0;i<w.night.bouts.length;i++)if(!w.night.bouts[i].done)await runBoutSim(i);w.pend=[];if(w.special)w.special.done=true;w.ckSkip={wk:w.week,s:w.season,keys:[]};await __draw();r.after=__q();r.und=w.night.bouts.map(x=>[x.tier,!!x.done,x.ents.length]);r.wr=weekReady();
-    __skip();w.pend=[];await __draw();r.done=__q();const wk=w.week,go=document.querySelector('.fin470 [data-mg="endask"]');if(!go)return {...r,left:desk99Open().map(x=>[x.ic,x.key,x.req,x.line]),wr:weekReady()};go.click();await new Promise(x=>setTimeout(x,400));r.ask=!!document.querySelector('.endconfirm')&&w.week===wk;return r});
+    __clear=true;w.pend=[];await __draw();r.done=__q();const wk=w.week,go=document.querySelector('.fin470 [data-mg="endask"]');if(!go)return {...r,left:desk99Open().map(x=>[x.ic,x.key,x.req,x.line]),wr:weekReady()};go.click();await new Promise(x=>setTimeout(x,400));r.ask=!!document.querySelector('.endconfirm')&&w.week===wk;return r});
   ok('all tasks clear before the games: Match Week, not End the week',/Ready for the games/.test(E.prep.fin)&&E.prep.end===0&&E.prep.todo===0,E.prep.fin);
   ok('after the games: the bouts are ticked off, the heading changes',E.after.heads[0]==='Before the week ends'&&E.after.bouts.every(x=>/Fought/.test(x[2])),[E.after.heads,E.und,E.wr]);
   ok('nothing left: The games are fought + End the week, which asks first',/games are fought/.test(E.done.fin)&&E.done.end===1&&E.done.bouts.length===0&&E.ask,E.left||E.done.fin);
-  const B=await e2.evaluate(async()=>{MGR.confirmEnd=false;MGR.tab='ludus';byeSetup(W_());W_().ckSkip.keys=[];await __draw();const a=__q();__skip();await __draw();return {a,z:__q()}});
+  const B=await e2.evaluate(async()=>{MGR.confirmEnd=false;MGR.tab='ludus';byeSetup(W_());W_().ckSkip.keys=[];__clear=false;await __draw();const a=__q();__clear=true;await __draw();return {a,z:__q()}});
   ok('a bye: no bout lines, care and training stay, then End the week',B.a.bouts.length===0&&B.a.rows===B.a.todo&&B.a.rows>0&&/Nothing waits/.test(B.z.fin)&&B.z.end===1,{fin:B.a.fin,z:B.z.fin});
   await e2.close();
   for(const [w,h] of [[1100,900],[768,1000],[390,844]]){const q=await open(w,h);const r=await q.evaluate(async()=>{await __draw();return {...__q(),doc:document.documentElement.scrollWidth-innerWidth}});ok(w+' px: nothing runs out of the parchment',r.out===0&&r.doc<=0&&r.bouts.length===A.n,{out:r.out,doc:r.doc});await q.close()}

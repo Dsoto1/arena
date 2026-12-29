@@ -1,5 +1,5 @@
 /* props468.js — Astra's painted bodies, snakes, spikes and rubble (468) against the art before it, on Apple's engine at a big Mac window (1920x990, 2x):
-   the same staged board, one page a time, off / on / on / off. Still redraws, a zoom in and out (60 steps), and the snakes striking. A report, never pass or fail. */
+   the same staged board, one page a time, off / on / on / off. Still redraws, a zoom in and out (60 steps), the camera moving while zoomed, and the snakes striking. A report, never pass or fail. */
 const {chromium,engine}=require('../tests/_browser'),T=require('../tests/_wait'),serve=require('../perf95/serve');const path=require('path');
 const Q=!!process.env.QUICK; /* a small, short try on a machine without a graphics card */
 (async()=>{console.log('REPORT props468 on '+engine);const url=await serve(path.resolve(process.argv[2]||'flavius-arena.html'));const b=await chromium.launch(),errs=[];
@@ -16,6 +16,7 @@ const Q=!!process.env.QUICK; /* a small, short try on a machine without a graphi
       const go=async(N,step)=>{if(Q)N=12;const F=[],D=[];let last=await raf();for(let i=0;i<N;i++){step(i);const t=performance.now();draw();ctx.getImageData(0,0,1,1);D.push(performance.now()-t);const x=await raf();F.push(x-last);last=x}return {draw50:q(D,.5),draw95:q(D,.95),frame50:q(F,.5),frame95:q(F,.95)}};
       const Z=v=>{CAM.z=v>1?v:null;S.zoomIn=v>1},out={on:typeof Fallen468!=='undefined'&&Fallen468.ready()===true,spikes:(S.spikes||[]).length};
       Z(1.4);out.still=await go(60,()=>{});const zo=i=>Z(1+1.4*(i<30?i/30:(60-i)/30));out.zoomCold=await go(60,zo);out.zoomWarm=await go(60,zo);
+      {const cf=camFocus;let R=6,C=6;camFocus=(w,h)=>({r:R,c:C,x:w/2,y:h*.5});Z(1.4);out.move=await go(72,i=>{const g=[[1,1],[11,11],[1,11],[11,1]][Math.floor(i/18)%4];R+=(g[0]-R)*.18;C+=(g[1]-C)*.18});camFocus=cf} /* the camera travels over the zoomed board */
       Z(1.4);for(const a of S.npcs.slice(0,2))BUS.emit('hit',{target:{id:a.id,name:a.name,npc:true},amount:1,after:{hp:3}});out.hit=await go(45,()=>{});return out},Q)
       .finally(()=>p.context().close())};
   for(const off of [true,false,false,true])console.log('READY '+(off?'off':'on ')+' '+JSON.stringify(await page(off)));

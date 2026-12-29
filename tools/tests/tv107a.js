@@ -6,7 +6,7 @@
 const {chromium}=require('playwright');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');
 (async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m)};
 const mk=async(o={})=>{const pg=await b.newPage({viewport:{width:o.w||1440,height:o.h||900}});await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-  if(o.block)await pg.route(/anim100_|beast100_/,r=>r.abort());const reqs=[];pg.on('request',r=>reqs.push(r.url()));pg.reqs=reqs;pg.on('pageerror',e=>errs.push(e.message));
+  if(o.block)await pg.route(/anim100_|beast100_|(?:glykon|arenosus|fallen)468-\d+\.webp/ /* the painted snakes have their own sheets (468) */,r=>r.abort());const reqs=[];pg.on('request',r=>reqs.push(r.url()));pg.reqs=reqs;pg.on('pageerror',e=>errs.push(e.message));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');
     localStorage.setItem('flavius_settings',JSON.stringify({tokenStyle:'standee',mini3d:true}));if(o.off)localStorage.setItem('flavius_v107tokoff','1')},{off:!!o.off});
   await pg.goto('file://'+page,{timeout:180000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:180000});return pg};

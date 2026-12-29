@@ -3,7 +3,7 @@
    removes rows), 4 the Annals Road on the real map (12 arenas, won ✓, next lit, the token keeps id roadSvg/.roadtok), 5 the League house card, 6 the
    programmata city picker (a pin click picks the city through 140's own handler), 7 the Season tablets' hover tip. One cached HTML per key; no new
    00c errors; the kill switch localStorage flavius_maps100off=1 removes every inset; 390 px: no sideways scroll. SHOT=dir saves screenshots. */
-const {chromium}=require('playwright');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');const SHOT=process.env.SHOT||'';
+const {chromium}=require('./_browser');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');const SHOT=process.env.SHOT||'';
 (async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m)};
 const boot=async(vp,ls)=>{const ctx=await b.newContext({viewport:vp});await ctx.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
   await ctx.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');for(const [k,v] of Object.entries(ls||{}))localStorage.setItem(k,v)},ls||{});

@@ -24,7 +24,20 @@ const Pages468=(()=>{
     return false;
   }
   const image=k=>pages.get(k)?.ready?pages.get(k).image:null;
-  return {ready,image,clear:()=>pages.clear()};
+  // A frame that cuts a big sheet anew costs a software canvas about 6 ms a
+  // piece while the camera moves (tv100z). Each crop is cut once, at its own
+  // size, so the pixels are the same.
+  const cuts=new Map();
+  function cell(k,im,[x,y,w,h]){
+    const id=k+x+'_'+y;let c=cuts.get(id);
+    if(c&&c.of===im)return c;
+    c=document.createElement('canvas');c.width=w;c.height=h;c.of=im;
+    c.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);
+    cuts.delete(id);cuts.set(id,c);
+    if(cuts.size>96)cuts.delete(cuts.keys().next().value);
+    return c;
+  }
+  return {ready,image,cell,clear:()=>{pages.clear();cuts.clear()}};
 })();
 const Snakes468=(()=>{
   const row={idle0:0,walk0:1,walk1:2,walk2:3,walk3:4,walk4:5,walk5:6,
@@ -33,7 +46,7 @@ const Snakes468=(()=>{
   const ready=k=>k==='glykon'||k==='arenosus'?Pages468.ready(k):null;
   const rect=(k,pose,face)=>Cells468[k].list[(row[pose]??0)*8+(face||0)];
   function paint(im,k,dir,P,x,y,opt){
-    const [sx,sy,w,h,ax,ay]=rect(k,P.name,dir);
+    const at=rect(k,P.name,dir),[,,w,h,ax,ay]=at;
     const s=TW/112,base=y-TW*.0926;
     ctx.save();
     try{
@@ -41,7 +54,7 @@ const Snakes468=(()=>{
       if(opt?.alpha!=null)ctx.globalAlpha*=opt.alpha;
       if(opt?.filter)ctx.filter=opt.filter;
       if(!P.corpse&&P.name!=='die4')Foot437.ground(x,base,TW*.8);
-      ctx.drawImage(im,sx,sy,w,h,x-ax*s,base-ay*s,w*s,h*s);
+      ctx.drawImage(Pages468.cell(k,im,at),0,0,w,h,x-ax*s,base-ay*s,w*s,h*s);
     }finally{ctx.restore();Foot437.aim.cut=null}
     return base-rect(k,'idle0',dir)[5]*s;
   }
@@ -62,7 +75,7 @@ const Fallen468=(()=>{
     try{
       if(opt?.dim)ctx.globalAlpha*=opt.dim;
       if(opt?.filter)ctx.filter=opt.filter;
-      ctx.drawImage(im,sx,sy,w,h,dx,dy,w*s,h*s);
+      ctx.drawImage(Pages468.cell('fallen',im,[sx,sy,w,h]),0,0,w,h,dx,dy,w*s,h*s);
     }finally{ctx.restore()}
     return dy;
   }

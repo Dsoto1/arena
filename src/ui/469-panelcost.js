@@ -9,7 +9,7 @@
    Look, rules, saves: untouched. Kill switch: localStorage flavius_panels469off=1 (reload). Test tpanels469. */
 const P469={on:false,rules:0,failed:[],patched:0,whole:0};
 (()=>{let off=false;try{off=localStorage.getItem('flavius_panels469off')==='1'}catch(e){}
-  if(off||HEADLESS||typeof document==='undefined'||typeof p95Patch!=='function'||typeof P95_IDS==='undefined')return;
+  if(off||HEADLESS||typeof document==='undefined'||!document.styleSheets||!document.styleSheets[Symbol.iterator]||typeof p95Patch!=='function'||typeof P95_IDS==='undefined')return;
   P469.on=true;const seen=new WeakSet(),IDS=[...P95_IDS,'actions'],find=new RegExp('#('+IDS.join('|')+')(?![\\w-])','g');
   const rewrite=list=>{for(const r of list){const was=r.selectorText;
     if(was&&was.search(find)>=0){r.selectorText=was.replace(find,(m,id)=>`:is([data-p469="${id}"],#p469none)`);if(r.selectorText===was)P469.failed.push(was.slice(0,80));else P469.rules++}
