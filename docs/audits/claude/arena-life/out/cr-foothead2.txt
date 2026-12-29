@@ -1,0 +1,4 @@
+REPORT arenafoot · chromium 159.0.8154.112
+arrives: drawings of a moving pose 592, of them frozen in the resting pose 15 (3 %) · first moving pose after 981 ms · last frozen one after 38775 ms · frozen drawings by second {"16":3,"32":7,"36":3,"38":2} · asked 1 times · ERRS []
+never answers: drawings of a moving pose 622, of them frozen in the resting pose 282 (45 %) · first moving pose after 971 ms · last frozen one after 38786 ms · frozen drawings by second {"0":37,"2":71,"4":85,"8":71,"10":5,"16":3,"32":6,"36":3,"38":1} · asked 2 times · ERRS []
+ERRS []
