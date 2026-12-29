@@ -1,10 +1,10 @@
 # Arena handoff
 
-## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · last test runs still going, NOT deployed
+## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · tested, ready for the owner's two commands, NOT yet deployed
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
 
-**Integration commit:** `7afab32c40ae149a793e530335d9b60fe7d436a3`, page `32fe3193a50e0be3`. Later commits are notes only.
+**Integration commit:** `7afab32c40ae149a793e530335d9b60fe7d436a3`, page `32fe3193a50e0be3`. Later commits are tests, probes and notes only, same page.
 **Rollback point:** `d3b91cc8f519d2a35c9810987843343c53913dcb`, page `65d468afcce2d199`.
 
 **Incorporated:** ten commits in Astra's order with `cherry-pick -x`: A14-council `c3ed6a9662`, A14-current `a03f3fc069` `5eee2e5ab5`, A15-life `f57c563419` `b52a2e5b93` `81756af768` `51b64f66a1` `825321dab6` `c86c06849a`, A15-sand `b2934e784e`. Art byte for byte; the 11 fighter packs (185,342,657 bytes) unchanged.
@@ -23,8 +23,8 @@ Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Produ
 |---|---|
 | Full regression over http | **`7afab32c` run 52467239594: 470 at once, 6 on a second try (tv95c tv98c tv100fh tv88m tv84 tv71), 0 fail; server suite passed** |
 | Before it, `0ce2ce24` | run 52462117076: 470 at once, 3 on a second try (tv104a tv100an tv100bs), 3 failed: tnode101 tv106g and the server suite on the referee fault, tv105f a test that watched the wrong drawing route. All repaired |
-| Linux WebKit | run 52467241894, still going |
-| Apple's engine, GitHub Mac | run 52467306697, still going |
+| Linux WebKit | `7afab32c` run 52467241894: 13 of 16 at once, taftermath461 second try (its page closed once); tv89b opened a wrong address there, test repaired, passes in run 52474663527 · tv107g (heavy, many pages) lost its page twice in run 52470577219; counted against the old beta in run 52474663527: old 2 of 4, new 1 of 4, one new run complete with every check passed |
+| Apple's engine, GitHub Mac | `0ce2ce24` run 52467306697 (macOS 15): cutcost tarena463 taftermath461 tpaintworld461 tfitLost tfitBlade tfitSling pass. tv96c and tv111set: every check passed, only console lines from opening a file and from cut-off sound downloads. tv105f was the old version of a repaired test. After-show 35.05 s with the new crew, 35.10 without, 1.1 ms more drawing. **Not run on a Mac: the final page's fallen beasts (tv107g) and the repaired tv105f and tv89b;** GitHub had no free Mac for an hour, run 52478912008 waits |
 | Page deaths, GitHub Mac | runs 52452615711 and 52460622152, old and new alternating: none; one unexplained death earlier (run 52451540208, `4745b6ec`, Classic) |
 | Page deaths, Linux WebKit, Enhanced, 4 minutes | specialist: 4 of 12 before the worker change, 1 of 12 after (can be chance; another cause remains); `d3b91cc8` 1 of 4 |
 | Helper | deploy-branches and deploy-status tests pass; publish, roll back to `d3b91cc8` and forward rehearsed on `7afab32c`, no pack sent again, peak 238 MB |
