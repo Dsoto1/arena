@@ -8,7 +8,7 @@ const http=require('http'),fs=require('fs'),path=require('path');const SHOT=proc
 const {chromium}=require('playwright');(async()=>{const root=path.dirname(path.resolve(process.argv[2])),page=path.basename(process.argv[2]);
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}const ext=path.extname(f);r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'}[ext]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/'+page;
-const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1300,height:900},acceptDownloads:true});await ctx.route(/fonts\./,r=>r.abort());
+const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1300,height:900},acceptDownloads:true});await ctx.route(/fonts\./,r=>r.abort());await require('./_paint')(ctx);
 await ctx.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_v102foff','1')});
 const errs=[];const open=async n=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(n+':'+e.message+' '+(e.stack||'').split('\n')[1]));await p.goto(URL0,{timeout:90000});await p.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});return p};
 const miss=[];const ok=(c,m)=>{if(!c)miss.push(m)};const out={};
@@ -48,7 +48,7 @@ out.a=await A.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));i
   /* v0.99 desk: a letter that needs an answer is a desk row — 📜 opens its text inside the row */
   if(!d){const bt=[...document.querySelectorAll('#desk99 [data-dk99open]')].find(x=>x.dataset.dk99open.includes(k1));row=bt&&bt.closest('.dk99row');if(bt){bt.click();await W8(400)}
     const rn=C.find(a=>a.k==='recruiter').name;d=[...document.querySelectorAll('#desk99 .dk99ex')].find(x=>x.querySelector('.adv83')&&x.querySelector('.adv83').textContent.includes(rn))||null;row=row&&document.querySelector(`#desk99 .dk99row[data-dk99="${row.dataset.dk99}"]`)}
-  r.recFace=!!d&&(d.open||d.classList.contains('dk99ex'))&&!!d.querySelector('.adv83 svg, .adv83 img')&&d.querySelector('.adv83').textContent.includes(C.find(a=>a.k==='recruiter').name);
+  r.recFace=!!d&&(d.open||d.classList.contains('dk99ex'))&&(await __faces([d.querySelector('.adv83 .adv83f')])).ok===1&&d.querySelector('.adv83').textContent.includes(C.find(a=>a.k==='recruiter').name);
   r.btn=(!!d&&!!d.querySelector('[data-rec84]'))||(!!row&&!!row.querySelector('[data-rec84]'));
   return r});
 await A.evaluate(()=>{const d=document.querySelector('details.mail[open]');if(d)d.scrollIntoView({block:'start'})});await A.waitForTimeout(300);await shot(A,'letter_recruiter');
@@ -57,7 +57,7 @@ out.a2=await A.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));
   /* v0.99 desk: the Medicus letter rides on its ⚕ row — 📜 opens it inside the row */
   if(!d){const b=[...document.querySelectorAll('#desk99 [data-dk99open]')].find(x=>x.dataset.dk99open.includes(L.key));if(b){b.click();await W8(400)}d=[...document.querySelectorAll('#desk99 .dk99ex')].find(x=>x.querySelector('[data-med84]'))||null}
   if(d)d.scrollIntoView({block:'start'});const C=council83(w);
-  const r={medFace:!!d&&(d.open||d.classList.contains('dk99ex'))&&!!d.querySelector('.adv83')&&d.querySelector('.adv83').textContent.includes(C.find(a=>a.k==='medicus').name)};
+  const r={medFace:!!d&&(d.open||d.classList.contains('dk99ex'))&&!!d.querySelector('.adv83')&&(await __faces([d.querySelector('.adv83 .adv83f')])).ok===1&&d.querySelector('.adv83').textContent.includes(C.find(a=>a.k==='medicus').name)};
   d.querySelector('[data-med84]').click();await W8(400);r.ward=MGR.tab==='infirm';MGR.tab='ludus';MGR_REDRAW();await W8(200);
   MGR.mailOpen='L:'+L.key;MGR_REDRAW();await W8(300);const d2=document.querySelector(`details.mail[data-mail="L:${L.key}"]`);if(d2)d2.scrollIntoView({block:'start'});return r});
 await A.waitForTimeout(300);await shot(A,'letter_medicus');

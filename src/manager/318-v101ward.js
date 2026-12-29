@@ -169,7 +169,7 @@ function med101Pop(){const w=W_(),m=me();if(!w||!m)return;for(const o of documen
   bg.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-v101mh]');if(!b){if(e.target===bg||e.target.closest('[data-v101mx]'))done();return}if(b.disabled)return;done();
     const w2=W_();if(typeof roadLocked76==='function'&&roadLocked76(w2)){mToast(_T`🛣 On the road — the Infirmary reopens when the week ends.`);return}const c=medCands76(w2)[+b.dataset.v101mh];if(!c)return;w2.medicus76={...c};
     const t=_T`🧑‍⚕️ <b>${esc(c.name)}</b> joins your house as Capsarius (skill ${c.skill}, ${coinAmt87(c.wage)} a week).`;tnews(t,'big');saveWorld();if(typeof MGR_REDRAW==='function')MGR_REDRAW();mToast(t)})}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v101med]');if(!b||!b.closest('#mgrBody'))return;e.preventDefault();e.stopPropagation();med101Pop()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v101med]');if(!b||e.defaultPrevented||!b.closest('#mgrBody'))return;/* Let go (108) redraws its own button into this one during the same click */ e.preventDefault();e.stopPropagation();med101Pop()},true);
 
 /* ---------- 6 · the pictures ---------- */
 const v101Img=f=>`<span class="rm100pic"><img class="rm100sc" src="${typeof assetURL==='function'?assetURL(f):'assets/'+f}" alt="" draggable="false" decoding="async"></span>`;

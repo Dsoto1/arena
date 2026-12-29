@@ -8,7 +8,7 @@
    no sideways scroll) and the kill switch flavius_ludus100off=1 (270's page).
    v1.0 round 2: runs with flavius_ludus2100off=1 — 297's own switch must give back exactly this page (297 itself: tv100l2). */
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
-const open=async(W,H,off)=>{const pg=await b.newPage({viewport:{width:W,height:H}});await pg.route(/fonts\./,r=>r.abort());pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+const open=async(W,H,off)=>{const pg=await b.newPage({viewport:{width:W,height:H}});await pg.route(/fonts\./,r=>r.abort());await require('./_paint')(pg);pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_v106b1off','1');localStorage.setItem('flavius_deskgrp101off','1');localStorage.setItem('flavius_ludus2100off','1');if(o)localStorage.setItem('flavius_ludus100off','1')},off?1:0);
   await pg.goto('file://'+process.argv[2]);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:30000});
   await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if(CUR_MODAL)CUR_MODAL.done(null);menuHide();openManager();await W8(800);newWorld({type:'pre',key:MGR_PRE[0].key});MGR.view=null;
@@ -19,11 +19,11 @@ const open=async(W,H,off)=>{const pg=await b.newPage({viewport:{width:W,height:H
 const ev=(pg,f,a)=>pg.evaluate(f,a);
 /* ---------- desktop ---------- */
 const pg=await open(1440,900);
-const A=await ev(pg,()=>{const q=s=>document.querySelector(s);const ban=q('.roomhd.b73-ludus.lu100ban');const card=ban&&ban.querySelector('.lu100mw[data-mg="tab"][data-id="night"]');const chips=card?[...card.querySelectorAll('.bc')].filter(c=>c.querySelector('u')) /* v1.0: 296 special chips carry no fighter */:[];
+const A=await ev(pg,async()=>{const q=s=>document.querySelector(s);const ban=q('.roomhd.b73-ludus.lu100ban');const card=ban&&ban.querySelector('.lu100mw[data-mg="tab"][data-id="night"]');const chips=card?[...card.querySelectorAll('.bc')].filter(c=>c.querySelector('u')) /* v1.0: 296 special chips carry no fighter */:[];
   const ros=rosterOf(me());const desk=q('#desk99.lu100tasks');const rows=desk?desk.querySelectorAll('.dk99tw>.dk99row').length:0;const tiles=q('.lu100tiles');
   const dr=desk.getBoundingClientRect(),tr=tiles.getBoundingClientRect();
   return {ban:!!ban&&/Week 1 · Match Week/.test(ban.textContent)&&!!ban.querySelector('.lu100med'), /* v1.05 (377): the banner no longer shows the "N this week" count; the old includes(todo) only matched a digit by chance */card:!!card,
-    chips:chips.length===3&&chips.every((c,i)=>c.textContent.includes(ros[i+1].name)&&!!c.querySelector('u svg, u img')),dots:chips.map(c=>(c.querySelector('s.fd')||{}).className||''),
+    chips:chips.length===3&&chips.every((c,i)=>c.textContent.includes(ros[i+1].name)&&!!c.querySelector('u'))&&(await __faces(chips.map(c=>c.querySelector('u')))).ok===3,dots:chips.map(c=>(c.querySelector('s.fd')||{}).className||''),
     rows,todo:ludusTodo73(),prog:(q('.lu100n2')||{}).textContent||'',hd:/Weekly tasks/.test(desk.querySelector('.dk99hd').textContent),
     pinned:Math.abs(dr.height-tr.height)<3&&Math.abs(dr.top-tr.top)<3,tiles:[...tiles.querySelectorAll(':scope>.lu100t')].map(t=>t.getAttribute('data-mg')+':'+(t.getAttribute('data-id')||'')),
     sc:document.querySelectorAll('.lu100t img.sc100').length,drawerHidden:getComputedStyle(desk.querySelector('.lu100mail')).display==='none',

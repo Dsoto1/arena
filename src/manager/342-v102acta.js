@@ -243,7 +243,7 @@ try{const st=typeof MTUT_STEPS!=='undefined'&&MTUT_STEPS.find(s=>s.k==='acta');
 .ak102t{flex:1;min-width:0}
 .ak102fc{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--ink2);background:#d9c08e;display:grid;place-items:center}
 .ak102fc .portrait{filter:grayscale(1) sepia(1) contrast(1.35);transform:scale(1.15) translateY(4px)}
-.ak102fc.rf svg{width:28px;height:28px;filter:sepia(.6)}
+.ak102fc.rf :is(svg,fr-paint461){width:28px;height:28px;filter:sepia(.6)}
 .ak102m{flex:none;font:400 12.5px var(--display);color:#2d5a1f}
 .ak102r{flex:none;font:400 11px var(--display);letter-spacing:.05em;padding:0 5px;border:1px solid currentColor;border-radius:2px}.ak102r.w{color:#2d5a1f}.ak102r.l{color:#7a1d12}
 .ak102led{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;padding:3px 6px;border:1px solid var(--ru2);background:rgba(255,245,220,.25)}

@@ -6,7 +6,7 @@
    "Resting" (no ✓); the kill switch; 390 px (no sideways scroll); no new errors. SHOT=<dir> saves screenshots. */
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
 const SHOT=process.env.SHOT;
-const open=async(W,H,off)=>{const pg=await b.newPage({viewport:{width:W,height:H}});await pg.route(/fonts\./,r=>r.abort());pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+const open=async(W,H,off)=>{const pg=await b.newPage({viewport:{width:W,height:H}});await pg.route(/fonts\./,r=>r.abort());await require('./_paint')(pg);pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_v105yoff','1');/* v1.05 B44: 373-v105yard replaces this Yard (tv105k) */if(o)localStorage.setItem('flavius_v104woff','1')},off?1:0);
   await pg.goto('file://'+process.argv[2],{timeout:90000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
   await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));window.W8=W8;if(CUR_MODAL)CUR_MODAL.done(null);menuHide();openManager();for(let i=0;i<40&&typeof newWorld!=='function';i++)await W8(100);await W8(500);
@@ -23,7 +23,7 @@ await ev(pg,async()=>{await GO('practice')});
 const y1=await ev(pg,async()=>{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];const r={};const w=W_(),pm=me();const P=thPlan(w);const ros=rosterOf(pm);
   r.noCare=qa('[data-y92care]').length===0;
   const dc=q('.roomhd .v104dc');r.dc=!!dc&&/drills \+\d+% · Yard \d\/3 · hours with him 0\/4/.test(dc.textContent)&&/★/.test(dc.textContent)&&!!dc.querySelector('b').textContent.trim();
-  r.face=!!q('.roomhd .rm100rd svg');
+  r.face=(await __faces('.roomhd .rm100rd')).ok===1;
   const wax=q('.rm100plan .rm100wax');r.top=!!wax&&wax.firstElementChild.classList.contains('v104top')&&!!wax.querySelector('.v104top [data-mg="regime"][data-id="std"]')&&!!wax.querySelector('.v104top [data-tp="doc|1"]')&&!!wax.querySelector('.v104top [data-yj="study"]');
   r.noDocCard=!q('.rm100y1 > .rm100doc')&&!q('.y92dh');r.two=!!q('.rm100y1.v104y');
   /* d2a texts (Yard 0, no hours) */
@@ -77,7 +77,7 @@ const i1=await ev(pg,async()=>{const q=s=>document.querySelector(s),qa=s=>[...do
   r.noTick=!/✓/.test(qa('.w104row .trt103, .w104row .rst104').map(x=>x.textContent).join(''));
   r.noBar=!q('.w104bar .k104cp');
   sl.querySelector('[data-v101med]').click();await W8(300);
-  const pop=q('.v104mp');r.pop=!!pop;r.tiles=qa('.v104mp .v104ct').length;r.face=qa('.v104mp .v104cph svg').length;r.coin=qa('.v104mp .v104ct .ic87c').length;r.stars=qa('.v104mp .v104cs').map(x=>x.textContent);
+  const pop=q('.v104mp');r.pop=!!pop;r.tiles=qa('.v104mp .v104ct').length;r.face=(await __faces('.v104mp .v104cph')).ok;r.coin=qa('.v104mp .v104ct .ic87c').length;r.stars=qa('.v104mp .v104cs').map(x=>x.textContent);
   r.chips=qa('.v104mp .v104ct').map(t=>[...t.querySelectorAll('.v104chp i')].map(i=>i.textContent).join('|'));r.x=!!q('.v104mp .v104x.lu100x');r.noHouse=!/house medicus/i.test(pop?pop.textContent:'');
   r.xr=(()=>{const e=q('.v104mp .v104x');return e?getComputedStyle(e).borderRadius:''})();
   window.__shot=1;
@@ -88,15 +88,15 @@ ok(i1.pop&&i1.tiles===3&&i1.face===3&&i1.coin>=3&&i1.x&&i1.noHouse,'hire popup t
 await shot(pg,'v104g-hire-popup');
 const i2=await ev(pg,async()=>{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];const r={};const w=W_();const c0=me().coin;
   const mx0=mh101Max(me(),w);q('.v104mp [data-v101mh="1"]').click();await W8(500);const M=w.medicus76;r.hired=!!M&&M.skill===2;r.popGone=!q('.v104mp');
-  const sl=q('.roomhd .v104cap.on');r.slot=!!sl&&sl.textContent.includes(M.name)&&!!sl.querySelector('.v104cf svg')&&!!sl.querySelector('.ic87c')&&!!sl.querySelector('[data-med76="fire"]')&&/★★☆/.test(sl.textContent);
+  const sl=q('.roomhd .v104cap.on');r.slot=!!sl&&sl.textContent.includes(M.name)&&(await __faces([sl.querySelector('.v104cf')])).ok===1&&!!sl.querySelector('.ic87c')&&!!sl.querySelector('[data-med76="fire"]')&&/★★☆/.test(sl.textContent);
   r.bar=!!q('.hc105')&&/Capsarius/.test(q('.hc105').dataset.tip||'')&&!q('.w104bar'); /* 392: his hours sit in the one hours chip's data-tip */r.hours=mh101Max(me(),w)-mx0===4;
   r.news=(w.news||[]).slice(-3).concat(w.tnews||[]).join(' ');
-  q('[data-med76="fire"]').click();await W8(500);r.fired=!w.medicus76&&!!q('.roomhd .v104cap [data-v101med]');
+  q('[data-med76="fire"]').click();await W8(500);r.fired=!w.medicus76&&!!q('.roomhd .v104cap [data-v101med]')&&!q('.v101mp'); /* and no hire popup from the same click */
   return r});
 console.log('INF2',JSON.stringify(i2));
 ok(i2.hired&&i2.popGone,'hired from the tile');ok(i2.slot,'hired slot');ok(i2.bar,'gold segment on the bar + legend');ok(i2.hours,'+4 h');ok(i2.fired,'Let go');
 /* a Capsarius hired earlier (no stored look) */
-const i3=await ev(pg,async()=>{const w=W_();w.medicus76={name:'Celsus',skill:3,wage:11};await GO('infirm');return !!document.querySelector('.roomhd .v104cap.on .v104cf svg')&&/Celsus/.test(document.querySelector('.roomhd .v104cap').textContent)});
+const i3=await ev(pg,async()=>{const w=W_();w.medicus76={name:'Celsus',skill:3,wage:11};await GO('infirm');return (await __faces('.roomhd .v104cap.on .v104cf')).ok===1&&/Celsus/.test(document.querySelector('.roomhd .v104cap').textContent)});
 ok(i3,'old Capsarius without a look draws one');
 await shot(pg,'v104g-infirmary-hired');
 await ev(pg,async()=>{W_().medicus76=null});

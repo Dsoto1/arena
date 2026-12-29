@@ -3,7 +3,7 @@
    requests always give something, M8 Infirmary "Receiving treatment" (v1.04 B20: no ✓ while booked), M9 header record + no "N fighters", N8 Vulso's cart = Recruiter letter, N9a tiles swapped + bigger
    council faces; kill switch flavius_v103boff=1 restores the old behaviour. */
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};const out={};
-const open=async(off)=>{const pg=await b.newPage({viewport:{width:1440,height:900}});await pg.route(/fonts\./,r=>r.abort());pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+const open=async(off)=>{const pg=await b.newPage({viewport:{width:1440,height:900}});await pg.route(/fonts\./,r=>r.abort());await require('./_paint')(pg);pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_v106b1off','1');if(o)localStorage.setItem('flavius_v103boff','1')},off?1:0);
   await pg.goto('file://'+process.argv[2],{timeout:90000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
   await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if(CUR_MODAL)CUR_MODAL.done(null);menuHide();openManager();for(let i=0;i<40&&typeof newWorld!=='function';i++)await W8(100);await W8(500);
@@ -26,8 +26,8 @@ out.hdr=await ev(pg,async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));awai
   r.swapped=tl.indexOf('k-armory')>=0&&tl.indexOf('k-promote')>=0&&tl.indexOf('k-armory')<tl.indexOf('k-promote')&&tl.indexOf('k-armory')===1;
   const f=document.querySelector('#council83 .c83p:not(.c101cons) .c83f'),c=document.querySelector('#council83 .c101cons .c83f'),adv=document.querySelector('.lu100t.k-adv');
   r.face=f?Math.round(f.getBoundingClientRect().width):0;r.cons=c?Math.round(c.getBoundingClientRect().width):0;r.advH=adv?Math.round(adv.getBoundingClientRect().height):0;
-  const svg=f&&f.querySelector('svg');r.svgW=svg?Math.round(svg.getBoundingClientRect().width):0;return r});
-ok(out.hdr.noFighters&&out.hdr.podium&&out.hdr.noOld,'M9 header '+JSON.stringify(out.hdr));ok(out.hdr.swapped,'N9a tiles '+out.hdr.order);ok(out.hdr.face>=80&&(out.hdr.cons===0||out.hdr.cons>=100)&&out.hdr.svgW>=70&&out.hdr.advH>0&&out.hdr.advH<340,'N9a faces '+JSON.stringify(out.hdr));
+  const F=await __faces('#council83 .c83f');r.painted=F.n>=5&&F.ok===F.n;r.why=F.why;const svg=f&&f.querySelector('svg,fr-paint461');r.svgW=svg?Math.round(svg.getBoundingClientRect().width):0;return r});
+ok(out.hdr.noFighters&&out.hdr.podium&&out.hdr.noOld,'M9 header '+JSON.stringify(out.hdr));ok(out.hdr.swapped,'N9a tiles '+out.hdr.order);ok(out.hdr.face>=80&&(out.hdr.cons===0||out.hdr.cons>=100)&&out.hdr.painted&&out.hdr.svgW>=70&&out.hdr.advH>0&&out.hdr.advH<340,'N9a faces '+JSON.stringify(out.hdr));
 
 /* ---- M4 + M5 + M7 + N8 + M6 + M8 ---- */
 out.cap=await ev(pg,async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const w=W_(),pm=me();const r={};

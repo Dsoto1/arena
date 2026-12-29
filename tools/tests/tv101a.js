@@ -4,7 +4,7 @@
    M34 Tituli sub-tabs + no CF, M36 bout cards one row, M38 negative treasury note, M43 My Acta, M44 Clerk loan letter, M45 popover closes,
    and the kill switch flavius_v101aoff=1. */
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
-const open=async(W,H,off)=>{const pg=await b.newPage({viewport:{width:W,height:H}});await pg.route(/fonts\./,r=>r.abort());pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+const open=async(W,H,off)=>{const pg=await b.newPage({viewport:{width:W,height:H}});await pg.route(/fonts\./,r=>r.abort());await require('./_paint')(pg);pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_v106b1off','1');if(o)localStorage.setItem('flavius_v101aoff','1')},off?1:0);
   await pg.goto('file://'+process.argv[2]);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:30000});
   await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if(CUR_MODAL)CUR_MODAL.done(null);menuHide();openManager();await W8(800);newWorld({type:'pre',key:MGR_PRE[0].key});MGR.view=null;
@@ -19,7 +19,9 @@ const A=await ev(pg,()=>{const w=W_(),pm=me();const foe=w.mgrs.find(m=>!m.isPlay
   o.zero=/loses 8 fame/.test(b0)&&!/Name no one/.test(b0);o.one=/loses 8 fame/.test(b1)&&!/Name no one/.test(b1);o.three=/Name no one/.test(b3)&&/data-rivcommit/.test(b3)&&!/loses 8 fame/.test(b3);return o});
 ok(A.zero&&A.one&&A.three,'M1 rivalry letter lines '+JSON.stringify(A));
 /* M2 · busts are cut at 1.5x */
-const B=await ev(pg,()=>{const g=rosterOf(me())[0];const w54=(()=>{const h=portraitHTML({name:g.name,portrait:gLook(g),color:'#a3281f'},'sm');const id=/data-f99="(f\d+)"/.exec(h);let W=0;for(const e of R99.map.values())if(id&&e.id===id[1])W=e.W;return W})();return {w54,shown:PORTRAIT_SIZES.sm[0]}});
+const B=await ev(pg,async()=>{const g=rosterOf(me())[0];/* painter live: the painted canvas itself is measured */
+  if(window.PAINT461){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;z-index:99999';d.innerHTML=portraitHTML({name:g.name,portrait:gLook(g),color:'#a3281f'},'sm');document.body.appendChild(d);const F=await __faces([d]);d.remove();return {w54:F.ok===1?F.px[0]:0,shown:PORTRAIT_SIZES.sm[0],why:F.why}}
+  const w54=(()=>{const h=portraitHTML({name:g.name,portrait:gLook(g),color:'#a3281f'},'sm');const id=/data-f99="(f\d+)"/.exec(h);let W=0;for(const e of R99.map.values())if(id&&e.id===id[1])W=e.W;return W})();return {w54,shown:PORTRAIT_SIZES.sm[0]}});
 ok(B.w54>=Math.round(B.shown*1.5),'M2 raster width '+JSON.stringify(B));
 /* M3 + M4 + M20 · recruiting card */
 const C=await ev(pg,async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const w=W_(),m=me();const o={};MGR.tab='recruit';MGR_REDRAW();await W8(700);
