@@ -194,10 +194,60 @@ function markings(ctx, model, mark, helmet) {
   ctx.restore();
 }
 
+// Pigment sits beneath marks, jewellery and the face sculpt. The lower
+// orbital follows the lid, never a flesh-coloured stroke over the eye.
+function afterBout(ctx,m,d){
+  const level=d.aftermath;
+  const {leftEye:l,rightEye:r,eyeY:y,cx:x,lipY:lip}=m;
+  const heavy=level===3;
+  function wash(cx,cy,rx,ry,angle,ink,mode='multiply'){
+    ctx.save();ctx.globalCompositeOperation=mode;
+    ctx.translate(cx,cy);ctx.rotate(angle);ctx.scale(rx,ry);
+    const g=ctx.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,ink);g.addColorStop(1,ink.slice(0,7)+'00');
+    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.save();
+  if(d.hitLeft){ctx.translate(l+r,0);ctx.scale(-1,1)}
+  // Ground-in sand on the opposite cheek and bridge of the nose.
+  wash(l-6,y+29,31,16,.49,'#683c35a8');
+  wash(x,y+32,17,20,-.16,'#b32f2c87');
+  wash(l-10,y+23,23,7,.43,'#efba805c','screen');
+  wash(r+1,y+12,32,14,-.31,'#522439af');
+  for(const [dx,dy,w] of [[-16,25,10],[-9,32,15],[0,35,7],[4,38,5],[1,25,13],[-8,40,6]]){
+    wash(l+dx,y+dy,w,1.75,.59,'#70211bd7');
+    wash(l+dx,y+dy+1,w,.93,.59,'#ffc7828c','screen');
+  }
+  // Fine sand catches the light in the grazes. No gameplay RNG.
+  const grain=d.skin+3*d.style;
+  for(let i=0;i<30;i++){
+    const a=Math.sin(57*i+grain)*15,b=Math.cos(i*27+grain)*7;
+    wash(l-6+a,y+28+b+a*.45,1.6,.95,.43,i%3?'#fcc78a99':'#4f2a1ac4','source-over');
+  }
+  if(level>=2){
+    wash(r+9,y+13,33,21,-.43,heavy?'#731a26f9':'#9d1f32df');
+    wash(r+2,y+10,24,11,-.18,heavy?'#381331ed':'#4c1a36bb');
+    wash(r+5,y-8,27,9,-.19,'#7b1721af');
+    wash(r+6,y+12,18,4,-.15,'#efa4866c','screen');
+    wash(x-9,lip+6,17,12,.26,'#721429ce');
+    wash(x-6,lip+7,8,2,.18,'#ffc8a55d','screen');
+    if(heavy){
+      wash(r-3,y+8,23,7,-.03,'#341026e0');
+      wash(r+12,y+23,21,6,-.55,'#8b1e27c2');
+      wash(r+14,y+20,14,2,-.55,'#fba0836e','screen');
+      wash(x+5,y+25,12,23,-.28,'#752534ad');
+      wash(l+1,y+12,24,12,.36,'#632440c5');
+      wash(l-10,y+32,21,14,.62,'#9b2b2dc2');
+    }
+  }
+  ctx.restore();
+}
+
 export function details(ctx, model, draft) {
   ctx.save();
   ctx.lineCap = 'round';
   const helmet = draft.helm === 'galea';
+  if(draft.aftermath)afterBout(ctx,model,draft);
   fineDetail(ctx,model,draft);
   if(draft.second)for(const mark of draft.second.split(' '))markings(ctx,model,mark,helmet);
   if (draft.mark && draft.mark !== 'none') markings(ctx, model, draft.mark, helmet);

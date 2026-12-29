@@ -99,6 +99,13 @@ function field(m,d) {
         }
         ay+=lh*ly*zone*bell(u/48)*1.55+curl*(d.lp===6?sign:1)*bell((a-28)/24)*zone;
       }
+      if(d.aftermath>=2){
+        // Guard the swollen eye, knit the inside brows and tense the lips.
+        const pain=d.aftermath===3?1:.52,hit=d.hitLeft?sign<0:sign>0;
+        ay-=pain*(hit?.94:.19)*dy*bell(w/34)*lidY;
+        ay-=pain*4*bell((w+14*sign)/24)*bell(brow/16);
+        ay+=pain*(d.grin?10:4)*bell((a-29)/23)*zone;
+      }
       out[k++]=x-ax;out[k++]=y-ay;
     }
   }
