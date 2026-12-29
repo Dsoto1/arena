@@ -8,8 +8,9 @@ const {chromium}=require('playwright');(async()=>{const root=path.dirname(path.r
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}const ext=path.extname(f);r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'}[ext]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/'+page;
 const b=await chromium.launch();const errs=[],miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
-const open=async ls=>{const c=await b.newContext({viewport:{width:1440,height:900}});await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
-  await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_light106','off');/* v1.06a: the flat-disc path = 399 Lighting Off (the light pass: tv106l) */for(const k in o)localStorage.setItem(k,o[k])},ls||{});
+/* 356 / 359's marks are the legacy drawers' (rim arcs, shadow discs): the legacy figures with their bases; open(ls,true) = the current figures, default settings */
+const open=async(ls,now)=>{const c=await b.newContext({viewport:{width:1440,height:900}});await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+  await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_light106','off');if(!o.__now){localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_settings','{"bases101":true}')}/* v1.06a: the flat-disc path = 399 Lighting Off (the light pass: tv106l) */for(const k in o)localStorage.setItem(k,o[k])},now?{__now:1,...ls}:ls||{});
   await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
   await pg.evaluate(async()=>{for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await new Promise(r=>setTimeout(r,250))}menuHide()});return pg};
 const start=pg=>pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));SETTINGS.briefing=false;SETTINGS.calm=false;
@@ -73,6 +74,14 @@ const cost=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,
   const run=()=>{const t=performance.now();for(let i=0;i<60;i++)draw();return (performance.now()-t)/60};B2104.off=false;const on=Math.min(run(),run(),run());B2104.off=true;const off=Math.min(run(),run(),run());B2104.off=false;return {on:+on.toFixed(2),off:+off.toFixed(2)}});
 ok(cost.on<=cost.off*1.15+1.5,'8a b2 extras cost no more than +15%/1.5 ms a frame '+JSON.stringify(cost));
 console.log('COST',JSON.stringify(cost));
+/* ---- 9 · the current figures (437 / 438), default settings: nothing drawn across them ---- */
+pg=await open({},true);const st9=await start(pg);ok(st9.human&&st9.on&&await pg.evaluate(()=>Fitted437.detail()!=='classic'),'9a current figures on the sand '+JSON.stringify(st9));
+for(const [n,mk] of [['still',null],['gliding',GL]]){const R=await probe(pg,mk);ok(R.floorFirst&&R.arcs===0&&R.goldBeforeFigure,'9b current figures, '+n+': floor pass first, no rim arc, no ring stroke after a figure '+JSON.stringify(R))}
+await pg.evaluate(()=>{const q=S.players[1];q.r=6;q.c=2});
+const T9=await probe(pg,"{const o=floor104;window.__f0=o;floor104=function(){const q=S.players[1];HL.set(q.r*N+q.c,{t:'atk'});return o.apply(this,arguments)}}");
+await pg.evaluate(()=>{floor104=window.__f0});
+ok(T9.atkBeforeFigure===true&&!T9.atkAfterPieces,'9c current figures: target ring painted under them '+T9.log);
+await pg.context().close();
 await b.close();srv.close();
 console.log('ERRS',JSON.stringify(errs.slice(0,5)));if(errs.length)miss.push('page errors');
 console.log(miss.length?'FAIL '+miss.join(' | '):'PASS');process.exit(miss.length?1:0)})();

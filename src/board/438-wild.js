@@ -35,7 +35,7 @@ const Wild438=(()=>{
   function reset(){
     controller?.abort();pages?.dispose();
     controller=pages=game=null;
-    failed=false;missing.clear();pending.clear();
+    failed=false;missing.clear();pending.clear();bodies.clear();
   }
   async function load(signal){
     Foot437.start();
@@ -155,15 +155,52 @@ const Wild438=(()=>{
     const M=BEAST100_META[k];
     return bst100Scale(M)*M.px/rect[7];
   }
-  // Old bodies can use a resident die frame without pinning it, loading
-  // it again, or promoting it over live fighters. Zero selects the
-  // lying still, null keeps the native sheet and its own checks.
+  // A fallen beast keeps its own copy of the last die frame (41 to 178
+  // KB), so its page is fetched once and may then make room for the living.
+  // Before, a page that was not resident put the old still on a base there.
+  const bodies=new Map();
+  function body(k,face){
+    const dir=face||0,id=k+':'+dir,now=performance.now();
+    let b=bodies.get(id);
+    if(b&&(b.image||now<b.again))return b;
+    if(!b)bodies.set(id,b={image:null,failed:false,tries:0});
+    b.again=Infinity;b.tries++;
+    const store=pages,[page,sx,sy,w,h]=store.tier.cells[k].die4[dir];
+    store.request(page,true).then(image=>{
+      if(store!==pages)return;
+      if(!image)throw Error('Missing beast page');
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(image,sx,sy,w,h,0,0,w,h);
+      c.from=[sx,sy];b.image=c;b.failed=false;
+      Fitted437.refresh();
+    }).catch(()=>{
+      if(store!==pages)return;
+      b.failed=true;b.again=b.tries<3?performance.now()+3100:Infinity;
+      Fitted437.refresh();
+    });
+    return b;
+  }
+  // Zero selects the lying still (its picture failed), -1 waits for it,
+  // null keeps the native sheet and its own checks.
   function corpseWidth(k,face){
     if(!enabled(k))return null;
-    if(game!==S||!pages)return 0;
-    const rect=pages.tier.cells[k].die4[face||0];
-    return pages.get(rect[0],false)?rect[3]*scaleFor(k,rect):0;
+    if(failed)return 0;
+    if(game!==S||!pages)return ready(k)===null?null:-1;
+    const b=body(k,face),rect=pages.tier.cells[k].die4[face||0];
+    return b.image?rect[3]*scaleFor(k,rect):b.failed?0:-1;
   }
+  // The fall starts once its pictures are here. Until then, 1.5 s at most,
+  // the beast stays on its feet instead of vanishing for those frames.
+  const ghosts=bst100GhostLive;
+  bst100GhostLive=function(now){
+    const list=ghosts.apply(this,arguments);
+    if(pages&&game===S)for(const g of list){
+      if(!g.t0||g.falls||!enabled(g.k))continue;
+      const b=body(g.k,g.face);
+      if(b.image||b.failed||now-g.born>1500)g.falls=true;else g.t0=now;
+    }
+    return list;
+  };
   // Anchors and pixels per mm from the same wild1 idle0[7] cells as
   // figure437_*.webp. This also covers the menu before an event exists.
   const fronts={
@@ -206,15 +243,15 @@ const Wild438=(()=>{
       if(dying)return null;
       rect=rows.idle0[dir];
     }
-    let image=pages.get(rect[0],!P.corpse);
+    const lying=P.corpse&&body(k,dir).image;
+    let image=P.corpse?lying:pages.get(rect[0]);
     if(!image){
       if(P.corpse)return null;
       cold++;request(rect[0]);
-      if(dying)return null;
       rect=rows.idle0[dir];image=pages.get(rect[0]);
       if(!image)return null;
     }
-    const [,sx,sy,w,h,ax,ay]=rect,scale=scaleFor(k,rect);
+    const [,px,py,w,h,ax,ay]=rect,scale=scaleFor(k,rect),sx=lying?0:px,sy=lying?0:py;
     ctx.save();
     try{
       if(opt?.dim)ctx.globalAlpha*=opt.dim;

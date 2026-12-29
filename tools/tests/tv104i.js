@@ -9,8 +9,9 @@ const {chromium}=require('playwright');(async()=>{const root=path.dirname(path.r
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}const ext=path.extname(f);r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'}[ext]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/'+page;
 const b=await chromium.launch();const errs=[],miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
-const open=async ls=>{const c=await b.newContext({viewport:{width:1440,height:900}});await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
-  await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_light106','off');/* v1.06a: the flat-disc path = 399 Lighting Off (the light pass: tv106l) */for(const k in o)localStorage.setItem(k,o[k])},ls||{});
+/* 356 / 359's marks are the legacy drawers' (rim arcs, shadow discs): the legacy figures with their bases; open(ls,true) = the current figures, default settings */
+const open=async(ls,now)=>{const c=await b.newContext({viewport:{width:1440,height:900}});await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+  await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_light106','off');if(!o.__now){localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_settings','{"bases101":true}')}/* v1.06a: the flat-disc path = 399 Lighting Off (the light pass: tv106l) */for(const k in o)localStorage.setItem(k,o[k])},now?{__now:1,...ls}:ls||{});
   await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
   await pg.evaluate(async()=>{for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await new Promise(r=>setTimeout(r,250))}menuHide()});return pg};
 const start=pg=>pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));SETTINGS.briefing=false;SETTINGS.calm=false;
@@ -74,6 +75,23 @@ await pg.context().close();
 pg=await open({flavius_v104boff:'1'});const st2=await start(pg);ok(st2.human&&!st2.on,'7a switch off: module off '+JSON.stringify(st2));
 const C=await probe(pg);
 ok(C.arcs>0&&C.discs>=C.pieces-1&&C.st==null||C.arcs>0,'7b switch off: the rim arc is drawn again '+C.arcs+' '+C.log);
+/* ---- 9 · the current figures (437 / 438), default settings: one contact shadow per piece (no flat disc on top), no ring / arc stroked by a figure drawer ---- */
+pg=await open({},true);const st9=await start(pg);ok(st9.human&&st9.on&&await pg.evaluate(()=>Fitted437.detail()!=='classic'),'9a current figures on the sand '+JSON.stringify(st9));
+const now=()=>pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<4;i++){draw();await W8(40)}
+  const P=CanvasRenderingContext2D.prototype,oF=P.fill,oS=P.stroke,oE=P.ellipse,oD=P.drawImage;let cur=null,round=false,disc=0,ring=0,arcs=0;const per=[];
+  const oB=P.beginPath;P.beginPath=function(){round=false;return oB.apply(this,arguments)};
+  P.ellipse=function(x,y,rx,ry,rot,a0,a1){round=true;if(a0>0.04&&a0<0.06&&a1>3.0&&a1<3.1)arcs++;return oE.apply(this,arguments)};
+  P.stroke=function(){if(cur&&round)ring++;return oS.apply(this,arguments)};
+  P.fill=function(){if(String(this.fillStyle).replace(/ /g,'')==='rgba(0,0,0,0.32)')disc++;return oF.apply(this,arguments)};
+  P.drawImage=function(im,x,y,w){if(cur&&Foot437.aim.shadow)cur.push(w);return oD.apply(this,arguments)};
+  const o2=drawPlayer,o3=drawNPC;const wrap=f=>function(){cur=[];per.push(cur);try{return f.apply(this,arguments)}finally{cur=null}};drawPlayer=wrap(o2);drawNPC=wrap(o3);
+  try{draw()}finally{P.fill=oF;P.stroke=oS;P.ellipse=oE;P.drawImage=oD;P.beginPath=oB;drawPlayer=o2;drawNPC=o3}
+  /* a piece's contact shadow is its widest shadow image (the small ones are the soles) */
+  return {disc,ring,arcs,big:per.map(a=>{const m=Math.max(0,...a);return a.filter(w=>w>m*0.8).length})}});
+const N9=await now();
+ok(N9.disc===0&&N9.big.length>=5&&N9.big.every(n=>n===1),'9b current figures: exactly one contact shadow per piece, no flat disc '+JSON.stringify(N9));
+ok(N9.ring===0&&N9.arcs===0,'9c current figures: no ring or rim arc stroked across them '+JSON.stringify(N9));
+await pg.context().close();
 await b.close();srv.close();
 console.log('ERRS',JSON.stringify(errs.slice(0,5)));if(errs.length)miss.push('page errors');
 console.log(miss.length?'FAIL '+miss.join(' | '):'PASS');process.exit(miss.length?1:0)})();

@@ -86,7 +86,9 @@ function cv107Sane(k,face){const id=k+'|'+face;let v=CV107.sane.get(id);if(v!=nu
   CV107.sane.set(id,v);return v}
 /* the biggest image fn draws on ctx (device px), r = fn's result */
 /* (measured on ctx's own drawImage AND at 321's native call: 321's bs101Patch, run inside an100Cell, puts its own drawImage in place) */
-function cv107Size(fn){const own=Object.prototype.hasOwnProperty.call(ctx,'drawImage'),prev=ctx.drawImage,B=typeof BS101!=='undefined'?BS101:null,nat=B&&B.nat;let w=0,h=0;
+function cv107Size(fn){
+  if(typeof BS101!=='undefined'&&!BS101.nat)BS101.nat=CanvasRenderingContext2D.prototype.drawImage; /* 321 sets it on its first patched figure; the current figures never do, and the first native corpse then measured nothing */
+  const own=Object.prototype.hasOwnProperty.call(ctx,'drawImage'),prev=ctx.drawImage,B=typeof BS101!=='undefined'?BS101:null,nat=B&&B.nat;let w=0,h=0;
   const see=(g,A)=>{try{const img=A[0];if(g!==ctx||!img||img._l106)return;   /* 399's shadow sprites are not the body */
     const n=A.length,dw=n>=9?A[7]:n>=5?A[3]:img.width,dh=n>=9?A[8]:n>=5?A[4]:img.height,t=g.getTransform(),k=Math.hypot(t.a,t.b);if(dw*k>w){w=dw*k;h=dh*k}}catch(e){}};
   ctx.drawImage=function(){see(this,arguments);return prev.apply(this,arguments)};
@@ -110,8 +112,9 @@ function cv107Beast(n,m){const k=typeof bst100Key==='function'?bst100Key(n):null
   const face=cv107BeastFace(n,k);
   const can3=typeof BST100!=='undefined'&&BST100.on&&!HEADLESS;
   // Fitted deaths have cropped widths. Never load two complete native
-  // sheets to check a fitted cell. A cold death uses the lying still.
+  // sheets to check a fitted cell. 438 keeps the lying frame.
   const fitted=can3?Wild438.corpseWidth(k,face):null;
+  if(fitted===-1){cv107Disc(m.x,m.y,TW*0.3,TW*0.12);CV107.stats.wait++;return true}   /* its picture is on the way (438) */
   /* 312's ghost still plays the die row → it draws the body */
   try{const g=BST100.ghosts.find(x=>x.n===n&&x.S===S);if(g&&fitted!==0){const st=BST100.step*bst100K(),ai=BST100.img[k+'_act'];
     if(g.t0?performance.now()-g.t0<st*5:!(ai&&ai._bad)){CV107.stats.wait++;return true}}}catch(e){}   /* its sheet failed → the still below */

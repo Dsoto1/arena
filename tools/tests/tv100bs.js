@@ -8,10 +8,10 @@
    the sand); 7 PERF: a frame with 8 beasts ON vs OFF, and the idle scheduler's draw rate; no new errors. */
 const {chromium}=require('playwright');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');
 (async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m)};
-const open=async(off)=>{const cx=await b.newContext({viewport:{width:1440,height:900}});const pg=await cx.newPage();pg.on('pageerror',e=>errs.push(e.message));
+const open=async(off,now)=>{const cx=await b.newContext({viewport:{width:1440,height:900}});const pg=await cx.newPage();pg.on('pageerror',e=>errs.push(e.message));
   await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-  await pg.addInitScript(([off])=>{if(sessionStorage.getItem('tv100bs'))return;sessionStorage.setItem('tv100bs','1');Object.defineProperty(navigator,'webdriver',{get:()=>false});
-    localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');if(off)localStorage.setItem('flavius_beasts100off','1');else localStorage.removeItem('flavius_beasts100off')},[off]);
+  await pg.addInitScript(([off,now])=>{if(sessionStorage.getItem('tv100bs'))return;sessionStorage.setItem('tv100bs','1');Object.defineProperty(navigator,'webdriver',{get:()=>false});
+    localStorage.setItem('flavius_firstrun','shown');if(!now){localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_settings','{"bases101":true}')}if(off)localStorage.setItem('flavius_beasts100off','1');else localStorage.removeItem('flavius_beasts100off')},[off,now]);
   await pg.goto('file://'+page,{timeout:120000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:120000});return {pg,cx}};
 const start=(pg,allCpu,seed)=>pg.evaluate(async([allCpu,seed])=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
   SETTINGS.briefing=false;try{applySettings()}catch(e){}SPEED='pause';
@@ -109,6 +109,18 @@ ok(pf.on<=pf.off*1.35+3,'7 a frame with 11 beasts ON vs OFF '+JSON.stringify(pf)
 const newErr=await pg.evaluate(m=>typeof errNew92==='function'?errNew92(m):[],mark).catch(()=>[]);
 ok(!newErr.length,'no new errors logged '+JSON.stringify(newErr).slice(0,300));
 await A.cx.close();
+
+/* ---------------- 3f the current beasts (438), default settings: the death plays, then the ghost goes ---------------- */
+const W=await open(false,true);ok(await start(W.pg,false),'0c event started (current figures)');
+const nd=await W.pg.evaluate(async(BE)=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));SPEED='normal';SETTINGS.calm=false;SETTINGS.fx=true;S.npcs=[];
+  for(const p of S.players){p.r=12;p.c=S.players.indexOf(p)*3+1}
+  for(const [t,k,r,c] of eval(BE))S.npcs.push(mkNPC(t,k,r,c));render();
+  const g=S.npcs.find(x=>x.key==='Glykon');for(let i=0;i<150&&Wild438.sample(g)?.key!=='glykon';i++){draw();await W8(100)}
+  const d0=BST100.stats.poses.die||0;hurtNPC(g,99,S.players[0],'t');const o={fitted:Fitted437.detail()!=='classic',live:Wild438.sample(g)?.key,current:Wild438.ready('glykon')===true,/* then 438 alone paints it and counts the pose */ghost:BST100.ghosts.length};
+  /* the die page is fetched only when the first die frame asks for it, so count over the ghost's whole life, not a set instant */
+  for(let i=0;i<200&&BST100.ghosts.length;i++)await W8(50);o.die=(BST100.stats.poses.die||0)-d0;o.after=BST100.ghosts.length;o.alive=g.alive;return o},BEASTS);
+ok(nd.fitted&&nd.current&&nd.live==='glykon'&&nd.ghost===1&&nd.die>=2&&nd.after===0&&!nd.alive,'3f current figures: a killed beast plays its die frames as a ghost, then goes '+JSON.stringify(nd));
+await W.cx.close();
 
 /* ---------------- kill switch ---------------- */
 const K=await open(true);ok(await start(K.pg,false),'0b event started (off)');

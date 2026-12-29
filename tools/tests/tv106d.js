@@ -25,7 +25,9 @@ const start=pg=>pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,m
   if(S.phase==='choice'){await takeChoice(cur(),'coin');await W8(200)}while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(150)}SPEED='pause';
   XRAY='off';const pl=[[6,4],[11,11],[12,11],[11,12]];S.players.forEach((p,i)=>{p.r=pl[i][0];p.c=pl[i][1]});
   /* round 1 is beasts only: the two targets are beasts (A in front, B on the tile behind it on screen); the others stay out of reach */
-  const bs=S.npcs.filter(n=>n.alive&&!n.out&&n.t!=='zora'&&n.tamedBy==null);window.__A=bs[0];window.__B=bs[1];
+  /* two bears: the fitted snake and wolf are so low that neighbours on screen never overlap (no point on both bodies) */
+  S.npcs=S.npcs.filter(n=>n.alive&&!n.out&&n.tamedBy==null);const two=[mkNPC('bear','Brutum',6,5),mkNPC('bear','Ursa',5,4)];
+  const bs=two.concat(S.npcs.filter(n=>n.t!=='zora'&&n.key!=='Brutum'&&n.key!=='Ursa'));S.npcs=two.concat(S.npcs.filter(n=>n.key!=='Brutum'&&n.key!=='Ursa'));window.__A=bs[0];window.__B=bs[1];
   bs[0].r=6;bs[0].c=5;bs[1].r=5;bs[1].c=4;bs[0].hp=bs[1].hp=99;const away=[[0,0],[12,12],[0,1],[1,0],[12,0]];bs.slice(2).forEach((n,i)=>{n.r=away[i][0];n.c=away[i][1]});
   for(const n of S.npcs)if(n.t==='zora'){n.r=0;n.c=12}
   const p=cur();p.attacks=0;p.hitTargets=new Set();p.armUses={R:0,L:0};const src=attackSources(p)[0];S.mode='atk'+src.arm+(src.thr?'T':'');

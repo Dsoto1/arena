@@ -25,12 +25,14 @@ const aim=(pg,z,o)=>pg.evaluate(async([z,o])=>{const W8=ms=>new Promise(r=>setTi
   const p=cur();p.attacks=0;p.hitTargets=new Set();p.armUses={R:0,L:0};const src=attackSources(p)[0];S.mode='atk'+src.arm+(src.thr?'T':'');
   if(z>=1.9){CAM.z=z;S.zoomIn=true}render();for(let i=0;i<30;i++){draw();await W8(40)}
   const T=S.players[1];const f=AIM106.figs.find(f=>f.u===T);if(!f)return {err:'no fig',figs:AIM106.figs.length};const R=cv.getBoundingClientRect(),k=cv.width/R.width;
-  return {x:R.left+(f.bb.x0+f.bb.x1)/2/k,y:R.top+(f.bb.y0*0.4+f.bb.y1*0.6)/k,name:T.name}},[z,o||null]);
+  const mx=(f.bb.x0+f.bb.x1)/2,my=f.bb.y0*0.4+f.bb.y1*0.6;let at=null,best=1e18;
+  for(let Y=f.bb.y0+1;Y<f.bb.y1;Y+=2)for(let X=f.bb.x0+1;X<f.bb.x1;X+=2){const d=(X-mx)**2+(Y-my)**2;if(d<best&&aim106Body(f,X,Y)){best=d;at=[X,Y]}}
+  if(!at)return {err:'no body point'};return {x:R.left+at[0]/k,y:R.top+at[1]/k,name:T.name}},[z,o||null]);
 /* the outline sprite vs the body: red pixels off the body, how far they reach (device px), how many sit on the solid body */
 const measure=pg=>pg.evaluate(()=>{const s=aim106Shown();const f=s&&AIM106.figs.find(f=>f.u===s.ref);if(!f)return {err:'not shown'};
   const sp=[...AIM106.oc.values()].pop();const w=sp.cv.width,h=sp.cv.height;const o0=f.ops[0].m;const ox=Math.round(o0[4]+sp.ox),oy=Math.round(o0[5]+sp.oy);
   const sil=document.createElement('canvas');sil.width=w;sil.height=h;const g=sil.getContext('2d',{willReadFrequently:true});
-  for(const o of f.ops){g.setTransform(o.m[0],o.m[1],o.m[2],o.m[3],o.m[4]-ox,o.m[5]-oy);g.drawImage(o.img,o.sx,o.sy,o.sw,o.sh,o.dx,o.dy,o.dw,o.dh)}
+  for(const o of f.ops){g.save();if(o.cut){const c=o.cut.m;g.setTransform(c.a,c.b,c.c,c.d,c.e-ox,c.f-oy);g.clip(o.cut.p,'evenodd')}g.setTransform(o.m[0],o.m[1],o.m[2],o.m[3],o.m[4]-ox,o.m[5]-oy);g.drawImage(o.img,o.sx,o.sy,o.sw,o.sh,o.dx,o.dy,o.dw,o.dh);g.restore()}
   const A=g.getImageData(0,0,w,h).data,O=sp.cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
   const body=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(A[(y*w+x)*4+3]>=128)body.push([x,y]);
   /* distance of each red pixel to the nearest body pixel (a coarse search ring: enough for a thin band) */
@@ -56,13 +58,13 @@ for(const [dpr,z] of [[1,1],[2,1],[1,2],[2,2]]){const pg=await open(dpr);const P
    a push pose, the target's images as REALLY drawn this frame (native drawImage, tapped outside every wrapper) vs the outline sprite drawn
    that frame: each bbox edge of the red ring lies 0 … band + 2 device px outside the drawn body's (alpha ≥ 128) — bases on and off. */
 const live=pg=>pg.evaluate(async scn=>{const out={};const T=S.players[1];const real=CanvasRenderingContext2D.prototype.drawImage,bn=BS101.nat;let on=0,cur=null;const frames=[];
-  const tap=function(img){if(on&&this===ctx&&cur){try{const A=arguments;let sx=0,sy=0,sw,sh,dx,dy,dw,dh;if(A.length>=9){[sx,sy,sw,sh,dx,dy,dw,dh]=[...A].slice(1)}else if(A.length>=5){sw=img.width;sh=img.height;[dx,dy,dw,dh]=[...A].slice(1)}else{sw=img.width;sh=img.height;dx=A[1];dy=A[2];dw=sw;dh=sh}
-      const m=this.getTransform();const isOut=[...AIM106.oc.values()].some(s=>s.cv===img);(isOut?cur.out:cur.ops).push({img,sx,sy,sw,sh,dx,dy,dw,dh,m:[m.a,m.b,m.c,m.d,m.e,m.f]})}catch(e){}}return real.apply(this,arguments)};
+  const tap=function(img){if(on&&this===ctx&&cur&&!Foot437.aim.shadow){try{const A=arguments;let sx=0,sy=0,sw,sh,dx,dy,dw,dh;if(A.length>=9){[sx,sy,sw,sh,dx,dy,dw,dh]=[...A].slice(1)}else if(A.length>=5){sw=img.width;sh=img.height;[dx,dy,dw,dh]=[...A].slice(1)}else{sw=img.width;sh=img.height;dx=A[1];dy=A[2];dw=sw;dh=sh}
+      const m=this.getTransform();const isOut=[...AIM106.oc.values()].some(s=>s.cv===img);(isOut?cur.out:cur.ops).push({img,sx,sy,sw,sh,dx,dy,dw,dh,cut:isOut?null:Foot437.aim.cut,m:[m.a,m.b,m.c,m.d,m.e,m.f]})}catch(e){}}return real.apply(this,arguments)};
   const keep=window.drawPlayer;
   const abb=(ops,cut)=>{let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;for(const q of ops)for(const [x,y] of [[q.dx,q.dy],[q.dx+q.dw,q.dy],[q.dx,q.dy+q.dh],[q.dx+q.dw,q.dy+q.dh]]){const X=q.m[0]*x+q.m[2]*y+q.m[4],Y=q.m[1]*x+q.m[3]*y+q.m[5];X0=Math.min(X0,X);X1=Math.max(X1,X);Y0=Math.min(Y0,Y);Y1=Math.max(Y1,Y)}
     if(!ops.length)return null;X0=Math.floor(X0)-2;Y0=Math.floor(Y0)-2;const w=Math.ceil(X1)+2-X0,h=Math.ceil(Y1)+2-Y0;if(w<=0||h<=0||w>4096||h>4096)return null;
     const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
-    for(const q of ops){g.setTransform(q.m[0],q.m[1],q.m[2],q.m[3],q.m[4]-X0,q.m[5]-Y0);real.call(g,q.img,q.sx,q.sy,q.sw,q.sh,q.dx,q.dy,q.dw,q.dh)}
+    for(const q of ops){g.save();if(q.cut){const c=q.cut.m;g.setTransform(c.a,c.b,c.c,c.d,c.e-X0,c.f-Y0);g.clip(q.cut.p,'evenodd')}g.setTransform(q.m[0],q.m[1],q.m[2],q.m[3],q.m[4]-X0,q.m[5]-Y0);real.call(g,q.img,q.sx,q.sy,q.sw,q.sh,q.dx,q.dy,q.dw,q.dh);g.restore()}
     const d=g.getImageData(0,0,w,h).data;let a=1e9,b=1e9,e=-1,f=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>=cut){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
     return e<0?null:{x0:X0+a,y0:Y0+b,x1:X0+e+1,y1:Y0+f+1}};
   const sel=()=>{AIM106.sel={k:T.r*N+T.c,r:T.r,c:T.c,ref:T,body:true};AIM106.t0=performance.now()-5000};

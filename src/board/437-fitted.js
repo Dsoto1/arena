@@ -80,7 +80,7 @@ const Foot437=(()=>{
     cells.delete(key);
     if(!c){
       c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);
-      c.src=art.src;c.from=[sx,sy]; // which picture this is, for diagnostics
+      c.src=art.src;c.from=art.from||[sx,sy]; // which picture this is, for diagnostics
       const g=c.getContext('2d');
       g.translate(ax,ay);g.scale(k,k);g.clip(p,'evenodd');
       g.setTransform(1,0,0,1,0,0);
@@ -161,9 +161,9 @@ const Foot437=(()=>{
       }
     }
     aim.shadow=false;
-    // 07/356 keep the seat and team marks on the sand. Only repeat the
-    // seat colour where the optional plinth would otherwise cover it.
-    if(on&&pc){
+    // Owner, 18 October (398): no rings under figures, bases or not. The
+    // plinth repeats the seat colour only where 398's old rings are on.
+    if(on&&pc&&B1B106.off){
       const arc=(color,w)=>{
         ctx.strokeStyle=color;ctx.lineWidth=w;
         ctx.beginPath();ctx.ellipse(x,y+.11*r,r*.97,r*.5,0,.30*Math.PI,.70*Math.PI);ctx.stroke();

@@ -67,7 +67,9 @@ const r4=await pg.evaluate(async(L)=>{const out={n:0,bad:[],iso:0};for(const f o
 ok(r4.n===sheets.length&&r4.n>=150&&r4.iso===0,'4 the v1.06a shadow sheets hold no stray low-alpha pixels '+JSON.stringify({n:r4.n,iso:r4.iso,bad:r4.bad.slice(0,6)}));
 
 /* ---- 5 · bases-off beast cells: no islands in the base footprint ---- */
-const ISL=pg2=>pg2.evaluate(()=>{const out={cells:0,isl:0,per:{}};
+const ISL=pg2=>pg2.evaluate(async()=>{const out={cells:0,isl:0,per:{}};
+  /* the base flood belongs to the 312 sheets; the fitted beasts (438) never load them, so ask for all eight here */
+  for(let i=0;i<150&&!['ursa','brutum','glykon','arenosus','valencia','moechus','leo','leaena'].map(k=>bst100Img(k,0)).every(Boolean);i++)await new Promise(r=>setTimeout(r,100));
   for(const k of ['ursa','brutum','glykon','arenosus','valencia','moechus','leo','leaena']){const M=BEAST100_META[k];const im=bst100Img(k,0);if(!im)continue;const me=M.iw,row=M.ir.indexOf('idle0');
     for(let f=0;f<8;f++){const pc=B103_WALL.includes(k)?b103Wall(im,M,me,f,row):g6Proc(im,M,me,f,row);if(!pc)continue;out.cells++;
       const W=pc.width,H=pc.height,d=pc.getContext('2d').getImageData(0,0,W,H).data,G=g6Geom(M,f),T=G.T,cx=me[2],cy=me[3];

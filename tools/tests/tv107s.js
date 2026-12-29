@@ -55,7 +55,7 @@ try{
   {const {c,pg}=await open({flavius_v107safarioff:'1'});await pg.evaluate(START);const s=await pg.evaluate(SUG);
     ok(s.n>8,'kill switch: the old every-frame redraw '+JSON.stringify(s));await c.close()}
   /* ---- 3 ---- */
-  {const {c,pg}=await open({flavius_v107safariforce:'1',flavius_v107dpr:'1.5'},'',2);await pg.evaluate(START);
+  {/* W3 is about the legacy in-memory cells (the fitted figures are image files: tfit*) */const {c,pg}=await open({flavius_v107safariforce:'1',flavius_v107dpr:'1.5',flavius_fittedoff:'1'},'',2);await pg.evaluate(START);
     const r=await pg.evaluate(async()=>{for(let i=0;i<8;i++){draw();await new Promise(r=>requestAnimationFrame(r))}await new Promise(r=>setTimeout(r,500));for(let i=0;i<4;i++){draw();await new Promise(r=>requestAnimationFrame(r))}
       return {dpr:devicePixelRatio,real:w1Real(),cw:cv.width,css:cv.clientWidth,st:{...P107S.st}}});
     ok(r.dpr===1.5&&r.real===2&&Math.abs(r.cw-r.css*1.5)<=1,'W1 WebKit path: the board at 1.5× on a 2× screen '+JSON.stringify({dpr:r.dpr,real:r.real,cw:r.cw,css:r.css}));

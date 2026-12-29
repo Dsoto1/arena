@@ -31,7 +31,11 @@ ok(t.cvd.some(r=>r[1]>0),'2d patterns in a colour-blind mode');}ok(!t.rings.some
 ok(await start('democritus'),'0b democritus started');
 const r=await pg.evaluate(async()=>{const o={};const W8=ms=>new Promise(r=>setTimeout(r,ms));const p=S.players[0];
   /* 1 Zora */
-  spawnZora(p);const z=S.npcs.find(n=>n.t==='zora');draw();await W8(1500);draw();const c=center(z.r,z.c);o.zt=typeof drawZoraMini==='function'?drawZoraMini(c.x,c.y,''):null;o.zNum=typeof o.zt==='number';
+  spawnZora(p);const z=S.npcs.find(n=>n.t==='zora');draw();await W8(1500);draw();const c=center(z.r,z.c);
+  /* a direct call is the mini / standee art, which the fitted cast (served pages) never loads ahead: wait for it */
+  for(let i=0;i<100&&typeof (o.zt=drawZoraMini(c.x,c.y,''))!=='number';i++)await W8(100);o.zNum=typeof o.zt==='number';
+  /* and on the sand itself: the fitted Zora where the fitted cast is on */
+  const fitted=()=>Fitted437.detail()!=='classic';for(let i=0;i<100&&fitted()&&Wild438.sample(z)?.key!=='zora';i++){draw();await W8(100)}o.zBoard=!fitted()||Wild438.sample(z)?.key==='zora';
   /* 3 numbers above bubbles */
   S.bubbles=S.bubbles||[];const fx95=()=>document.getElementById('fx95');
   fx(p.r,p.c,'−3 AP','#fff');fx(p.r,p.c,'−4','#f66');draw();await W8(500);draw();
@@ -48,7 +52,7 @@ const r=await pg.evaluate(async()=>{const o={};const W8=ms=>new Promise(r=>setTi
     o.keys=p.keys;o.cf=p.cf;o.toast=(document.getElementById('mToast')||{}).textContent||'';await W8(900);const b3=btn();o.reenabled=!!(b3&&!b3.disabled)}
   CUR_MODAL&&CUR_MODAL.done('close');await pr;
   return o});
-ok(r.zNum,'1 Zora mini draws');ok(r.fxEl&&r.zAbove,'3a overlay above bubbles');ok(r.fxPix,'3b numbers painted on the overlay');ok(r.fan,'3c cluster fans out');ok(r.fxKept,'3d numbers kept alive');
+ok(r.zNum,'1 Zora mini draws');ok(r.zBoard,'1b the fitted Zora is drawn on the sand');ok(r.fxEl&&r.zAbove,'3a overlay above bubbles');ok(r.fxPix,'3b numbers painted on the overlay');ok(r.fan,'3c cluster fans out');ok(r.fxKept,'3d numbers kept alive');
 ok(r.k2&&r.k1&&r.k0,'5a key token faces ('+[r.k2,r.k1,r.k0]+')');ok(r.k3==='[2,1]','5b 3 keys = 2-token + 1-token');
 ok(r.keyBtn,'4a Arena Key button');ok(r.keys===1&&r.cf===7,'4b one key bought, not two (keys '+r.keys+' cf '+r.cf+')');ok(/5 CF/.test(r.toast),'4c toast says what was spent ('+r.toast+')');ok(r.reenabled,'4d buttons come back');
 /* ---- chest swap card ---- */

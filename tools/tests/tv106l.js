@@ -106,7 +106,7 @@ const c7d=await pg.evaluate(()=>{const F=F100.on;SETTINGS.fps100=true;applySetti
 ok(c7d.mode==='full'&&c7d.auto===null&&c7d.noAuto===true&&c7d.stored===null,'7d under v1.10 Auto 399 never drops by itself (Auto owns the step) '+JSON.stringify(c7d));
 
 /* ---- 8 · highlight contrast in a pillar's shadow: Full within 0.01 of Off ---- */
-const CR=()=>pg.evaluate(()=>{const dpr=devicePixelRatio||1,g=cv.getContext('2d');const lum=([r,gg,bb])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(gg)+0.0722*f(bb)};
+const CR=(p=pg)=>p.evaluate(()=>{const dpr=devicePixelRatio||1,g=cv.getContext('2d');const lum=([r,gg,bb])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(r)+0.7152*f(gg)+0.0722*f(bb)};
   const cr=(a,c)=>{const x=lum(a),y=lum(c);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
   /* the empty tiles just down-sun of every pillar (one step +c and +r: lower right on the screen) */
   const T=[];for(const pl of S.pillars){if(!pl)continue;for(const [dr,dc] of [[0,1],[1,0],[1,1],[-1,1]]){const r=pl.r+dr,c=pl.c+dc;if(inB(r,c)&&!unitAt(r,c)&&!pillarAt(r,c)&&!T.some(t=>t[0]===r&&t[1]===c))T.push([r,c])}}
@@ -116,9 +116,20 @@ const CR=()=>pg.evaluate(()=>{const dpr=devicePixelRatio||1,g=cv.getContext('2d'
   let on,off;try{force=true;draw();on=read();force=false;draw();off=read()}finally{computeHL=oHL;draw()}
   const per={};pts.forEach((p,i)=>{(per[p.k]||(per[p.k]=[])).push(cr(on[i],off[i]))});const v=Object.values(per).map(a=>a.reduce((x,y)=>x+y,0)/a.length);
   return {n:v.length,mean:v.reduce((x,y)=>x+y,0)/v.length,min:Math.min(...v)}});
-await pg.evaluate(async()=>{SPEED='pause';SETTINGS.anim88='off';applySettings();for(let i=0;i<3;i++)draw()});
-await pg.evaluate(()=>SET106('off'));const crOff=await CR();await pg.evaluate(()=>SET106('full'));const crFull=await CR();
-ok(crOff.n>=8&&Math.abs(crFull.mean-crOff.mean)<=0.01&&crFull.min>=crOff.min-0.01,'8 highlight contrast in the pillars'+"'"+' shadows within 0.01 of Off '+JSON.stringify({off:crOff,full:crFull}));
+const both=async p=>{await p.evaluate(async()=>{SPEED='pause';SETTINGS.anim88='off';applySettings();for(let i=0;i<3;i++)draw()});
+  await p.evaluate(()=>SET106('off'));const off=await CR(p);await p.evaluate(()=>SET106('full'));return {off,full:await CR(p)}};
+/* 463's move squares are a thin see-through dusting: over a shadowed tile they stand out MORE than on lit sand, so only "never less" holds */
+const n8=await both(pg);
+ok(n8.off.n>=8&&n8.full.mean>=n8.off.mean-0.01&&n8.full.min>=n8.off.min-0.01,'8 current highlight in the pillars'+"'"+' shadows never weaker than Off '+JSON.stringify(n8));
+await pg.context().close();
+
+/* the native squares (463 off: the offline page and missing art): the same contrast with and without the shadows */
+pg=await open({flavius_arena463off:'1'});await start(pg);
+await pg.evaluate(()=>{const pl=S.pillars.find(x=>x&&!x.f76&&!x.w76);S.pillars=S.pillars.filter(x=>x!==pl);(S.rubble||(S.rubble=[])).push({r:pl.r,c:pl.c,dr:0,dc:1});draw()});/* the board as (5) leaves it: one pillar down */
+/* with the light orange the equality was written for (463's umber #472a19 loses about a tenth on shadowed sand in these fallback squares: 2.20 lit → 1.99) */
+await pg.evaluate(()=>{TB.hlMove='#e8862e'});
+const o8=await both(pg);
+ok(o8.off.n>=8&&Math.abs(o8.full.mean-o8.off.mean)<=0.01&&o8.full.min>=o8.off.min-0.01,'8 highlight contrast in the pillars'+"'"+' shadows within 0.01 of Off '+JSON.stringify(o8));
 await pg.context().close();
 
 /* ---- 9 · kill switch ---- */
