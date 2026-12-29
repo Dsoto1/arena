@@ -67,6 +67,24 @@ async function verify(recordOnly){
     HEADLESS=true;
     try{
       const damage=(p,l)=>hurt(p,l,p.hp[l],{type:'test'},'Limb check',{noShield:true,noCards:true,direct:true});
+      // One surviving hand. A card may save it after a lethal hit.
+      // A new arm grown later has no weapon, and can punch.
+      for(const id of [0,1])for(const keep of ['larm','rarm']){
+        S=clone(entry);
+        const p=S.players[id],lostArm=keep==='larm'?'rarm':'larm';
+        const hand=keep==='larm'?'wL':'wR',other=hand==='wL'?'wR':'wL';
+        const weapon=p[hand],tag=p.name+' '+keep;
+        p.diff='hard';
+        await damage(p,lostArm);
+        p.items.push({kind:'card',key:'elixir2'});
+        await hurt(p,keep,p.hp[keep]+1,{type:'test'},'Elixir check',{noShield:true,direct:true});
+        assert(p.alive&&p.hp[keep]===1&&p[hand]===weapon&&maskOf(p)===bits[lostArm],tag+' elixir');
+        assert(!S.piles.some(x=>x.corpse&&x.owner===id),tag+' elixir corpse');
+        const regrown=await FXF.hygeia({p});
+        assert(regrown&&maskOf(p)===0&&p.hp[lostArm]===4&&!p[other]&&!p.ap[lostArm],tag+' regrowth');
+        assert(attackSources({...p,attacks:0,armUses:{L:0,R:0}}).some(s=>
+          s.arm===other[1]&&s.w===PUNCH),tag+' regrown hand');
+      }
       for(const id of [0,1])for(let mask=0;mask<16;mask++){
         S=clone(entry);
         const p=S.players[id],q=S.players[1-id],original=entry.players[id];
@@ -78,6 +96,31 @@ async function verify(recordOnly){
         assert(activePlayers().includes(p)===living,tag+' active');
         if(living)for(const vital of ['head','chest']){
           assert(isDead({...p,hp:{...p.hp,[vital]:0}}),tag+' vital '+vital);
+        }
+        const verifyPile=(actor,expected)=>{
+          const piles=S.piles.filter(x=>x.owner===actor.id&&x.corpse);
+          assert(piles.length===1,tag+' corpse count');
+          const [pile]=piles;
+          assert(pile.r===actor.r&&pile.c===actor.c&&!pile.retiredOut,tag+' corpse tile');
+          for(const [loc,b] of Object.entries(bits)){
+            assert(!!pile.sev[loc]===!!(expected&b),tag+' corpse anatomy '+loc);
+          }
+        };
+        if(!living)verifyPile(p,mask);
+        else{
+          assert(!S.piles.some(x=>x.owner===p.id&&x.corpse),tag+' premature corpse');
+          // Replay each vital loss separately on a fresh copy. The body should
+          // keep the exact limbs the survivor had when the final hit arrived.
+          const here=S,oldUid=uid,oldRng=RNG;
+          try{
+            for(const loc of ['head','chest']){
+              S=clone(here);
+              const fallen=S.players[id];
+              await damage(fallen,loc);
+              assert(!fallen.alive&&fallen.hp[loc]===0,tag+' lost '+loc);
+              verifyPile(fallen,mask);
+            }
+          }finally{S=here;uid=oldUid;RNG=oldRng}
         }
         const loot=S.piles.filter(x=>x.owner===p.id).flatMap(x=>x.weapons);
         assert(loot.filter(w=>w.key==='severedArm').length===2-arms.length,tag+' arm drops');
