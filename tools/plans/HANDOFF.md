@@ -1,5 +1,11 @@
 # Arena handoff
 
+## Roma foreground stands (A21-roma) · 29 December 2026 · Astra · owner review
+
+On wip/astra-roma, `199fdd69b3c90830ab28109fcf9f42eb00e12c06` follows the original exhibition. Only [tools/plans/roma](roma/README.md) changed. Both foreground stairs and the two red rows rise away from the arena. The near spectators, aisle profiles, exterior cornice and occlusion use the same projection in daylight and at night. Use the assembled frame for reference. The underlying empty plate has the old foreground. See `?view=stands` or `?view=stands&light=night` on the prototype.
+
+Chromium and Linux WebKit passed projection, seat, throw, contact and sequence checks. All 32 touch targets worked in Chromium at 390 and 1280 CSS pixels. Checked both light settings, empty benches and occupied seats. The minified game build passed with no generated game diff. Regression selection was dry only. Physical Safari timing is still open. No integration, rules, save or deployment changes.
+
 ## Roma exhibition (A21-roma) · 2026-12-29 · Astra · for owner review
 
 On wip/astra-roma from a287c921b6, feature `804851ab258dba3777810eff66cc60a2681b426d` adds only [tools/plans/roma](roma/README.md). Standalone day and night study of Aulus and Cassius, Flavius, both interactive red bench rows and a painted upper gallery. No game files, saves, balance, helper, beta or live changes. No integration or deployment requested. The owner reviews the scale and movement next.
