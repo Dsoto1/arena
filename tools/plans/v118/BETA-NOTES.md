@@ -17,5 +17,5 @@ He is still sending notes. **Nothing here is built until he says go.**
 6. **Rubble:** still the old grey drawing. 7. **Snakes:** current model; reads thin and small on the board.
 
 ## Question: "how would you improve the weekly tasks section?"
-8. Answered with a proposal in chat; Astra would draw it first. REPLACES, if he agrees: the lineup card under the tasks (442, v1.18). Keeps his m1a
+8. Proposal given. **His answer: "Mock up weekly tasks"** = Astra draws it (queue row A20-tasks, brief docs/briefs/weekly-tasks.md on wip/astra-oversight); he picks, then it is built. REPLACES, if he agrees: the lineup card under the tasks (442, v1.18). Keeps his m1a
    of 2026-10-17 (tasks can be acted on and clear themselves, mail is information).
