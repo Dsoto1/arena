@@ -1,5 +1,64 @@
 # Arena handoff
 
+## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · last test runs still going, NOT deployed
+
+Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
+
+**Integration commit:** `7afab32c40ae149a793e530335d9b60fe7d436a3`, page `32fe3193a50e0be3`. Later commits are notes only.
+**Rollback point:** `d3b91cc8f519d2a35c9810987843343c53913dcb`, page `65d468afcce2d199`.
+
+**Incorporated:** ten commits in Astra's order with `cherry-pick -x`: A14-council `c3ed6a9662`, A14-current `a03f3fc069` `5eee2e5ab5`, A15-life `f57c563419` `b52a2e5b93` `81756af768` `51b64f66a1` `825321dab6` `c86c06849a`, A15-sand `b2934e784e`. Art byte for byte; the 11 fighter packs (185,342,657 bytes) unchanged.
+
+**Repaired by the lead on top** (details and proof: [known issues](../../docs/known-issues.md), 2026-12-29):
+- Aiming and clicks follow the visible figure, not the hidden base.
+- A silhouette file that never arrives no longer freezes the match.
+- Finished cut-outs are kept (off: `flavius_cutcelloff=1`): the live cut cost Safari about 7 ms a frame.
+- WebKit workers receive plain pixels instead of pictures (page deaths on Linux WebKit).
+- Fallen beasts keep their last frame at the right size; fallen gladiators in the older style are measured again.
+- "Let go" on the Capsarius no longer opens the old hire popup; the Acta's sepia covers painted faces.
+- The Ranked referee loads the rules again.
+- Helper v28: changed scripts are always checked by the browser, new art is verified as served.
+
+| Check | Result |
+|---|---|
+| Full regression over http | run 52467239594, still going |
+| Before it, `0ce2ce24` | run 52462117076: 470 at once, 3 on a second try (tv104a tv100an tv100bs), 3 failed: tnode101 tv106g and the server suite on the referee fault, tv105f a test that watched the wrong drawing route. All repaired |
+| Linux WebKit | run 52467241894, still going |
+| Apple's engine, GitHub Mac | run 52467306697, still going |
+| Page deaths, GitHub Mac | runs 52452615711 and 52460622152, old and new alternating: none; one unexplained death earlier (run 52451540208, `4745b6ec`, Classic) |
+| Page deaths, Linux WebKit, Enhanced, 4 minutes | specialist: 3 of 6 before the worker change, 0 of 6 after; `d3b91cc8` 1 of 4 |
+| Helper | deploy-branches and deploy-status tests pass; publish, roll back to `d3b91cc8` and forward rehearsed on `7afab32c`, no pack sent again, peak 238 MB |
+
+**No physical Apple device has seen this build.**
+
+**Performance** ([specialist's report](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/claude/arena-life/REPORT.md)), old beta against new:
+- One full paint with eight fighters: Mac 10.4 to 8.0 ms and 8.3 to 6.6 (run 52451540208), Chromium drawing 2.3 to 3.1 ms, now 2.0 to 2.7.
+- First step in a resting pose (80 ms, 20 Mbit/s): 224 to 476 ms, now 0 to 26.
+- Recruiting, first portrait: Chromium about 360 to 220 ms, Linux WebKit about 670 to 470.
+- Zoom and pan: no requests, no missing pages. Fighter pages stay at or under 20 MiB.
+- Downloads: page 9.20 MB, 2.45 MB with Brotli (2.43 before); new once per visitor: foot437-01.json 681 KB (about 360 to 390 compressed), arena463-01.webp 99 KB, crewLife slave, charun, guard 394, 238 and 177 KB (only at an after-show). Served compression is checked by helper v28 and still needs confirming on the served beta.
+
+**Publish (owner, CloudShell), in this order:** `bash flavius.sh update`, then `bash flavius.sh beta`.
+**Back:** `bash flavius.sh beta d3b91cc8f519d2a35c9810987843343c53913dcb`
+**Address:** the one flavius.sh prints. It is blocked from the lead's session, so Astra or the owner confirms the served page.
+
+**For Astra**
+1. The optional stone base drew an arc in the seat colour. The owner's rule of 18 October is no rings under figures, so it is off (437 `ground`). Say so if you want to propose something else to the owner.
+2. Figures outside the arena (result cards, class cards) still stand on their bases. Intended?
+3. Proposal: bake the silhouette into the fighters' picture files, so nothing is cut while playing. Needs new packs for all eleven.
+4. Independent review of the served beta.
+
+**Owner's Safari checklist** (Mac, then iPhone or iPad)
+1. First move and first attack right after a match opens.
+2. Eight fighters: zoom and scroll during a match.
+3. Aim at fighters with bases off: the outline follows the body, a click hits.
+4. Swap a weapon or shield: the figure and its grip change.
+5. Fallen fighters and beasts: right size, no old picture, no base.
+6. End of show: the attendants, the guards and Charun, no double shadows.
+7. Manager: an injured fighter looks injured after a reload and heals over the weeks.
+8. Council, Lanista creation and Recruiting: no old face behind or before the new one.
+9. One long match, also in Classic: does the page reload by itself?
+
 ## All eight printed fighters (A12-cast-five, C12) · 2026-12-28 · integrated, prepared as the next beta
 
 Owner's green light of 28 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
@@ -23,7 +82,7 @@ Final game page `65d468afcce2d199`, unchanged since `24d4a3c8`; later commits ar
 
 **No physical Apple device has seen this build.**
 
-**Published:** the owner reported the beta published on 29 December (UTC). Not yet confirmed by the lead: its address is blocked from this session, the CloudShell output is awaited.
+**Published:** 29 December (UTC); Astra fetched the served page, it is `65d468afcce2d199`.
 
 **Publish (owner, CloudShell), in this order:** `bash flavius.sh update`, then `bash flavius.sh beta`. The update must come first: helper v26 would fetch every fighter twice and run out of disk.
 **Back to the build before the five:** `bash flavius.sh beta 599ce923` with the full commit id.
