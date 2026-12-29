@@ -45,6 +45,12 @@ export function normalize(input={}){
   const face=faces.indexOf(input.likeness);
   o.likeness=face>0&&m.female===(face>=7)?faces[face]:'original';
   o.garb=member(garments,input.garb);
+  // Only the painter receives this transient field. token() omits it.
+  if([1,2,3].includes(input.aftermath)){
+    o.aftermath=input.aftermath;
+    // Alternate the impact by likeness, clear of an authored black eye or patch.
+    o.hitLeft=!!((models.indexOf(m)+faces.indexOf(o.likeness))%2)&&!['patch','blind','bruise'].includes(o.mark);
+  }
   if(!m.female)o.beard=member(beards,input.beard);
   return o;
 }

@@ -256,13 +256,43 @@
     if(!p.fem&&(source.fem||(source.cls==='amazonia'&&p.fem==null)))p={...p,fem:true};
     return paint.translate(p,source);
   }
+  // Damage received belongs to a bout, never to a saved look. The night
+  // recap stores damage dealt, so retain only this week's cosmetic stage
+  // in memory. Injuries already have persistent stamps and care rules.
+  const recent=new WeakMap();
+  const wear=n=>n>=6?3:n>=3?2:n>0?1:0;
+  const settle=applyBout;
+  applyBout=function(index,result){
+    const world=W_(),bout=world?.night?.bouts?.[index],done=bout?.done;
+    const output=settle.apply(this,arguments);
+    if(!done&&bout?.done&&world===W_()){
+      for(const row of result?.rows||[]){
+        const g=gById(row.mgrId);
+        if(g?.alive)recent.set(g,{week:world.week,level:wear(row.taken),inj:g.inj});
+      }
+    }
+    return output;
+  };
+  function aftermath(g){
+    if(!g||g.retired)return 0;
+    // Exposed damage only, independent of any concealed Thumb verdict.
+    if(seat)return S?.over&&S.players?.includes(g)?wear(g.stats?.dmgTaken):0;
+    if(!g.alive||g.inj?.war)return 0;
+    const week=W_()?.week,seen=recent.get(g);
+    if(seen&&(seen.week!==week||seen.inj!==g.inj))recent.delete(g);
+    const level=recent.get(g)?.level||0;
+    if(!g.inj||week==null)return level;
+    const age=Math.max(0,week-j102Wk(g.inj));
+    return Math.max(level,1,(j102Ser(g)?3:2)-age);
+  }
   const original=portraitHTML;
   portraitHTML=function(who,size){
     if(!live()||!who||who.portrait?.bg==='flag:c:__draft'||(ST?.tab==='chars'&&who===ST.draft))return original.apply(this,arguments);
     const [w,h]=PORTRAIT_SIZES[size]||PORTRAIT_SIZES.md;
     const frame='<span class="portrait" style="position:relative;width:'+w+'px;height:'+h+'px" role="img" aria-label="'+esc(who.name||_T('Custom gladiator'))+'">';
     try{
-      const data=dataFor(who);
+      const look=dataFor(who),level=aftermath(person);
+      const data=level?{...look,aftermath:level}:look;
       // The selected recruit appears in the card and list. Hand that one
       // request to the existing worker during a tab change. The visible
       // views use the very same pending promise or completed canvas.

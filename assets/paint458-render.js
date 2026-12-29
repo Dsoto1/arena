@@ -71,7 +71,7 @@ export async function portrait(input){
   const s=session??=open(),d=normalize(input);
   const back=typeof input?.back==='string'?input.back:'';
   const flag=back.startsWith('flag:')?window.PAINT458?.banner(back.slice(5)):null;
-  const key=token(d)+'|'+(flag||back);
+  const key=token(d)+'|'+(d.aftermath||0)+'|'+(flag||back);
   if(s.finished.has(key)){
     const hit=s.finished.get(key);
     s.finished.delete(key);s.finished.set(key,hit);stats.hits++;
