@@ -1,3 +1,4 @@
+// Exercise 410 legacy sheet density and dimensions. Current cast coverage is in tfit*.
 /* v1.08b SHARPER FIGURES (410-v108x2): (1) a desktop 1600×1000 at DPR 2 over http fetches the 2× sheets (anim100x2_*) for the printed
    classes on the sand (X108.on, the sheet's k = 2, the rows decoded from them) and — when the beasts were re-baked — beast100x2_* with
    BEAST100_META swapped to the 2× meta; (2) a 2× figure is drawn at the SAME size as the 1× one (311's an100Cell / 312's bst100Cell on the
@@ -15,7 +16,7 @@ const open=async(view,ls)=>{const c=await b.newContext(view);await c.route(/font
   pg.on('request',q=>{const u=q.url();if(/anim100|beast100/.test(u))pg._req.push(u.split('/').pop())});
   pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('console',m=>{if(m.type()==='error'&&!/favicon|Failed to load resource/.test(m.text()))errs.push('console: '+m.text())});
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});Object.defineProperty(navigator,'deviceMemory',{get:()=>8});
-    localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_first100off','1');for(const k in o)localStorage.setItem(k,o[k])},ls||{});
+    localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_first100off','1');for(const k in o)localStorage.setItem(k,o[k])},ls||{});
   await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:90000});
   await pg.evaluate(async()=>{for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await new Promise(r=>setTimeout(r,250))}try{menuHide()}catch(e){}});return pg};
 /* WebKit (417 4a, v1.10): the game starts on the 1× sheets and promotes to 2× only after Q110K.x2Win ms of on-time frames at rung 0, so on WebKit

@@ -1,3 +1,4 @@
+// Exercise 346 sharpening of the legacy figure cells. Current cast coverage is in tfit*.
 /* v1.03 workstream C · 3D tokens + Studio gear (346-v103board): T1 the re-rendered beast sheets load (bears / lions / wolves smaller than the
    gladiators, lions narrower than before); T2 "Show token bases" off takes the base off Tholo / Commodus / wolves (312 round-base sheets) and
    off sculpted figures (custom humanoids); T3 the thin-base rim ring is thinner, none without a base; T4 a disabled Tunnel says "missing a
@@ -10,7 +11,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/'+page;
 const b=await chromium.launch();const errs=[],miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
 const open=async(ls,dpr)=>{const ctx=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:dpr||1});await ctx.route(/fonts\./,r=>r.abort());const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
-  await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');for(const k in o)localStorage.setItem(k,o[k])},ls||{});
+  await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');for(const k in o)localStorage.setItem(k,o[k])},ls||{});
   await pg.goto(URL0,{timeout:120000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
   await pg.evaluate(async()=>{for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await new Promise(r=>setTimeout(r,250))}menuHide();window.__e0=ERR92.n});return pg};
 const shot=async(pg,n)=>{if(SHOT){fs.mkdirSync(SHOT,{recursive:true});await pg.screenshot({path:path.join(SHOT,'tv103c_'+n+'.png')})}};

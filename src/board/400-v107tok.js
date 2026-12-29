@@ -33,8 +33,16 @@ try{if(localStorage.getItem('flavius_v107tokoff')==='1')ST107.on=false}catch(e){
 const ST107_CLS=['soldier','hero','slave','royalty','amazonia','veteranus','venatore','damnatio'];
 const st107File=k=>ST107_CLS.includes(k)?'still107_'+k+'.webp':'still107_b_'+k+'.webp';
 const st107URL=f=>typeof assetURL==='function'?assetURL(f):'assets/'+f;
-/* st107Mini — the off-board picture file of class / beast k (the 'mini_<k>.webp' sites); the old file with the kill switch on */
-function st107Mini(k){return ST107.on&&ST107.F[k]?'still107f_'+k+'.webp':'mini_'+k+'.webp'}
+// Small current fronts for image-based panels and cold board frames.
+// Fighter cells are the 152 × 204 Practice tiles (439). Beasts use
+// wild1/index.json, idle0 facing 7. Never open an animated pack for a menu.
+const front107=(()=>{
+  const off=k=>{try{return localStorage.getItem(k)==='1'}catch{return false}};
+  const enabled=ST107.on&&!window.ASSET_DATA&&location.protocol!=='file:'&&!off('flavius_fittedoff');
+  const fiveOff=off('flavius_castfiveoff');
+  return k=>enabled&&!!ST107.F[k]&&(!fiveOff||!ST107_CLS.includes(k)||k==='soldier'||k==='amazonia'||k==='slave');
+})();
+function st107Mini(k){return front107(k)?'figure437_'+k+'.webp':ST107.on&&ST107.F[k]?'still107f_'+k+'.webp':'mini_'+k+'.webp'}
 /* st107Img — the decoded still sheet of k (class or beast key) or null; the first ask loads it, then one redraw */
 function st107Img(k){if(typeof HEADLESS!=='undefined'&&HEADLESS)return null;let im=ST107.img[k];
   if(!im){im=new Image();im.decoding='async';ST107.img[k]=im;im.onload=()=>{im._ok=1;try{if(typeof S!=='undefined'&&S&&typeof draw==='function')draw()}catch(e){}};im.onerror=()=>{im._bad=1};im.src=st107URL(st107File(k))}
@@ -101,13 +109,13 @@ if(ST107.on){
   {const base=drawFigureTok;drawFigureTok=function(){return st107Piece(base,this,arguments)}}
   if(typeof drawZoraMini==='function'){const base=drawZoraMini;drawZoraMini=function(){return st107Piece(base,this,arguments)}}
   /* the eight class stills on an idle callback after boot (≈120 KB), so a board never waits for them */
-  try{const go=()=>{for(const c of ST107_CLS)st107Img(c)};if(typeof requestIdleCallback==='function')setTimeout(()=>requestIdleCallback(go,{timeout:4000}),1500);else setTimeout(go,2500)}catch(e){}
+  try{const go=()=>{for(const c of ST107_CLS)if(!front107(c))st107Img(c)};if(typeof requestIdleCallback==='function')setTimeout(()=>requestIdleCallback(go,{timeout:4000}),1500);else setTimeout(go,2500)}catch(e){}
 }
 
 /* ---------------- 3a · off the board ---------------- */
 /* st107HTML — the still facing the viewer, h px tall */
-function st107HTML(k,h,cls){const F=ST107.F[k];if(!F)return '';h=Math.round(h||60);const w=Math.max(1,Math.round(h*F[0]/F[1]));ST107.stats.html++;
-  return `<span class="tkfig st107${cls?' '+cls:''}" data-st107="${k}" style="display:inline-block;height:${h}px;width:${w}px"><img src="${st107URL('still107f_'+k+'.webp')}" alt="" draggable="false" decoding="async"></span>`}
+function st107HTML(k,h,cls){const F=ST107.F[k];if(!F)return '';h=Math.round(h||60);const w=Math.max(1,Math.round(h*(front107(k)&&ST107_CLS.includes(k)?152/204:F[0]/F[1])));ST107.stats.html++;
+  return `<span class="tkfig st107${cls?' '+cls:''}" data-st107="${k}" style="display:inline-block;height:${h}px;width:${w}px"><img src="${st107URL(st107Mini(k))}" alt="" draggable="false" decoding="async"></span>`}
 /* st107KeyOfSpec — the class / beast still of a figure spec (printed class or system beast, by identity or by its JSON), else null */
 const ST107_SPEC=new WeakMap();
 function st107KeyOfSpec(sp){if(!sp||typeof sp!=='object'||sp.t93)return null;if(ST107_SPEC.has(sp))return ST107_SPEC.get(sp);let k=null;
@@ -125,7 +133,7 @@ if(ST107.on){
   if(typeof onlFig==='function'){const base=onlFig;onlFig=function(cls,look,h){try{let rec=null;try{const ref=typeof t94RefLook==='function'?t94RefLook(look):null;rec=ref&&typeof t94Rec==='function'?t94Rec(ref):null}catch(e){}
     if(!rec&&ST107_CLS.includes(cls))return st107HTML(cls,h||60)}catch(e){}return base.apply(this,arguments)}}
   /* MINI_URL (Play Now seats 106, onlMini 112): the fronts */
-  try{if(typeof MINI_URL!=='undefined')for(const k of Object.keys(MINI_URL))if(ST107.F[k])MINI_URL[k]='assets/still107f_'+k+'.webp'}catch(e){}
+  try{if(typeof MINI_URL!=='undefined')for(const k of Object.keys(MINI_URL))if(ST107.F[k])MINI_URL[k]='assets/'+st107Mini(k)}catch(e){}
 }
 
 /* ---------------- 4a · Credits → Prototype: the tabletop minis ---------------- */

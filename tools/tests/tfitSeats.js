@@ -38,7 +38,9 @@ async function measure(browser, url, tier) {
     const expected = await page.evaluate(async classes => {
       while (CUR_MODAL) {CUR_MODAL.done(null); await __W.frames(2)}
       SETTINGS.briefing=SETTINGS.rulePops=false;
-      SETTINGS.fighterDetail='classic'; applySettings(false); menuHide();
+      // Hold the renderer while installing the mixed test seats. There is
+      // no longer a user-facing Classic tier to delay the first request.
+      AN100.on=false; applySettings(false); menuHide();
       // Retain the public cache object for this test, using the real decode,
       // reservation, pinning and eviction functions without replacing them.
       const factory=FighterPages.cache;
@@ -79,7 +81,7 @@ async function measure(browser, url, tier) {
     const state = () => page.evaluate(()=>[S.turnNo,S.phase,...S.players.map(v=>[v.cls,v.r,v.c,v.ap,v.hp,v.mv,v.wR?.key,v.wL?.key])]);
     const before = await state();
     assert.deepEqual(before.slice(2).map(x=>x[0]),seated);
-    assert.equal(files().requests,0,'Classic must not request fitted art');
+    assert.equal(files().requests,0,'disabled renderer must not request fighter art');
     const snapshot = async () => {
       const data = await page.evaluate(async()=>{
         if (!await __W.until(()=>!Fitted437.stats().loading&&!Fitted437.stats().pending,'human pages settled',60000)) throw Error('stalled pages');
@@ -96,7 +98,7 @@ async function measure(browser, url, tier) {
       assert.deepEqual(data.painted,expected,'drawn roles');
       return {...data.stats,changed:data.changed,files:files()};
     };
-    await page.evaluate(tier=>{SETTINGS.fighterDetail=tier;applySettings(false);draw()},tier);
+    await page.evaluate(tier=>{AN100.on=true;SETTINGS.fighterDetail=tier;applySettings(false);draw()},tier);
     const opening = await snapshot();
     assert.equal(opening.changed.length,0,'all seats should start in their own kit');
     const zoom=async()=>{
@@ -138,7 +140,7 @@ async function measure(browser, url, tier) {
     });
     const afterMove=await snapshot();
     // Explicit fixture. Drop both hand items for all printed profiles in
-    // one draw. A native figure is allowed while optional body pages load.
+    // one draw. The seat marker covers a change until its grips arrive.
     const gear = await page.evaluate(async mixed=>{
       window.__priorHands=S.players.map(p=>[p.wR,p.wL]);
       const changed=mixed?S.players:S.players.filter(p=>FighterPages.cast.some(f=>f.cls===p.cls));
@@ -198,13 +200,13 @@ async function measure(browser, url, tier) {
     if(trajan&&!expected.includes('cassius'))assert(!requests.some(s=>s.includes('-cassius-')),'unseated Cassius page requested');
     if(damnatio&&mixed)assert(!requests.some(s=>/[-/](tullia|cato)-/.test(s)),'unseated printed art requested');
     const disposed=await page.evaluate(()=>{
-      SETTINGS.fighterDetail='classic'; applySettings(false); draw();
+      AN100.on=false; applySettings(false); draw();
       return !Fitted437.stats().quality&&!S.players.some(p=>an100SrcFor(p,tokenForP(p))?.role)&&!window.__humanCache.stats().bytes;
     });
     assert(disposed);
     assert.deepEqual(errors,[]);
     return {engine,version:browser.version(),tier,classes,expected,opening,openingZoom,movement,afterMove,
-      temporaryNative:gear,empty,pressure,stressed,restored,returnZoom,disposed};
+      temporaryMarkers:gear,empty,pressure,stressed,restored,returnZoom,disposed};
   } finally {await page.close()}
 }
 async function run() {

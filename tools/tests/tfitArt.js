@@ -31,7 +31,7 @@ for(const name of Object.keys(pages.limits)){
     if(src.endsWith('/ultra-aulus-idle.webp'))return r.fulfill({status:503,body:''});
     return r.fulfill({path:file});
   });
-  await T.boot(p,{seed:437});
+  await T.boot(p,{seed:437,ls:{flavius_settings:JSON.stringify({fighterDetail:'classic'})}});
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>window.FLAVIUS_READY);
   await p.evaluate(async()=>{
@@ -39,13 +39,14 @@ for(const name of Object.keys(pages.limits)){
     SETTINGS.briefing=SETTINGS.rulePops=false;
     menuShow();playNowMenu();
   });
-  assert.equal(await p.evaluate(()=>SETTINGS.fighterDetail),'classic');
+  assert.equal(await p.evaluate(()=>SETTINGS.fighterDetail),'standard','old browser preference upgraded in memory');
   assert.deepEqual(requests,[]);
   await p.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();
   await p.check('#duel439beasts');
   await p.locator('#mBtns button').filter({hasText:'Cassius'}).click();
   await p.waitForFunction(()=>e94Testing()&&humanTurn()&&!S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase));
-  assert.deepEqual(requests,[]);
+  await p.waitForFunction(()=>!Fitted437.stats().loading&&Fitted437.stats().quality==='standard');
+  assert(requests.includes('standard-aulus-idle.webp'));
   const snapshot=()=>p.evaluate(()=>[cur().id,S.turnNo,S.phase,...[...S.players,...S.npcs].map(v=>[v.name,v.r,v.c,v.hp,v.ap])]);
   const before=await snapshot();
   const quality=async name=>p.evaluate(name=>{
@@ -56,7 +57,7 @@ for(const name of Object.keys(pages.limits)){
   await p.evaluate(()=>draw());
   assert.deepEqual(await p.evaluate(()=>S.players.map(v=>Fitted437.sample(v)?.role)),['cassius','aulus']);
   assert.deepEqual((await p.evaluate(()=>S.npcs.map(v=>Wild438.sample(v)?.key))).sort(),['brutum','ursa']);
-  assert(!requests.some(f=>/^(standard|ultra)/.test(f)));
+  assert(!requests.some(f=>/^ultra/.test(f)));
   assert(requests.some(f=>f==='enhanced-aulus-idle.webp'));
   await quality('ultra');
   await p.waitForFunction(()=>!Fitted437.stats().loading);
@@ -78,10 +79,10 @@ for(const name of Object.keys(pages.limits)){
     SETTINGS.bases101=true;applySettings(false);
     return [shown,changed,model,!!basesOff];
   });
-  assert.deepEqual(checked,['cassius','cassius','cassius',false]);
+  assert.deepEqual(checked,['cassius','cassius','cassius',true]);
   await quality('classic');
-  assert(await p.evaluate(()=>!Fitted437.stats().quality&&!Wild438.stats().quality&&
-    !an100SrcFor(cur(),tokenForP(cur()))?.role));
+  assert(await p.evaluate(()=>SETTINGS.fighterDetail==='standard'&&Fitted437.stats().quality==='standard'&&
+    an100SrcFor(cur(),tokenForP(cur()))?.role==='cassius'));
   assert.deepEqual(await snapshot(),before);
   assert.deepEqual(errors,[]);
   // Make both choices through hurt(), including a decision slow enough
@@ -177,6 +178,6 @@ for(const name of Object.keys(pages.limits)){
   assert.deepEqual(errors,[]);
   console.log('PASS 2/4/8 pieces and 11 NPCs',JSON.stringify(crowd));
   console.log('PASS shield kept, partial block, delayed full block');
-  console.log('PASS Classic, fitted guards, live NPCs, failed switch, missing gear, bases, return to native');
+  console.log('PASS legacy preference upgrade, fitted guards, live NPCs, failed switch, missing gear and bases');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

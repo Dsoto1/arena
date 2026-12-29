@@ -1,3 +1,4 @@
+// Exercise 311 limb and pose rows. Current cast coverage is in tfit*.
 /* v1.01 workstream E (311 + 312 + 323-v101proj): 1 the sheets carry the new rows (idle 1 still frame, walk 8, act slash/sweep/thrust/throw,
    no limp/cower); 2 the attack row follows the weapon (blades random slash/sweep/thrust, heavy heads no poke, spears thrust, a throw throws,
    bows the old row) and never touches the dice; 3 G6: a standing gladiator holds idle:0 (no breathing, no cower with a beast hunting him,
@@ -7,7 +8,7 @@
 const {chromium}=require('playwright');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1440,height:900}});const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m)};pg.on('pageerror',e=>errs.push(e.message));
 await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown')});
+await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1')});
 await pg.goto('file://'+page,{timeout:180000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:180000});
 const mark=await pg.evaluate(()=>typeof ERR92!=='undefined'?ERR92.n:0).catch(()=>0);
 /* ---- 1 meta ---- */
@@ -101,7 +102,7 @@ const newErr=await pg.evaluate(m=>typeof errNew92==='function'?errNew92(m):[],ma
 ok(!newErr.length,'no new errors logged '+JSON.stringify(newErr).slice(0,300));
 /* ---- 7 the projectile kill switch = 55's drawing ---- */
 {const cx=await b.newContext({viewport:{width:1440,height:900}});const q=await cx.newPage();q.on('pageerror',e=>errs.push(e.message));await q.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-  await q.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_proj101off','1')});
+  await q.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_proj101off','1')});
   await q.goto('file://'+page,{timeout:180000});await q.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:180000});
   const k=await q.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
     SETTINGS.briefing=false;SPEED='pause';startEvent({ev:'democritus',loc:6,seed:777,seats:['soldier','hero','royalty','venatore'].map(c=>({cls:c,cpu:true})),opts:{spect:0}});

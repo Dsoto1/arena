@@ -24,7 +24,7 @@ const page='file://'+require('path').resolve(process.argv[2]||'flavius-arena.htm
       matchSlotPut('table',matchSlotGet('auto'));
       S=before;
       SETTINGS.briefing=SETTINGS.rulePops=false;
-      SETTINGS.fighterDetail='classic';
+      SETTINGS.fighterDetail='standard';
       window.prior=()=>[localStorage.getItem(R102.KEY),sessionStorage.getItem(R102.TAB),
         localStorage.getItem(MSAVE_KEY('auto')),localStorage.getItem(MSAVE_KEY('table')),
         localStorage.getItem('flavius_seedOpen'),JSON.stringify(calNow()),JSON.stringify(CUSTOM.chars),JSON.stringify(CUSTOM.events)];
@@ -49,7 +49,7 @@ const page='file://'+require('path').resolve(process.argv[2]||'flavius-arena.htm
       const axe=['Aulus',name!=='Aulus','axe','thracian'],sword=['Cassius',name!=='Cassius','gladius','achilles'];
       assert.deepEqual(m.kits,name==='Aulus'?[axe,sword]:[sword,axe]);
       assert.deepEqual(m.bears,bears?['bear','bear']:[]);
-      assert.equal(m.detail,'classic');
+      assert.equal(m.detail,'standard');
       assert(m.hidden&&!m.saves);
       assert.deepEqual(m.prior,old);
     };
@@ -72,6 +72,6 @@ const page='file://'+require('path').resolve(process.argv[2]||'flavius-arena.htm
     await pg.reload({timeout:120000});
     assert(await T.until(pg,'original match resumes',()=>S?.seed===217&&S.evKey==='democritus'&&S.turnNo===3,null,30000));
     assert.deepEqual(errors,[]);
-    console.log('PASS practice duel, both kits, native bears, exit, prior saves and reload');
+    console.log('PASS practice duel, both kits, bears, exit, prior saves and reload');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

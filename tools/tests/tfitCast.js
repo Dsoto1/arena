@@ -40,12 +40,16 @@ async function run(){
   const browser=await chromium.launch();
   try{
     const p=await browser.newPage({viewport:{width:1024,height:768}}),errors=[],files=[];
+    let offline=false;
     p.setDefaultTimeout(90000);
     p.on('pageerror',e=>errors.push(e.message));
     await p.route('**/*',r=>{
       const u=new URL(r.request().url());
       if(u.origin!==origin)return r.abort();
-      if(u.pathname.includes('/fighters/'))files.push(u.pathname);
+      if(u.pathname.includes('/fighters/')){
+        files.push(u.pathname);
+        if(offline)return r.fulfill({status:503,body:''});
+      }
       if(u.pathname.endsWith('/ultra-don-idle.webp'))return r.fulfill({status:503,body:''});
       return r.continue();
     });
@@ -65,7 +69,8 @@ async function run(){
       const menu=p.locator('#mBtns button');
       assert.equal(await p.locator('#mBtns button:disabled').count(),1);
       if(player==='Don'){
-        assert.equal(await p.inputValue('#mBody #fighterDetail'),'classic');
+        assert.equal(await p.inputValue('#mBody #fighterDetail'),'standard');
+        assert.deepEqual(await p.locator('#mBody #fighterDetail option').evaluateAll(a=>a.map(o=>o.value)),['standard','enhanced','ultra']);
         assert.deepEqual(files,[]);
         await p.selectOption('#mBody #fighterDetail','enhanced');
       }
@@ -91,8 +96,6 @@ async function run(){
     assert(!await p.evaluate(()=>S.players.some(v=>an100SrcFor(v,tokenForP(v))?.body)),'changed hands in use at stock');
     // A real two-tile melee target. Reload the selected tier in this
     // fixture to exercise opening prefetch at exactly the trident's reach.
-    await detail('classic');
-    assert.deepEqual(await roles(),[null,null]);
     await p.evaluate(()=>{const [a,b]=S.players;b.r=a.r;b.c=a.c+2;SPEED='normal'});
     await detail('standard');
     await p.waitForFunction(()=>Fitted437.stats().quality==='standard'&&!Fitted437.stats().pending);
@@ -142,6 +145,10 @@ async function run(){
       assert.deepEqual(await p.evaluate(()=>S.players.map(v=>Fitted437.sample(v)?.changed)),[false,false]);
     };
     await hands(['don','tullia']);
+    assert.deepEqual(await p.evaluate(()=>{
+      const p=cur(),src=v=>an100SrcFor(v,tokenForP(p))?.role;
+      return [false,true].map(fem=>src({...p,mgrGid:'test',fem,wR:mkW('axe'),wL:null}));
+    }),['don','tullia'],'Manager seat keeps its class and body when handed an axe');
     await leave();
     await open('Decimus','cc_aulusStudy');
     assert.deepEqual(await roles(),['decimus','aulus']);
@@ -150,9 +157,29 @@ async function run(){
     await hands(['decimus','aulus']);
     assert(await p.evaluate(()=>{
       const p=cur(),src=v=>an100SrcFor(v,tokenForP(p))?.role;
-      return !src({...p,_onlTok:true})&&!src({...p,mgrGid:'recruit'})&&
+      return !src({...p,_onlTok:true})&&src({...p,mgrGid:'recruit'})==='decimus'&&
         !src({...p,hp:{...p.hp,rarm:0}})&&!matchSaveOK()&&!r102Elig();
     }));
+    await leave();
+    // No model files at all. Inspect actual board paints on the first
+    // turn as well as all the class and beast preview filenames.
+    offline=true;
+    await open('Varinius','hero');
+    assert.deepEqual(await roles(),[null,null]);
+    await p.waitForFunction(()=>S.players.every(v=>Fitted437.front(st107Mini(v.cls))));
+    const fallback=await p.evaluate(()=>{
+      const drawn=new Set(),save=ctx.drawImage;
+      const old=ST107.stats.p;
+      ctx.drawImage=function(im){
+        if(im?.src?.includes('figure437_'))drawn.add(im.src.split('/').pop());
+        return save.apply(this,arguments);
+      };
+      try{draw()}finally{ctx.drawImage=save}
+      return {drawn:[...drawn].sort(),old:ST107.stats.p-old,
+        fronts:Object.keys(ST107.F).every(k=>st107Mini(k)==='figure437_'+k+'.webp'),
+        menu:ST107_CLS.every(k=>MINI_URL[k]==='assets/'+st107Mini(k)&&clsPieceHTML(k).includes(st107Mini(k)))};
+    });
+    assert.deepEqual(fallback,{drawn:['figure437_hero.webp','figure437_royalty.webp'],old:0,fronts:true,menu:true});
     await leave();
     assert.deepEqual(errors,[]);
     console.log('PASS printed kits, two-tile contact, tier failure, empty hands, swaps, mixed duel and clean exit');

@@ -21,7 +21,8 @@ const open=async(ls,view)=>{const c=await b.newContext(view||{viewport:{width:14
     window.CIB107={img:0,blob:0,other:0};const cib=window.createImageBitmap;window.createImageBitmap=function(s){if(typeof HTMLImageElement!=='undefined'&&s instanceof HTMLImageElement)CIB107.img++;else if(s instanceof Blob)CIB107.blob++;else CIB107.other++;return cib.apply(this,arguments)}},ls||{});
   await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:90000});
   await pg.evaluate(async()=>{for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await new Promise(r=>setTimeout(r,250))}try{menuHide()}catch(e){}});return pg};
-const LS={flavius_light106:'full',flavius_light106auto:'0'};
+// Measure 401 decoding 311's sheets, independent of streamed fighter pages.
+const LS={flavius_fittedoff:'1',flavius_light106:'full',flavius_light106auto:'0'};
 /* a live CPU match: 8 seats, Normal speed, zoomed in; ~8 s of play */
 const live=pg=>pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const close=()=>{if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null)};
   SETTINGS.briefing=false;try{POPPED.add('firstTurn');POPPED.add('mandata')}catch(e){}

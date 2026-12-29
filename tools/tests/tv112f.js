@@ -1,3 +1,4 @@
+// Exercise 428 on-device token bakes. Current cast coverage is in tfit*.
 /* v1.12 FIGURES FROM TURN ONE (428-v112fig). Checks:
    1 SAME PIXELS: one custom figure (a soldier with a trident) — 311's main-thread AN100L.render vs 428's f112Render (three.js here, the
      pixel passes in the Worker): the move sheet's idle row and a severed (rarm) idle row, figure + ground shadow, pixel for pixel, same metas;
@@ -13,7 +14,7 @@ const {chromium}=require('playwright');const path=require('path');const page=pat
 (async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m);console.log((c?'ok   ':'FAIL ')+String(m).slice(0,500))};
 const open=async ls=>{const cx=await b.newContext({viewport:{width:1440,height:900}});await cx.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());const pg=await cx.newPage();
   pg.on('pageerror',e=>errs.push(e.message));
-  await pg.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_first100off','1');localStorage.setItem('flavius_anim100dev','1');for(const k in ls)localStorage.setItem(k,ls[k])},ls||{});
+  await pg.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_first100off','1');localStorage.setItem('flavius_anim100dev','1');for(const k in ls)localStorage.setItem(k,ls[k])},ls||{});
   await pg.goto('file://'+page,{timeout:180000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:180000});
   /* the main-thread 2D pixel passes of a bake: getImageData / drawImage called from tok93's sheetSteps helpers or 311's shadowRow */
   await pg.evaluate(()=>{const P=CanvasRenderingContext2D.prototype,gi=P.getImageData,di=P.drawImage;const B=window.__bk={n:0,ms:0,gid:0,log:[]};

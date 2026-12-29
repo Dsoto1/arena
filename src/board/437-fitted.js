@@ -23,11 +23,15 @@ const Fitted437=(()=>{
   const supported=[...profiles,...cast];
   const kill=(()=>{try{return localStorage.getItem('flavius_fittedoff')==='1'}catch{return false}})();
   let game,requested,pages,controller,misses=0,draws=0,failures=0,loading=false;
+  const available=!kill&&!window.ASSET_DATA&&location.protocol!=='file:';
+  function currentDetail(){
+    if(available&&!Object.hasOwn(limits,SETTINGS.fighterDetail))SETTINGS.fighterDetail='standard';
+  }
+  currentDetail();
   function detail(){
-    if(kill||!an100On()||!eventLive()||S.ed94||window.ASSET_DATA||location.protocol==='file:'||
-       typeof bs101Mode==='function'&&bs101Mode()===2)return 'classic';
+    if(!available||!an100On()||!eventLive()||S.ed94)return 'classic';
     const name=SETTINGS.fighterDetail;
-    return Object.hasOwn(limits,name)?name:'classic';
+    return Object.hasOwn(limits,name)?name:'standard';
   }
 
   // A kit can introduce a profile, never change an established identity.
@@ -40,10 +44,20 @@ const Fitted437=(()=>{
     if(!p?.alive||p.exited||p._onlTok||p._onlSc||p._onlLook||an100Lost(p).length)return null;
     const C=CLASSES[p.cls];
     if(!C||C.sculpt||C.tok||C.look?.sculpt||C.custom&&t93ForCls(p.cls))return null;
-    // Printed identity wins over a borrowed weapon. A Manager recruit or
-    // custom design must never acquire a printed face by holding a trident.
+    // A recruit keeps their own portrait. The miniature uses the class
+    // sculpt (or the female rig with the recruit's actual hand equipment).
+    // Resolve once per seat, independently of trades and borrowed weapons.
     const printed=cast.find(f=>f.cls===p.cls);
-    if(printed&&!C.custom&&!p.mgrGid)return printed;
+    if(printed&&!C.custom){
+      if(!p.mgrGid&&!p.saved&&!p.fem)return printed;
+      if(identities.has(p))return identities.get(p);
+      const record=p.mgrGid?mgrWorldAny()?.glads?.find(g=>g.id===p.mgrGid):
+        p.saved?LUDUS_CACHE.find(r=>r.id===p.saved):null;
+      const female=record?.fem??record?.portrait?.fem??record?.look?.fem??p.fem;
+      const f=female?cast.find(a=>a.cls==='amazonia'):printed;
+      identities.set(p,f);
+      return f;
+    }
     if(identities.has(p))return identities.get(p);
     let f=profiles.find(a=>p.cls==='cc_'+a.id+'Study');
     const initial=AN100.gear?.get(p)?.sig;
@@ -236,7 +250,7 @@ const Fitted437=(()=>{
     }
   }
   // Never await a graphics request from a turn, action or save. One failed
-  // manifest keeps the old tier (or native art) through this match.
+  // manifest keeps the working tier or the small current front.
   function sync(extra){
     const name=detail(),current=name==='classic'?null:S;
     if(requested===name&&game===current&&(!extra||attempted.has(extra)))return;
@@ -263,6 +277,7 @@ const Fitted437=(()=>{
   };
   const settings=applySettings;
   applySettings=function(){
+    currentDetail();
     const result=settings.apply(this,arguments);
     sync();
     return result;
@@ -390,15 +405,64 @@ const Fitted437=(()=>{
 
   const source = an100SrcFor;
   an100SrcFor = function(p) {
-    if(!HEADLESS&&S&&S!==game&&SETTINGS.fighterDetail!=='classic'&&!S.sim&&eventLive())sync();
+    if(!HEADLESS&&S&&S!==game&&available&&!S.sim&&eventLive())sync();
     const actor=actorFor(p);
     // A kit can arrive after setup, for example via loot. Retry once
     // for each newly eligible profile, never on every failed frame.
-    if(!actor&&game&&S===game&&attempted.size<supported.length){
+    if(actor)return actor;
+    if(available&&an100On()){
       const f=profileFor(p);
-      if(f&&!attempted.has(f)&&S.players.includes(p))sync(f);
+      if(f){
+        if(game&&S===game&&!attempted.has(f)&&S.players.includes(p))sync(f);
+        // Skip legacy animation downloads while a current body is on its
+        // way. 400's still path below keeps the piece on the board.
+        return null;
+      }
     }
-    return actor||source.apply(this,arguments);
+    return source.apply(this,arguments);
+  };
+
+  // The same small pictures used in the menus cover cold and failed
+  // openings. A seat marker covers an unreadable image or a hand change:
+  // never show a weapon the player no longer holds. No render loop.
+  const fronts=new Map();
+  function front(file){
+    let im=fronts.get(file);
+    if(!im){
+      im=new Image();im.decoding='async';im.onload=refresh;
+      fronts.set(file,im);im.src=assetURL(file);
+    }
+    return im.complete&&im.naturalWidth?im:null;
+  }
+  function marker(x,y,who){
+    const r=TW*MINI_BASE*.42;
+    ctx.fillStyle='#281d15';ctx.strokeStyle=who.color||'#e9bc73';ctx.lineWidth=Math.max(1,r*.16);
+    ctx.beginPath();ctx.arc(x,y-r*.64,r,0,2*Math.PI);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffedbc';ctx.font='bold '+Math.max(9,Math.round(r*1.2))+'px serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText((who.name||who.t||'?')[0].toUpperCase(),x,y-r*.64);
+    return y-r*1.64;
+  }
+  const still=st107DrawP;
+  st107DrawP=function(sp,x,y,opt){
+    const p=AN100.cur,f=available&&an100On()&&profileFor(p);
+    if(!f)return still.apply(this,arguments);
+    if(AN100.m){x=AN100.m.x;y=AN100.m.y}
+    const im=stock(p,f)&&front(f.cls?st107Mini(f.cls):'menu452_duel.webp');
+    ctx.save();
+    try{
+      if(opt?.dim)ctx.globalAlpha*=opt.dim;
+      if(opt?.filter)ctx.filter=opt.filter;
+      if(!im)return marker(x,y,p);
+      // 439's front has a 120px base centred at (76,165).
+      const s=TW*MINI_BASE/120,dx=x-76*s,dy=y-165*s;
+      ctx.drawImage(im,f.id==='cassius'?152:0,0,152,204,dx,dy,152*s,204*s);
+      if(p.color&&!opt?.filter){
+        ctx.strokeStyle=p.color;ctx.lineWidth=Math.max(1.5,s*6);
+        ctx.beginPath();ctx.ellipse(x,y,59*s,30*s,0,.05,Math.PI-.05);ctx.stroke();
+      }
+      return dy+10*s;
+    }finally{ctx.restore()}
   };
 
   // Sample both pieces on the same clock even when the board takes a
@@ -1037,5 +1101,5 @@ const Fitted437=(()=>{
     return top;
   };
 
-  return {ownsSling,paintStone,finishSling:q=>slingFeedback.delete(q),available:!kill&&!window.ASSET_DATA&&location.protocol!=='file:',stats,detail,sync,asset,decode,refresh,sample:p=>drawn.get(p)};
+  return {ownsSling,paintStone,finishSling:q=>slingFeedback.delete(q),available,front,marker,stats,detail,sync,asset,decode,refresh,sample:p=>drawn.get(p)};
 })();

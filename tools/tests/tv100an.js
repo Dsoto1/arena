@@ -1,3 +1,4 @@
+// Exercise 311 animation sheets and its on-device renderer. Current cast coverage is in tfit*.
 /* v1.0 ANIMATED GLADIATOR TOKENS (311-v100anim): 1 the printed classes' stand-in sheets load (move sheet + per-action bitmaps only when
    used) and the board draws them; 2 a move GLIDES (several intermediate offsets) and steps the walk row; 3 an attack steps the attack
    row, a blow steps hit/block on the target; 4 an elimination plays the fall row where he fell; 5 FAST: a CPU stays on its still cell
@@ -32,7 +33,7 @@ const rmDir=d=>{try{if(d)fs.rmSync(d,{recursive:true,force:true})}catch(e){}};
 const nc=b.newContext.bind(b);b.newContext=async(...a)=>{const cx=await nc(...a);let n=0;cx.on('page',p=>watch(p,'ctx-page'+(++n)));return cx};
 const pg=watch(await b.newPage({viewport:{width:1440,height:900}}),'main');const errs=ERRS0,miss=MISS0;const ok=(c,m)=>{if(!c)miss.push(m)};pg.on('pageerror',e=>errs.push(e.message));
 await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown')});
+await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1')});
 await pg.goto('file://'+page,{timeout:180000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:180000});
 const mark=await pg.evaluate(()=>typeof ERR92!=='undefined'?ERR92.n:0).catch(()=>0);
 /* a seeded Democritus, seat 0 human soldier; snap through the CPUs to the human's Action phase */
@@ -130,7 +131,7 @@ STEP='10 the on-device cache round-trips';
 const ev10=async()=>{const blob=new Blob([new Uint8Array([1,2,3])],{type:'image/webp'});await an100DBPut({key:'tv100an',v:AN100L.VER,at:Date.now(),move:{b:blob,m:{rows:{}}},act:{b:blob,m:{rows:{}}}});
   const r=await an100DBGet('tv100an');return {got:!!(r&&r.move&&r.move.b&&r.move.b.size===3),devOK:an100DevOK()}};
 let s10;if(engine==='webkit'){const m=await mkCx(b,{viewport:{width:1440,height:900}},true);const q=await m.cx.newPage();q.on('pageerror',e=>errs.push(e.message));await q.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-  await q.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown')});
+  await q.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1')});
   await q.goto(url('file://'+page),{timeout:180000});await q.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:180000});s10=await q.evaluate(ev10);await bye(m.cx);rmDir(m.dir)}
 else s10=await pg.evaluate(ev10);
 /* a headless Chromium has no on-device 3D (HeadlessChrome UA); WebKit's UA is not HeadlessChrome, so devOK is true there and only the round trip is asserted */
@@ -172,7 +173,7 @@ ok(!newErr.length,'no new errors logged '+JSON.stringify(newErr).slice(0,300));
 STEP='8 kill switch';
 /* ---- 8 kill switch ---- */
 {const cx=await b.newContext({viewport:{width:1440,height:900}});const q=await cx.newPage();q.on('pageerror',e=>errs.push(e.message));await q.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-  await q.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_anim100off','1')});
+  await q.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_anim100off','1')});
   await q.goto('file://'+page,{timeout:180000});await q.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:180000});
   const k=await q.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
     SETTINGS.briefing=false;SPEED='pause';startEvent({ev:'democritus',loc:6,seed:777,seats:['soldier','hero','royalty','venatore'].map(c=>({cls:c,cpu:true})),opts:{spect:0}});
@@ -207,7 +208,7 @@ STEP='12 gear-true figures on the device';
 /* ---- 12 GEAR-TRUE figures on the device (flavius_anim100dev=1): a seat in other gear than its class kit gets its own render keyed by
    its loadout (the stand-in meanwhile); kit seats none; a lost limb with real gear = a device-rendered severed set ---- */
 let s12={},dir12=null;{const m12=await mkCx(b,{viewport:{width:1440,height:900}},true);const cx=m12.cx;dir12=m12.dir;const q=await cx.newPage();q.on('pageerror',e=>errs.push(e.message));await q.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
-  await q.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_anim100dev','1')});
+  await q.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_anim100dev','1')});
   await q.goto(url('file://'+page),{timeout:180000});await q.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:180000});
   s12=await q.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
     /* seat 0 (a soldier) walks in with a trident instead of his gladius — like a Manager fighter in owned gear */
