@@ -33,12 +33,13 @@ const F107={off:(()=>{try{return localStorage.getItem('flavius_v107fixoff')==='1
 if(!F107.off&&typeof aim106Outline==='function'){const base=aim106Outline;
   aim106Outline=function(fig){if(F107.off)return base.apply(this,arguments);
     const ops=fig.ops,o0=ops[0].m,dpr=window.devicePixelRatio||1;
-    const key=ops.map(o=>[aim106Id(o.img),o.sx,o.sy,o.sw,o.sh,o.dx.toFixed(1),o.dy.toFixed(1),o.dw.toFixed(1),o.dh.toFixed(1),o.m.slice(0,4).map(v=>v.toFixed(3)).join(','),(o.m[4]-o0[4]).toFixed(1),(o.m[5]-o0[5]).toFixed(1),(o0[4]%1).toFixed(1),(o0[5]%1).toFixed(1),o.img._sh103||0].join(':')).join('|')+'#f107';
+    const key=ops.map(o=>[aim106Id(o.img),o.sx,o.sy,o.sw,o.sh,o.dx.toFixed(1),o.dy.toFixed(1),o.dw.toFixed(1),o.dh.toFixed(1),o.m.slice(0,4).map(v=>v.toFixed(3)).join(','),(o.m[4]-o0[4]).toFixed(1),(o.m[5]-o0[5]).toFixed(1),(o0[4]%1).toFixed(1),(o0[5]%1).toFixed(1),o.img._sh103||0,o.cut?aim106Id(o.cut.p):0].join(':')).join('|')+'#f107';
     let sp=AIM106.oc.get(key);
     if(!sp){const bb=fig.bb,R=Math.max(1.25,F107.w*dpr),pad=Math.ceil(R)+2,w=Math.ceil(bb.x1-bb.x0)+2*pad,h=Math.ceil(bb.y1-bb.y0)+2*pad;if(w<=0||h<=0||w>4096||h>4096)return;
       const ox=Math.floor(bb.x0)-pad,oy=Math.floor(bb.y0)-pad;
       const sil=document.createElement('canvas');sil.width=w;sil.height=h;const g=sil.getContext('2d',{willReadFrequently:true});
-      for(const o of ops){g.setTransform(o.m[0],o.m[1],o.m[2],o.m[3],o.m[4]-ox,o.m[5]-oy);try{g.drawImage(o.img,o.sx,o.sy,o.sw,o.sh,o.dx,o.dy,o.dw,o.dh)}catch(e){}}
+      for(const o of ops){g.save();if(o.cut){const c=o.cut.m;g.setTransform(c.a,c.b,c.c,c.d,c.e-ox,c.f-oy);g.clip(o.cut.p,'evenodd')}
+        g.setTransform(o.m[0],o.m[1],o.m[2],o.m[3],o.m[4]-ox,o.m[5]-oy);try{g.drawImage(o.img,o.sx,o.sy,o.sw,o.sh,o.dx,o.dy,o.dw,o.dh)}catch(e){}g.restore()}
       g.setTransform(1,0,0,1,0,0);
       /* the visible body: alpha ≥ cut → opaque, the rest → clear (the soft rim no longer widens the ring); the body's real top for the tag */
       const core=document.createElement('canvas');core.width=w;core.height=h;const cg=core.getContext('2d');let ty=0,ok=false;
@@ -62,9 +63,10 @@ if(!F107.off&&typeof aim106Outline==='function'){const base=aim106Outline;
    are what is recorded: image, source rect, dest rect, transform exactly as drawn this frame (glide / push / hit poses included, they are
    on the transform); a call that never reaches BS101.nat (no 321 patch in place) keeps 396's record. Same cache key (it now names the
    cut cell), same hit test (the body is the drawn one). */
-function f107Op(g,A){const img=A[0];if(!img||A.length<3)return null;let sx=0,sy=0,sw,sh,dx,dy,dw,dh;const W=img.width||img.naturalWidth||0,H=img.height||img.naturalHeight||0;
+/* the fitted figures (437 / 438) hide their old base with a silhouette: its shadow is no body, and the rest counts only inside the silhouette */
+function f107Op(g,A){const img=A[0],cutter=typeof Foot437==='undefined'?null:Foot437.aim;if(!img||A.length<3||cutter?.shadow)return null;let sx=0,sy=0,sw,sh,dx,dy,dw,dh;const W=img.width||img.naturalWidth||0,H=img.height||img.naturalHeight||0;
   if(A.length>=9){sx=A[1];sy=A[2];sw=A[3];sh=A[4];dx=A[5];dy=A[6];dw=A[7];dh=A[8]}else if(A.length>=5){sw=W;sh=H;dx=A[1];dy=A[2];dw=A[3];dh=A[4]}else{sw=W;sh=H;dx=A[1];dy=A[2];dw=W;dh=H}
-  if(!(sw>0&&sh>0&&dw&&dh))return null;const m=g.getTransform();return {img,sx,sy,sw,sh,dx,dy,dw,dh,m:[m.a,m.b,m.c,m.d,m.e,m.f]}}
+  if(!(sw>0&&sh>0&&dw&&dh))return null;const m=g.getTransform();return {img,sx,sy,sw,sh,dx,dy,dw,dh,m:[m.a,m.b,m.c,m.d,m.e,m.f],cut:cutter?.cut}}
 if(!F107.off&&typeof aim106Rec==='function'){const base0=aim106Rec;
   aim106Rec=function(base,self,args,u){
     if(F107.off||!AIM106.rec||!u||typeof BS101==='undefined')return base0.apply(this,arguments);

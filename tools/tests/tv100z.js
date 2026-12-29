@@ -50,7 +50,7 @@ const trip=(mode,n)=>pg.evaluate(async([mode,n])=>{const T=window.__T;const raf=
   for(let i=0;i<14;i++){CAM.fr=P[0][0];CAM.fc=P[0][1];draw();await new Promise(r=>setTimeout(r,100))} /* the zoom eases in (1.1 s) */
   for(let i=0;i<4;i++){draw();await raf()}
   const a0=AR92.n,z0=Z99.stats.builds,D=[];let rebuild=0;
-  for(const [r,c] of P){CAM.fr=r;CAM.fc=c;const a=AR92.n,t=performance.now();draw();D.push(performance.now()-t);if(AR92.n!==a)rebuild++;await raf()}
+  for(const [r,c] of P){CAM.fr=r;CAM.fc=c;const a=AR92.n,t=performance.now();draw();ctx.getImageData(0,0,1,1);/* the whole frame: a browser may put part of the painting off until after draw() (v1.18) */D.push(performance.now()-t);if(AR92.n!==a)rebuild++;await raf()}
   T.drive(false);Z100.on=true;const med=T.q(D,.5);
   return {p50:+med.toFixed(2),p95:+T.q(D,.95).toFixed(2),max:+Math.max(...D).toFixed(2),refs:AR92.n-a0,rebuild,z99:Z99.stats.builds-z0,zoomed:z99Zoomed()}},[mode,n]);
 const R=[];for(let k=0;k<3;k++)R.push({flat:await trip('flat',72),on:await trip('on',72),off:await trip('off',72)});

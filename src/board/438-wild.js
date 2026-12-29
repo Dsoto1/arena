@@ -190,7 +190,7 @@ const Wild438=(()=>{
       Foot437.clip(Foot437.outline(k,'idle0',7),x,y,scale);
       ctx.drawImage(im,x-ax*scale,top,im.naturalWidth*scale,im.naturalHeight*scale);
       return top;
-    }finally{ctx.restore()}
+    }finally{ctx.restore();Foot437.aim.cut=null}
   };
   const cell=bst100Cell;
   bst100Cell=function(k,face,P,x,y,opt){
@@ -223,7 +223,7 @@ const Wild438=(()=>{
       if(!P.corpse)Foot437.ground(x,y-2.94*u,Math.min(TW*MINI_FIT,M.base[0]*u));
       Foot437.clip(rect===rows.idle0[dir]?Foot437.outline(k,'idle0',dir):shape,x,y,scale);
       ctx.drawImage(image,sx,sy,w,h,x-ax*scale,y-ay*scale,w*scale,h*scale);
-    }finally{ctx.restore()}
+    }finally{ctx.restore();Foot437.aim.cut=null}
     if(MINI_CUR)last.set(MINI_CUR,{key:k,pose:P.name,page:rect[0],face:dir});
     draws++;BST100.stats.cells++;
     const kind=P.name.replace(/\d+$/,'');

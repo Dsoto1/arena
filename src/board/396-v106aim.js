@@ -161,8 +161,11 @@ function aim106BB(ops){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const o of ops){con
       if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}
   return ops.length?{x0,y0,x1,y1}:null}
 /* is the device point (X,Y) on an opaque pixel of this figure? */
+/* a figure drawn through a silhouette (437) is only there inside it */
+function aim106InCut(cut,X,Y){const g=AIM106.path||(AIM106.path=document.createElement('canvas').getContext('2d'));g.setTransform(cut.m);return g.isPointInPath(cut.p,X,Y,'evenodd')}
 function aim106Body(fig,X,Y){
   for(let i=fig.ops.length-1;i>=0;i--){const o=fig.ops[i],m=o.m,det=m[0]*m[3]-m[1]*m[2];if(!det)continue;
+    if(o.cut&&!aim106InCut(o.cut,X,Y))continue;
     const px=X-m[4],py=Y-m[5],ux=(m[3]*px-m[2]*py)/det,uy=(-m[1]*px+m[0]*py)/det;
     const fx=(ux-o.dx)/o.dw,fy=(uy-o.dy)/o.dh;if(fx<0||fy<0||fx>=1||fy>=1)continue;
     const sx=Math.floor(o.sx+fx*o.sw),sy=Math.floor(o.sy+fy*o.sh);

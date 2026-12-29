@@ -309,6 +309,7 @@ function z4Mask(img,rx,ry,rw,rh){const Z=Z4_111C,v=z4Ver(img);if(v==null)return 
   M.set(k,o);V111C.st.aim.built++;Z.lru.push([img,k]);if(Z.lru.length>Z.max){const [im0,k0]=Z.lru.shift();const M0=Z.m.get(im0);if(M0)M0.delete(k0)}return o}
 if(Z4_111C.on){const base=aim106Body;aim106Body=function(fig,X,Y){if(!fig||!fig.ops)return base.apply(this,arguments);V111C.st.aim.tests++;
   for(let i=fig.ops.length-1;i>=0;i--){const o=fig.ops[i],m=o.m,det=m[0]*m[3]-m[1]*m[2];if(!det)continue;
+    if(o.cut&&!aim106InCut(o.cut,X,Y))continue;
     const px=X-m[4],py=Y-m[5],ux=(m[3]*px-m[2]*py)/det,uy=(-m[1]*px+m[0]*py)/det;
     const fx=(ux-o.dx)/o.dw,fy=(uy-o.dy)/o.dh;if(fx<0||fy<0||fx>=1||fy>=1)continue;
     const sx=Math.floor(o.sx+fx*o.sw),sy=Math.floor(o.sy+fy*o.sh);
