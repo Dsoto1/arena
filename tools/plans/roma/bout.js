@@ -14,24 +14,13 @@ class Bout extends Exhibition {
     }
     this.setGame(game);
   }
-  setGame(game){
+  verify(game){
     if(games.get(game.seed)!==game.hash||game.initial.spect.length!==32||
        game.events.some(e=>e.type==='attack'&&(e.thrown||e.kind!=='player'||e.weapon==='punch')))
       throw Error('Unverified duel');
-    this.record=game;
   }
-  async init(...args){
-    const load=async id=>{
-      const [sheet,page]=await Promise.all([fetch(id+'.json').then(r=>r.json()),loadImage(id+'.webp')]);
-      return romans.map(name=>{
-        const data=sheet[name.toLowerCase()];
-        splitCells(page,Object.values(data.clips).flat());
-        return data;
-      });
-    };
-    const [guards,bare]=await Promise.all([load('guards'),load('bare'),super.init(...args)]);
-    this.guards=guards;this.bare=bare;
-    this.actors.forEach((a,i)=>Object.assign(a.clips,guards[i].clips));
+  setGame(game){
+    this.verify(game);this.record=game;
   }
   reset(){
     house.reset();

@@ -184,7 +184,9 @@ function controls(){
       button.disabled=true;button.textContent='Preparing…';
       try{
         const record=await playRoma(id);
-        show.setGame(record);sound.silence();show.reset();pause(false);
+        show.verify(record);
+        await sprites.choose(record.seed);
+        show.setGame(record);sound.silence();show.reset();lastTime=null;pause(false);
       }catch(err){
         console.warn(err);logLine('New bout unavailable. Replay is still available.');
       }finally{button.textContent='New bout';button.disabled=false}
@@ -304,22 +306,21 @@ function tick(t){
   }
   requestAnimationFrame(tick);
 }
-function warm(){
-  if(!ctx.gpu)return;
-  house.prewarm(ctx);
-  const pages=new Set();
-  for(const actor of [...show.actors,...(show.bare||[])])
-    for(const clip of Object.values(actor.clips))pages.add(clip[0].sprite.page);
-  ctx.warm(pages);
-}
+function warm(){if(ctx.gpu)house.prewarm(ctx)}
 let lost=false;
 view.addEventListener('webglcontextlost',event=>{
-  event.preventDefault();lost=true;sound.silence();
+  event.preventDefault();lost=true;sprites.invalidate();sound.silence();
   $('loader').querySelector('span').textContent='Restoring the arena…';$('loader').hidden=false;
 });
-view.addEventListener('webglcontextrestored',()=>{
-  ctx=makeSurface(view);lost=false;lastTime=null;
-  if(loaded){warm();render();$('loader').hidden=true}
+view.addEventListener('webglcontextrestored',async()=>{
+  if(!loaded){location.reload();return}
+  try{
+    ctx=makeSurface(view);
+    warm();await sprites.restore();
+    lost=false;lastTime=null;changed=true;render();$('loader').hidden=true;
+  }catch(e){
+    console.error(e);$('loader').querySelector('span').textContent='Unable to restore the arena. Reload to try again.';
+  }
 });
 async function boot(){
   icons();controls();select(chosen);resize();

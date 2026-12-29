@@ -166,3 +166,8 @@ aside,header{transform:translateZ(0);contain:layout paint}
  .matchmode .history{min-height:54px}
 }
 #tip{top:0;left:0;will-change:transform}
+/* A flat surround avoids repainting full-page gradients through the moving board. */
+body{background:#10211d}
+body.night{background:#10151f}
+.board,aside{background:#102620}
+.board{border-radius:0}

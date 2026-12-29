@@ -81,17 +81,15 @@ function trail(g,p,src,i,t){
 class Exhibition {
   async init(note,signal,audio){
     this.note=note;this.update=signal;this.audio=audio;
-    const resp=await fetch('duel.json');
-    if(!resp.ok)throw Error('Duel poses unavailable');
-    this.data=await resp.json();
+    const atlas=await sprites.init();
+    this.data=atlas.duel;
     this.actors=[this.data.aulus,this.data.cassius];
-    for(const a of this.actors)for(const k of ['launch','stop','walk','idle','attack','attack2','taunt','block','hit','catch']){
-      if(!a.clips[k]?.length)throw Error('Missing pose '+k);
+    if(isMatch){
+      this.guards=[atlas.guards.aulus,atlas.guards.cassius];
+      this.bare=[atlas.bare.aulus,atlas.bare.cassius];
+      this.actors.forEach((a,i)=>Object.assign(a.clips,this.guards[i].clips));
     }
-    await Promise.all(this.actors.map(async a=>{
-      const image=await loadImage(a.image);
-      splitCells(image,Object.values(a.clips).flat());
-    }));
+    await sprites.choose(isMatch?this.record.seed:'stage');
     this.reset();
   }
   reset(){

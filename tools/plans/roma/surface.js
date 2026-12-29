@@ -61,21 +61,26 @@ function makeSurface(canvas) {
     gl.drawArrays(gl.TRIANGLES,0,count/8);
     count=0;draws++;
   }
-  function texture(src){
+  function texture(src,image=src){
     let obj=memo.get(src);
     if(obj===tex&&count<vertices.length-2048)return;
     submit();
     if(!obj){
+      if(src.blob&&src===image)throw Error('Missing texture '+src.path);
       obj=gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D,obj);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      if(src.blob&&gl.getError()!==gl.NO_ERROR){
+        gl.deleteTexture(obj);tex=null;
+        throw Error('Failed texture upload '+src.path);
+      }
       memo.set(src,obj);uploads++;
       // Bound the number of short-lived spectator throw poses.
-      if(src.width*src.height<55000&&src!==white){
+      if(!src.blob&&src.width*src.height<55000&&src!==white){
         small.set(src,obj);
         if(small.size>80){
           const [key,old]=small.entries().next().value;
@@ -119,6 +124,19 @@ function makeSurface(canvas) {
       if(angle)p.restore();
     },globalAlpha:1,fillStyle:'#ffffff',strokeStyle:'#ffffff',lineWidth:1,
     stats:()=>({uploads,draws}),end:submit,
+    upload: texture,
+    drop(page){
+      const obj=memo.get(page);if(!obj)return;
+      submit();if(obj===tex)tex=null;
+      memo.delete(page);gl.deleteTexture(obj);
+    },
+    // All rail masks are convex. Sample the matching area of the existing
+    // painting at each vertex, without duplicating masks as textures.
+    rail(src,points){
+      texture(src);
+      const emit=([x,y])=>vertex(x,y,x/src.width,y/src.height,plain);
+      for(let i=2;i<points.length;i++){emit(points[0]);emit(points[i-1]);emit(points[i])}
+    },
     warm(pages){for(const page of pages)texture(page)},
     setTransform(s,_,__,t,x,y){
       gl.viewport(0,0,canvas.width,canvas.height);draws=0;

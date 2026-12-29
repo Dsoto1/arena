@@ -214,8 +214,10 @@ const house=(()=>{
     function cover(between){
       for(const r of p.rails){
         if(r.between!==between)continue;
-        const {width:w,height:h}=r.bmp;
-        if(visible(r.x+w/2,r.y+h/2,w/2,h/2))g.drawImage(r.bmp,r.x,r.y);
+        const {x,y,w,h}=r;
+        if(!visible(x+w/2,y+h/2,w/2,h/2))continue;
+        if(g.gpu)g.rail(p.layer,r.points);
+        else g.drawImage(r.bmp,x,y);
       }
     }
     for(const f of byDepth){
@@ -251,14 +253,16 @@ const house=(()=>{
     function cut(points,between=false) {
       const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
       const x=Math.min(...xs),y=Math.min(...ys);
+      const w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+      if(ctx.gpu){rails.push({x,y,w,h,points,between});return}
       const bmp=document.createElement('canvas');
-      bmp.width=Math.max(...xs)-x;bmp.height=Math.max(...ys)-y;
+      bmp.width=w;bmp.height=h;
       const g=bmp.getContext('2d');
       g.beginPath();
       for(const [a,b] of points)g.lineTo(a-x,b-y);
       g.closePath();g.clip();
       g.drawImage(layer,x,y,bmp.width,bmp.height,0,0,bmp.width,bmp.height);
-      rails.push({x,y,bmp,between});
+      rails.push({x,y,w,h,bmp,between});
     }
     cut([[141,519],[701,234],[714,277],[140,559]]);
     cut([[808,234],[1373,519],[1371,561],[805,278]]);
@@ -266,7 +270,7 @@ const house=(()=>{
     Terraces.foreground(cut);
     return rails;
   }
-  return {setup,sync,prewarm:c=>{for(const p of plates)c.warm([p.layer,...p.rails.map(r=>r.bmp)])},people,draw,animate,acclaim,react,pick,reset};
+  return {setup,sync,prewarm:c=>{for(const p of plates)c.warm([p.layer])},people,draw,animate,acclaim,react,pick,reset};
 })();
 
 // Copy a sheet once, then release it. Drawing a tiny crop can otherwise make
