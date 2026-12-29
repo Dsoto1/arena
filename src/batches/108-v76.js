@@ -614,7 +614,7 @@ const ROAD76=[
   {k:'inn',t:_T('🍷 Admirers at an inn'),b:_T('Locals recognise your banner.'),a:[_T('Buy a round'),`${coinAmt87('−6')} · +2 fame`,w=>{const m=me();m.coin-=6;m.fame=clamp(m.fame+2,0,100);return _T('You bought the inn a round: +2 fame.')}],
     z:[_T('Turn in early'),_T('−5 fatigue for all'),w=>{for(const g of rosterOf(me()))g.fat=Math.max(0,(g.fat||0)-5);return _T('An early night: −5 fatigue.')}]}];
 async function roadEvent76(){const w=W_();const t=w&&w.night&&w.night.travel;if(!t||!t.gone||t.road76||w.tutorial)return;if(Math.random()>0.55){t.road76={k:'none'};return}
-  const E=ROAD76[Math.floor(Math.random()*ROAD76.length)];const v=await ask76(E.t,`${E.b}<div class="rc-sub" style="margin-top:6px">${E.a[0]}: ${E.a[1]}<br>${E.z[0]}: ${E.z[1]}</div>`,E.a[0],E.z[0]);
+  const E=ROAD76[Math.floor(Math.random()*ROAD76.length)];const v=await ask76(E.t,`${E.b}<div class="rc-sub" style="margin-top:6px">${E.a[0]}: ${E.a[1]}<br>${E.z[0]}: ${E.z[1]}</div>`,E.a[0],E.z[0],{road466:E.k,encounter:E});
   const txt=(v?E.a:E.z)[2](w);t.road76={k:E.k,txt};tnews(`🛣 ${E.t.replace(/^\S+ /,'')}: ${txt}`);saveWorld();if(typeof MGR_REDRAW==='function')MGR_REDRAW()}
 {const base=travelClick;travelClick=function(a){const w=W_();const was=!!(w&&w.night&&w.night.travel&&w.night.travel.gone);const r=base.apply(this,arguments);try{const t=w&&w.night&&w.night.travel;if(!was&&t&&t.gone&&!t.road76)setTimeout(roadEvent76,350)}catch(e){}return r}}
 {const base=travelCardHTML;travelCardHTML=function(){let h=base.apply(this,arguments);try{const t=W_().night.travel;if(t&&t.road76&&t.road76.txt&&h)h=h.replace(/<\/div>$/,`<div class="rc-sub">${_T`🛣 On the road: ${t.road76.txt}`}</div></div>`)}catch(e){}return h}}
