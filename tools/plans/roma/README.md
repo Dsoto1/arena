@@ -1,6 +1,44 @@
 # Roma · Aulus and Cassius
 
-A22-roma · 29 December 2026 · Standalone match renderer for owner review. Built on the A21 terrain and rigs. Nothing imports this scene into a release, writes a save or changes the game.
+A23-roma and A24-limbs · 29 December 2026 · Isolated review, no release pick. The prototype uses the existing game simulator and a separate renderer. Nothing imports this scene into the game.
+
+### Start here
+
+| Address suffix | Controls and scope |
+| --- | --- |
+| `?lastarm&view=ringside` | Watch an actual **recorded** 19-turn CPU bout with injuries on entry. **Last blow** goes to the decisive hit. Replay starts over. Day, Night, slow motion and frame step are available. |
+| `?limbs` | Switch Aulus and Cassius at the top. Toggle the left and right arms and legs independently. Inspect movement, attacks, defense, victory and the fall. This is a pose study. **Vital injury** previews a fall without applying any damage. |
+| No suffix | Five verified full-kit CPU duels. **New bout** needs the local simulation worker. The loser now falls and stays on the sand with a tracker until replay. |
+| `?exhibition` | Manual attacks, crowd interactions and throws. This mode is choreographed. |
+
+[How the printed rules map to this scene](RULES.md) covers the owner’s 2026 Magnus Edition, the tested injury states, and the renderer changes required before wider use.
+
+**Last arm** uses seed 98 with carry-in masks 1 and 13. Hash `h3342671223` covers 52 events with 32 active spectators. Cassius advances one tile. Aulus throws his axe from the original hand and blade coordinates. His subsequent empty-hand movement and reactions retain the arm. Cassius uses a higher gladius track against the head. The last hit takes Aulus’s right arm from 2 HP to 0. The new fall keeps both legs and neither arm. The winner has one arm and no legs. The game updates the surviving locations, crowd favor, equipment and victor. The viewer visualizes the injuries and marker, without a loot or cleanup interface.
+
+### Costs and checks
+
+* The featured duel loads three pose sheets plus the fall and tracker. Fighter imagery with coordinates drops from 6.70 to 4.86 MB. Original sheets remain as build inputs. The nine repacked sheets together cost 8.11 MB against 6.56 MB for the previous four. They use quality 96 WebP with the same geometry, scale and alpha. RGB is re-encoded. To rebuild, run `node source/pages/pack.cjs . /tmp/roma-pages q96` from this directory. The usage map is specific to the five hashes.
+* Injury artwork is separate. The complete set has 146 tracks, 985 pose samples, 865 distinct sprites and 33 independently loadable sheet and manifest pairs totaling 11.52 MB. Each alpha pixel was compared to the offline render. The injury replay loads only three of those pairs plus the axe and tracker, about 1.36 MB. The study keeps a single selected fighter sheet, loading the next one before releasing the previous one. The largest of these sheets is 9.82 MiB decoded. Do not preload the full library.
+* WebGL texture storage requested on the first full-kit bout fell from 131.60 to 85.08 MiB, including both lights, the stage, characters and spectators. The five-bout cycle peaked at 105.77 MiB and returned to 85.08 MiB. The opening view uses 10 textures instead of 29. The observed in-bout frames and zoom changes had no texture uploads. The renderer restored the exact requested storage after a forced WebGL context loss. These totals exclude framebuffers, driver overhead, CPU copies, decoding, source blobs and simulation memory.
+* WebKit and Chromium both passed the five original bouts (266 events), the injured replay (1,228 timeline samples), 32 study cases, 132 selectable actions and 868 pose samples, plus manual exhibition tests including 64 spectator throws. Chromium also passed a two-finger pinch, one-finger continuation and Fit. The offline rules checks include 56 corpse outcomes and four Elixir and regrowth sequences. None of this constitutes a physical Apple-device test.
+
+Use the commands under **Reproduce the checks** below and add the following from this directory.
+
+```sh
+node check-injuries.cjs webkit http://127.0.0.1:3000/
+node check-injuries.cjs chromium http://127.0.0.1:3000/
+node check-memory.cjs webkit http://127.0.0.1:3000/
+```
+
+
+Two same-host Linux WebKit 26.5 comparisons used the original A22 settings below. Both used a 1152×794 backing surface and 32 active spectators. The repeat reversed test order. Slow frames remain frequent. The first day-board run also regressed. A physical iPhone, iPad and Mac Safari pass is still needed before considering a game integration. [Measurements and texture counts](measurements24.json).
+
+| Order | Version | Ready, s | Day redraws/s | Zoom redraws/s | Zoom p95, ms | Over 50 ms | Night ringside redraws/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | A22 | 11.38 | 16.6 | 17.6 | 146 | 38 of 120 | 17.3 |
+| 2 | A23 + A24 | 11.02 | 12.6 | 18.4 | 123 | 42 of 120 | 19.8 |
+| 3 | A23 + A24 | 9.91 | 19.4 | 18.8 | 111 | 41 of 120 | 19.2 |
+| 4 | A22 | 11.59 | 17.1 | 16.9 | 154 | 47 of 120 | 17.9 |
 
 ### Watch a match
 
@@ -8,7 +46,7 @@ The first bout plays a compact recording made from the game's own simulation. Us
 
 * Tap a fighter or select **Ringside** to follow. Pinch or scroll to zoom, drag to pan, and use Fit to return. Reduced motion starts paused. **Test zoom** runs three sweeps through the fighters and both stands at normal speed. It restores the camera and playback settings when done. The result counts 180 observed animation intervals using the browser clock, including scheduling. It cannot measure display scanout. Record device, OS, browser, light, viewport orientation, average rate, 95th percentile interval and count above 50 ms. Repeat first cold and then warm. Test real pinches separately.
 * The 32 active spectators follow actual section memberships and favorites, including neutrals. Names and cheering sections come from the match. The crowd above them is painted scenery. At two fighters the rules allow cheers and prevent new spectator purchases or throws. Tap a spectator to inspect their loyalty. Use **Exhibition** for the separate manual throw and attack study.
-* HP and AP total the remaining locations. Defeat comes from the game's alive flag, so a vital injury can end the duel with points elsewhere. A shield disappears after the last blocking motion when the game removes it. The defeated figure fades during recoil. Day and Night are purely visual.
+* HP and AP total the remaining locations. Defeat comes from the game's alive flag, so a vital injury can end the duel with points elsewhere. A shield disappears after the last blocking motion when the game removes it. The defeated figure falls with the limbs present at the last hit. Day and Night are purely visual.
 
 ### Build the isolated worker
 
@@ -65,7 +103,7 @@ The original paintings establish the daylight, night illumination and gallery. T
 
 The two printed kits use the existing Flavius articulated models. The pose source, offline 3D raster pass and packing scripts are in [source](source/README.md). Each fighter has ten clips with 144 pose samples. The two atlases store 262 distinct images. Tracks include a wind-up, fast weapon travel, a shared contact pose, a brief hold, recoil, a planted recovery and cloth follow-through. The weapon sweep samples the tip and grip. Sparks use the shield contact point, which can be short of a sword's tip. The standing height in stage coordinates is 127. The lighting changes the surrounds, fire, shadows and reflected light on the figures.
 
-### What was measured
+### Historical A21 and A22 measurements
 
 Playwright on an isolated Linux host, headless WebKit 26.5 and Chromium 156.0.8078.79, 1280×800 at DPR 1. Both versions use 1152×794 backing pixels and 32 active spectators. Each row is a single run on the same host with other browser runs stopped. The harness waits for a complete scene, warms each phase, then observes 96 callbacks on the board, 120 moving zoom samples across six wheel cycles around the fighters and stands (1× to 3.43× and back), then 96 callbacks at night ringside. Redraws per second use changes in the render marker. Frame intervals include scheduling. Neither measures display scanout.
 
@@ -81,7 +119,7 @@ The A21 baseline is the earlier choreography, while A22 shows actual CPU events 
 
 On this host, Chromium's software SwiftShader WebGL path dropped to 12.6 redraws/s during zoom. The automatic Canvas fallback there retained the art and raised that to 52.7. Use `?renderer=gpu` only to investigate the other backend. With WebKit and WebGL, cold loopback startup was 9.87 seconds compared with 12.22 for the earlier scene. This includes local decode, preparation and browser scheduling. The animation test does not include simulating a new duel, a full game HUD, audio or the rest of a full game session.
 
-The static preview requests about 10.37 MB before optional effects (0.10 MB) or engine.bin (3.29 MB). Six sprite sheets for the two fighters, shield attacks, unshielded states, crowd and box contain 115.88 MiB of RGBA8 pixels at full size. Paintings, masks, viewport, decoded copies, GPU storage and simulator memory are extra. This is a real mobile risk. A game integration would need to bound residency by loadout, try device memory pressure and context loss, verify on iPhone, iPad and Mac Safari and test the full game UI and higher player counts.
+The earlier A22 static preview requested about 10.37 MB before optional effects (0.10 MB) or engine.bin (3.29 MB). Six sprite sheets for the two fighters, shield attacks, unshielded states, crowd and box contain 115.88 MiB of RGBA8 pixels at full size. Paintings, masks, viewport, decoded copies, GPU storage and simulator memory are extra. This is a real mobile risk. A game integration would need to bound residency by loadout, try device memory pressure and context loss, verify on iPhone, iPad and Mac Safari and test the full game UI and higher player counts.
 
 ### Reproduce the checks
 

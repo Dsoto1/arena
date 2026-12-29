@@ -32,3 +32,11 @@ node pack.cjs /path/to/complete/output /path/to/roma/limbs
 ```
 
 This writes 33 WebP and JSON pairs. The viewer can load a single fighter and mask independently. The shared fallen pair contains the two broken-shield endings.
+
+To regenerate the standalone Vesper projectile, use the same rig, dependencies and raster executable. Run in the build output with absolute paths.
+
+```sh
+T=/path/to/flavius/tools/plans/poser/aulus RASTER="$PWD/raster" node /path/to/roma/source/limbs/axe.cjs
+```
+
+Keep the generated axe.webp and use the grip and blade anchors in axe.json. The tracker is the owner's printed mosaic from the supplied Magnus Edition, p. 13.

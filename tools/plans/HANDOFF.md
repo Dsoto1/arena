@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A23-roma and A24-limbs · 29 December 2026 · owner review only
+
+Astra on wip/astra-roma-match. Performance 59fd54fc66, injury poses 6c70cb13c4, crowd sheet recovery 4980916c2a and rule checks 5bf0882e0b follow A22. Review the branch as a unit. [Instructions and measurements](roma/README.md) and [printed rules, source notes and tests](roma/RULES.md). Leave these isolated. No deployment, production renderer, save, rule or CI changes.
+
+- Open the Roma page with `?lastarm&view=ringside`. The 19-turn CPU recording begins with carry-in injuries. Select **Last blow** to see Aulus lose his last arm while he has 18 HP elsewhere. His body retains both legs and one marker. Cassius wins with no legs and one arm. Use `?limbs` for all 16 combinations per fighter.
+- Both engines passed 266 ordinary events, the 52-event injury recording, all 32 pose states and the exhibition checks. Detached engine checks cover 56 corpse outcomes plus Elixir and Hygeia. Chromium touch passed. The build passed, smartreg was dry only, and the offline deployment helper checks passed with the harness disk fixture set to 1,200 MB after the real workspace was below its free-space cutoff.
+- Opening WebGL texture requests fell from 131.60 to 85.08 MiB. Peak was 105.77 MiB across the five kits and returned to baseline after cycling and a forced restore. Two matched WebKit zoom passes gave 17.6 → 18.4 and 16.9 → 18.8 redraws/s. Frame pacing and cold start remain open on real Safari.
+- Before offering an integration, check physical Apple devices, test more loadouts and camera directions, and share motion and equipment across kits. The fitted path currently rejects all losses and the older animation path rejects multiple losses. Use the resolved hit, actual gear and the game's corpse pile. A dropped weapon does not imply a missing arm. Do not multiply the entire prototype library across the cast.
+
 ## A22-roma · 29 December 2026 · isolated review
 
 Astra on wip/astra-roma-match from b2487bc736. Feature commits b667ebc538 for the approved A21 terrain and rigs, and 42350d7b24 for the [match prototype, measurements and checks](roma/README.md). Repeat data and Chromium touch checks in 9a9b7258c1. Queue Tested at 093d4af3c1. No gameplay, save, beta, production, CI or deployment changes. Keep out of integration pending owner review.

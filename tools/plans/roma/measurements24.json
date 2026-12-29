@@ -1,0 +1,737 @@
+{
+  "scope": "Linux Playwright headless WebKit. Timing runs use separate browser processes. Texture counts use a separate instrumented run. A22 measures restore only. A23 plus A24 cycles all five games before restore.",
+  "timing": {
+    "roma-match": [
+      {
+        "engine": "webkit",
+        "phase": "cold",
+        "browser": "26.5",
+        "width": 1280,
+        "height": 800,
+        "dpr": 1,
+        "readyMs": 11383,
+        "canvas": [
+          1152,
+          794
+        ],
+        "gpu": true,
+        "people": 32
+      },
+      {
+        "engine": "webkit",
+        "phase": "board",
+        "callback": {
+          "n": 96,
+          "ms": 5779,
+          "perSec": 16.6,
+          "p50ms": 50,
+          "p95ms": 164,
+          "maxMs": 180,
+          "over50": 48
+        },
+        "redraw": {
+          "n": 96,
+          "ms": 5779,
+          "perSec": 16.6,
+          "p50ms": 50,
+          "p95ms": 164,
+          "maxMs": 180,
+          "over50": 48
+        },
+        "zoomMinMaxEnd": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "engine": "webkit",
+        "phase": "zoom",
+        "callback": {
+          "n": 120,
+          "ms": 6818,
+          "perSec": 17.6,
+          "p50ms": 46,
+          "p95ms": 146,
+          "maxMs": 172,
+          "over50": 38
+        },
+        "redraw": {
+          "n": 120,
+          "ms": 6818,
+          "perSec": 17.6,
+          "p50ms": 46,
+          "p95ms": 146,
+          "maxMs": 172,
+          "over50": 38
+        },
+        "zoomMinMaxEnd": [
+          1,
+          3.4,
+          1
+        ]
+      },
+      {
+        "engine": "webkit",
+        "phase": "ringside",
+        "callback": {
+          "n": 96,
+          "ms": 5550,
+          "perSec": 17.3,
+          "p50ms": 46,
+          "p95ms": 148,
+          "maxMs": 180,
+          "over50": 37
+        },
+        "redraw": {
+          "n": 96,
+          "ms": 5550,
+          "perSec": 17.3,
+          "p50ms": 46,
+          "p95ms": 148,
+          "maxMs": 180,
+          "over50": 37
+        },
+        "zoomMinMaxEnd": [
+          2.5,
+          2.6,
+          2.6
+        ]
+      }
+    ],
+    "roma-fast": [
+      {
+        "engine": "webkit",
+        "phase": "cold",
+        "browser": "26.5",
+        "width": 1280,
+        "height": 800,
+        "dpr": 1,
+        "readyMs": 11020,
+        "canvas": [
+          1152,
+          794
+        ],
+        "gpu": true,
+        "people": 32
+      },
+      {
+        "engine": "webkit",
+        "phase": "board",
+        "callback": {
+          "n": 96,
+          "ms": 7610,
+          "perSec": 12.6,
+          "p50ms": 64,
+          "p95ms": 178,
+          "maxMs": 300,
+          "over50": 81
+        },
+        "redraw": {
+          "n": 96,
+          "ms": 7610,
+          "perSec": 12.6,
+          "p50ms": 64,
+          "p95ms": 178,
+          "maxMs": 300,
+          "over50": 81
+        },
+        "zoomMinMaxEnd": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "engine": "webkit",
+        "phase": "zoom",
+        "callback": {
+          "n": 120,
+          "ms": 6533,
+          "perSec": 18.4,
+          "p50ms": 46,
+          "p95ms": 123,
+          "maxMs": 229,
+          "over50": 42
+        },
+        "redraw": {
+          "n": 120,
+          "ms": 6533,
+          "perSec": 18.4,
+          "p50ms": 46,
+          "p95ms": 123,
+          "maxMs": 229,
+          "over50": 42
+        },
+        "zoomMinMaxEnd": [
+          1,
+          3.4,
+          1
+        ]
+      },
+      {
+        "engine": "webkit",
+        "phase": "ringside",
+        "callback": {
+          "n": 96,
+          "ms": 4855,
+          "perSec": 19.8,
+          "p50ms": 44,
+          "p95ms": 109,
+          "maxMs": 143,
+          "over50": 26
+        },
+        "redraw": {
+          "n": 96,
+          "ms": 4855,
+          "perSec": 19.8,
+          "p50ms": 44,
+          "p95ms": 109,
+          "maxMs": 143,
+          "over50": 26
+        },
+        "zoomMinMaxEnd": [
+          2.5,
+          2.6,
+          2.6
+        ]
+      }
+    ],
+    "reverse-roma-fast": [
+      {
+        "engine": "webkit",
+        "phase": "cold",
+        "browser": "26.5",
+        "width": 1280,
+        "height": 800,
+        "dpr": 1,
+        "readyMs": 9912,
+        "canvas": [
+          1152,
+          794
+        ],
+        "gpu": true,
+        "people": 32
+      },
+      {
+        "engine": "webkit",
+        "phase": "board",
+        "callback": {
+          "n": 96,
+          "ms": 4952,
+          "perSec": 19.4,
+          "p50ms": 47,
+          "p95ms": 114,
+          "maxMs": 135,
+          "over50": 36
+        },
+        "redraw": {
+          "n": 96,
+          "ms": 4952,
+          "perSec": 19.4,
+          "p50ms": 47,
+          "p95ms": 114,
+          "maxMs": 135,
+          "over50": 36
+        },
+        "zoomMinMaxEnd": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "engine": "webkit",
+        "phase": "zoom",
+        "callback": {
+          "n": 120,
+          "ms": 6387,
+          "perSec": 18.8,
+          "p50ms": 46,
+          "p95ms": 111,
+          "maxMs": 163,
+          "over50": 41
+        },
+        "redraw": {
+          "n": 120,
+          "ms": 6387,
+          "perSec": 18.8,
+          "p50ms": 46,
+          "p95ms": 111,
+          "maxMs": 163,
+          "over50": 41
+        },
+        "zoomMinMaxEnd": [
+          1,
+          3.4,
+          1
+        ]
+      },
+      {
+        "engine": "webkit",
+        "phase": "ringside",
+        "callback": {
+          "n": 96,
+          "ms": 4989,
+          "perSec": 19.2,
+          "p50ms": 45,
+          "p95ms": 110,
+          "maxMs": 167,
+          "over50": 27
+        },
+        "redraw": {
+          "n": 96,
+          "ms": 4989,
+          "perSec": 19.2,
+          "p50ms": 45,
+          "p95ms": 110,
+          "maxMs": 167,
+          "over50": 27
+        },
+        "zoomMinMaxEnd": [
+          2.5,
+          2.6,
+          2.6
+        ]
+      }
+    ],
+    "reverse-roma-match": [
+      {
+        "engine": "webkit",
+        "phase": "cold",
+        "browser": "26.5",
+        "width": 1280,
+        "height": 800,
+        "dpr": 1,
+        "readyMs": 11594,
+        "canvas": [
+          1152,
+          794
+        ],
+        "gpu": true,
+        "people": 32
+      },
+      {
+        "engine": "webkit",
+        "phase": "board",
+        "callback": {
+          "n": 96,
+          "ms": 5630,
+          "perSec": 17.1,
+          "p50ms": 49,
+          "p95ms": 158,
+          "maxMs": 188,
+          "over50": 41
+        },
+        "redraw": {
+          "n": 96,
+          "ms": 5630,
+          "perSec": 17.1,
+          "p50ms": 49,
+          "p95ms": 158,
+          "maxMs": 188,
+          "over50": 41
+        },
+        "zoomMinMaxEnd": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "engine": "webkit",
+        "phase": "zoom",
+        "callback": {
+          "n": 120,
+          "ms": 7102,
+          "perSec": 16.9,
+          "p50ms": 48,
+          "p95ms": 154,
+          "maxMs": 187,
+          "over50": 47
+        },
+        "redraw": {
+          "n": 120,
+          "ms": 7102,
+          "perSec": 16.9,
+          "p50ms": 48,
+          "p95ms": 154,
+          "maxMs": 187,
+          "over50": 47
+        },
+        "zoomMinMaxEnd": [
+          1,
+          3.4,
+          1
+        ]
+      },
+      {
+        "engine": "webkit",
+        "phase": "ringside",
+        "callback": {
+          "n": 96,
+          "ms": 5365,
+          "perSec": 17.9,
+          "p50ms": 48,
+          "p95ms": 139,
+          "maxMs": 159,
+          "over50": 35
+        },
+        "redraw": {
+          "n": 96,
+          "ms": 5365,
+          "perSec": 17.9,
+          "p50ms": 48,
+          "p95ms": 139,
+          "maxMs": 159,
+          "over50": 35
+        },
+        "zoomMinMaxEnd": [
+          2.5,
+          2.6,
+          2.6
+        ]
+      }
+    ]
+  },
+  "textures": {
+    "A22": [
+      {
+        "label": "ready",
+        "creates": 29,
+        "uploads": 29,
+        "deletes": 0,
+        "draws": 46,
+        "liveBytes": 137996288,
+        "peakBytes": 137996288,
+        "losses": 0,
+        "restorations": 0,
+        "live": 29,
+        "liveMiB": 131.604
+      },
+      {
+        "label": "lost",
+        "creates": 29,
+        "uploads": 29,
+        "deletes": 0,
+        "draws": 46,
+        "liveBytes": 0,
+        "peakBytes": 137996288,
+        "losses": 1,
+        "restorations": 0,
+        "live": 0,
+        "liveMiB": 0
+      },
+      {
+        "label": "restored",
+        "creates": 58,
+        "uploads": 58,
+        "deletes": 0,
+        "draws": 92,
+        "liveBytes": 137996288,
+        "peakBytes": 137996288,
+        "losses": 1,
+        "restorations": 1,
+        "live": 29,
+        "liveMiB": 131.604
+      },
+      {
+        "label": "post-restore-views",
+        "creates": 58,
+        "uploads": 58,
+        "deletes": 0,
+        "draws": 544,
+        "liveBytes": 137996288,
+        "peakBytes": 137996288,
+        "losses": 1,
+        "restorations": 1,
+        "live": 29,
+        "liveMiB": 131.604
+      },
+      {
+        "label": "summary",
+        "workers": 0,
+        "bundles": 0,
+        "errors": [],
+        "failures": [],
+        "pass": true
+      }
+    ],
+    "A23+A24": [
+      {
+        "label": "ready",
+        "creates": 10,
+        "uploads": 10,
+        "deletes": 0,
+        "draws": 28,
+        "liveBytes": 89210200,
+        "peakBytes": 89210200,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 10,
+        "liveMiB": 85.077
+      },
+      {
+        "label": "views",
+        "creates": 10,
+        "uploads": 10,
+        "deletes": 0,
+        "draws": 367,
+        "liveBytes": 89210200,
+        "peakBytes": 89210200,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 10,
+        "liveMiB": 85.077
+      },
+      {
+        "label": "action",
+        "frames": 59,
+        "attacks": 11,
+        "hash": "h2286806110",
+        "creates": 10,
+        "uploads": 10,
+        "deletes": 0,
+        "draws": 1107,
+        "liveBytes": 89210200,
+        "peakBytes": 89210200,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 10,
+        "liveMiB": 85.077
+      },
+      {
+        "label": "new-bout",
+        "workers": 1,
+        "bundles": 1,
+        "creates": 13,
+        "uploads": 13,
+        "deletes": 0,
+        "draws": 1138,
+        "liveBytes": 110903888,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 13,
+        "liveMiB": 105.766
+      },
+      {
+        "label": "action",
+        "frames": 134,
+        "attacks": 26,
+        "hash": "h728555349",
+        "creates": 13,
+        "uploads": 13,
+        "deletes": 0,
+        "draws": 3094,
+        "liveBytes": 110903888,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 13,
+        "liveMiB": 105.766
+      },
+      {
+        "label": "new-bout",
+        "workers": 2,
+        "bundles": 2,
+        "creates": 13,
+        "uploads": 13,
+        "deletes": 2,
+        "draws": 3122,
+        "liveBytes": 92753488,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 11,
+        "liveMiB": 88.457
+      },
+      {
+        "label": "action",
+        "frames": 59,
+        "attacks": 11,
+        "hash": "h4166610097",
+        "creates": 13,
+        "uploads": 13,
+        "deletes": 2,
+        "draws": 3871,
+        "liveBytes": 92753488,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 11,
+        "liveMiB": 88.457
+      },
+      {
+        "label": "new-bout",
+        "workers": 3,
+        "bundles": 3,
+        "creates": 14,
+        "uploads": 14,
+        "deletes": 2,
+        "draws": 3885,
+        "liveBytes": 103108912,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 12,
+        "liveMiB": 98.332
+      },
+      {
+        "label": "action",
+        "frames": 119,
+        "attacks": 23,
+        "hash": "h1016423456",
+        "creates": 14,
+        "uploads": 14,
+        "deletes": 2,
+        "draws": 5393,
+        "liveBytes": 103108912,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 12,
+        "liveMiB": 98.332
+      },
+      {
+        "label": "new-bout",
+        "workers": 4,
+        "bundles": 4,
+        "creates": 15,
+        "uploads": 15,
+        "deletes": 3,
+        "draws": 5407,
+        "liveBytes": 94514992,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 12,
+        "liveMiB": 90.137
+      },
+      {
+        "label": "action",
+        "frames": 59,
+        "attacks": 11,
+        "hash": "h1924168112",
+        "creates": 15,
+        "uploads": 15,
+        "deletes": 3,
+        "draws": 6279,
+        "liveBytes": 94514992,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 12,
+        "liveMiB": 90.137
+      },
+      {
+        "label": "new-bout",
+        "workers": 5,
+        "bundles": 5,
+        "creates": 15,
+        "uploads": 15,
+        "deletes": 5,
+        "draws": 6307,
+        "liveBytes": 89210200,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 10,
+        "liveMiB": 85.077
+      },
+      {
+        "label": "action",
+        "frames": 59,
+        "attacks": 11,
+        "hash": "h2286806110",
+        "creates": 15,
+        "uploads": 15,
+        "deletes": 5,
+        "draws": 7064,
+        "liveBytes": 89210200,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 10,
+        "liveMiB": 85.077
+      },
+      {
+        "label": "repeat-views",
+        "creates": 15,
+        "uploads": 15,
+        "deletes": 5,
+        "draws": 7433,
+        "liveBytes": 89210200,
+        "peakBytes": 110903888,
+        "losses": 0,
+        "restorations": 0,
+        "buffers": 1,
+        "live": 10,
+        "liveMiB": 85.077
+      },
+      {
+        "label": "lost",
+        "creates": 15,
+        "uploads": 15,
+        "deletes": 5,
+        "draws": 7433,
+        "liveBytes": 0,
+        "peakBytes": 110903888,
+        "losses": 1,
+        "restorations": 0,
+        "buffers": 0,
+        "live": 0,
+        "liveMiB": 0
+      },
+      {
+        "label": "restored",
+        "creates": 25,
+        "uploads": 25,
+        "deletes": 5,
+        "draws": 7495,
+        "liveBytes": 89210200,
+        "peakBytes": 110903888,
+        "losses": 1,
+        "restorations": 1,
+        "buffers": 1,
+        "live": 10,
+        "liveMiB": 85.077
+      },
+      {
+        "label": "post-restore-views",
+        "creates": 25,
+        "uploads": 25,
+        "deletes": 5,
+        "draws": 7834,
+        "liveBytes": 89210200,
+        "peakBytes": 110903888,
+        "losses": 1,
+        "restorations": 1,
+        "buffers": 1,
+        "live": 10,
+        "liveMiB": 85.077
+      },
+      {
+        "label": "summary",
+        "workers": 5,
+        "bundles": 5,
+        "errors": [],
+        "failures": [],
+        "pass": true
+      }
+    ]
+  }
+}
