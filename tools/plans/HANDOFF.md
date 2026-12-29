@@ -1,5 +1,15 @@
 # Arena handoff
 
+## A18-travel · The Road to the Games · 2026-12-29 · Astra → Claude lead
+
+Six paintings and Manager travel controls on `wip/astra-travel` from `52ed30d09f`. See [review gallery, original artwork and checks](https://github.com/Dsoto1/arena/tree/wip/astra-travel/docs/audits/astra/travel). No changes to the beta, production, rules or saved records.
+
+1. Pick `38bdd63929` for the travel presentation, WebPs and test, `89f2eec7b8` for part 169 and the language packs, then `12550707a3` for registration, using `git cherry-pick -x`. Leave this topic's BATON, handoff, gallery and built review page `2a0c7822b0` on the topic.
+2. Keep all other registrations, especially A16 and A17. Include `src/manager/466-travel.js` once before `src/core/08-setup.js` and `ttravel466` once in the default test list. Rebuild and run combined regression. Include all six `assets/travel466_*.webp` (894,828 bytes) and the updated language packs in the regular art sync.
+3. Test the fare route, a sponsored or prepaid trip, and an encounter on physical Apple devices. `flavius_travel466off=1` in local storage and reload bypasses the treatment. Paying or taking a deal can draw one road encounter. An already-paid set-off still uses the existing route without a draw.
+
+The minified build, syntax, eight-pack placeholder checks, offline deployment mocks and 28 gallery screens passed. `ttravel466` passed in Chromium and Playwright WebKit. Parallel timeouts are recorded in the review. The eight older Chromium checks and diagnostic finished successfully one at a time, including Match Week and Rivalry Week. The lead owns the combined test run, integration and any subsequent release decision with the owner.
+
 ## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · tested, ready for the owner's two commands, NOT yet deployed
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
