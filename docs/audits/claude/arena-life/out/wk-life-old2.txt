@@ -1,0 +1,15 @@
+REPORT arenaqa · memory · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4745b6ec 4616c839c3003da5
+
+== old:enhanced
+  match 1 begins             page process  3466.8 MiB · script heap 0.0 · fighter pages 10.1 (peak 10.1 of 20.0), thrown out 0, requested 12 · decoded pictures alive 55 = 21.8 MiB, made 77 · resting pose 0 · errors 0 · turn 1, alive 8
+    hands empty              page process  3698.0 MiB · script heap 0.0 · fighter pages 19.9 (peak 19.9 of 20.0), thrown out 12, requested 32 · decoded pictures alive 91 = 47.2 MiB, made 125 · resting pose 2 · errors 0 · turn 7, alive 8
+  33 s, hands back           page process  3796.1 MiB · script heap 0.0 · fighter pages 17.9 (peak 19.9 of 20.0), thrown out 41, requested 61 · decoded pictures alive 108 = 48.9 MiB, made 171 · resting pose 8 · errors 0 · turn 12, alive 8
+  60 s, hands back           page process  3973.3 MiB · script heap 0.0 · fighter pages 20.0 (peak 20.0 of 20.0), thrown out 100, requested 122 · decoded pictures alive 139 = 56.0 MiB, made 264 · resting pose 30 · errors 0 · turn 21, alive 8
+  86 s, hands back           page process  3968.9 MiB · script heap 0.0 · fighter pages 19.9 (peak 20.0 of 20.0), thrown out 161, requested 184 · decoded pictures alive 150 = 71.7 MiB, made 387 · resting pose 39 · errors 0 · turn 29, alive 8
+  114 s, hands back          page process  4144.8 MiB · script heap 0.0 · fighter pages 18.4 (peak 20.0 of 20.0), thrown out 219, requested 240 · decoded pictures alive 170 = 71.6 MiB, made 489 · resting pose 55 · errors 0 · turn 38, alive 8
+  139 s, hands back          page process  4559.3 MiB · script heap 0.0 · fighter pages 17.6 (peak 20.0 of 20.0), thrown out 266, requested 288 · decoded pictures alive 191 = 76.0 MiB, made 584 · resting pose 75 · errors 0 · turn 47, alive 8
+  PAGE CRASHED (old:enhanced)
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/arenaqa.js:96:304
+163 s in all
+ERRS ["page.evaluate: Target page, context or browser has been closed"]

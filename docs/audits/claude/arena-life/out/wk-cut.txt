@@ -1,0 +1,6 @@
+REPORT arenacut · webkit 26.6
+1x whole board: clip against clip: 0 pixels differ, 0 by more than 24, largest 0 · clip against kept: 979 pixels differ, 111 by more than 24, largest 62 · clip against no cut at all: 11378 pixels differ, 10092 by more than 24, largest 184
+1x zoomed: clip against clip: 0 pixels differ, 0 by more than 24, largest 0 · clip against kept: 1073 pixels differ, 31 by more than 24, largest 41 · clip against no cut at all: 13299 pixels differ, 11666 by more than 24, largest 189
+2x whole board: clip against clip: 0 pixels differ, 0 by more than 24, largest 0 · clip against kept: 2257 pixels differ, 59 by more than 24, largest 46 · clip against no cut at all: 26791 pixels differ, 23530 by more than 24, largest 202
+2x zoomed: clip against clip: 0 pixels differ, 0 by more than 24, largest 0 · clip against kept: 1731 pixels differ, 55 by more than 24, largest 39 · clip against no cut at all: 26488 pixels differ, 23393 by more than 24, largest 188
+ERRS []

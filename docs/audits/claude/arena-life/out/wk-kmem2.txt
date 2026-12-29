@@ -1,0 +1,16 @@
+REPORT arenaqa · memory · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4745b6ec 4616c839c3003da5
+
+== new:enhanced
+  match 1 begins             page process  1611.0 MiB · script heap 0.0 · fighter pages 12.3 (peak 12.3 of 20.0), thrown out 0, requested 13 · decoded pictures alive 20 = 16.5 MiB, made 20 · resting pose 7 · errors 0 · cut-outs 2.9 MiB, made 37, drawn 1217 · turn 1, alive 8
+    hands empty              page process  1870.2 MiB · script heap 0.0 · fighter pages 19.3 (peak 19.8 of 20.0), thrown out 11, requested 31 · decoded pictures alive 31 = 26.8 MiB, made 42 · resting pose 8 · errors 0 · cut-outs 5.0 MiB, made 62, drawn 2945 · turn 8, alive 8
+  30 s, hands back           page process  1823.8 MiB · script heap 0.0 · fighter pages 18.2 (peak 19.9 of 20.0), thrown out 37, requested 59 · decoded pictures alive 36 = 27.7 MiB, made 73 · resting pose 16 · errors 0 · cut-outs 6.0 MiB, made 75, drawn 3864 · turn 12, alive 8
+  50 s, hands back           page process  2019.2 MiB · script heap 0.0 · fighter pages 19.7 (peak 19.9 of 20.0), thrown out 79, requested 101 · decoded pictures alive 44 = 33.1 MiB, made 126 · resting pose 29 · errors 0 · cut-outs 5.4 MiB, made 123, drawn 6771 · turn 19, alive 8
+  73 s, hands back           page process  2119.4 MiB · script heap 0.0 · fighter pages 19.5 (peak 20.0 of 20.0), thrown out 115, requested 137 · decoded pictures alive 60 = 32.5 MiB, made 183 · resting pose 47 · errors 0 · cut-outs 5.8 MiB, made 161, drawn 9473 · turn 26, alive 8
+  98 s, hands back           page process  2066.9 MiB · script heap 0.0 · fighter pages 19.3 (peak 20.0 of 20.0), thrown out 152, requested 173 · decoded pictures alive 82 = 35.9 MiB, made 244 · resting pose 57 · errors 0 · cut-outs 5.6 MiB, made 197, drawn 12433 · turn 36, alive 8
+  122 s, hands back          page process  2060.1 MiB · script heap 0.0 · fighter pages 18.1 (peak 20.0 of 20.0), thrown out 181, requested 202 · decoded pictures alive 113 = 39.3 MiB, made 314 · resting pose 73 · errors 0 · cut-outs 6.0 MiB, made 226, drawn 14732 · turn 47, alive 8
+  149 s, hands back          page process  2039.9 MiB · script heap 0.0 · fighter pages 18.9 (peak 20.0 of 20.0), thrown out 213, requested 234 · decoded pictures alive 168 = 43.0 MiB, made 410 · resting pose 81 · errors 0 · cut-outs 6.0 MiB, made 259, drawn 16449 · turn 56, alive 8
+  PAGE CRASHED (new:enhanced)
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/arenaqa.js:96:304
+175 s in all
+ERRS ["page.evaluate: Target page, context or browser has been closed"]

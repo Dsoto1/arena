@@ -1,0 +1,15 @@
+REPORT arenaqa · fight · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4745b6ec 4616c839c3003da5
+  clipped:enhanced: 8 of 8 in their own art
+  new:enhanced: 8 of 8 in their own art
+  camera at rest: new:enhanced against clipped:enhanced, 6 pairs: 2.0 % frames a second (standard error 0.8)
+    clipped:enhanced middle 50.3 fps · frames: middle 17, 95th 53, longest 124 ms · 52, 50, 51, 50, 44, 45
+    new:enhanced     middle 51.1 fps · frames: middle 17, 95th 52, longest 109 ms · 53, 51, 51, 51, 44, 48
+  camera moving: new:enhanced against clipped:enhanced, 6 pairs: -0.4 % frames a second (standard error 1.3)
+    clipped:enhanced middle 37.7 fps · frames: middle 26, 95th 48, longest 145 ms · 38, 42, 37, 38, 36, 30
+    new:enhanced     middle 38.2 fps · frames: middle 26, 95th 50, longest 117 ms · 38, 42, 36, 38, 38, 28
+    clipped:enhanced in all: resting pose instead of the right one 314 times of 28058 drawings · requests 212 · pages thrown out 209
+    new:enhanced     in all: resting pose instead of the right one 307 times of 27978 drawings · requests 213 · pages thrown out 210
+    clipped:enhanced cut-outs: made 0, drawn 0, 0.0 ms each, longest 0.0 ms · held 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 MiB
+    new:enhanced     cut-outs: made 769, drawn 49115, 0.1 ms each, longest 0.4 ms · held 5.9, 5.9, 5.9, 6.0, 6.0, 5.9 MiB
+270 s in all
+ERRS []

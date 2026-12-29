@@ -1,0 +1,11 @@
+REPORT arenaqa · memory · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4745b6ec 4616c839c3003da5
+
+== new:enhanced
+  match 1 begins             page process  1621.5 MiB · script heap 0.0 · fighter pages 12.3 (peak 12.3 of 20.0), thrown out 0, requested 13 · decoded pictures alive 20 = 16.5 MiB, made 20 · resting pose 0 · errors 0 · cut-outs 2.8 MiB, made 35, drawn 1174 · workers 230: 3 jobs with 0 pictures, ?: 2 jobs with 0 pictures · turn 1, alive 8
+    hands empty              page process  2055.7 MiB · script heap 0.0 · fighter pages 19.3 (peak 19.8 of 20.0), thrown out 11, requested 31 · decoded pictures alive 31 = 26.8 MiB, made 42 · resting pose 1 · errors 0 · cut-outs 4.6 MiB, made 56, drawn 2706 · workers 230: 4 jobs with 0 pictures, ?: 2 jobs with 0 pictures · turn 8, alive 8
+  34 s, hands back           page process  1885.7 MiB · script heap 0.0 · fighter pages 18.7 (peak 19.8 of 20.0), thrown out 44, requested 65 · decoded pictures alive 36 = 28.2 MiB, made 80 · resting pose 9 · errors 0 · cut-outs 5.8 MiB, made 71, drawn 3406 · workers 230: 4 jobs with 0 pictures, ?: 2 jobs with 0 pictures · turn 13, alive 8
+  60 s, hands back           page process  1973.1 MiB · script heap 0.0 · fighter pages 20.0 (peak 20.0 of 20.0), thrown out 84, requested 106 · decoded pictures alive 44 = 33.6 MiB, made 134 · resting pose 20 · errors 0 · cut-outs 5.4 MiB, made 98, drawn 5568 · workers 230: 4 jobs with 0 pictures, ?: 2 jobs with 0 pictures · turn 22, alive 8
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/arenaqa.js:96:304
+87 s in all
+ERRS ["page.evaluate: Target page, context or browser has been closed"]

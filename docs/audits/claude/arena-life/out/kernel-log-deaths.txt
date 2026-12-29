@@ -1,0 +1,68 @@
+[Tue Dec 29 04:13:31 2026] WebCore: Worker[28570]: segfault at 20 ip 00007f62fc32e1f1 sp 00007f60f4ffca90 error 4 in libWPEWebKit-2.0.so.1.12.0[612e1f1,7f62f6a08000+5edd000] likely on CPU 2 (core 2, s
+[Tue Dec 29 04:28:16 2026] traps: WebCore: Worker[30086] trap invalid opcode ip:7fcaa513975e sp:7fc8607fa870 error:0 in libWPEWebKit-2.0.so.1.12.0[613975e,7fca9f808000+5edd000]
+[Tue Dec 29 04:45:13 2026] WPEWebProcess[30941]: segfault at 20 ip 00007f94e7b2e1f1 sp 00007ffcea920a50 error 4 in libWPEWebKit-2.0.so.1.12.0[612e1f1,7f94e2208000+5edd000] likely on CPU 0 (core 0, soc
+[Tue Dec 29 05:00:10 2026] WPEWebProcess[32604]: segfault at 7f98d6489925 ip 00007f9e4737a6f5 sp 00007ffcbde52920 error 4 in libWPEWebKit-2.0.so.1.12.0[617a6f5,7f9e41a08000+5edd000] likely on CPU 3 (c
+[Tue Dec 29 05:04:06 2026] WebCore: Worker[736]: segfault at 5619f0aa4ea7 ip 00007f9d5cb7a6f5 sp 00007f9b154f1890 error 4 in libWPEWebKit-2.0.so.1.12.0[617a6f5,7f9d57208000+5edd000] likely on CPU 2 (c
+[Tue Dec 29 05:22:13 2026] traps: WebCore: Worker[3087] trap invalid opcode ip:7fc725b3a168 sp:7fc65097d8c0 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7fc720208000+5edd000]
+[Tue Dec 29 05:24:55 2026] eadedCompositor[3349]: segfault at 40 ip 0000000000000040 sp 00007f3a12df9178 error 14 likely on CPU 0 (core 0, socket 0)
+[Tue Dec 29 05:25:26 2026] traps: WPEWebProcess[3401] trap invalid opcode ip:7f19f213a168 sp:7fffb1e82220 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7f19ec808000+5edd000]
+[Tue Dec 29 05:25:29 2026] traps: WPEWebProcess[3472] trap invalid opcode ip:7f81d193a168 sp:7ffcd2300080 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7f81cc008000+5edd000]
+[Tue Dec 29 05:27:21 2026] traps: WPEWebProcess[3840] trap invalid opcode ip:7f109213a168 sp:7ffc2e0f0280 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7f108c808000+5edd000]
+[Tue Dec 29 05:28:06 2026] traps: WPEWebProcess[3983] trap invalid opcode ip:7f09e013a168 sp:7ffcd2b130c0 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7f09da808000+5edd000]
+[Tue Dec 29 05:29:36 2026] traps: WebCore: Worker[4233] trap invalid opcode ip:7ff50433a168 sp:7ff4270e18c0 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7ff4fea08000+5edd000]
+[Tue Dec 29 05:30:06 2026] WPEWebProcess[4262]: segfault at 0 ip 0000000000000000 sp 00007ffeddf73b78 error 14 likely on CPU 0 (core 0, socket 0)
+[Tue Dec 29 05:30:33 2026] traps: WebCore: Worker[4372] trap invalid opcode ip:7fcab9f3a168 sp:7fca035fd8c0 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7fcab4608000+5edd000]
+[Tue Dec 29 05:30:51 2026] traps: WPEWebProcess[4403] trap invalid opcode ip:7ff79313a168 sp:7ffebf3865a0 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7ff78d808000+5edd000]
+[Tue Dec 29 05:31:14 2026] traps: WPEWebProcess[4472] trap invalid opcode ip:7f8af713a168 sp:7fffdcf43f00 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7f8af1808000+5edd000]
+[Tue Dec 29 05:31:24 2026] traps: WPEWebProcess[4541] trap invalid opcode ip:7f543993a168 sp:7ffceaa4e1e0 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7f5434008000+5edd000]
+[Tue Dec 29 05:54:16 2026] WPEWebProcess[7088]: segfault at 190800008080 ip 00007f4821f2e1e7 sp 00007ffd42232bc0 error 4 in libWPEWebKit-2.0.so.1.12.0[612e1e7,7f481c608000+5edd000] likely on CPU 3 (co
+[Tue Dec 29 06:05:43 2026] WebCore: Worker[10516]: segfault at 5597f474b209 ip 00007f45e0b7a6f5 sp 00007f43b1139890 error 4 in libWPEWebKit-2.0.so.1.12.0[617a6f5,7f45db208000+5edd000] likely on CPU 1 
+[Tue Dec 29 06:23:09 2026] traps: WPEWebProcess[14782] trap invalid opcode ip:7f275433a168 sp:7ffc7aae6920 error:0 in libWPEWebKit-2.0.so.1.12.0[613a168,7f274ea08000+5edd000]
+[Tue Dec 29 06:42:17 2026] WPEWebProcess[19509]: segfault at 20 ip 00007f456b12e1f1 sp 00007ffd0a5edd10 error 4 in libWPEWebKit-2.0.so.1.12.0[612e1f1,7f4565808000+5edd000] likely on CPU 1 (core 1, soc
+[Tue Dec 29 07:07:57 2026] eadedCompositor[27162]: segfault at 0 ip 00007fa301aa0f8a sp 00007fa2825f9090 error 4 in libWPEWebKit-2.0.so.1.12.0[60a0f8a,7fa2fc208000+5edd000] likely on CPU 3 (core 3, so
+
+8931 06:00:17 ORDER=old:classic
+8932 06:00:17 ORDER=new:classic
+10040 06:03:12 ORDER=new:enhanced
+10041 06:03:12 ORDER=old:enhanced
+11144 06:07:52 ORDER=old:classic
+11145 06:07:52 ORDER=new:classic
+12359 06:12:08 ORDER=new:enhanced
+12360 06:12:08 ORDER=old:enhanced
+13557 06:16:24 ORDER=new:classic
+13558 06:16:24 ORDER=old:classic
+14781 06:20:43 ORDER=new:enhanced
+14782 06:20:43 ORDER=old:enhanced
+15860 06:25:07 ORDER=old:classic
+15861 06:25:07 ORDER=new:classic
+17052 06:29:29 ORDER=old:enhanced
+17053 06:29:29 ORDER=new:enhanced
+18292 06:33:51 ORDER=old:classic
+18293 06:33:52 ORDER=new:classic
+19509 06:38:14 ORDER=old:enhanced
+19510 06:38:14 ORDER=new:enhanced
+20737 06:42:26 ORDER=old:classic,new:classic,new:classic,old:classic,old:enhanced,new:enhanced
+20895 06:42:50 ORDER=old:classic,new:classic,new:classic,old:classic,old:enhanced,new:enhanced
+21058 06:43:15 ORDER=old:classic,new:classic,new:classic,old:classic,old:enhanced,new:enhanced
+21219 06:43:39 ORDER=old:classic,new:classic,new:classic,old:classic,old:enhanced,new:enhanced
+21380 06:44:03 ORDER=old:classic,new:classic,new:classic,old:classic,old:enhanced,new:enhanced
+21543 06:44:27 ORDER=old:classic,new:classic,new:classic,old:classic,old:enhanced,new:enhanced
+21740 06:44:51 CASES=file
+21878 06:45:51 CASES=file
+22019 06:46:51 CASES=file
+22160 06:47:51 CASES=file
+22352 06:48:52 ORDER=old:enhanced
+22353 06:48:52 ORDER=new:enhanced
+23547 06:53:17 ORDER=new:enhanced
+23548 06:53:17 ORDER=old:enhanced
+24752 06:57:36 ORDER=new:enhanced
+24753 06:57:36 ORDER=old:enhanced
+25927 07:01:55 ORDER=new:enhanced
+25928 07:01:55 ORDER=old:enhanced
+27128 07:06:20 ORDER=new:enhanced
+27129 07:06:20 ORDER=old:enhanced
+28187 07:10:48 ORDER=old:enhanced
+28188 07:10:48 ORDER=new:enhanced
+31573 07:17:10 ORDER=old:enhanced,new:enhanced,new:enhanced
+31929 07:19:43 ORDER=old:enhanced,new:enhanced,new:enhanced
+32286 07:22:17 ORDER=old:enhanced,new:enhanced,new:enhanced

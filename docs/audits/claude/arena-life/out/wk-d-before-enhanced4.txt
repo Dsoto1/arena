@@ -1,0 +1,14 @@
+REPORT arenaqa · memory · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old 4745b6ec 4616c839c3003da5 · new 879eccae 887604bf40c82f70
+
+== old:enhanced
+  match 1 begins             page process  1622.0 MiB · script heap 0.0 · fighter pages 12.3 (peak 12.3 of 20.0), thrown out 0, requested 13 · decoded pictures alive 20 = 16.5 MiB, made 20 · resting pose 0 · errors 0 · cut-outs 2.8 MiB, made 34, drawn 974 · workers 230: 3 jobs with 0 pictures, ?: 2 jobs with 0 pictures · turn 1, alive 8
+    hands empty              page process  2137.6 MiB · script heap 0.0 · fighter pages 19.3 (peak 19.8 of 20.0), thrown out 9, requested 29 · decoded pictures alive 31 = 26.8 MiB, made 40 · resting pose 1 · errors 0 · cut-outs 4.5 MiB, made 54, drawn 2433 · workers 230: 4 jobs with 0 pictures, ?: 2 jobs with 0 pictures · turn 7, alive 8
+  36 s, hands back           page process  1937.1 MiB · script heap 0.0 · fighter pages 18.9 (peak 19.9 of 20.0), thrown out 43, requested 64 · decoded pictures alive 36 = 28.4 MiB, made 79 · resting pose 8 · errors 0 · cut-outs 6.0 MiB, made 75, drawn 3357 · workers 230: 4 jobs with 0 pictures, ?: 2 jobs with 0 pictures · turn 13, alive 8
+  65 s, hands back           page process  1943.3 MiB · script heap 0.0 · fighter pages 17.8 (peak 20.0 of 20.0), thrown out 101, requested 123 · decoded pictures alive 42 = 30.1 MiB, made 148 · resting pose 27 · errors 0 · cut-outs 5.0 MiB, made 98, drawn 5475 · workers 230: 4 jobs with 0 pictures, ?: 2 jobs with 0 pictures · turn 22, alive 8
+  97 s, hands back           page process  2332.3 MiB · script heap 0.0 · fighter pages 19.4 (peak 20.0 of 20.0), thrown out 152, requested 176 · decoded pictures alive 85 = 40.5 MiB, made 246 · resting pose 42 · errors 0 · cut-outs 6.0 MiB, made 129, drawn 7527 · workers 230: 4 jobs with 0 pictures, 412: 14 jobs with 14 pictures, 428: 50 jobs with 45 pictures, ?: 2 jobs with 0 pictures · turn 32, alive 8
+  128 s, hands back          page process  2356.3 MiB · script heap 0.0 · fighter pages 19.3 (peak 20.0 of 20.0), thrown out 192, requested 214 · decoded pictures alive 128 = 42.6 MiB, made 336 · resting pose 61 · errors 0 · cut-outs 6.0 MiB, made 147, drawn 9283 · workers 230: 4 jobs with 0 pictures, 412: 28 jobs with 28 pictures, 423: 1 jobs with 1 pictures, 428: 109 jobs with 96 pictures, ?: 3 jobs with 1 pictures · turn 42, alive 8
+  PAGE CRASHED (old:enhanced)
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/arenaqa.js:103:304
+149 s in all
+ERRS ["page.evaluate: Target page, context or browser has been closed"]

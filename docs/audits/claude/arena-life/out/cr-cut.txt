@@ -1,0 +1,6 @@
+REPORT arenacut · chromium 159.0.8154.112
+1x whole board: clip against clip: 0 pixels differ, 0 by more than 24, largest 0 · clip against kept: 1164 pixels differ, 53 by more than 24, largest 44 · clip against no cut at all: 11620 pixels differ, 10078 by more than 24, largest 182
+1x zoomed: clip against clip: 0 pixels differ, 0 by more than 24, largest 0 · clip against kept: 1311 pixels differ, 42 by more than 24, largest 60 · clip against no cut at all: 14626 pixels differ, 12774 by more than 24, largest 187
+2x whole board: clip against clip: 0 pixels differ, 0 by more than 24, largest 0 · clip against kept: 3484 pixels differ, 31 by more than 24, largest 38 · clip against no cut at all: 46916 pixels differ, 41717 by more than 24, largest 225
+2x zoomed: clip against clip: 0 pixels differ, 0 by more than 24, largest 0 · clip against kept: 3577 pixels differ, 107 by more than 24, largest 57 · clip against no cut at all: 50929 pixels differ, 46279 by more than 24, largest 209
+ERRS []

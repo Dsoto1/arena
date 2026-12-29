@@ -1,0 +1,6 @@
+REPORT arenaqa · start · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old 4745b6ec 4616c839c3003da5 · new 7afab32c 32fe3193a50e0be3
+  old:enhanced   first 150 s: 3760 frames, middle 16, 95th 213, longest 703 ms · over 50 ms: 567, together 87056 ms · pixel reads 0, together 0 ms, middle -, longest - · pictures made for workers 11 · jobs 6 cells + 0 sharpened, 3 on the page · enhanced
+  new:enhanced   first 150 s: 3901 frames, middle 16, 95th 200, longest 839 ms · over 50 ms: 581, together 84891 ms · pixel reads 114, together 2675 ms, middle 25.0, longest 37.0 · pictures made for workers 8 · jobs 8 cells + 0 sharpened, 3 on the page · enhanced
+  new:enhanced   first 150 s: 3919 frames, middle 16, 95th 201, longest 888 ms · over 50 ms: 576, together 84055 ms · pixel reads 89, together 2099 ms, middle 26.0, longest 35.0 · pictures made for workers 6 · jobs 8 cells + 0 sharpened, 3 on the page · enhanced
+462 s in all
+ERRS []
