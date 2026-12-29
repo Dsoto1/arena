@@ -8,16 +8,19 @@ const Foot437=(()=>{
   // What the aim recorder needs to know about the image being drawn: the
   // silhouette it is cut to, and whether it is only a shadow on the sand.
   const aim={cut:null,shadow:false};
-  // A dropped request during the initial deal should not freeze the whole
-  // match on idle. Retry twice in the background, never on a draw tick.
-  function start(attempt=0){
+  // A dropped or hanging request must not freeze a match on idle. Keep asking
+  // in the background, never on a draw tick. After three failures figures move
+  // uncut (their old base shows) until the outlines arrive.
+  let failed=0;
+  const whole=new Path2D('M-450-450h900v900h-900z');
+  function start(){
     if(pending||motion)return;
-    pending=fetch(assetURL('foot437-01.json'),{priority:'low'}).then(r=>{
+    pending=fetch(assetURL('foot437-01.json'),{priority:'low',signal:AbortSignal.timeout?.(30000)}).then(r=>{
       if(!r.ok)throw Error('Foot contours unavailable');
       return r.json();
     }).then(data=>{motion=data}).catch(()=>{
-      if(attempt===2){pending=null;return}
-      setTimeout(()=>{pending=null;start(attempt+1)},attempt?3000:800);
+      const wait=[800,3000,10000][failed++]||30000;
+      setTimeout(()=>{pending=null;start()},wait);
     });
   }
   function path(code){
@@ -46,6 +49,7 @@ const Foot437=(()=>{
   }
   function outline(id,key,face,bare){
     const m=key==='idle0'||key===0||key==='0'?rest:motion;
+    if(!m&&failed>2)return whole;
     return path((bare&&m?.['-'+id]?.[key]?.[face])||m?.[id]?.[key]?.[face]);
   }
   function clip(p,x,y,k){
