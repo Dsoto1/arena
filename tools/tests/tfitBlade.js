@@ -65,7 +65,9 @@ async function run(){
             const capture=(face,i,mode='normal')=>{
               let flash,weapon,base;
               const checked=mode==='block',visible=checked?8:i;
-              const blit=an100CellCanvas;
+              // Inspect the actual source crop, including the clipped
+              // no-base route that never builds a pre-scaled canvas.
+              const blit=ctx.drawImage;
               let found=false;
               const x=430,y=560;
               AN100.cur=p;AN100.trace=[];
@@ -82,7 +84,7 @@ async function run(){
                 if(mode==='empty')p.wR=null;
                 if(checked){
                   const [,sx,sy,w,h]=src.frames.attack[visible][face];
-                  an100CellCanvas=function(image,key,x,y,width,height){
+                  ctx.drawImage=function(image,x,y,width,height){
                     if(Math.abs(x-sx)<.01&&y===sy&&width===w&&height===h)found=true;
                     return blit.apply(this,arguments);
                   };
@@ -90,7 +92,7 @@ async function run(){
                 an100Cell(src,{set:'move',name:'attack',i,face,outcome:checked?'block':'hit'},face,x,y);
                 base=Fitted437.sample(p);
               }finally{
-                ctx.restore();ctx.arc=arc;an100CellCanvas=blit;
+                ctx.restore();ctx.arc=arc;ctx.drawImage=blit;
                 p.wR=right;SETTINGS.fx=true;
               }
               if(base.name==='idle'){

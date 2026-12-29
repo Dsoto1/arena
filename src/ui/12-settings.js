@@ -52,7 +52,7 @@ const THEME_PRESETS={
 };
 for(const [k,t] of Object.entries(LOC_THEMES))THEME_PRESETS['loc'+k]={n:t.n,g:'Roman · Arenas',d:t.d,v:t.v};
 /* SETTINGS_DEF — defaults for every general setting (a missing key falls back to these). */
-const SETTINGS_DEF={gore:true,hints:true,thoughts:true,fx:true,reveals:true,shake:true,flavius:true,locFlavor:true,famous:true,xray:'auto',standees:true,fighterDetail:'standard',banners:true,skipMenu:false,turnHints:true,ruleHints:true,turnRecap:true,ctxMenu:true,hintDock:true,rulePops:true,capFeed:false};
+const SETTINGS_DEF={gore:true,hints:true,thoughts:true,fx:true,reveals:true,shake:true,flavius:true,locFlavor:true,famous:true,xray:'auto',standees:true,fighterDetail:'standard',bases101:location.protocol==='file:'&&!window.ASSET_DATA,banners:true,skipMenu:false,turnHints:true,ruleHints:true,turnRecap:true,ctxMenu:true,hintDock:true,rulePops:true,capFeed:false};
 let SETTINGS={...SETTINGS_DEF};
 let THEME={...BASE_THEME};const TB={};
 /* lsGet — reads JSON from localStorage flavius_<key>, or the fallback. */

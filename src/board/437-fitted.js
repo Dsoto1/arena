@@ -1,3 +1,131 @@
+// The foot silhouettes come from the shipped cells (tools/art/arena/footing.py).
+// They are independent of screen scale. Clip the source, never read it back or
+// keep a second set of tinted frames. The idle and loading fronts are local.
+const Foot437=(()=>{
+  const rest={"cato":{"0":["QgJka5SDDohCjEyIXo6CmISahJh4lnaaaphknFqaUpZOlkIKcEJkQl5IYFJmWmZcXmRebGZsdGI=","QgJid6h5DpRCmEiUUpZmlHCYdK56rm6obKZoomKoWKhKpEIMeEJoQmhKYlBiVlpeXnhodmpsZmh2VnRM","QgJvgJxoB5JCjmiaaqxmpF6eWqRCEYZCdkJ4UG5eZmBqYGxmYG5eeGB8dIJ4gHh4cHJwbnxkgmQ=","QgGCgg6WQn5CemR+bHR0dIKIgpCAjHiIdohwmliaVJZU","QgJvaJR/BJJ4lniWepR8FoxClEyOTo5YkmCOYoxukHCMfpaAnHqieqJymm6eZpxgnliiWKJSnk6gSJxCC2ZCaFBqUmheamRwanRodGRyXnZSdkI=","QgJicKB1Co5CkFiWXpp2pnSkZKJgpFieVp5EC1hCXF5YYFhkUmZSamJybHBuaGpiakI=","QgJie5doE35CfkaCTHxOfFCETo5ajlyIXIZimGqiaKJknmSiWppWmlCUSpJEC3hCYkJeSFxWYmhiclJ2VnxqfHR4bEo=","QgF2hhaIQmpCcE50UHBYcGR0anR4cn5ugm6GcoiAgoR6gmiEZI5gjlyMWo5UiFKESg=="]},"damnatio":{"0":["QgJla5SEC4hCjEyIVo6EloaYhJqAmGqcVJZOlkIMcEJkQl5IYFBeVGJUZFhkXl5kXmxqanZi","QgJid6V4BVxsXnZkeGh4aG4OlEKYSJZQlFKUcqh6rniycKhupmiiZqhYqEqkQg54QmhCaEpiUGJWWmBcaGhmclh2VnZSclJyUHZK","QgJuf5xpCpJCkkyOTpBajGquZqxepF6eWqRCEIZCdkJ4UHBWamBmYmZoYGxeeGR+cIB4fnh4cnJ6aIJk","QgGCgROWQn5CflR8Vn5afGJ4aHpudHZ0gIiCkICQfIZwkGiSYJZclFiWVA==","QgJwaJSABJh0mnScdph4EZxCjEKUSpROjk6MVJBajGiObox+kIKieqJwnG6iVJ5OoEgLZkJoUGpSamRwanRodF52UHhQdkx2Qg==","QgJhcKB2CY5Cjk6YZJp0oHimdqRWoFSeRAxYQlhIXF5aYlBmUGhecGxwaGJsWGhUakI=","QgJie5hoEX5CfkaCSn5MgFKGUI5YjlyIYIhkmGqgaKJWnFaaUJRKkkQLeEJiQl5IXFRiaGJwUnhSemh8cnhuSg==","QgF0hheIQmpCakhyUHBicmRyanRsdnJyfmyCboZ0hnyCgoCCfIZ6gmaGYIpikF6MToRK"]},"decimus":{"0":["QgJla5SDEYhCjE6KXIpwjniOgI6EloSagJp2lnKWYpheml6cVpZOlkIMcEJkQl5KYlZoXGZgXmRebGZsdGJ0UnBI","QgJidqV4E5RCmEaWUpBUkFiYWJZklGaUcqR4rniudKhyqm6iaKJaqE6mRKRCE3hCaEJoTGJSYlxaYFxoYGhccl52aHZoamZmamBwXnRWeFR4UnRS","QgJuf55pDJJCkEiSWo5olGquaK5iqlyiXpxankqkQhGIQnBCdkh4UnBWbGBoZF5yXnhmfnCAeH5ybnhkgmCAXIRW","QgGCghKWQn5CgFR8VnxqeHJ0dHKCioKQgJB8jHqOdIZ0hnCKaoxill4=","QgJwaZSAEZxCjEKUSpROjk6QaIx0jICQgpqAmnqidqJymHCcZJxaolQJaEJqUGheamhwanRmclZ0VHZC","QgJicaB3Eo5CkEiOSo5OlFaUXJhgnHCadqR2pnSmaqJkolyeUp5GmkaaQg1aQlhIXE5cXlpiVGJSalxwaHJubG5maGJqQg==","QgJie5ppIFJ8anx0eHJubmxuVmxQbkpyRnpIfkSCTIZMjlSOXIhgiGSUZpZqmmqiaKBYmlaaUJROkEJiQl5IXlBcUmJeYmo=","QgF1hhiMQmpCbk50TnBidmZ0cnp0eHZyeHR+boJuhnqGhnqAaoRkjmKQWo5ShlKESoZGjEY="]},"don":{"0":["QgJla5SEDoBCiESMTIxQiFSOhJiEmnqYdphqnFaaUJZOlkIKcEJgQl5OYFJkVGZeXmRgbGhqdmI=","QgJkdqp6D5RCmEiUTpZglHCYdKx8sHyucqhsqGiiZqhYqEikQg94QmhCaEpgUF5eWmBcZFpqXnZkeGp0ZnBoZHZWdE4=","QgJuf5xqDJBCjEqMUpBWjmiYbKRqrGaoXqJenlqkQhCGQnZCdlJwWG5eamBoaGBsXnpqgHiAcm6CYoRcglKGUA==","QgGCgQSgQpxEnEigSBeWQn5CgFB8Wn5cfF58bHR0coCEgoiAkn6OeIZ0hnCMboxqkmaSYpZemFqSWJZW","QgJwaJR9EpxCjEKUSpROjk6OVpBWjmSQaI5qjH6QfqR2pHCacJ5cpFSeTgtmQmhQalJoVGpkcGp0aHRWclJ0UnZC","QgJjcKB2BJxcnlygYJxgDY5Cjk6WXpZkmGacdqR2pnKmaqRopFieRppCDVhCXGJSZFJqYnJucG5oamZqYmZealhoUGpC","QgJke5ZoBIpIjkiOTIxMEX5CfkaCSoBShlCOWIZkmGqgaKBgomCiXJ5cnlaYVJhOkkQUeEJiQl5IXFZiZmJwWHJUeFR8anx0eHRycHJwaG5mcGJuXG5ObEhySA==","QgF0hheIQmpCakhyUHBUcGR0ZnZ8bIJuhnyEfoCCfoRwgm6CZIRiimKOYI5WiFKEUIJI"]},"thraex":{"0":["QgJka5SEFqhCgEKIRIxMjFCIVIpaiGiKaIpwkHyQhJqCmGicZppQlk6WVJRWkEiWSJhEDXBCZEJeSF5UYlRmWmRiXmZebGZsdGJ0VHBG","QgJjd6V4C2hMYlBcYF5sWnJieGh0ZmZ0WnZSaFYRlEKYRpZOlFKUVpZWlF6UcJx2rHiueK5urGyiaKhYqEqkQgZoSHBKcEZ4RnhCaEI=","QgJuf55pFXpQblZsXmheZmpgbl5yYHxwgHh+dnhydnJufGSCZIJafFyAVHxUfFp4WAeSQo5olmquaKBaoEykQgd2QnZGekZ8Sn5GhkaGQg==","QgGCgRR+Qn5eemZ6bnR0coCMgpCAkHqOdoh2hnKQZJZgllqMVI5QikiWSJZC","QgJvaJSAFZxCjEKUSpROjE6OUo5gjGSMao5sjICQgqJ4oHKccJ5colqiUpxOnEqeSgpmQmhibGhwanRodGR0WHhQdkx2Qg==","QgJicaB1DY5CkFaUXJZkmmiadJ52pnSmaKRmplyiWJ5EC1hCWFZcXlJmUmpccGxyal5sWmpUakI=","QgJie5dnDn5CgE6ETo5ajFyIXohkmGqiaKJenFacUJRKkkIWeEJiQl5IXFZgYmJwWnJSeFJ6aHxyeHJucGxyYm5gbk5qTGhSYlJgTmRIdEY=","QgF1hgR+Un5YeFp4VhGGTHhUcFRwaHZudnhugm6GdoaCfoR2hG6CbIZijmKOUohSCGBCaEZuTnJOeEx4RoZGiEI="]},"trajan":{"0":["QgJka5SEDIhCikqIZI56joSYhJqEmGqaapxSlk6WQg5wQmRCXkheVGJUZl5gYl5sYmxsanRidFp2VnBG","QgJid6Z5EJRCmEaUTpZaklyWZJRyqnqueq5yqnCoaqRoqE6mRKRCCnhCaEJoSmBQXGBcdmh4aGZ4VHZQ","QgJuf5tqC5JCkkyOUJBYjmqYbK5mpmKmXKBYpEIShkJ2QnZQbFpsXmZgZGpgbF56aoB4fnh4cnRycHxmgmSCVoZS","QgGCgRF+QnxieGZ6cHZydHZ0gIyCkH6OeIh2iG6WXJpcmliYVpZC","QgJwaJOABJZ2mnSaeJh4GJxCjEKUSpROjk6OVIxWkF6MYo5yjHSMgJCCloCieKBwnG6eYqRgpFqiWqRSnk6gSAlmQmheamZyanRodF54UHZMdkI=","QgJicKB1CY5Cjk6WZJpqmnamdKRWoFCeRApYQlhIXmRSZlBqYnJucG5oamJqQg==","QgJie5loDH5CfkaOWohgiGScaqJqoFyeWpxSlEqSRBN4QmJCXkhcVGJuWnJadlR2Unxkemx8dHh0dHBycm5wbHJgbl5uSg==","QgF2hhSIQmpCakhwTnBkdnB2eHB6cn5ugm6GdIiEgIRmjGKQXI5SiFSITIRK"]},"tullia":{"0":["QgJla5SEBJRWllaYWJRaDohCikqMYopmjGyKco50joSWhpqAmGScVJZMlkIMcEJiQlxIXlJgUmpcaGBiXmBiYGxqanRk","QgJid6Z4C5RClkSWdKh6rniqdKhqomisRqZGpEINeEJoQmhIZExiVlxgXnhieGh2aGJwXnRYdEw=","QgJuf5xpDZJCklCQUpBajlqOaJJqqmisZJ5aolSiTKRCFIZCdEJ2UHBYalhsXmRmZGpgbl5yYHpogG6Aen56enBydGyEYIJQhkw=","QgGCgRNiQmhEbEh+RnxodHZ0gIyCkICQdoh2hnCOao5mkmSSYJhalEyUQg==","QgJvaJSAHWRCalZoWmpkcGp0aHZOcExuSHBGfEaESoZGkEaQYo5ikG6MgJKConqicpxwmmqgXKJaoFSkSqBKnEI=","QgJicKB0GFZCXF5aZFJmVGxicm5wbmhoYmpEeEiQRo5QklqWXJZmmmaacp52pnSmaKJeolaeQg==","QgJhfJhoJVJ6ZH5yeG50bnJ0cHBqcFJuTm5KeEJ+SIBOhE6OWJJakFyIYIhkmGqiaKJemlSaUJRIlEacRp5CZEJeSlpKWlJcVGRuWnBadlJ4","QgF0hhqIQmZCck5uVnBYcmp2cHZ2cnhyfm6Cboh2iIR+hHCAboJkhmCMYIheilySXI5ajlSKVIRM"]},"aulus":{"0":["QgJla5SCBZp6lniOeo6CmIIEak5uTG5QbFAoXmpobHZidlxyWHJEeEZ4THxMfkiGRohMjE6KYox0mHSYcJZulGaYYphelF6UWoxYjlCQTpZSmkigRqJKrEauUrpStkJgQl5KXk5kUmZeYGI=","QgJid6V4DWBUXlxaYFxkWnJedmR4aHZmaGhgbF5sWmZUFJJClkaUUpZyoHiueK5wqG6gYqRYolKeUppOmkqeSKRQpkyqSqpEqEIVMk40UjhUPFhAVkJQRlJGWEhYSlJQUlJWWFhYTlpMbFBuVHJUeEaOQjZC","QgJuf5xpF3JCdkZ2UnhSeFZ+VoBaglqGSJBGjlSSWo5qomqsZqheol6iWppanFSgUJ5GokIYSEJAZkBwSnJQcFZoZGZmamBuXnpsgHaAeHpwdHBqdmh4YoBifl54YHBaalhoRG5C","QgF4gRBGRERWRl5EaFJ2VnxggIiCkICSfIx6im6aaKZgplyYQg==","QgGEgg9GXlJuXHJeeoKEkoKefKZ8rHS4brhkyFbMRshCTEI=","QgGZexRSamZ0gniQfqB6qHyseqx2vHS8bMZoxF7OWMZIzkJWQlhIXEpeYFJm","QgJje5R0JlJ4WHxsfHR4cG5wXG5Wbkp2RHxEiEyMWohejGSKdJB2oHCucLpqwF6+UMBMvkRkQmJGXEZaTFxMWlJgVmBMakxqVmJcZGxcclp2UnY=","QgJ0hrJiJmZCakhySnhUgFCEVoJcemB2YHZcclpwYnRkeHJsgmyGcIh8hIZ6gnCAYo5gjlaGTIhEkkKSRpxGnFKkVKRWqlaqXK5crmK0YrxcuEI="]},"cassius":{"0":["QgJlapSEBJh4kHqOhJiEGl5GXlRkVGZcalxoYGBiXmpmbHZicER2RohEikiIWIxojHSYdJhylHCWXppamlKWTpZCYEI=","QgJid6V4DpRCmEaWUpRUllyUcKB4rniucKBmoF6mXKxGqkIQkEJoQmhKYlBeYFpiWnJedmh2ZmhqYHBedFh2SnpGikY=","QgJuf5xpHl56cIB4fnp6cHRybHZqeGSCYohehFCISJBIkFqOaqRqrGaqXp5cnFagUJ5GpEJwQnZIeFJ0WGpcamJgbgRKQlBEUkhUQg==","QgGCgSFQRFBGWEZaSmBKYFBmTmhUblJ4VHhEfER8TH5MfGJ+ZnR0dICIgpJ+knyMeoZ0hm6MbIpilmCcWJxQkkySSJZIlkI=","QgJvZ5R/HkxCSkZQSFJMWkxeUGhQalhoWmpmbmh0ZnRSeFJ6VoBSilaQUpJajmKMfpSAoniicppunGSaXKRSpEygQg==","QgJib6B2GlJqZHJsbmpEbEJ0RnBQclaIWI5UmGCcdKR2pmqkaKBQpEqsSq5EtkS2QlRCXE5eYFpkUmY=","QgJke5hoBrBCnkKeUKhSqkyuTCJUemp8dHhuYmxUbkp0RoZKjlaOXIheiGKOZphqomikZKBiolyaVJpQlE6USJJGkkJiQlhKWFJeWGJaYGBkZmRsYHBYcg==","QgF0hgR+UIJOglKAUhmWQmRCaEh2THRQblJwZHZqdnZwenB+bIJuhnKIgoCGeoRygnCCZIZijmKOVoZQgkiKRA=="]},"varinius":{"0":["QgJla5SDBJBUlFSWVpJYFIhCikiQTI5SilaIZoxoim6QeI6ElISagphwmlaWVJZMkEqSSJZIlkINcEJkQmBIYFBoXl5mXmxobHRidlxyVHROcEg=","QgJieKV4BJxKoEqgTJ5OEJRCmkaUUpRwmHSkeLB4rm6obqZmoGKoWqhQpEymRKRCFHhCaEJoSG5IcE5qTmpWZlZmUmJSXFxaXl54aHhmZnBccFB0TnJIeEg=","QgJuf55pDpJCkkyOTpBajmCOaJRsnGiuaKxcpFygWKBIokIYhkJ2QnhQfFB8WHhadlZwVmxeaGBkal5wXnhmfnCAeH52dnJ0cmyAYoBcglaASoZG","QgGCgheWQoBCfFZ+Xnhoem5yeHSAhoSQgI54hnSGbpBsjmSSYpJWllKWTpBSjkqQSJZI","QgJvZ5KABJR2mHiWfpJ8HJxCjEKSSJhKmE6OVI5YklqSYIxijG6Qbox+kIKWgJh8nnyidqJwnHCYap5koFymWqZWmlKaTp5MCmhCalZoXmpkcGh0ZHRYeE50SnZC","QgJicKB1EY5CkkqOUJBWlFaSXJZgmnSkdKZopF6iXKJSnk6eSpxImkIOWkJaVl5cWmRSZFJqYnJscG5uamxsVmhUaEZmQg==","QgJgfJZoBGh0bHJsdmh2BGROZk5oUGRSEIBCgkSCTIZOjFiQWoxeiF6GYphqomiiZp5koFiSSpJEFHhCYkJeSGBSXFJeYGRkYnJQeFB6Vnxeemh+dHhyYG5ecFRuTmhOaEw=","QgF0hgSIXIpcjF6IYAR6Un5Uflp2WAR+TIJKgk6ATgR2SnpMeFJ2UhaIQmpCbkZuTnRQcGh4bnR4cnhyfm6CboZ2hnyAhH6CYpJckliMVoxSiFKESg=="]},"arenosus":{"idle0":["QgAbrGikYpZeeF5uYG5aelKCWohajFSORohEYlhgZmJqam50Zo5moGqkbp5yhHhceFx6cn6cfKxy","PgAhikCCQnRQbGJiamJ0ZnZsdnBoeGSGYoZglGCcZpZwiHxwgnCEjH6icKRoomCUWJJWkFaOWHpahkiMSIxOklScUp5K","PAAHeF58YnxudHZudmpubGYenj6GPIA+eEZ4Vm5WblpkYmJoYnJqfHp+gnSGYJRsmHKYepSAmnycdpxokFyCVoBIhkSMRJZIoEiiRqJC","PAAJYGZoZHpkjmiObIZ4enhmcGBqGlhkWGxedHSAiICQephsnGyodqhylmSOVohUfEh8RIJAkECWPH48dEJ0THxWhFqEXmZcWmA=","PAAHmGaSdIx4bnhccl5udGYWdDxyTHhQkFyQXnpeZGJUbFR2Xnx4gJh8oGamZqZkomSeWpZUgkx4RnpAgjw=","PAALkl6WbpJ0hnp2fmp8ZnpkdmhwdGSKXBhkPGRAZkRuRHhQjFSOWoRabGJecl5+ZoR0hnaEioCaeKByoGycaJZSjkx+SnRCcjw=","QAAgXkZeSmBMek6KaJJolm6WdJB8iIB4fmpwaGRsXmpcZGZkcGh6coKAiIyGloKeeJ5smGKKXIZWiEyGSnJGbEJkQg==","RgAdVmRYbGB0bHp+gJiCooCoeKZumGSIXnhedFZ4VnpSilCMTIpIbExoUmpcdmaIZpZsoHSeeIp6dnhicA=="]},"brutum":{"idle0":["PAASWjxaWmR8YpJslnySenZ+coR0hJKMlJyUoJCceqBwoGSkXqY8","PAAEknyWfJZ+lIAbRjxGSE5WTGBIZkpwXnxkfHR2foqOlpyUoJKkiriGuoK6erB2qnKqaLRcymDUVtRSzk7QSM48","PAAgRIBGhEyGbIh0gHB0dHJ0bnBmemSCZoZyloa2iLqCun62eLputmSuZKxgvFLIQuo8QjxEPkhUTF5KYkZkRnJIdg==","PAAgSERGVk5iTmxKbkx2SHxIhkqIUopehl6OYpRslnaQgo6IiIiEfnyEbpJumnqoeq50uHK6brZoqGKoXLRIuDxMPA==","PAAVXDxcTlhcYnJihmaSbph4lH6GfHSCcIR4goaIlpiWnoSgbKZiqFqkTqQ8","PAAZSDxQVFhcVmRIaEZsSHJcemR6bm58boJ+eIR6ipSWoJSijqKIroq0iriEsmK4WLpKtDw=","PAAhFjw4QkRSUl5SYkpiSmhEbkRySnZGgkqGZIhshHZ4fmaEZI5kkGaObpB4jH6MgpSItIa6hLxqumS2YrReuFS8Pr48","PAAEbHhudnB6bHwaMjwwSDJOLFAwWjZgQlxMXFZqVnJGfkiGXIpejmSUcpZ+jo5ykHSSeqZ8uGy0WrRSuki4PA=="]},"commodus":{"idle0":["PAAKhDyKTohUjHySgpSAkm6WWJRQljwNfDxoPGZObmhmcmh2cHR4aHZidlRySHZCfkI=","PAAMijyUSJBMjmiKaopumHaidqBwlmqeTJo8EH48bjxyUG5WbHJuenR+dnx4dHRydmR8WnxUeFJ4Tn5O","PAAEhlCITopShlQSeDyAUnpYdG5wcnB6en6IfoZ4fnJ+boBskG6cappmkGKYPpg8A248ckJ0PA==","PAAEikiMToRUhkoQbjx6QnpkeGZ4bIBsgHJ8dHx8lHyWdpJyjHKKbJhSljw=","PAAWbDxqSG5abGpycHZsdlx4THZAikCOSIpOimyMcIhyinqUdphymGyUappImDw=","PAAXZjxiSGpoYGxgcmx2dnR2bnJsck5uRng+ekSEQohcimCIapB0lHSWcpRWjkCSPA==","PAAHdkp6SoJeemR4YnhWclADikKSPIo8EII8bDxoUnBwZnZifHx6fnR6cnxqim6QbJBmjGSERoBA","PAAEeD56PnhGdEQTbDxoSHZibmRqbnxufnR2gHiEfISEgIpyhnKGVHxUfFCETohIjDw="]},"glykon":{"idle0":["PAAodD5ySnZQfFKETpBakF6MYIhceFpyXHBgZmBiZlxoYGpicFxyXHRofnqCjoKkfKh2mHyKfIh+en50eG56ZnhkbHBkiGSMZpBslGyaaJpYfkA=","PgAndj5yRoZQiFqGXnxcdmBsXmJiYmpablx4aoJ0gpCApHiqbqpopGSmcKBymniSeoh6fH52emh6ZnRgdl50Xm5kcGRsbGZ8ZIZoklqSRn5C","PAAFhlqGXJBemmKWXCaeQpo+kD6MQHhEdEp6TnhWclpwYmpiZmZeaFx0YnxwgoaEkoCidqRumnCYeH5+fHxyfm58bHhkeGZuaGp0anpmflyEWoRIikaaSJ5G","PAAtmjyKPIJEbk5qVmheXl5eYmhgZmpibGZyYHRmfG6CioSWgqJ4om6abpx4kniQfIJ8en5weGh4aHJscHBqcl6GYJRmnGycaJ5klGKQXpBciFx2WHhSgk6QQJRA","PAANbmR0YpBmnm6edJh2mHiSfIx6hHx+fHx6cnwcgjyGPoZEbFRkYFhkWGhWalRwVm5YamRkbH56go6CnnykdqRqnmyeZJZkjlx6XnZceFaIToxGjDw=","PAAEoGqibKJwnnAKdmZ6ZJJknGyccJh4hnyEeH52eG4dcDyAPoRAhEZuYGZgXGZWcFh4XHpccGpmbmhwbnh8gICSgKJ4pmiiZp5onGCUYoxcgFyAWI5GjD6KPA==","PAAHhmSMYpZmnGycdJB0hmokYD5mRHRAgECERIBYflxwXGJkYnBccFx0ZIB4hHiCboJofGJ6ZmxsZnhifmR+bIJ2jHyYfKRyomigZJpmll6OXohcjEKGPGI8","PAApZkJmSm5MdkZ4QnxCgEaIWIheelp6XGxcZmRgZGRuXnBecmaAfISMhKB+oHyQgoqAfIB2gHJ6bHxmeGZqcGSKZJJylnagcKBqnGKUYIpIgDx2PA=="]},"leaena":{"idle0":["PAAZaDxoWG5yboJ4iHiObI5skHyQenB8bIRsiHiGio6MjpKKlISUhJaSlpSWkICUYphYmDw=","PAAErICyhLCKrIgwUDxSQlpKWk5SVFpwYnhwcm5qdmZ2Ym5cblJwUHZShF6Eaop+iIaSkJ6KnoaWjJCKkISYhJR+lGyYZpxmonKkhKyMtIq4hriEtoSueqxgslq2ULhQ0ljaTthI0kbUPtI8","PAAEUF5UXlRiUGQrAVQBWAFUGlQyTEJCTE5MUkBcQmhGak52VnhagGyAbHhgdF5oamJwYHBcdlSSWJZcmm6afKCCroKwfqp8qna6dr50vmy2aLBWvkzGPDw8MkQeThBQAU4=","PAAFIoAcgBaGGIocigZoZGpqYnpYelZyZGQiMng4eFJeUHJIdFCEUohohG6MfIh6gHJ+cHaAYoBchFqGVJBUkmKaaJpwnHKidLBusGqsaqZmplioSrI8UDxMSE5WRGQ=","PAAFfJJ8nn6ihKCElCNqPGxCZlBmWm5qbnhydHR0dnp2fnB+bIhujnKSfJB+hnqEenR+cn5ggmKCbIZuhn6ChIiMjo6UhJSAkH6QbppWmkyWQpY8","PAAE3oDkiuqK5oAHalBsXGZeZmJgYmBeZlIlTjxWSlJgSmJIalJuWm5eal5mYGRsanRqeGZ4VoBWhmKIapR2lHqSfJKCjoSKiIyMnJCmgqp4rnSubKhkqFyqWsh4zniyVrJCrjw=","PAAEsGqwcqx0rGwrOjxCTFJaTnBIdkh+Qn5EglaAWnZgdmRyZmJqWIBUllaYWphgnmSeaJRslHakdqZ+oH6igrKAwGrAZrZgslqyVr5CzkzmVP9U/1j/Vv9S/07wUNRIwjw=","PAAyJkwoUi5YSlBQXlpkWnZWglKEYohkkGKQYI5akF6UZpRsjm6AeGh4YHxciFqKUo5QkFKMXo5mhmaCbI5ulmiaVqZWqliqXKRopG6ebppqmm6icqhysGy4VLZOrkq0PC48LD4uRg=="]},"leo":{"idle0":["PAAfYDxeRlpKWlZUXFRiXGJgamZsanJudmyQfJB6fn54gHyGgISWiJiUlpJ4mHKecqBspmioUqZQpkakRKI+oDw=","PAAqTjxQQlhKUlpacmJ4bnRwanZmdmJwXGxScE50Tn5UflqCXIJkhmiIdoiIkpCajp6KnoaUfpZ0oniigqyMtIq6hLB8sHS2crpmxlzWYN5W3lDYTtY8","PAAuAVgBWAFUElQeUjJMREBKSkxSQFxAYEp0UnZagGqCbn5uemp2YnRgaGhicGB0UoJSllicgK6CsoC0drp2wHLAbrZoul6+Wsha0FDSSuI8PjwyRBhOAVABTAFMAVA=","PAAGInwagBaGFowajCCIBMhsxmzCdsZ2BWZkampielh4VnIlMHg6dlBgUmZKckp4UohmhG6MfIiAhoCCeH5yfHB2fmKCVIxQjliSWJJkmmiacqZ0qHCwbq5oqGSoULBQtka6Rr5AxDxQPExGTFg=","PAAHfHB+cn58gH6AgnyEeoQFhGyGbIZ+gn6CdhZqPGpEZFhubHCEbIZsjHKSfJR8ooSihpiCioyMlISUgJB+kmqcVpxOlkKYPA==","PAAG3nzghuaM6ozqhuJ8BmpObFxiYGBaZFZmUCI4PEZISE5OTlJeRmZIalpuXmRkaHRqeGh4Un5ShmSObo5yknSQgoqIjIyWkKCOooaucq5upmCmXKpaxnbQeMJssliwPA==","PAAErGqwbK50qnItHjwuSjRWOl5CXkZmTmZMckB6QH5EglSAWHxadmB2ZnBmXGpWflKSUphYml6gZKBolGySdJR2nHaggrSAwGrAZrJcvEDaUO5U/1T/Wv9Y/1T/TP9Q6E7WSMI8","PAAtIlIiWCpgOlxMakxyUHJUeFCCWIhYkGSUboxweHZufGx6XoJaglSIUI5QkFaOXoRogGiAaopwjm6YZppanFSoVqpcpGSaappunnKocrBqtla2UK5KtDwqPChO"]},"moechus":{"idle0":["PAASfDxyRHBKcF52bHZ8fnx8coJugoCKgopwkGCQVo5UkEqORoQ8","PAAEeGB8YH5memYlUkBYTGhQaFhsXGhibnB2cnpqfmqCboR6hnyOfIp0imqObJB2mHqaeJp0mHCWZpxgqmKuXq5aqlioTqRGoEaeSpRKjkR6PnI+ZEQ=","PAAiwES2QrI8pDyeQI4+dkBsRFhSTFY+Vj5aSl5OYmZaZl5iYGJmZm5wdnh2cmp8YIZgimaMdpZ2nm6YZphinl6oULpMvko=","PAAEbmxybHBybHAcqDyEPIA+aFJmVmJYYmBWalBuUHJYcmRwanh0eHh6fnqAdnx0enCEYoZkjnCWbphqlGaUXKBApEA=","PAAPijx2PHJEdFRwVnBidnB2fH5+iniKapBgkFaMVI5E","PAAEdGB2YnRmcmQWWDxgQGpaamRkbG5udGp6bIBoiHCEeIZ+kHyQeJhuonKwcqxsnFyYUoA+fDw=","PAAlQERETFhQXlpqZGhwYnJidmx4dHB0ZHhihmCMZoxqiGyKcoxyjnaUeJp0nmyeaJpknFywYMJawli0VqhSlESKQHY+YkBcPE48SkI=","PAAjsECcRI4+hj5yRGxKYkpgRlxGWE5WWFJaUmBkXm5qanZuenB+dH54fHxuimqOYpBikmaMaoxulHCYbJxinF6YWppQpkywRA=="]},"tholo":{"idle0":["PAAEkHyUepR+kn4kYDxcSmRMZlxsamxsZmpkbmhwaHJicmJ2bHZ2aHJgdExwRohEjEqKUIxyjnSWdJR4jniOgJCCloSafJp2lnSaWphQmkyiTKA8","PAAEbnhyeHR6cHwEanJwcHJ0bHQfYjxaWmhMbkpqVGxaaGpodmx+dIB2fnZ0cmp6WH5EkESQPpRAlkaSSpJgjGiMbpx4qHimbqJsmm6aZKRGoDw=","PAAeaDxmVGhebmRwYnY8eDyAUHpUel5ycG5ybnp6gIiCin6EfIR2gHp8eHxwgGqGbKJqoGScYJhklGSSXpw8","PAAEjEiOSJBKjEwXYjxeTGZUZlh4YHZkdmyCaoJ0fHZ8foZ+mnqadpRykHaMdIxqkmaSXpZanE6aPA==","PAAWYjxcXGheZmZucHRudGxyaHRgfF6OYIxukHKKdIx6knqecp5smGiYYKRcnDw=","PAAEcD5yPnBKakQaXj5cRGZoXmhabFhsXHRydnRwcGxyZopejl6KZIxskHKYdJpskmyUaJhollicVqZOojxgPA==","PAAJdkZ6RoRcgl58XnpidmB2VHBMFZg8iDyGPoI8aDxkTm5ybHhkdGJ6Xnpefnp8fnp+dHhyeGh+apJskmKaUg==","PAAfnDxkPGZGcFJwVnZccmZsYmxoZGhkbG5ufGp+cH54gniAfHp6fIJ2gnaGgISMdohwiFSEUopGlEieVKBcolw="]},"ursa":{"idle0":["PAAEfFyCWoRefF4TWjxcWGBkZHpikm6UfJJ+jHp4fHCEboZ4hJCIlJaWnpCceKRapjw=","PAAFkHKUdJZ4lICQfBxGPEZITlhMYEhmSG5efGp6bnZ0cn6EgIyQlJ6SpoqsirqEunyudqhuqGKwXMhg0lbSUspOzkjMPA==","PAAbRoJIhm6IdIJweHRubmR+YoRmiHSSgJKGtoi6gLh4um60ZKxkrF7EROg8QjxEPkhUTF5KYkZk","PAAaSERGVk5iSIRKiFKKXoZejmSUcJR6joSMiIh+fIJukm6YeKB6tHS6brpqqGCoXLRKtjxMPA==","PAAWXDxcTlhcYnBihGiWcJh4lH6EfH5+cIBwhHaChoiUjJaYlJ6InnKmXqROpDw=","PAAZSjxQVFhcVmRQZEZsSnJcemZ6bm58boJ+eIR6iJSWnpSiiKyKtoi4frR0smK4WLpKtDw=","PAAfGDw8RFReVGJMYkhqRnRKdkp4RnxGgkqGZohqhHpufmSEYpJkjmqOdJB2joSUiLKGuIS6gLpqtF64VLw+vjw=","PAAEcHJwfGqAbHYbNDwySDZOLlIuVjhgUFxYYlhwRnxGgk6IXIhgkmyWdJSCjIx0knaYeqZ8rHa0crhssli6SLg8"]},"valencia":{"idle0":["PAARfjxyRnJgdm52fHx8fHCCboR6goCIfoZ6iniOXpBKiECCPA==","PAAjUkBYTGhQaFhsWmpgbGh0bHBydnJ4bHxoeGZ4YHxegGKCdoZ8jHyIdIpsjmyQdph6mnaWdpZknl6oYK5eokSeSphKdj5kRA==","PAAEnFKiUqJUnlYivkS2RLA8pDycQnhCbERYUkxWPlY+WkpeTmJmWmheYmBiZHB2eHR2cnBwcmh4ZHxehmCIYoxsjHaUdpxumGyYYqhQukw=","PAAFdmh2anJybnJsbhqoPIY8fkBoUmJgVmxSbFByZG5qeHR2eHp8eoB2enR6boRghmCIaIxqjnCWbpJolFqaUp5C","PAAOijx2PHJGdFRyVnBgdmh4foJ6iHqKapBgjFSORg==","PAAEdmB4ZHJmcmAVWDxiQmhWalhqbm5ucmp6bIBmiHCIdoR4iHyMfJhsrnKucJpcmFKCQHo8","PAAnQkRGTFhQXlZeWmJaamRocGJyZHZodnBwcGx0bHRieGCIXo5ojmyIbohwjnCQdpZ2nmyeaJhimlqmXrRewlrCWLRWqFKOQmRCXDxQPEpE","PAAEhGCGZoBofmIEblpyWnRecF4EZlhqVmpaZloisECcRIo+aEpiSl5EWE5YWFJaUmBkXm5obnJqdGp2cn50fnJ4eHh8bohsjGKUYpRojmyObpJwmmKaXpZcmliaUKZMsEQ="]},"zora":{"idle0":["PAAEfkyCToRafFoWcDx0RnZYclhuVmpeanZkdmJ6aHxueHB8gn6QfJZ2lnCebqRqpGiWZohajjw=","PAASbDxuQHhKelp2XmxebHJudnZ8eIKQfJh0mFqKVopSjEiQRJQ8","PAAVWkBWRFhKcEh+TH5ccF5sbm52dnyOfJCAlICUeJh0mFyQUohSiEyWPGo8","PAAfaDxsPmxGXk5eUmJYbFhyTnRMfFB8VHhWeFpyXnJibmJsZl5mXmxsbG52eHyGfJJ4mHCYXJRUilKMTKJIsjw=","PAAYSjxKPlI8WkB0RHZQcFJsWmpwXnJeeGZ6bnZ4fI56lnSWap5qnGSWZJRWilKMRLY8","PAAEjk6OUoZShk4VUDxQPl5IdEx0UmxWaFxocnCCeIJ8fIp6knaUcpJanFiiUqJOlEaUPpg8","PAAEcFpyWHRccFwVajx4SHhSdFRoVmh0cnyEfIiCkIKQeJR0kl6MWIJQgkyQSKhKqkSkQJY8","PAAFdFp4WHxcfF54XhRsPG5AdEh2UmxWaGBodGp4dn6IfpJ4oHqicpZykmSIXoZYiEqSQJQ8"]},"aulusF":"QgJhfaeABld5V31afmp7Z3VhcjI3QzJVM1k5WjtePl5BWUNZRV1JXUtXVl1ZU2ZWZlliWllmWWtdbmNtY2dqZWddclp5TYtLjkmVSpVdkV+Vb5J6pYGpf62Dr4Kvf6l+qnaib6VrolqdWplWmk2iTqlLqUmjR6FC","cassiusF":"QgAdm0JlQmVLbVFtVm9WcVF1UnVXbllxa3Vvdn5uiXGOdpF6j4OCg3J+b4FlhWOJao5pkVaGU4VOikqVSg==","soldierF":"QgJjb6N+E41CmU2WW5FdkV+WYZNplXaSeqmBsX6ud6V2omOlYqVbp1qmSqFCEXtCZUJlRmlKaVJhV15iV2Zaa2NuZ3JqcWtpb2Z1WXdXdlE=","amazoniaF":"QgAKgYJ7gnqJcoZvh2+OdZF7j3uNgYkbnkJqQmZFZktrTmtRclZyW3Zddl9xYnFvd357f4F9gWuHZ49nj1+NXY9WiVqHVYNShkmKRppH","slaveF":"QgAHc0Z5Rn5Ke1N2UnZLckoZikJrQmlFak5tUWtZcV1xZ25rc292f3qCeYZuiW6NdpF/i4GFhn6FaY9mj1eGV4JSgk0=","royaltyF":"QgF1jARzWXdXe112XgR2S3pKe053TxOJQmlCaUduS25VcVdvZnV2coVtim+OgYeDg4diil6PXo9TiVOFTw==","heroF":"QgJlbaN9CnVaZlNfVl5hWmZbbl5vb2pvY3JiD41CmUqTYpZ7n3ujf7F+sXupdaZirV2tWqpZqk6jQgRpR3lGekJpQg==","veteranusF":"QgF6jRhpQmlLcVZyeXZ7dn9ygnOLfY+BjX+Fg4KDeoF5f2+Ha4llhmGPXY9ai1mKU4VPiUI=","venatoreF":"QgJhgKV/D41CmUqZUZVVlV2SXpZ6qoKvgbF7pnOma6tdp0mjQhB6QmlCZ1FfVlpjV2VXaltvW39egWZ/ZnJua3JfeVl2TgRZQlJDUUlVSQ==","damnatioF":"QgF2jBGJQmlCaUtxVnFtdnt2hm2Kb46DhoV6gm2GZ49lj1OJU4VPAztCQUlKQw=="};
+  const paths=new Map(),soles=new WeakMap();
+  let motion,pending,plinth,shade;
+  // A dropped request during the initial deal should not freeze the whole
+  // match on idle. Retry twice in the background, never on a draw tick.
+  function start(attempt=0){
+    if(pending||motion)return;
+    pending=fetch(assetURL('foot437-01.json')).then(r=>{
+      if(!r.ok)throw Error('Foot contours unavailable');
+      return r.json();
+    }).then(data=>{motion=data}).catch(()=>{
+      if(attempt===2){pending=null;return}
+      setTimeout(()=>{pending=null;start(attempt+1)},attempt?3000:800);
+    });
+  }
+  function path(code){
+    if(!code)return null;
+    let p=paths.get(code);
+    if(p)return p;
+    const raw=atob(code);
+    let i=0;
+    const next=()=>raw.charCodeAt(i++);
+    p=new Path2D();
+    // The part of the image above the plinth always passes through.
+    p.rect(-450,-450,900,450+next()-128);
+    const count=next(),points=[];
+    for(let j=0;j<count;j++)points.push(next()-128,next()-128);
+    if(count)soles.set(p,points);
+    while(i<raw.length){
+      const n=next();
+      if(n<3||i+2*n>raw.length)return null;
+      p.moveTo(next()-128,next()-128);
+      for(let j=1;j<n;j++)p.lineTo(next()-128,next()-128);
+      p.closePath();
+    }
+    if(paths.size>=224)paths.delete(paths.keys().next().value);
+    paths.set(code,p);
+    return p;
+  }
+  function outline(id,key,face,bare){
+    const m=key==='idle0'||key===0||key==='0'?rest:motion;
+    return path((bare&&m?.['-'+id]?.[key]?.[face])||m?.[id]?.[key]?.[face]);
+  }
+  function clip(p,x,y,k){
+    const m=ctx.getTransform();
+    ctx.translate(x,y);ctx.scale(k,k);ctx.clip(p,'evenodd');
+    ctx.setTransform(m);
+  }
+  // A turned bronze edge, limestone inset and short radial chisel cuts.
+  // One small, deterministic texture regardless of quantity, pose or zoom.
+  function stone(){
+    if(plinth)return plinth;
+    const c=document.createElement('canvas');c.width=320;c.height=204;
+    const g=c.getContext('2d');
+    g.translate(160,81);
+    const disk=(r,y,fill)=>{
+      g.beginPath();g.ellipse(0,y,r,r*.5,0,0,2*Math.PI);g.fillStyle=fill;g.fill();
+    };
+    const metal=g.createLinearGradient(-159,0,159,0);
+    ['#301c10','#945229','#ffdb89','#955125','#6f3918','#ac6e39','#573214','#211712'].forEach((c,i)=>metal.addColorStop(i/7,c));
+    disk(158,40,'#231710');disk(158,36,metal);disk(158,30,'#422616');disk(156,26,'#3d4741');
+    for(let i=0;i<60;i++){
+      const a=Math.PI*(i+.5)/60,r=Math.sin(a);
+      g.fillStyle=i%3?'#251e19':'#b8854f';g.fillRect(Math.cos(a)*155,77*r+8,Math.max(1,3*r),17);
+    }
+    disk(159,12,'#301f15');disk(159,8,metal);disk(158,3,'#ffdc92');disk(157,0,metal);
+    disk(145,0,'#322820');
+    const limestone=g.createLinearGradient(-90,-68,60,63);
+    limestone.addColorStop(0,'#c2ae89');limestone.addColorStop(.55,'#958268');limestone.addColorStop(1,'#746251');
+    disk(140,0,limestone);
+    g.save();g.clip();
+    let seed=1234567;
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216;
+    for(let i=0;i<2200;i++){
+      g.fillStyle=rand()<.5?'#2b211729':'#fbe2ae31';
+      g.fillRect(rand()*280-140,rand()*140-70,rand()*6+.5,rand()*1.8+.5);
+    }
+    g.scale(1,.5);
+    for(let i=0;i<16;i++){
+      g.rotate(Math.PI/8);g.fillStyle='#483729aa';g.fillRect(98,0,44,3);
+      g.fillStyle='#f6e7b170';g.fillRect(98,3,44,2);
+    }
+    g.beginPath();g.arc(0,0,98,0,Math.PI*2);g.strokeStyle='#564433';g.lineWidth=3;g.stroke();
+    g.restore();
+    return plinth=c;
+  }
+  function contact(){
+    if(shade)return shade;
+    const c=document.createElement('canvas');c.width=c.height=96;
+    const g=c.getContext('2d'),v=g.createRadialGradient(48,48,0,48,48,48);
+    v.addColorStop(0,'rgba(24,14,7,.58)');
+    v.addColorStop(.45,'rgba(37,22,10,.40)');
+    v.addColorStop(1,'rgba(37,22,10,0)');
+    g.fillStyle=v;g.fillRect(0,0,96,96);
+    return shade=c;
+  }
+  function ground(x,y,width,pc,outline){
+    const r=width*.5;
+    ctx.save();
+    const on=SETTINGS.bases101!==false;
+    const radius=r*(on?1.3:.96);
+    ctx.drawImage(contact(),x-radius+1,y-radius*(on?.24:.33),2*radius,radius*(on?1.1:.82));
+    if(on)ctx.drawImage(stone(),x-r,y-r*81/160,width,r*204/160);
+    const feet=soles.get(outline);
+    if(feet){
+      const u=width/(187.96*MINI_BASE);
+      for(let i=0;i<feet.length;i+=2){
+        ctx.drawImage(contact(),x+(feet[i]-20)*u,y+(feet[i+1]+7)*u,40*u,17*u);
+      }
+    }
+    // 07/356 keep the seat and team marks on the sand. Only repeat the
+    // seat colour where the optional plinth would otherwise cover it.
+    if(on&&pc){
+      const arc=(color,w)=>{
+        ctx.strokeStyle=color;ctx.lineWidth=w;
+        ctx.beginPath();ctx.ellipse(x,y+.11*r,r*.97,r*.5,0,.30*Math.PI,.70*Math.PI);ctx.stroke();
+      };
+      arc('#241d14',Math.max(3,r*.17));arc(pc,Math.max(1.4,r*.095));
+    }
+    ctx.restore();
+  }
+  return {start,outline,clip,ground,front:id=>path(rest[id+'F'])};
+})();
+
 // Optional fitted art. The stock board retains projection, glide, draw
 // order, markers, effects and all rules. No extra animation loop.
 const Fitted437=(()=>{
@@ -6,13 +134,6 @@ const Fitted437=(()=>{
   let actors, paintTime;
   const attempted=new Set();
 
-  // Keep the board's shading, flashes, rim and camera. A cropped page is
-  // already decoded at the chosen resolution. Do not keep a second copy
-  // of every pose at every zoom step in the stock canvas cache.
-  const atlases=new WeakSet(),nativeScale=an100CellCanvas;
-  an100CellCanvas=function(image){
-    return atlases.has(image) ? null : nativeScale.apply(this,arguments);
-  };
   const {profiles,limits}=FighterPages;
   // Kill switch flavius_castfiveoff=1: the last five printed fighters go
   // back to the stock board art. Everything else stays as it is.
@@ -99,7 +220,6 @@ const Fitted437=(()=>{
       image.close?.();
       throw Error('Invalid image size '+info.file);
     }
-    atlases.add(image);
     return image;
   }
   const stats=()=>({...pages?.stats(),ahead:pages?.ahead?.stats()??null,requested,loading,misses,draws,failures});
@@ -158,6 +278,7 @@ const Fitted437=(()=>{
     }finally{actor.changing=false}
   }
   async function load(name,roster,signal){
+    Foot437.start();
     const original=roster.some(f=>!f.cls);
     const legacy=async()=>{
       const [tier,extra]=await Promise.all([read('v1',name,signal),
@@ -454,13 +575,11 @@ const Fitted437=(()=>{
       if(opt?.dim)ctx.globalAlpha*=opt.dim;
       if(opt?.filter)ctx.filter=opt.filter;
       if(!im)return marker(x,y,p);
-      // 439's front has a 120px base centred at (76,165).
       const s=TW*MINI_BASE/120,dx=x-76*s,dy=y-165*s;
+      const outline=Foot437.front(f.cls||f.id);
+      Foot437.ground(x,y-13*s,TW*MINI_BASE,!opt?.filter&&p.color,outline);
+      Foot437.clip(outline,x,y,140.97*s/187.96);
       ctx.drawImage(im,f.id==='cassius'?152:0,0,152,204,dx,dy,152*s,204*s);
-      if(p.color&&!opt?.filter){
-        ctx.strokeStyle=p.color;ctx.lineWidth=Math.max(1.5,s*6);
-        ctx.beginPath();ctx.ellipse(x,y,59*s,30*s,0,.05,Math.PI-.05);ctx.stroke();
-      }
       return dy+10*s;
     }finally{ctx.restore()}
   };
@@ -1073,11 +1192,18 @@ const Fitted437=(()=>{
     const at=hastaCell(p,src,P);
     const key=src.profile.clips[P.name]?.[at]??0;
     const rect=changed?src.body[key][face]:src.frames[P.name]?.[strikeCell(src,P,changed,at)]?.[face]||src.frames.idle[0][face];
-    const image=pages.get(rect[0]);
+    const shown=src.profile.clips[P.name]?.[strikeCell(src,P,changed,at)]??0;
+    let outline=Foot437.outline(src.role,changed?key:shown,face,changed);
+    const ready=pages.get(rect[0]),image=outline&&ready;
     draws++;
-    if(!image){misses++;want(rect[0],true)}
+    if(!ready){misses++;want(rect[0],true)}
     const idle=changed?src.body[0][face]:src.frames.idle[0][face];
-    const sheet=image?cellInfo(rect,image):cellInfo(idle,pages.get(idle[0]));
+    const [,sx,sy,w,h,ax,ay,unit]=image?rect:idle;
+    const art=image||pages.get(idle[0]);
+    if(!art)return null;
+    if(!image)outline=Foot437.outline(src.role,0,face);
+    const scale=TW/unit,dx=x-ax*scale,dy=y-ay*scale;
+    Foot437.ground(x,y-TW*16/187.96,TW*MINI_BASE,!opt?.filter&&p?.color,outline);
     // Use the socket of the image actually shown, even on a cache miss.
     const socket=changed&&src.sockets[image?key:0];
     const spear=src.role==='trajan' && p?.wR?.key==='hasta' &&
@@ -1087,8 +1213,22 @@ const Fitted437=(()=>{
       slingCell(p,socket,image?key:0,face,x,y,changed);
     if(sling)slingPaint(sling,x,y,opt,false);
     if(socket)gear(src,p,socket,face,x,y,opt,false);
-    const top = cell(sheet,{set:'move',name:'idle',i:0},sheet.offset,x,y,
-      P.flash == null ? opt : {...opt,flash:P.flash});
+    // Only clip the body. Both hands, weapon tips, trails and projectiles
+    // keep their original sockets, transforms and front/back ordering.
+    const top=dy+h*scale*.05;
+    ctx.save();
+    try{
+      Foot437.clip(outline,x,y,TW/187.96);
+      if(opt?.dim)ctx.globalAlpha=opt.dim;
+      if(opt?.filter)ctx.filter=opt.filter;
+      ctx.drawImage(art,sx,sy,w,h,dx,dy,w*scale,h*scale);
+      const flash=P.flash??opt?.flash;
+      if(flash){
+        ctx.globalAlpha=flash;ctx.globalCompositeOperation='lighter';
+        ctx.drawImage(art,sx,sy,w,h,dx,dy,w*scale,h*scale);
+      }
+    }finally{ctx.restore()}
+    AN100.stats.cells++;
     if(spear){
       drawHasta(spear,x,y,opt,true);
       if(image&&P.name==='attack'&&top!=null)hastaLight(p,src,P,changed,face,x,y,spear);
