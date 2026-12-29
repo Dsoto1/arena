@@ -23,6 +23,8 @@ Final game page `65d468afcce2d199`, unchanged since `24d4a3c8`; later commits ar
 
 **No physical Apple device has seen this build.**
 
+**Published:** the owner reported the beta published on 29 December (UTC). Not yet confirmed by the lead: its address is blocked from this session, the CloudShell output is awaited.
+
 **Publish (owner, CloudShell), in this order:** `bash flavius.sh update`, then `bash flavius.sh beta`. The update must come first: helper v26 would fetch every fighter twice and run out of disk.
 **Back to the build before the five:** `bash flavius.sh beta 599ce923` with the full commit id.
 
