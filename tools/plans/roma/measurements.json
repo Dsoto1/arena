@@ -1,0 +1,92 @@
+[
+  {
+    "sample": "baseline-wk",
+    "ms": 12221,
+    "base": 8.8,
+    "zoom": {
+      "n": 120,
+      "ms": 20457,
+      "perSec": 5.9,
+      "p50ms": 160,
+      "p95ms": 237,
+      "maxMs": 287,
+      "over50": 120
+    },
+    "night": 14.8
+  },
+  {
+    "sample": "improved-wk",
+    "ms": 9866,
+    "base": 28.5,
+    "zoom": {
+      "n": 120,
+      "ms": 4964,
+      "perSec": 24.2,
+      "p50ms": 33,
+      "p95ms": 104,
+      "maxMs": 157,
+      "over50": 16
+    },
+    "night": 29.6
+  },
+  {
+    "sample": "repeat-old",
+    "ms": 8720,
+    "base": 11,
+    "zoom": {
+      "n": 120,
+      "ms": 19699,
+      "perSec": 6.1,
+      "p50ms": 159,
+      "p95ms": 216,
+      "maxMs": 280,
+      "over50": 120
+    },
+    "night": 22.8
+  },
+  {
+    "sample": "repeat-new",
+    "ms": 8764,
+    "base": 27.6,
+    "zoom": {
+      "n": 120,
+      "ms": 4149,
+      "perSec": 28.9,
+      "p50ms": 31,
+      "p95ms": 88,
+      "maxMs": 123,
+      "over50": 7
+    },
+    "night": 26.3
+  },
+  {
+    "sample": "canvas-ch",
+    "ms": 6642,
+    "base": 59.6,
+    "zoom": {
+      "n": 120,
+      "ms": 2276.7,
+      "perSec": 52.7,
+      "p50ms": 17.7,
+      "p95ms": 26,
+      "maxMs": 41.7,
+      "over50": 0
+    },
+    "night": 50.6
+  },
+  {
+    "sample": "improved-ch",
+    "ms": 4795,
+    "base": 17.9,
+    "zoom": {
+      "n": 120,
+      "ms": 9511.2,
+      "perSec": 12.6,
+      "p50ms": 72.1,
+      "p95ms": 128.8,
+      "maxMs": 223.1,
+      "over50": 112
+    },
+    "night": 17.4
+  }
+]

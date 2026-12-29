@@ -75,6 +75,8 @@ Playwright on an isolated Linux host, headless WebKit 26.5 and Chromium 156.0.80
 | WebKit A22 match, WebGL | 28.5 | 24.2 | 33 / 104 | 16 of 120 | 29.6 |
 | Chromium A22 match, Canvas | 59.6 | 52.7 | 17.7 / 26 | 0 of 120 | 50.6 |
 
+A back-to-back repeat gave 6.1 → 28.9 redraws/s during zoom. The 95th percentile went from 216 to 88 ms and intervals over 50 ms fell from 120 to 7 of 120. Cold startup was 8720 → 8764 ms in that pass. See [both samples](measurements.json) for variability. Treat startup as an open cost.
+
 The A21 baseline is the earlier choreography, while A22 shows actual CPU events and updates the panels. This compares two prototypes under the same input. It does not isolate a single change or establish live-game frame rates. A separate intermediate A22 exhibition run gave 24.2 zoom redraws/s in WebKit. The linked scene runs the duel by default. Recheck on actual Apple hardware before taking this renderer further. The Linux run still shows occasional long frames, even after removing large panel shadow blurs and preparing the WebGL textures before playback.
 
 On this host, Chromium's software SwiftShader WebGL path dropped to 12.6 redraws/s during zoom. The automatic Canvas fallback there retained the art and raised that to 52.7. Use `?renderer=gpu` only to investigate the other backend. With WebKit and WebGL, cold loopback startup was 9.87 seconds compared with 12.22 for the earlier scene. This includes local decode, preparation and browser scheduling. The animation test does not include simulating a new duel, a full game HUD, audio or the rest of a full game session.
@@ -87,6 +89,7 @@ After building the local worker and serving the directory, run the following wit
 
 ```sh
 url=http://127.0.0.1:3000/
+node check-pinch.cjs "$url"
 for browser in webkit chromium; do
   ALL=1 node check-match.cjs "$browser" "$url"
   node check-picture.cjs "$browser" "$url"
@@ -96,7 +99,7 @@ for browser in webkit chromium; do
 done
 ```
 
-The timeline check follows 266 events across five duels, checking seat selection, contacts, defenses, changing equipment, winning state and mobile width. Picture checks verify that the WebGL or Canvas output is visible after paused boot, lighting and camera changes, orientation changes and active motion. The separate exhibition checks cover 64 quadrant throws, alternate blocks, terraces and 50 seconds of animation. Worker checks cover same-origin loading, storage isolation, invalid seeds and forged window messages. The normal build, dry regression selection and offline deployment helper are scoped checks. No full gameplay regression or deployment is implied.
+Chromium touch emulation checks a pinch, a pan with the remaining finger, advancing animation and Fit at 390×844 and DPR 2. The timeline check follows 266 events across five duels, checking seat selection, contacts, defenses, changing equipment, winning state and mobile width. Picture checks verify that the WebGL or Canvas output is visible after paused boot, lighting and camera changes, orientation changes and active motion. The separate exhibition checks cover 64 quadrant throws, alternate blocks, terraces and 50 seconds of animation. Worker checks cover same-origin loading, storage isolation, invalid seeds and forged window messages. The normal build, dry regression selection and offline deployment helper are scoped checks. No full gameplay regression or deployment is implied.
 
 
 ### Asset provenance
