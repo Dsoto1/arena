@@ -1,0 +1,21 @@
+REPORT arenaqa · cold · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4441de04 4f40889760bfad41
+
+== old:enhanced · cold · 150 ms a request, 5 Mbit/s
+  your first turn after 4304 ms, all eight in their own art by then: false · each shown after decimus 8205, tullia 8262, don 8378, varinius 8478, thraex 8594, cato 8711, trajan 8795, damnatio 8895 ms
+  fighter files 30, 1.7 MiB · errors 0 · fetched ahead 1 files, 0.0 MiB
+  opening       275 paintings · without their own moving art 275 (4318 ms: varinius 275, thraex 275, decimus 275, tullia 275, don 275, cato 275, trajan 275, damnatio 275) · with a resting pose instead of the right one 0 (0 ms)
+  thinking      61 paintings · without their own moving art 52 (4469 ms: varinius 44, thraex 46, decimus 38, tullia 40, don 42, cato 48, trajan 50, damnatio 52) · with a resting pose instead of the right one 0 (0 ms)
+  first move    83 paintings · without their own moving art 0 (0 ms) · with a resting pose instead of the right one 77 (1271 ms)
+  first attack  81 paintings · without their own moving art 0 (0 ms) · with a resting pose instead of the right one 66 (1076 ms)
+
+== new:enhanced · cold · 150 ms a request, 5 Mbit/s
+  your first turn after 4308 ms, all eight in their own art by then: false · each shown after decimus 7223, tullia 7322, don 7456, varinius 7522, thraex 7655, cato 7755, trajan 7872, damnatio 7989 ms
+  fighter files 46, 3.8 MiB · errors 0 · fetched ahead 13 files, 1.5 MiB
+  opening       281 paintings · without their own moving art 281 (4321 ms: varinius 281, thraex 281, decimus 281, tullia 281, don 281, cato 281, trajan 281, damnatio 281) · with a resting pose instead of the right one 0 (0 ms)
+  thinking      63 paintings · without their own moving art 43 (3546 ms: varinius 34, thraex 37, decimus 28, tullia 30, don 33, cato 39, trajan 41, damnatio 43) · with a resting pose instead of the right one 0 (0 ms)
+  first move    80 paintings · without their own moving art 0 (0 ms) · with a resting pose instead of the right one 0 (0 ms)
+  first attack  80 paintings · without their own moving art 0 (0 ms) · with a resting pose instead of the right one 19 (314 ms)
+57 s in all
+ERRS []
+  BROWSER GONE
+  BROWSER GONE

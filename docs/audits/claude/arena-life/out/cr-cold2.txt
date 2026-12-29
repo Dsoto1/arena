@@ -1,0 +1,61 @@
+REPORT arenaqa · cold · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4441de04 4f40889760bfad41
+    while thinking, ms/pages waited for/queued ahead/fetched ahead/zooming/hidden: 
+    0 ms decimus-0828553e/cast1/decimus-enhanced.json 30 KB
+    54 ms tullia-d041e939/cast1/tullia-enhanced.json 29 KB
+    446 ms don-3d65349a/cast1/don-enhanced.json 27 KB
+    864 ms varinius-8396b746/cast1/varinius-enhanced.json 30 KB
+    1285 ms thraex-e16f2226/cast1/thraex-enhanced.json 29 KB
+    1660 ms cato-056e8705/cast1/cato-enhanced.json 28 KB
+    1709 ms trajan-20c0ff5e/cast1/trajan-enhanced.json 29 KB
+    1757 ms damnatio-0fd26ac3/cast1/damnatio-enhanced.json 30 KB
+    1851 ms wild1/index.json 87 KB
+    7768 ms decimus-0828553e/cast1/enhanced-decimus-idle.webp 68 KB
+    7773 ms tullia-d041e939/cast1/enhanced-tullia-idle.webp 69 KB
+    7783 ms don-3d65349a/cast1/enhanced-don-idle.webp 69 KB
+    7793 ms varinius-8396b746/cast1/enhanced-varinius-idle.webp 63 KB
+    7804 ms thraex-e16f2226/cast1/enhanced-thraex-idle.webp 69 KB
+    7815 ms cato-056e8705/cast1/enhanced-cato-idle.webp 67 KB
+    8029 ms trajan-20c0ff5e/cast1/enhanced-trajan-idle.webp 59 KB
+    8143 ms damnatio-0fd26ac3/cast1/enhanced-damnatio-idle.webp 59 KB
+    8255 ms wild1/glykon-rest.webp 28 KB
+    8360 ms wild1/arenosus-rest.webp 27 KB
+    8823 ms varinius-8396b746/cast1/enhanced-varinius-attack-7.webp 93 KB
+
+== old:enhanced · cold · 150 ms a request, 5 Mbit/s
+  your first turn after 4294 ms, all eight in their own art by then: false · each shown after decimus 8145, tullia 8260, don 8376, varinius 8477, thraex 8593, cato 8710, trajan 8794, damnatio 8894 ms
+  fighter files 20, 1.0 MiB · errors 0 · fetched ahead 0 files, 0.0 MiB
+  opening       272 paintings · without their own moving art 272 (4311 ms: varinius 272, thraex 272, decimus 272, tullia 272, don 272, cato 272, trajan 272, damnatio 272) · with a resting pose instead of the right one 0 (0 ms)
+  first move    57 paintings · without their own moving art 57 (926 ms: varinius 57, thraex 57, decimus 57, tullia 57, don 57, cato 57, trajan 57, damnatio 57) · with a resting pose instead of the right one 0 (0 ms)
+  first attack  2 paintings · without their own moving art 2 (3 ms: varinius 2, thraex 2, decimus 2, tullia 2, don 2, cato 2, trajan 2, damnatio 2) · with a resting pose instead of the right one 0 (0 ms)
+    while thinking, ms/pages waited for/queued ahead/fetched ahead/zooming/hidden: 
+    0 ms foot437-01.json 379 KB
+    25 ms decimus-0828553e/cast1/decimus-enhanced.json 30 KB
+    39 ms tullia-d041e939/cast1/tullia-enhanced.json 29 KB
+    55 ms don-3d65349a/cast1/don-enhanced.json 27 KB
+    71 ms varinius-8396b746/cast1/varinius-enhanced.json 30 KB
+    84 ms thraex-e16f2226/cast1/thraex-enhanced.json 29 KB
+    777 ms cato-056e8705/cast1/cato-enhanced.json 28 KB
+    820 ms trajan-20c0ff5e/cast1/trajan-enhanced.json 29 KB
+    868 ms damnatio-0fd26ac3/cast1/damnatio-enhanced.json 30 KB
+    963 ms wild1/index.json 87 KB
+    3245 ms decimus-0828553e/cast1/enhanced-decimus-idle.webp 68 KB
+    4486 ms tullia-d041e939/cast1/enhanced-tullia-idle.webp 69 KB
+    6882 ms don-3d65349a/cast1/enhanced-don-idle.webp 69 KB
+    6885 ms varinius-8396b746/cast1/enhanced-varinius-idle.webp 63 KB
+    6885 ms thraex-e16f2226/cast1/enhanced-thraex-idle.webp 69 KB
+    6893 ms cato-056e8705/cast1/enhanced-cato-idle.webp 67 KB
+    7005 ms trajan-20c0ff5e/cast1/enhanced-trajan-idle.webp 59 KB
+    7448 ms damnatio-0fd26ac3/cast1/enhanced-damnatio-idle.webp 59 KB
+    7558 ms wild1/glykon-rest.webp 28 KB
+    7654 ms wild1/arenosus-rest.webp 27 KB
+
+== new:enhanced · cold · 150 ms a request, 5 Mbit/s
+  your first turn after 4307 ms, all eight in their own art by then: false · each shown after decimus 7210, tullia 7308, don 7424, varinius 7524, thraex 7641, cato 7758, trajan 7841, damnatio 7975 ms
+  fighter files 20, 1.2 MiB · errors 0 · fetched ahead 0 files, 0.0 MiB
+  opening       288 paintings · without their own moving art 288 (4316 ms: varinius 288, thraex 288, decimus 288, tullia 288, don 288, cato 288, trajan 288, damnatio 288) · with a resting pose instead of the right one 0 (0 ms)
+  first move    5 paintings · without their own moving art 5 (905 ms: varinius 5, thraex 5, decimus 5, tullia 5, don 5, cato 5, trajan 5, damnatio 5) · with a resting pose instead of the right one 0 (0 ms)
+  first attack  4 paintings · without their own moving art 4 (1273 ms: varinius 4, thraex 4, decimus 2, tullia 3, don 4, cato 4, trajan 4, damnatio 4) · with a resting pose instead of the right one 0 (0 ms)
+44 s in all
+ERRS []
+  BROWSER GONE
+  BROWSER GONE

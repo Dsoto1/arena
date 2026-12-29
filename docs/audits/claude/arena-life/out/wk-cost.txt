@@ -1,0 +1,37 @@
+REPORT arenaqa · cost · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4441de04 4f40889760bfad41
+
+== old · one full paint, eight fighters at rest
+  as it is               11.3 ms · middle 9.5
+  no fighters drawn      9.9 ms · middle 8.5
+
+== new · one full paint, eight fighters at rest
+  as it is               11.7 ms · middle 11.8
+  silhouette clip off    8.0 ms · middle 7.5
+  contact stamps off     11.8 ms · middle 12.0
+  both off               7.3 ms · middle 7.3
+  no fighters drawn      9.4 ms · middle 9.8
+
+== no463 · one full paint, eight fighters at rest
+  as it is               12.4 ms · middle 12.5
+  silhouette clip off    8.5 ms · middle 8.5
+  contact stamps off     11.9 ms · middle 12.3
+  both off               9.1 ms · middle 8.5
+  no fighters drawn      10.5 ms · middle 11.0
+
+== old · one full paint, eight fighters at rest
+  as it is               10.7 ms · middle 10.3
+  no fighters drawn      13.1 ms · middle 8.8
+
+== new · one full paint, eight fighters at rest
+  as it is               11.5 ms · middle 11.8
+  silhouette clip off    8.0 ms · middle 7.8
+  contact stamps off     12.1 ms · middle 12.0
+  both off               7.6 ms · middle 7.3
+  no fighters drawn      9.6 ms · middle 9.8
+163 s in all
+ERRS []
+  BROWSER GONE
+  BROWSER GONE
+  BROWSER GONE
+  BROWSER GONE
+  BROWSER GONE

@@ -1,0 +1,15 @@
+REPORT arenaqa · fight · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4441de04 4f40889760bfad41
+  old:enhanced: 8 of 8 in their own art
+  new:enhanced: 8 of 8 in their own art
+  camera at rest: new:enhanced against old:enhanced, 6 pairs: 2.6 % frames a second (standard error 7.9)
+    old:enhanced     middle 3.6 fps · frames: middle 306, 95th 395, longest 674 ms · 4, 4, 5, 3, 4, 3
+    new:enhanced     middle 3.9 fps · frames: middle 296, 95th 395, longest 469 ms · 4, 3, 6, 4, 3, 3
+  camera moving: new:enhanced against old:enhanced, 6 pairs: 6.2 % frames a second (standard error 4.8)
+    old:enhanced     middle 2.5 fps · frames: middle 414, 95th 548, longest 999 ms · 2, 3, 3, 2, 2, 2
+    new:enhanced     middle 2.6 fps · frames: middle 393, 95th 609, longest 1004 ms · 3, 3, 2, 3, 2, 2
+    old:enhanced     in all: resting pose instead of the right one 45 times of 4527 drawings · requests 193 · pages thrown out 189
+    new:enhanced     in all: resting pose instead of the right one 53 times of 4824 drawings · requests 188 · pages thrown out 182
+287 s in all
+ERRS []
+  BROWSER GONE
+  BROWSER GONE

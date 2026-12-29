@@ -1,0 +1,16 @@
+REPORT arenaqa · cost · chromium 159.0.8154.112 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4441de04 4f40889760bfad41
+
+== old · one full paint, eight fighters at rest
+  as it is               5.0 ms · middle 5.0
+  no fighters drawn      5.2 ms · middle 4.9
+
+== new · one full paint, eight fighters at rest
+  as it is               4.3 ms · middle 4.2
+  silhouette clip off    4.4 ms · middle 4.2
+  contact stamps off     4.2 ms · middle 4.2
+  both off               4.3 ms · middle 4.2
+  no fighters drawn      4.2 ms · middle 4.2
+38 s in all
+ERRS []
+  BROWSER GONE
+  BROWSER GONE

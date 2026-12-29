@@ -1,0 +1,43 @@
+REPORT a14perf · visit · webkit 26.6 · PC 1440x980@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · base d3b91cc8 65d468afcce2d199 · cand 4441de04 4f40889760bfad41 · own assets of each: 37 files
+
+== base · recruits the same as in the first load
+  first  redraw  196 · first   664 · card   665 · all  1916 ms · longest frame  457 · over 50 ms in all 1037 · 21 visible, 19 painted, 0 from the cache
+  again  redraw   81 · first    84 · card    87 · all    87 ms · longest frame  183 · over 50 ms in all  287 · 21 visible, 0 painted, 20 from the cache
+  third  redraw   81 · first    84 · card    86 · all    86 ms · longest frame  188 · over 50 ms in all  173 · 21 visible, 0 painted, 20 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  143 · first   438 · card   440 · all  1947 ms · longest frame  360 · over 50 ms in all 1693 · 21 visible, 19 painted, 0 from the cache
+  again  redraw   75 · first    78 · card    80 · all    80 ms · longest frame  202 · over 50 ms in all  181 · 21 visible, 0 painted, 20 from the cache
+  third  redraw   73 · first    76 · card    79 · all    79 ms · longest frame  189 · over 50 ms in all  166 · 21 visible, 0 painted, 20 from the cache
+
+== cand · recruits the same as in the first load
+  first  redraw  145 · first   506 · card   508 · all  2030 ms · longest frame  278 · over 50 ms in all 1744 · 21 visible, 19 painted, 0 from the cache
+  again  redraw   71 · first    74 · card    76 · all    76 ms · longest frame  200 · over 50 ms in all  175 · 21 visible, 0 painted, 20 from the cache
+  third  redraw   78 · first    80 · card    83 · all    83 ms · longest frame  187 · over 50 ms in all  285 · 21 visible, 0 painted, 20 from the cache
+
+== base · recruits the same as in the first load
+  first  redraw  197 · first   682 · card   683 · all  2109 ms · longest frame  385 · over 50 ms in all  996 · 21 visible, 19 painted, 0 from the cache
+  again  redraw   81 · first    84 · card    86 · all    86 ms · longest frame  188 · over 50 ms in all  173 · 21 visible, 0 painted, 20 from the cache
+  third  redraw   82 · first    85 · card    88 · all    88 ms · longest frame  189 · over 50 ms in all  175 · 21 visible, 0 painted, 20 from the cache
+
+== together, ms: middle (every load)
+  first  sync   base 197 (196, 197) · cand 145 (143, 145)
+  first  first  base 682 (664, 682) · cand 506 (438, 506)
+  first  card   base 683 (665, 683) · cand 508 (440, 508)
+  first  all    base 2109 (1916, 2109) · cand 2030 (1947, 2030)
+  first  worst  base 457 (457, 385) · cand 360 (360, 278)
+  first  slow   base 1037 (1037, 996) · cand 1744 (1693, 1744)
+  again  sync   base 81 (81, 81) · cand 75 (75, 71)
+  again  first  base 84 (84, 84) · cand 78 (78, 74)
+  again  card   base 87 (87, 86) · cand 80 (80, 76)
+  again  all    base 87 (87, 86) · cand 80 (80, 76)
+  again  worst  base 188 (183, 188) · cand 202 (202, 200)
+  again  slow   base 287 (287, 173) · cand 181 (181, 175)
+  third  sync   base 82 (81, 82) · cand 78 (73, 78)
+  third  first  base 85 (84, 85) · cand 80 (76, 80)
+  third  card   base 88 (86, 88) · cand 83 (79, 83)
+  third  all    base 88 (86, 88) · cand 83 (79, 83)
+  third  worst  base 189 (188, 189) · cand 189 (189, 187)
+  third  slow   base 175 (173, 175) · cand 285 (166, 285)
+56 s in all
+ERRS []

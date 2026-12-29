@@ -1,0 +1,12 @@
+REPORT arenaqa · board · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4441de04 4f40889760bfad41
+
+== old
+  classic  draw with 8 tiles marked 6.3 ms (95th 9.0), none 5.0 · with 24 marked 5.3 · four paints a frame, each 10.2, none 9.5, 24 marked 9.8 ms · zoom step in 113, out 79, in again 84, slowest 298 · pan step 35, slowest 96 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 0 of 8 (,,,,,,,) · loading 210 ms, 0 files · pages 0.0 of 0.0 MiB · errors 0
+  enhanced draw with 8 tiles marked 6.8 ms (95th 10.0), none 5.3 · with 24 marked 4.8 · four paints a frame, each 9.5, none 8.6, 24 marked 8.8 ms · zoom step in 47, out 52, in again 82, slowest 183 · pan step 23, slowest 75 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 577 ms, 61 files · pages 12.9 of 20.0 MiB · errors 0
+  enhanced draw with 8 tiles marked 5.3 ms (95th 7.0), none 5.0 · with 24 marked 5.2 · four paints a frame, each 9.6, none 9.0, 24 marked 9.8 ms · zoom step in 49, out 63, in again 81, slowest 380 · pan step 57, slowest 83 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 237 ms, 0 files · pages 12.9 of 20.0 MiB · errors 0
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/arenaqa.js:54:120
+    at async guard (/tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/arenaqa.js:51:154)
+    at async /tmp/claude-0/s/677477775741/scratchpad/rq/tools/ci/arenaqa.js:53:23
+84 s in all
+ERRS ["page.evaluate: Target page, context or browser has been closed"]

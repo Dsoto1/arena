@@ -1,0 +1,10 @@
+REPORT arenaqa · board · webkit 26.6 · PC 1440x900@1 (viewport only, no physical device) · linux 6.18.44-fc-v5796 · Intel(R) Xeon(R) Processor @ 2.30GHz ×4 · old d3b91cc8 65d468afcce2d199 · new 4441de04 4f40889760bfad41
+
+== old
+  enhanced draw with 8 tiles marked 7.8 ms (95th 10.0), none 5.2 · with 24 marked 5.6 · four paints a frame, each 10.5, none 9.0, 24 marked 9.4 ms · zoom step in 54, out 66, in again 77, slowest 153 · pan step 29, slowest 84 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 863 ms, 61 files · pages 12.9 of 20.0 MiB · errors 0
+  classic  draw with 8 tiles marked 8.7 ms (95th 11.0), none 5.2 · with 24 marked 4.8 · four paints a frame, each 11.4, none 15.0, 24 marked 10.0 ms · zoom step in 92, out 113, in again 92, slowest 238 · pan step 22, slowest 80 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 0 of 8 (,,,,,,,) · loading 227 ms, 0 files · pages 0.0 of 0.0 MiB · errors 0
+  classic  draw with 8 tiles marked 4.8 ms (95th 6.0), none 4.4 · with 24 marked 4.8 · four paints a frame, each 9.4, none 9.0, 24 marked 13.8 ms · zoom step in 99, out 94, in again 86, slowest 322 · pan step 30, slowest 85 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 0 of 8 (,,,,,,,) · loading 238 ms, 0 files · pages 0.0 of 0.0 MiB · errors 0
+  enhanced draw with 8 tiles marked 6.6 ms (95th 8.0), none 5.2 · with 24 marked 5.4 · four paints a frame, each 10.1, none 9.1, 24 marked 9.5 ms · zoom step in 52, out 54, in again 74, slowest 181 · pan step 48, slowest 81 ms · during zoom and pan: requests 0, missing pages 0, thrown out 0 · own art 8 of 8 · loading 1158 ms, 61 files · pages 12.9 of 20.0 MiB · errors 0
+88 s in all
+ERRS []
+  BROWSER GONE
