@@ -48,7 +48,7 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
     };
     await check('start');assert.deepEqual([...files],['start']);
     await p.evaluate(()=>{newWorld({type:'pre',key:'crispus'});W_().welc99=1;MGR.view=null;MGR.tab='ludus';MGR_REDRAW()});
-    assert(await drawn('.slate442 .entry442'));
+    assert(await drawn('#desk99 .bt470 .bo470'));
     // On a wide screen the week banner's painting reaches the end of its shade: no hard edge, no old drawing beside it.
     await p.setViewportSize({width:2000,height:993});
     const reach=await p.evaluate(async()=>{

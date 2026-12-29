@@ -153,16 +153,18 @@ const R2=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms
     inj95Sweep();r101Sweep();
     o.m35.bed=!w3.beds76.includes(a.id);o.m35.gear=a.eq94.a.length===0&&!a.eq94.R&&arm94H(m3).sh.length>=sh0+had;o.m35.block=/war/.test(r101Block(a));o.m35.yard=!!y92Lock(a);
     a.inj=null;delete a.inj;a.severed=[]}
-  /* ---- M40 · one row per advisor ---- */
+  /* ---- M40 · one row per advisor (since 470, v1.18, his 2026-12-29: every thing its own line; the grouping stays behind the kill switch) ---- */
   {const w4=W_(),m4=me();const rs=rosterOf(m4).filter(g=>!g.lanista&&!g.inj);for(const g of rs){g.severed=[]}
     rs[0].eq94.R=null;rs[0].eq94.L=null;rs[1].eq94.R=null;rs[1].eq94.L=null;
     const dmgP=arm94New(w4,'a','galea');dmgP.dmg=1;arm94H(m4).sh.push(dmgP);
     for(const b of W_().night.bouts)b.done=false;MGR.tab='ludus';MGR_REDRAW();await W8(700);
-    const grp=[...document.querySelectorAll('#desk99 .dk101g')];o.m40={groups:grp.length,adv:grp.map(x=>x.dataset.adv101)};
+    const own={groups:document.querySelectorAll('#desk99 .dk101g').length,bare:[...document.querySelectorAll('#desk99 .dk99row')].filter(x=>/bare hands/.test(x.textContent)).length};
+    Tasks470.on=false;DK99.c=null;MGR_REDRAW();await W8(300);
+    const grp=[...document.querySelectorAll('#desk99 .dk101g')];o.m40={own,groups:grp.length,adv:grp.map(x=>x.dataset.adv101)};
     const g0=grp[0];if(g0){const subs=g0.querySelectorAll(':scope>.dk101lines>.dk99row');o.m40.subs=subs.length;o.m40.btns=[...subs].filter(s=>s.querySelector('button:not(.dk99x)')).length;
       o.m40.closed=g0.querySelector(':scope>.dk101lines').hidden;g0.querySelector('[data-dk101g]').click();await W8(150);o.m40.open=!g0.querySelector(':scope>.dk101lines').hidden;
       const before=document.querySelectorAll('#desk99 .dk99row').length;const fix=g0.querySelector('[data-arm94fixall]');o.m40.fixBtn=!!fix}
-    o.m40.count=document.querySelector('.mcount.hot.dk99n')?+document.querySelector('.mcount.hot.dk99n').textContent:null;o.m40.open2=desk99Open().length}
+    o.m40.count=document.querySelector('.mcount.hot.dk99n')?+document.querySelector('.mcount.hot.dk99n').textContent:null;o.m40.open2=desk99Open().length;Tasks470.on=true;DK99.c=null;MGR_REDRAW()}
   /* ---- kill switch ---- */
   {localStorage.setItem('flavius_rules101off','1');const a=rosterOf(me())[0];a.severed=['rleg'];o.kill={block:r101Block(a)===''};a.severed=[];localStorage.removeItem('flavius_rules101off')}
   o.errs=ERR92.n-mark;return o});
@@ -178,6 +180,7 @@ ok(R2.m28.bouts>=1&&R2.m28.lines&&R2.m28.cells>=1&&R2.m28.txt>=1&&R2.m28.sum,'M2
 ok(R2.m37.live&&R2.m37.deskGone&&R2.m37.cardGone,'M37 request gone once fought '+JSON.stringify(R2.m37));
 ok(R2.m37.fx>=1&&R2.m37.morale&&R2.m37.shown,'M37 review lists the outcome '+JSON.stringify(R2.m37));
 ok(R2.m35.exempt&&R2.m35.pendSkipped&&R2.m35.bed&&R2.m35.gear&&R2.m35.block&&R2.m35.yard,'M35 '+JSON.stringify(R2.m35));
+ok(R2.m40.own.groups===0&&R2.m40.own.bare>=2,'M40 since 470: two bare-handed fighters are two lines, no advisor row '+JSON.stringify(R2.m40.own));
 ok(R2.m40.groups>=1&&R2.m40.subs>=2&&R2.m40.btns>=1&&R2.m40.closed&&R2.m40.open,'M40 one row per advisor '+JSON.stringify(R2.m40));
 ok(R2.kill.block,'kill switch '+JSON.stringify(R2.kill));
 ok(R2.errs===0,'part 2: no new errors in the 00c log: '+R2.errs);

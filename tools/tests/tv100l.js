@@ -64,11 +64,11 @@ const P=await ev(pg,async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));cons
   LU100.pop=null;MGR_REDRAW();await W8(200);return r});
 ok(P.open&&P.above,'head → popover above it '+JSON.stringify(P));ok(P.train,'⬆ Train for coin (249) from the popover');ok(P.earned,'Lv 3: the earned line');ok(P.esc,'Esc closes');
 ok(P.say&&P.read&&P.unlit,'lit advisor: Read it opens the letter, then he goes dark');ok(P.key,'Enter on a head');
-/* a long list scrolls inside the parchment */
+/* a long list (v1.18, 470: the parchment grows; before, it scrolled inside) */
 const L=await ev(pg,async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const w=W_();for(let i=0;i<10;i++)sendLetter(w,{key:'t100l'+i,kind:'letter',from:'the tester',seal:'🧭',title:'Task '+i,body:'<p>x</p>',until:w.week,act:{ic:'🧭',line:'<b>Long task '+i+'</b>',tier:3}});
   MGR_REDRAW();await W8(400);const d=document.querySelector('#desk99'),sc=d.querySelector('.lu100tl'),t=document.querySelector('.lu100tiles');const mb=d.querySelector('.lu100more');
   return {rows:sc.querySelectorAll('.dk99row').length,todo:ludusTodo73(),scroll:sc.scrollHeight>sc.clientHeight+20,pinned:Math.abs(d.getBoundingClientRect().height-t.getBoundingClientRect().height)<3,more:!!mb&&!mb.hidden&&/more/.test(mb.textContent)}});
-ok(L.rows===L.todo&&L.scroll&&L.pinned&&L.more,'long list scrolls inside '+JSON.stringify(L));
+ok(L.rows===L.todo&&!L.scroll&&!L.more,'a long list: every row shows, the parchment grows and does not scroll inside (470) '+JSON.stringify(L));
 /* advisor effects */
 const E=await ev(pg,async()=>{const w=W_(),m=me();const C=council83(w);const set=(k,l)=>{C.find(x=>x.k===k).lv=l};const r={};
   set('doctore',1);const d1=y92DocLv(w,m);set('doctore',4);const d4=y92DocLv(w,m);r.doc=[d1,d4];

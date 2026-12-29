@@ -16,3 +16,7 @@ lang_it.js
 lang_ja.js
 lang_pt.js
 lang_zh.js
+props468-01.webp
+glykon468-01.webp
+arenosus468-01.webp
+fallen468-01.webp

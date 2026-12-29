@@ -989,3 +989,8 @@ Release-specific notes live in tools/plans/vX.YY/NOTES.md; parked ideas in tools
   4. Old portraits are never mounted beneath or before a painted one: a neutral seal shows while it loads. REPLACES the classic-face fallback.
   5. Three levels of battle damage on faces after a fight; Manager injuries heal visibly. Pictures only: no rule, save field or number changes.
   Production, rules, balance, saves and his hand-drawn equipment stay untouched; no release.
+- 2026-12-29 · Owner: **"Build all three"** (the speed fix, Astra's new board art, the weekly tasks design; for the next private beta). What this replaces:
+  1. Weekly tasks (470, parts a to e of Astra's mock-up): REPLACES "one row per advisor" (M40, v1.01), the lineup box under the tasks (442, v1.18) and the parchment that scrolls inside itself (v1.0: it now grows with its rows). Kept: his m1a of 2026-10-17 (tasks can be acted on and clear themselves, mail is information).
+  2. Bodies, rubble, snakes and spikes (468, A20-props): REPLACES the A15-life spikes.
+  3. The speed fix (469): same look, nothing replaced.
+  Earlier the same day, on his idea: the globe beside the home city REPLACES the small map on the recruit card (v1.0, M21).

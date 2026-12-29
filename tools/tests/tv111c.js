@@ -73,7 +73,9 @@ try{
     const w=await pg.evaluate(async()=>{let src=null;for(const c of AN100CC.values()){if(c.width>40&&c.height>60){src=c;break}}if(!src)return {err:'no cell'};
       const mk=()=>{const c=document.createElement('canvas');c.width=Math.round(src.width*1.3);c.height=Math.round(src.height*1.3);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);return c};
       const A=mk(),B=mk();const n0=V111C.st.sh.mainN;sh103Sharpen(A);const n1=V111C.st.sh.mainN;
-      const zm=V103C.frame.twAt;V103C.frame.twAt=-99;sh103Maybe(B,1.3);V103C.frame.twAt=zm;const queued=B._sh103===3;
+      /* the game takes a few cells a draw and tries the others on a later draw: so does this (a used-up quota is no fault) */
+      let queued=false;for(let i=0;i<40&&!queued;i++){if(i){await new Promise(r=>setTimeout(r,50));Z3_111C.fr=-1}
+        const zm=V103C.frame.twAt;V103C.frame.twAt=-99;sh103Maybe(B,1.3);V103C.frame.twAt=zm;queued=B._sh103===3}
       for(let i=0;i<100&&B._sh103===3;i++)await new Promise(r=>setTimeout(r,50));
       const a=A.getContext('2d').getImageData(0,0,A.width,A.height).data,b=B.getContext('2d').getImageData(0,0,B.width,B.height).data;let mx=0,ch=0;
       const C0=mk().getContext('2d').getImageData(0,0,A.width,A.height).data;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);if(d>mx)mx=d;if(a[i]!==C0[i])ch++}

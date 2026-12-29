@@ -49,10 +49,10 @@ const Ludus442=(()=>{
   /* Route via the actual rail buttons. Leave travel, locks, assignments and
      fight eligibility to Match Week. A link only opens a room or a bout. */
   document.addEventListener('click',e=>{
-    const b=e.target.closest?.('#mgrBody .route442');
+    const b=e.target.closest?.('#mgrBody :is(.route442,.tk470 [data-room442])'); /* 470: the bouts in the weekly tasks use the same way */
     if(!b||!ready(W_()))return;
     const {room442:room,who442:id,bout442:index}=b.dataset;
-    if(!['roster','armory','night'].includes(room)||!rosterOf(me()).some(g=>g.id===id))return;
+    if(!['roster','armory','night'].includes(room)||(id==null?room!=='night':!rosterOf(me()).some(g=>g.id===id)))return;
     const rail=document.querySelector('#mgrBody .mtabs [data-mg="tab"][data-id="'+room+'"]');
     if(!rail||rail.disabled)return;
     e.preventDefault();e.stopPropagation();

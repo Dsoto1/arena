@@ -24,7 +24,7 @@ const page='file://'+require('node:path').resolve(process.argv[2]||'flavius-aren
       newWorld({type:'pre',key:'crispus'});
       W_().welc99=1;MGR.view=null;MGR.tab='ludus';MGR_REDRAW();
     });
-    const lineup='.slate442 .entry442';
+    const lineup='#desk99 .bt470 .bo470'; /* 470: the bouts stand in the weekly tasks; the lineup box is gone */
     assert(await T.mgrDrawn(pg,lineup));
     /* Favor a later booking when more than one fighter is on the card. */
     const {id,name,bi}=await pg.evaluate(()=>{

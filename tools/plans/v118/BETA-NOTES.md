@@ -12,7 +12,8 @@ He is still sending notes. **Only what is marked BUILT is built (not in the publ
    change refreshes the panels, and one refresh costs two to three times the old look's. The specialist's same-look cure exists as reviewed experiments: **E7 + E13**
    (accepted as they stand; 0 pixels differ), E12 needs three changes first, E11 stays out. Mac size, E7 + E13: one refresh 102 to 131 ms -> 33 to 34 inside a turn; a
    match of eight 19 to 36 -> 25 to 45 frames a second (wide scatter). It cures the refresh part only: 13 of his 40 slow frames were board drawing, 10 neither.
-   PROPOSED to him for the next beta; not built. Mac runs C70 to C72 never got a machine (GitHub: capacity constraints), so real play is still unmeasured there.
+   **BUILT, his "Build all three" (29 December): module 469.** Measured on a GitHub Mac (run 52577504632, one page a time, off / on / on / off): one refresh 161 / 100 / 110 / 152 ms;
+   a match 26.9 / 26.5 / 34.0 / 24.4 frames a second, one 10 s block each, so the refresh is about a third cheaper and the gain in play is small and uncertain. 0 of 949 computed styles differ.
    Probes: `tools/ci/playcost.js`, `tools/ci/stylecost.js`. In Chromium the 163 `:has()` rules are not a notable cost.
 2. **BUILT, his go of 29 December ("go ahead with the week banner fix"): the week banner on Your ludus.** The painting ended with a hard edge and the old flat
    city drawing showed beside it. From 1251 px the painting now reaches as far as the shade does (456). Check in tdepartments456 (fails on the published page).
@@ -27,9 +28,9 @@ He is still sending notes. **Only what is marked BUILT is built (not in the publ
 6. **Rubble:** still the old grey drawing. 7. **Snakes:** current model; reads thin and small on the board.
 
    **Drawn by Astra, 29 December (A20-props, `wip/astra-props`, Tested, not integrated):** bodies, rubble, both snakes, spikes; module 468, switch `flavius_props468off`.
-   REPLACES the A15-life spikes. Her own zoom timings were inconsistent: check on a Mac before the beta. PROPOSED to him.
+   REPLACES the A15-life spikes. Her own zoom timings were inconsistent: check on a Mac before the beta. **INTEGRATED on his "Build all three".**
 
 ## Question: "how would you improve the weekly tasks section?"
 8. Proposal given. **His answer: "Mock up weekly tasks"** = Astra draws it (queue row A20-tasks, brief docs/briefs/weekly-tasks.md on wip/astra-oversight); he picks, then it is built. REPLACES, if he agrees: the lineup card under the tasks (442, v1.18). Keeps his m1a
    of 2026-10-17 (tasks can be acted on and clear themselves, mail is information).
-   **Mock-up ready, 29 December** (`wip/astra-weekly-tasks`, docs/audits/astra/weekly-tasks: four weeks, desktop and phone), covers a to e. Waits for his pick.
+   **Mock-up ready, 29 December** (`wip/astra-weekly-tasks`, docs/audits/astra/weekly-tasks: four weeks, desktop and phone), covers a to e. **BUILT on his "Build all three": module 470.**
