@@ -19,7 +19,8 @@ const path=require('node:path'),assert=require('node:assert/strict');
     });
     await pg.waitForFunction(()=>{if(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?.value??null);return false}return __W.isTurnReady(true)});
     const checks=await pg.evaluate(()=>{
-      const cells=[],labels=[],ink=[],tips=[],saved={};
+      const cells=[],labels=[],ink=[],tips=[],saved={},lines=[],strokes=[];
+      const highlights=HL,rotation=ROT89.k,oldWidth=TW;
       const savedPots=SETTINGS.pots90,savedSpike=THEME.spike,savedMove=TB.hlMove;
       const check={},t={r:3,c:3},col={r:5,c:5,pots:['mw1','mw1']};
       const before=JSON.stringify([t,col,S.tunnels,S.spikes,S.pillars,Array.from(HL)]);
@@ -30,7 +31,8 @@ const path=require('node:path'),assert=require('node:assert/strict');
         record('drawImage',(img,...a)=>{if(img.src?.endsWith('arena463-01.webp'))cells.push(a)});
         record('fillText',v=>labels.push(v));
         record('fill',()=>ink.push(ctx.fillStyle));
-        record('lineTo',(x,y)=>tips.push(y));
+        record('lineTo',(x,y)=>{tips.push(y);lines.push([x,y])});
+        record('stroke',()=>strokes.push(ctx.strokeStyle));
         SETTINGS.pots90='pots';
         drawPillar(col);check.pillar=source(4,4)&&cells.filter(c=>c[0]===200&&c[1]===4).length===2;
         check.stack=labels.includes('×2')&&PILLAR_SHADOW82.w<=1.1*PILLAR_SHADOW82.base;
@@ -42,13 +44,33 @@ const path=require('node:path'),assert=require('node:assert/strict');
         THEME.spike='#9a6a32';tips.length=0;drawSpikeTile(t,.4);const mid=Math.min(...tips);
         tips.length=0;drawSpikeTile(t,0);
         check.traps=source(200,364)&&source(460,364)&&high<mid&&mid<0&&tips.length===0;
-        check.default=savedMove==='#006c69'&&SETTINGS.bases101===false;
-        TB.hlMove='#1278ab';ink.length=0;labels.length=0;
-        const m=ctx.getTransform().toString();Arena463.move(6,6,3);
-        check.theme=ink.includes('#1278ab')&&labels.includes(3)&&ctx.getTransform().toString()===m;
+        check.default=savedMove==='#472a19'&&SETTINGS.bases101===false;
+        TB.hlMove='#1278ab';ink.length=0;labels.length=0;strokes.length=0;
+        const m=ctx.getTransform().toString();
+        // Isolate the overlay from the randomly dealt board.
+        HL=new Map([[6*N+6,{t:'move',cost:3}]]);
+        Arena463.move(6,6,3);
+        check.theme=strokes.includes('#1278ab')&&labels.includes(3)&&ctx.getTransform().toString()===m;
+        check.sand=ink.length===1&&ink[0]==='#fff4d1';
         S.spikes.push({r:6,c:6});ink.length=0;Arena463.move(6,6,2);S.spikes.pop();
-        check.legible=!ink.includes('#1278ab')&&labels.includes(2);
+        check.legible=ink.length===0&&labels.includes(2);
+        // Leave only the edge against an attack open. All three reachable
+        // neighbours suppress their shared borders, including a commanded move.
+        HL.set(5*N+6,{t:'catk'});HL.set(6*N+7,{t:'move'});
+        HL.set(7*N+6,{t:'cmove'});HL.set(6*N+5,{t:'move'});
+        const {x,y}=center(6,6),a=.448*TW,b=.448*TH;
+        check.rotation=[[x+a,y],[x,y+b],[x-a,y],[x,y-b]].every(([ex,ey],i)=>{
+          ROT89.k=i;lines.length=0;Arena463.move(6,6,3);
+          return lines.length===4&&Math.abs(lines[3][0]-ex)<.001&&Math.abs(lines[3][1]-ey)<.001;
+        });
+        HL.set(5*N+6,{t:'cmove'});strokes.length=0;Arena463.move(6,6,3);
+        check.interior=strokes.length===1&&!strokes.includes('#1278ab');
+        // Column zero must not join the last column in the row above it.
+        HL.clear();HL.set(6*N-1,{t:'move'});TB.hlMove='#ffb000';TW=26;
+        strokes.length=0;labels.length=0;lines.length=0;Arena463.move(6,0,1);
+        check.tiny=lines.length===7&&strokes.includes('#291d18')&&strokes.includes('#ffb000')&&labels.length===0;
       }finally{
+        HL=highlights;ROT89.k=rotation;TW=oldWidth;
         for(const k in saved)ctx[k]=saved[k];SETTINGS.pots90=savedPots;THEME.spike=savedSpike;TB.hlMove=savedMove;ctx.restore();
       }
       check.displayOnly=before===JSON.stringify([t,col,S.tunnels,S.spikes,S.pillars,Array.from(HL)]);

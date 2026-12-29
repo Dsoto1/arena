@@ -74,31 +74,56 @@ const Arena463=(()=>{
     }
     ctx.restore();return true;
   }
+  // Mark the edge of the reachable area. A move or commanded move joins
+  // its neighbour. An attack target, a hole or the edge of the board does not.
+  function reachable(r,c){
+    if(r<0||c<0||r>=N||c>=N)return false;
+    const type=HL.get(r*N+c)?.t;
+    return type==='move'||type==='cmove';
+  }
+  function rim(r,c){
+    const bits=(reachable(r-1,c)?0:1)|(reachable(r,c+1)?0:2)|
+      (reachable(r+1,c)?0:4)|(reachable(r,c-1)?0:8);
+    // iso() turns the tile centres. Turn their exposed edges by the same amount.
+    const turns=ROT89.k&3;
+    return ((bits<<turns)|(bits>>>(4-turns)))&15;
+  }
   function move(r,c,cost){
     if(off)return false;
-    const m=center(r,c),w=TW,x=m.x,y=m.y,pad=Math.max(1,w*.025),a=w*.5-pad,b=TH*.5-pad*.5;
-    const trap=S.spikes&&S.spikes.some(s=>s.r===r&&s.c===c);
-    const gate=S.tunnels&&S.tunnels.some(s=>s.r===r&&s.c===c);
+    const {x,y}=center(r,c),w=TW,a=.448*w,b=.448*TH;
+    const object=S.spikes?.some(s=>s.r===r&&s.c===c)||S.tunnels?.some(t=>t.r===r&&t.c===c);
+    const ivory='#fff2ce',umber='#472a19',strength=TB.hlAlpha;
     ctx.save();
-    tilePath(r,c,pad);
-    ctx.globalAlpha=TB.hlAlpha;
-    if(!trap&&!gate){ctx.fillStyle=TB.hlMove;ctx.fill()}
-    ctx.lineWidth=Math.max(1,w*.013);ctx.strokeStyle=TB.hlMove;ctx.stroke();
-    ctx.globalAlpha=Math.min(1,TB.hlAlpha*1.65);
-    if(w>=38){
+    ctx.lineJoin='round';ctx.lineCap='round';
+    // A light dusting lets the floor texture show through. No wash over traps
+    // or the wooden hatch. The chosen movement colour belongs to the boundary.
+    tilePath(r,c,.052*w);
+    if(!object){
+      ctx.globalAlpha=strength*.68;
+      ctx.fillStyle='#fff4d1';ctx.fill();
+    }
+    ctx.globalAlpha=Math.min(1,strength*1.6);
+    ctx.strokeStyle=ivory;ctx.lineWidth=Math.max(1,w*.013);ctx.stroke();
+    const edges=rim(r,c);
+    if(edges){
       ctx.beginPath();
-      for(let d=-1;d<2;d+=2){
-        ctx.moveTo(x+a*d*.72,y-b*.28);ctx.lineTo(x+a*d,y);ctx.lineTo(x+a*d*.72,y+b*.28);
-      }
-      ctx.lineWidth=Math.max(1,w*.012);ctx.lineJoin='round';
-      ctx.strokeStyle=trap||gate?'#004645':'#d4ffec';ctx.stroke();
+      if(edges&1){ctx.moveTo(x,y-b);ctx.lineTo(x+a,y)}
+      if(edges&2){ctx.moveTo(x+a,y);ctx.lineTo(x,y+b)}
+      if(edges&4){ctx.moveTo(x,y+b);ctx.lineTo(x-a,y)}
+      if(edges&8){ctx.moveTo(x-a,y);ctx.lineTo(x,y-b)}
+      // Give brighter accessibility colours a dark keyline.
+      const v=parseInt(TB.hlMove.slice(1),16);
+      const bright=(v>>16)*3+((v>>8)&255)*6+(v&255)>1440;
+      ctx.globalAlpha=Math.min(1,strength*1.85);
+      ctx.strokeStyle=bright?'#291d18':ivory;ctx.lineWidth=Math.max(2.6,w*.036);ctx.stroke();
+      ctx.strokeStyle=TB.hlMove;ctx.lineWidth=Math.max(1.35,w*.019);ctx.stroke();
     }
     if(w>30){
-      const py=trap||gate?y+b*.58:y;
+      const py=object?y+b*.65:y;
       ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.font='700 '+Math.max(9,Math.round(w*((trap||gate) ? .146 : .177)))+'px IBM Plex Mono, monospace';
-      ctx.strokeStyle='rgba(14,32,29,.89)';ctx.lineWidth=Math.max(2,w*.022);
-      ctx.fillStyle='#fffae7';ctx.lineJoin='round';
+      ctx.font='700 '+Math.max(9,Math.round(w*(object ? .146 : .185)))+'px IBM Plex Mono, monospace';
+      ctx.strokeStyle=object?'#27190d':ivory;ctx.lineWidth=Math.max(2,w*.026);
+      ctx.fillStyle=object?ivory:umber;
       ctx.strokeText(cost,x,py);ctx.fillText(cost,x,py);
     }
     ctx.restore();return true;
