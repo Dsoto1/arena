@@ -1,6 +1,6 @@
 # Arena handoff
 
-## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · published by the owner (his word, 29 December), served page not yet confirmed
+## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · published by the owner on 29 December, served page confirmed by Astra (14:49 UTC, page and five files, full SHA-256)
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
 

@@ -7,8 +7,13 @@ He is still sending notes. **Only what is marked BUILT is built (not in the publ
    39.5 fps over 10 s, 40 frames over 50 ms, longest 299. A still board runs at 60. In the slow frames that drew, the script took 188 of 2748 ms, so the
    time is spent outside our code. His October recordings: 30 to 53 fps in other scenes, so not a like-for-like comparison.
    The new props (pillars, jugs) are NOT the cause: on a GitHub Mac the same scene at the same size redraws at 60 fps with and without them (C69, run
-   52544168848). In the recording, 17 of the 40 slow frames (2.0 of 3.6 s) come within 450 ms of a side-panel refresh. `tools/ci/playcost.js` measures real
-   play next (C70).
+   52544168848). In the recording, 17 of the 40 slow frames (2.0 of 3.6 s) come within 450 ms of a side-panel refresh. 
+   **Matches a known cause (read again 29 December):** docs/known-issues.md, 25 December, "the redesigned match panels cost frames in Safari's engine". At Slow every
+   change refreshes the panels, and one refresh costs two to three times the old look's. The specialist's same-look cure exists as reviewed experiments: **E7 + E13**
+   (accepted as they stand; 0 pixels differ), E12 needs three changes first, E11 stays out. Mac size, E7 + E13: one refresh 102 to 131 ms -> 33 to 34 inside a turn; a
+   match of eight 19 to 36 -> 25 to 45 frames a second (wide scatter). It cures the refresh part only: 13 of his 40 slow frames were board drawing, 10 neither.
+   PROPOSED to him for the next beta; not built. Mac runs C70 to C72 never got a machine (GitHub: capacity constraints), so real play is still unmeasured there.
+   Probes: `tools/ci/playcost.js`, `tools/ci/stylecost.js`. In Chromium the 163 `:has()` rules are not a notable cost.
 2. **BUILT, his go of 29 December ("go ahead with the week banner fix"): the week banner on Your ludus.** The painting ended with a hard edge and the old flat
    city drawing showed beside it. From 1251 px the painting now reaches as far as the shade does (456). Check in tdepartments456 (fails on the published page).
 2b. **BUILT, his idea of 29 December: a globe beside the home city's name on the recruit cards** (free agents, signed, his own); a click opens a large map zoomed in on
@@ -21,6 +26,10 @@ He is still sending notes. **Only what is marked BUILT is built (not in the publ
 5. **Corpses:** fallen beasts lie on large dark shadow blobs (404 `cv107Disc`). Fallen gladiators still to be looked at.
 6. **Rubble:** still the old grey drawing. 7. **Snakes:** current model; reads thin and small on the board.
 
+   **Drawn by Astra, 29 December (A20-props, `wip/astra-props`, Tested, not integrated):** bodies, rubble, both snakes, spikes; module 468, switch `flavius_props468off`.
+   REPLACES the A15-life spikes. Her own zoom timings were inconsistent: check on a Mac before the beta. PROPOSED to him.
+
 ## Question: "how would you improve the weekly tasks section?"
 8. Proposal given. **His answer: "Mock up weekly tasks"** = Astra draws it (queue row A20-tasks, brief docs/briefs/weekly-tasks.md on wip/astra-oversight); he picks, then it is built. REPLACES, if he agrees: the lineup card under the tasks (442, v1.18). Keeps his m1a
    of 2026-10-17 (tasks can be acted on and clear themselves, mail is information).
+   **Mock-up ready, 29 December** (`wip/astra-weekly-tasks`, docs/audits/astra/weekly-tasks: four weeks, desktop and phone), covers a to e. Waits for his pick.
