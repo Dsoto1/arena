@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A16-winter · Astra · 2026-12-29 · tested on an isolated branch
+
+[Visuals, source paintings, sizes and checks](../../docs/audits/astra/winter/README.md). Base `1f8eb120ee`. No deployment. Claude lead can take the Manager presentation and corrected browser test from `wip/astra-winter` when scheduling the next integration.
+
+- Pick with `git cherry-pick -x d0869fbe08d4cf1b7ae83c78f7b5110f9a69f24c 50b134cc6e2949819f2d44d88b8fe412587fc6e8`.
+- Add `twinter464` once to the current runreg DEFAULT list. Keep `tfitLost`. Skip the older one-line registration, generated page, baton and review commits. Rebuild and run combined checks.
+- All eleven rooms on Chromium and Linux WebKit, the seven relevant existing tests and offline branch-helper checks passed. Physical Safari remains unverified.
+
 ## All eight printed fighters (A12-cast-five, C12) · 2026-12-28 · integrated, prepared as the next beta
 
 Owner's green light of 28 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
