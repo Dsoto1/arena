@@ -51,6 +51,24 @@ async function run() {
         return show.job;
       };
       check(house.people.length === 32, 'Expected 32 spectators');
+      // The near terrace gets higher moving away from the playing surface,
+      // including in this camera's screen projection. Both wings share it.
+      const {stair,courses,project}=Terraces;
+      for (const line of [stair,courses]) {
+        for (let i=1;i<line.length;i++) {
+          const a=line[i-1], b=line[i];
+          check(b.d>a.d && b.z>a.z && project(380,b.d,b.z)[1]<project(380,a.d,a.z)[1],
+            'Reversed near stand at '+i);
+        }
+      }
+      for(let s=4;s<8;s++) {
+        const section=house.people.filter(f=>f.s===s);
+        for(const tier of [0,1]) check(section.filter(f=>f.tier===tier).length===2,'Seats in section '+s);
+      }
+      for(let k=16;k<24;k++){
+        const a=house.people[k],b=house.people[47-k];
+        check(a.x+b.x===WIDTH && a.y===b.y && a.tier===b.tier,'Asymmetric seats at '+k);
+      }
       let throws = 0;
       for (const fan of house.people) {
         check(house.pick(fan.x, fan.y - 15) === fan, 'Seat hit test: ' + fan.name);

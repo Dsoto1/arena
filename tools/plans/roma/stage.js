@@ -43,16 +43,15 @@ const house=(()=>{
   const seats=[
    [[147,484],[199,444],[282,421],[344,374]],[[460,326],[491,292],[548,282],[618,228]],
    [[881,231],[935,272],[1012,293],[1050,332]],[[1170,368],[1225,418],[1317,449],[1367,486]],
-   [[1344,668],[1290,738],[1242,722],[1191,771]],[[1057,814],[1013,878],[943,876],[911,921]],
-   [[593,914],[561,871],[496,877],[451,813]],[[300,770],[264,720],[216,745],[159,669]]
+   ...[4,5,6,7].map(Terraces.seats)
   ];
-  const people=seats.flatMap((row,s)=>row.map(([x,y],j)=>{
+  const people=seats.flatMap((row,s)=>row.map(([x,y,tier=-1],j)=>{
     const k=4*s+j;
-    return {k,s,x,y,h:98+6*rand(k),name:names[k],dir:dirs[s],color:dyes[s],
+    return {k,s,x,y,tier,h:98+6*rand(k),name:names[k],dir:dirs[s],color:dyes[s],
       side:s<2||s>=6?0:1,quadrant:[3,2,2,1,1,4,4,3][s],stand:sections[s],
       action:'idle',at:-10000,until:-1000};
   }));
-  const byDepth=people.slice().sort((a,b)=>a.y-b.y);
+  const byDepth=people.slice().sort((a,b)=>a.tier-b.tier||a.y-b.y);
   let emperor={at:-3000,action:'idle'},plates=[];
   function reset(){
     for(const f of people){f.action='idle';f.at=f.until=-3000}
@@ -88,6 +87,7 @@ const house=(()=>{
       g.drawImage(marble,4,4,192,512,x-31,y-142,62,165);
       if(jug)g.drawImage(marble,200,4,192,192,x-24,y-168,48,48);
     }
+    Terraces.build(g,night);
     return {layer,rails:railMasks(layer)};
   }
   async function setup(){
@@ -128,14 +128,25 @@ const house=(()=>{
     flames(g,time,night,visible);
     const e=(time-emperor.at)/1700;
     if(visible(755,129,70,80))RomaBox.draw(g,755,129,63,e<1?emperor.action:'idle',e<1?e:frac(time/3000));
+    function cover(between){
+      for(const r of p.rails){
+        if(r.between!==between)continue;
+        const {width:w,height:h}=r.bmp;
+        if(visible(r.x+w/2,r.y+h/2,w/2,h/2))g.drawImage(r.bmp,r.x,r.y);
+      }
+    }
+    let behind=true;
     for(const f of byDepth){
+      if(behind&&f.tier===1){cover(true);behind=false}
       if(!visible(f.x,f.y,74,116))continue;
       const {x,y,h,k,color,dir}=f,active=time>=f.at&&time<f.until;
       const a=active?f.action:'idle',t=active?(time-f.at)/(f.until-f.at):frac(time/2600+k*.43);
       haze(g,x,y+4,h*.32,h*.12,'#230914c5',dir==='SE'||dir==='NW'?-.46:.46);
       if(f===selected||f===hover){
         haze(g,x,y-h*.17,h*.47,h*.67,f===selected?'#ffd05987':'#fff5bb9a');
-        g.beginPath();g.ellipse(x,y+6,h*.29,h*.13,0,0,tau);g.strokeStyle='#ffe6a3';g.lineWidth=2;g.stroke();
+        const near=f.tier>=0;
+        g.beginPath();
+        g.ellipse(x,y+(near?1:6),h*.29,h*(near?.08:.13),near?(dir==='NE'?.49:-.49):0,0,tau);g.strokeStyle='#ffe6a3';g.lineWidth=2;g.stroke();
       }
       RomaFans.draw(g,x,y,h,color,k,dir,a,t);
       if(f===selected||f===hover){
@@ -145,13 +156,13 @@ const house=(()=>{
         g.strokeStyle='#491910';g.lineWidth=2;g.stroke();
       }
     }
-    for(const r of p.rails)if(visible(r.x+r.bmp.width/2,r.y+r.bmp.height/2,r.bmp.width/2,r.bmp.height/2))g.drawImage(r.bmp,r.x,r.y);
+    cover(false);
   }
   // Pre-cut the rail masks once. Drawing the whole painting inside a path
   // on every tick incurred another full board pass on some browsers.
   function railMasks(layer){
     const rails=[];
-    function cut(points) {
+    function cut(points,between=false) {
       const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
       const x=Math.min(...xs),y=Math.min(...ys);
       const bmp=document.createElement('canvas');
@@ -161,14 +172,12 @@ const house=(()=>{
       for(const [a,b] of points)g.lineTo(a-x,b-y);
       g.closePath();g.clip();
       g.drawImage(layer,x,y,bmp.width,bmp.height,0,0,bmp.width,bmp.height);
-      rails.push({x,y,bmp});
+      rails.push({x,y,bmp,between});
     }
     cut([[141,519],[701,234],[714,277],[140,559]]);
     cut([[808,234],[1373,519],[1371,561],[805,278]]);
-    for(const [x,y] of [[122,663],[424,829],[1087,827],[1387,660]]){
-      const s=x<CX?10:-10;
-      cut([[x-18,y-s],[x+18,y+s],[x+18,y+61+s],[x-18,y+61-s]]);
-    }
+
+    Terraces.foreground(cut);
     return rails;
   }
   return {setup,people,draw,animate,acclaim,react,pick,reset};

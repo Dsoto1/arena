@@ -228,6 +228,11 @@ async function boot(){
   });
   try{
     await Promise.all([house.setup(),show.init(logLine,status,sound.play),RomaFans.ready]);
+    const query=new URLSearchParams(location.search);
+    if(query.get('view')==='stands'){
+      select(house.people[30]);focus(353,768,2.36,true);
+    }
+    if(query.get('light')==='night')toggleNight(true);
     loaded=true;render();$('loader').hidden=true;
     if(reduced)pause(true);
     requestAnimationFrame(tick);
