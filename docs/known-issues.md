@@ -1,6 +1,17 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
 
+## 2026-12-29 · arena life, after-show, current faces (C13)
+- **REPAIRED · aiming took the hidden base and shadow for part of the body** (bases off is the new default): the click area and the aiming outline now follow the cut figure (437, 403, 396, 423).
+- **REPAIRED · a silhouette file that never arrived froze every fighter in its resting pose.** 437 keeps retrying; after three failures or 12 s the figures move without the cut. Test tfitLost.
+- **REPAIRED · hiding the bases cost Safari's engine about 7 ms a frame with eight fighters** (GitHub Mac, retina, zoomed pan, run 52444330367: 26 ms against 19). `Foot437.cell` keeps finished cut-outs; run 52449631365: 27 ms, 35 with the live cut, 28 with no cut (same page, alternating). `tools/ci/cutcost.js`.
+- **REPAIRED, older than this work · "Let go" on the Capsarius opened the old hire popup** (108 redraws its button into 318's during the same click). Guard in tv104g.
+- **Open, a limit · on a slow line (150 ms, 5 Mbit/s) a fighter slides in its resting pose until its pictures arrive,** 7 to 8 s after the match opens.
+- **Open, older than this work · the Lanista's random name can be a woman's with a man's portrait.** Name and face are drawn separately.
+- **For Astra and the owner · figures outside the arena (result cards, class cards) still stand on their bases.** That is Astra's current art, not the old one; the bases setting covers the arena only.
+- **Open, internal, no visible effect · an online lobby redraw marks a painted face "pending" again** (198 copies the template's `data-p461`). The picture stays.
+- **Idea for later (specialist, C13-qa):** bake the silhouette into the fighters' picture files, so nothing is cut while playing. New packs for all eleven, so Astra's and the owner's call.
+
 ## 2026-12-28 · eight Enhanced fighters (measured by the specialist session, C12-qa, and the lead)
 - **Open, after the beta · a fighter still slides or strikes in its resting pose now and then:** about 1.7 % of the figures drawn on a slow line (2.8 % before
   462; the same rate per fighter as with three Enhanced). Not the picture budget: with 28 instead of 20 MiB nearly as many pages were thrown out (166, not 180)
