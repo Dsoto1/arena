@@ -4,8 +4,10 @@ Astra review branch · 29 December 2026 UTC · Staged examples from the built ga
 
 | Bare sand · default | Stone bases · optional |
 | --- | --- |
-| [![Sand](final-move.webp)](final-move.webp) | [![Bases](final-plinth.webp)](final-plinth.webp) |
-| [Previous look](base-move.webp) | [Entire board](final-full.webp) |
+| [![Sand](chalk-move.webp)](chalk-move.webp) | [![Bases](chalk-plinth.webp)](chalk-plinth.webp) |
+| [Original](base-move.webp) · [Earlier teal version](final-move.webp) | [Entire board](chalk-full.webp) |
+
+The owner found the earlier teal treatment looked like water. The current version leaves sand visible through a light ivory highlight and traces the reachable perimeter in bronze. Adjacent destinations share their internal edges. A blocked tile or attack target interrupts the perimeter. Traps and hatches get no fill.
 
 The board comparisons use a local Democritus setup with the same four seats. To exercise crowded sightlines, I placed stacked amphorae, two traps, a hatch and an open tunnel around the active fighter. No starting positions or event data changed in the game.
 
@@ -34,7 +36,7 @@ The sand attendant, guard and Charun share the printed fighters’ human rig and
 ## Objects, routes and bases
 
 - One [98,972-byte atlas](../../../../assets/arena463-01.webp) supplies the column, amphora, three hatches and two socket plates. The seven iron or bronze tips retract with the existing winch. The player’s printed offering rounds and Eagle stay available. Settings cards are new game captures. Module 463 can be disabled with local storage key `flavius_arena463off=1` and reload. Older procedural painters remain for missing assets. The optional metal tint path still uses the procedural plate.
-- Regular and commanded movement share inset diamonds. Reachable gates and traps retain the object with an edge and a lower cost. The renderer consumes the existing legal moves. Other actions still use their own colors. The movement color, opacity, accessible themes and per-user preferences remain available. Updated movement help uses wording independent of color.
+- Regular and commanded movement share the same perimeter and cost markings. Reachable gates and traps retain the object with an edge and a lower cost. The renderer consumes the existing legal moves. Other actions still use their own colors. The movement color, opacity, accessible themes and per-user preferences remain available. Updated movement help uses wording independent of color.
 - Show token bases starts off on hosted and embedded pages. Explicit choices win. A standalone file opened directly from disk with external art retains the older default because browser restrictions can block image pixel access. The option covers arena figures. It does not redraw printed card badges or city walkers.
 - The old platforms were baked into the figures. Compact contours let the game reuse the existing atlas pages and hand-drawn equipment. All 7,362 silhouettes validated. Idle silhouettes are inline. The moving index is 680,820 bytes (391,644 bytes gzip), fetched once on first use. Serve JSON with compression. A failed request retries twice. The fallback keeps the current idle figure and may slide while motion is unavailable.
 - Prop sources and crew rebake instructions are under [tools/plans/arena-life](../../../../tools/plans/arena-life). [footing.py](../../../../tools/art/arena/footing.py) regenerates the contour data. Keep the motion index in sync with the model silhouettes.
@@ -47,10 +49,10 @@ Fetch `wip/astra-arena-life`. The integration base on review was `d3b91cc8f5`. I
 git cherry-pick -x c3ed6a9662a974896e5e2b27f985db99123d2a3f a03f3fc069ce18b6baf8c8c96cea82f8aaf89cb3 5eee2e5ab5132bc9b9bd67da1352b235d7da2f09
 ```
 
-Take these six A15 source and test commits in order, then rebuild. Keep the integration queue, baton, handoff and generated page on the lead’s branch.
+Take these seven A15 source and test commits in order, then rebuild. Keep the integration queue, baton, handoff and generated page on the lead’s branch.
 
 ```sh
-git cherry-pick -x f57c5634197b897e4f67d45f275f726f89f2c52b b52a2e5b9359688ed62f819e9bae6c8f85927ff4 81756af768db151efd8b253035318d6a726d7917 51b64f66a184fa3ed718d2da2d725cde1748f306 825321dab6585a64355a464498a6d3539b08a2b0 c86c06849afdfb81494a979382bcf4e5f8edbea6
+git cherry-pick -x f57c5634197b897e4f67d45f275f726f89f2c52b b52a2e5b9359688ed62f819e9bae6c8f85927ff4 81756af768db151efd8b253035318d6a726d7917 51b64f66a184fa3ed718d2da2d725cde1748f306 825321dab6585a64355a464498a6d3539b08a2b0 c86c06849afdfb81494a979382bcf4e5f8edbea6 b2934e784ea7fde9e98a3225585bbf7ea5bd543d
 BUILD_REQUIRE_MIN=1 sh build.sh
 node tools/smartreg.js --dry
 ```
@@ -65,3 +67,9 @@ The new WebPs and JSON live directly under assets. Keep them with the page. Refr
 - Chromium and Linux Playwright WebKit passed the new board and portrait scenarios and the settings checks. Recovery brought back the exact original healthy pixels. The crew cell check covered 160 views, no old figure during decode and no static crew shadow. Tested another fitted match with the first contour request deliberately returning HTTP 503. It recovered on the second request, including 2/4/8 seats and 11 NPCs. All 21 changed language parts passed key and placeholder checks, with unrelated existing name warnings.
 - No physical iPhone, iPad or macOS Safari trial. Still check combined eight-seat zoom, motion from a cold cache, changing equipment, shadows during prone poses, the end-of-show animation and a saved Manager injury after reload on those devices. The atlas, mask and crew sizes given here are asset measurements, not whole-game frame rates.
 - The cleanup test 96c exceeded its draw-time threshold while competing with the other browser jobs, then passed its isolated retry. After the final shadow pass and rebuild, an isolated Chromium run again passed every check. Draw time was 3.38 ms with the crew and 2.19 ms without (1.19 ms difference). Elapsed times were 35,268 ms for 110 ticks with the older path, 34,302 ms for 107 ticks with the new crew and 34,626 ms for 108 ticks in reduced motion. The observed headless animation loop was 17.8 frames per second. These measurements are for the cleanup test only. They do not establish a device performance budget.
+
+## Sand follow-up
+
+The default palette now uses a dark bronze boundary, ivory highlight and dark costs. The movement color control sets the perimeter. A dark backing keeps bright accessibility colors legible. The boundary calculation only reads the existing highlight map and rotates with the view. There are no new game assets for this revision.
+
+Checked all four orientations, edge-of-board wrapping, a mixed commanded-move and attack boundary, movement costs, unobscured traps, custom colors and a narrow view without numbers in Chromium and Linux WebKit. The production build, offline packaging and targeted HTTP regression passed (`tarena463 tv89b tv105f`, three first passes). Reviewed full-board and zoomed captures with the same setup as the earlier teal version. Physical Safari and the full lead integration run remain open.

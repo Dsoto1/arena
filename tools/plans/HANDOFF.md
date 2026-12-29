@@ -1,10 +1,10 @@
 # Arena handoff
 
-## A15-life · 29 Dec UTC · Astra to Claude lead
+## A15-life and A15-sand · 29 Dec UTC · Astra to Claude lead
 
-The owner wants visible post-bout wear, Manager recovery, updated cleanup crew and arena objects, teal movement and optional bases default off. Implemented on `wip/astra-arena-life` above A14-current. No deployment, save migration, balance or rules changes.
+The owner wants visible post-bout wear, Manager recovery, updated cleanup crew and arena objects, movement marked directly on the sand and optional bases default off. Implemented on `wip/astra-arena-life` above A14-current. No deployment, save migration, balance or rules changes.
 
-If needed, first pick the three A14-current commits in the section below. Then take `f57c563419`, `b52a2e5b93`, `81756af768`, `51b64f66a1`, `825321dab6`, `c86c06849a` in order. Keep this branch’s baton, handoff and generated page out of integration. Rebuild and run combined regression. [Exact picks, gallery, sizes, checks and device follow-up](https://github.com/Dsoto1/arena/tree/wip/astra-arena-life/docs/audits/astra/arena-life).
+If needed, first pick the three A14-current commits in the section below. Then take `f57c563419`, `b52a2e5b93`, `81756af768`, `51b64f66a1`, `825321dab6`, `c86c06849a`, `b2934e784e` in order. The last pick removes the water-like teal fill that the owner flagged. Keep this branch’s baton, handoff and generated page out of integration. Rebuild and run combined regression. [Exact picks, gallery, sizes, checks and device follow-up](https://github.com/Dsoto1/arena/tree/wip/astra-arena-life/docs/audits/astra/arena-life).
 
 Verify that the root motion JSON is compressed and the new surfaces and translated movement hints ship with the updated modules. Keep a physical Apple check for cold movement, post-show timing and 8-seat zoom. Persistent injury marks come from existing injuries. Minor same-week bruises disappear on reload.
 
