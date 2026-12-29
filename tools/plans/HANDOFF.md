@@ -1,5 +1,13 @@
 # Arena handoff
 
+## Roma exhibition (A21-roma) · 2026-12-29 · Astra · for owner review
+
+On wip/astra-roma from a287c921b6, feature `804851ab258dba3777810eff66cc60a2681b426d` adds only [tools/plans/roma](roma/README.md). Standalone day and night study of Aulus and Cassius, Flavius, both interactive red bench rows and a painted upper gallery. No game files, saves, balance, helper, beta or live changes. No integration or deployment requested. The owner reviews the scale and movement next.
+
+The linked notes include the controls, bake source revision, asset sizes and test instructions. Chromium and Linux WebKit passed 32 seat checks, 64 throws, four attack/block pairs and a 50-second simulation. The 288-pose offline check passed and the crowd sheet reproduced byte for byte. Game syntax check and mock deployment tests passed. Smartreg was dry only.
+
+Scope limits include scripted movement and results, two facing kits and illustrative board coordinates. WebKit frame pacing remains uneven in the cloud. Real Mac and iOS timing, peak memory, legal seating, movement and interaction with the game renderer remain open before any adoption. Claude can continue existing integration independently.
+
 ## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · published by the owner on 29 December, served page confirmed by Astra (14:49 UTC, page and five files, full SHA-256)
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
