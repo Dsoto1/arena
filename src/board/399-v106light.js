@@ -124,11 +124,13 @@ function l106ContactAt(g,x,y,rx,ry,L){const c=l106Contact(),sft=l106Soft(),{kx,k
 
 /* ---------------- 1 · the static layer: pillars, jugs, chest, rubble ---------------- */
 const l106PilMoving=pl=>{try{return typeof PUSH100!=='undefined'&&(PUSH100.live.has(pl)||PUSH100.wob.has(pl))}catch(e){return false}};
-const l106PilOK=pl=>pl&&!pl.f76&&!pl.w76&&!pl.bst100g;
+/* Cleanup uses temporary pillar records for depth ordering only. Its own
+   contact shadows move independently of the static lighting cache. */
+const l106PilOK=pl=>pl&&!pl.f76&&!pl.w76&&!pl.bst100g&&!pl.cl96;
 const l106HasPots=pl=>!!(pl.pots&&pl.pots.length);
 function l106Key(md,night,ds,bakeTW=TW){const c0=center(0,0),c1=center(0,1),c2=center(1,0),o=v=>Math.round(v/TW*20);
   let k=md+'|'+(night?1:0)+'|'+l106Q(bakeTW*ds)+'|'+o(c1.x-c0.x)+','+o(c1.y-c0.y)+','+o(c2.x-c0.x)+','+o(c2.y-c0.y)+'|';
-  for(const pl of S.pillars)k+=l106PilOK(pl)?pl.r+':'+pl.c+(l106HasPots(pl)?'j':'')+(l106PilMoving(pl)?'m':'')+';':'-;';
+  for(const pl of S.pillars)if(!pl?.cl96)k+=l106PilOK(pl)?pl.r+':'+pl.c+(l106HasPots(pl)?'j':'')+(l106PilMoving(pl)?'m':'')+';':'-;';
   k+='|'+(S.chest&&S.chest.held==null?S.chest.r+':'+S.chest.c:'');for(const rb of S.rubble||[])k+='|'+rb.r+':'+rb.c+':'+rb.dr+':'+rb.dc;return k}
 /* the items of the layer in CSS board px: casts (full) and contacts */
 function l106Items(md){const casts=[],conts=[],{kx,ky}=l106K();
