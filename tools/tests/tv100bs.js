@@ -1,3 +1,4 @@
+// Exercise 312 beast sheets. Current cast coverage is in tfit*.
 /* v1.0 ANIMATED 3D BEASTS (312-v100beasts): 1 every system beast has its two sheets (idle+walk, actions; spider one) and they decode to
    the meta's size; 2 a beast on the sand draws its sheet cell (idle, staggered), not the old token; 3 poses: walk + a glide while npcWalk
    moves it (ends on the rule's tile, no offset left), attack (npcAct), hit (hurtNPC), die (a ghost: die frames, then gone); 4 effects:
@@ -10,7 +11,7 @@ const {chromium}=require('playwright');const path=require('path');const page=pat
 const open=async(off)=>{const cx=await b.newContext({viewport:{width:1440,height:900}});const pg=await cx.newPage();pg.on('pageerror',e=>errs.push(e.message));
   await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
   await pg.addInitScript(([off])=>{if(sessionStorage.getItem('tv100bs'))return;sessionStorage.setItem('tv100bs','1');Object.defineProperty(navigator,'webdriver',{get:()=>false});
-    localStorage.setItem('flavius_firstrun','shown');if(off)localStorage.setItem('flavius_beasts100off','1');else localStorage.removeItem('flavius_beasts100off')},[off]);
+    localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');if(off)localStorage.setItem('flavius_beasts100off','1');else localStorage.removeItem('flavius_beasts100off')},[off]);
   await pg.goto('file://'+page,{timeout:120000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:120000});return {pg,cx}};
 const start=(pg,allCpu,seed)=>pg.evaluate(async([allCpu,seed])=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
   SETTINGS.briefing=false;try{applySettings()}catch(e){}SPEED='pause';

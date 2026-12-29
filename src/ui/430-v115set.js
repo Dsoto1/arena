@@ -96,13 +96,13 @@ function set115Hints(src){const H=src('help'),P=src('pieces');
     set115Re(set115RowOf(H,'input[data-set="capFeed"]'),null,_T('The newest log lines over the arena corner. 📌 does the same.'))]);
   return `<div class="s98-sec"><h2>${_T('Hints')}</h2><p>${_T('What the game tells you.')}</p></div><div class="s98-stack"><div class="s98-grid2">${hints}${board}</div>${set115Left(H,'help')}</div>`}
 
-/* Offline builds have no extra art. Keep the chosen level while bases are hidden. */
+/* Offline builds have no streamed art. Standard uses the same cast as Ultra. */
 function set115Fighter(){
   if(typeof Fitted437==='undefined'||!Fitted437.available)return '';
-  const detail=[['classic',_T('Classic')],['standard',_T('Standard')],['enhanced',_T('Enhanced')],['ultra',_T('Ultra')]];
+  const detail=[['standard',_T('Standard')],['enhanced',_T('Enhanced')],['ultra',_T('Ultra')]];
   return set98Row(`<label for="fighterDetail">${_T('Fighter detail')}</label>`,
-    `<span id="fighterDetailHint">${_T('Requires token bases. Higher settings download extra art for supported fighters and beasts.')}</span>`,
-    `<select id="fighterDetail" class="s98-select" data-fighter-detail="1" aria-describedby="fighterDetailHint"${SETTINGS.bases101===false?' disabled':''}>
+    `<span id="fighterDetailHint">${_T('Higher settings download larger fighter images.')}</span>`,
+    `<select id="fighterDetail" class="s98-select" data-fighter-detail="1" aria-describedby="fighterDetailHint">
       ${detail.map(([key,name])=>`<option value="${key}"${SETTINGS.fighterDetail===key?' selected':''}>${name}</option>`).join('')}</select>`,
     {cls:'s115-fighter'});
 }

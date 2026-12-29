@@ -15,7 +15,7 @@ const closeAll=pg=>pg.evaluate(async()=>{for(let i=0;i<6&&CUR_MODAL;i++){CUR_MOD
 const shot=async(pg,n)=>{if(SHOT){fs.mkdirSync(SHOT,{recursive:true});await pg.screenshot({path:path.join(SHOT,'tv102c_'+n+'.png')})}};
 const newErr=pg=>pg.evaluate(()=>errNew92(window.__e0).map(e=>e.msg||e.m||JSON.stringify(e).slice(0,160)));
 const W=(pg,ms)=>pg.waitForTimeout(ms);
-const pg=await open();
+const pg=await open({flavius_fittedoff:'1'}); // G6 reads the actual 312 beast sheet pixels.
 
 /* ---- E1 · the online Tituli adapter survives an object / missing glads ---- */
 const e1=await pg.evaluate(()=>{const r={};const keep=typeof ONL82!=='undefined'?ONL82.dg:undefined;

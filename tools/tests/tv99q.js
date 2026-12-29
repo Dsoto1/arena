@@ -81,7 +81,7 @@ ok(!m1.badClass&&m1.fixed,'Manager respects fixed identities, Amazonia and marke
 ok(m1.compact,'4/27 Match Week buttons are one line');ok(m1.eagle,'5 the Golden Eagle chip sits on the Eagle bout only (none in most weeks)');
 /* ---- the board ---- */
 const m2=await p.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const o={};try{const mc=document.getElementById('mClose');if(mc)mc.click()}catch(e){}await W8(400);while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(80)}try{menuHide()}catch(e){}
-  o.zora=!!(ST107.on&&ST107.F.zora&&st107Mini('zora')==='still107f_zora.webp');
+  o.zora=!!(ST107.on&&ST107.F.zora&&st107Mini('zora')===(Fitted437.available?'figure437_zora.webp':'still107f_zora.webp'));
   SETTINGS.briefing=false;SPEED='fast';startEvent({ev:'democritus',loc:6,seats:['venatore','hero','royalty','soldier'].map((c,i)=>({cls:c,cpu:i!==0})),opts:{spect:0}});
   for(let i=0;i<200;i++){await W8(80);if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);if(S&&S.players&&S.players[0])break}
   SPEED='pause';const P0=S.players[0];

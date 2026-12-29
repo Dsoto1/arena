@@ -70,11 +70,10 @@ const Wild438=(()=>{
     }).finally(()=>{if(store===pages)pending.delete(id)});
   }
 
-  // null asks for the native sheet. While a first view is in flight,
-  // the existing still keeps the piece visible without a second decode.
+  // Only unsupported actors request the native sheet. A failed manifest
+  // still has the current front, without retrying on every frame.
   function enabled(k){
-    return keys.has(k)&&Fitted437.detail()!=='classic'&&
-      (game!==S||(!failed&&!missing.has(k+'-rest')));
+    return keys.has(k)&&Fitted437.detail()!=='classic';
   }
   function ready(k){
     if(!enabled(k))return null;
@@ -83,7 +82,7 @@ const Wild438=(()=>{
       controller=new AbortController();
       load(controller.signal);
     }
-    if(!pages)return false;
+    if(failed||!pages||missing.has(k+'-rest'))return false;
     if(pages.get(k+'-rest'))return true;
     request(k+'-rest');
     return false;
@@ -164,6 +163,32 @@ const Wild438=(()=>{
     const rect=pages.tier.cells[k].die4[face||0];
     return pages.get(rect[0],false)?rect[3]*scaleFor(k,rect):0;
   }
+  // Anchors and pixels per mm from the same wild1 idle0[7] cells as
+  // figure437_*.webp. This also covers the menu before an event exists.
+  const fronts={
+    arenosus:[66,59,5],brutum:[87,115,2.45],commodus:[83,191,5],glykon:[66,72,5],
+    leaena:[93,112,2.45],leo:[97,117,2.45],moechus:[66,69,5],tholo:[87,186,5],
+    ursa:[85,113,2.45],valencia:[66,69,5],zora:[66,131,5]
+  };
+  const still=st107DrawBeast;
+  st107DrawBeast=function(n,k,args){
+    if(!front107(k)||!keys.has(k)||!BST100.on||!an100On())return still.apply(this,arguments);
+    const im=Fitted437.front(st107Mini(k)),m=center(n.r,n.c);
+    const x=m.x,y=m.y-(n.t==='zora'&&pillarAt(n.r,n.c)?TW*1.05:0);
+    const M=BEAST100_META[k],[ax,ay,unit]=fronts[k];
+    const scale=bst100Scale(M)*M.px/unit;
+    ctx.save();
+    try{
+      for(const a of args)if(a&&typeof a==='object'){
+        if(a.filter)ctx.filter=a.filter;
+        if(a.dim)ctx.globalAlpha*=a.dim;
+      }
+      if(!im)return Fitted437.marker(x,y,n);
+      const top=y-ay*scale;
+      ctx.drawImage(im,x-ax*scale,top,im.naturalWidth*scale,im.naturalHeight*scale);
+      return top;
+    }finally{ctx.restore()}
+  };
   const cell=bst100Cell;
   bst100Cell=function(k,face,P,x,y,opt){
     const fitted=ready(k);
@@ -172,14 +197,17 @@ const Wild438=(()=>{
     const rows=pages.tier.cells[k],dir=face||0;
     let rect=rows[P.name]?.[dir];
     const dying=P.name.startsWith('die');
-    if(!rect||missing.has(rect[0]))return dying?null:cell.apply(this,arguments);
+    if(!rect||missing.has(rect[0])){
+      if(dying)return null;
+      rect=rows.idle0[dir];
+    }
     let image=pages.get(rect[0],!P.corpse);
     if(!image){
       if(P.corpse)return null;
       cold++;request(rect[0]);
       if(dying)return null;
       rect=rows.idle0[dir];image=pages.get(rect[0]);
-      if(!image)return cell.apply(this,arguments);
+      if(!image)return null;
     }
     const [,sx,sy,w,h,ax,ay]=rect,scale=scaleFor(k,rect);
     ctx.save();

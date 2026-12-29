@@ -1,3 +1,4 @@
+// Exercise 399 pre-baked shadow rows. Current cast coverage is in tfit*.
 /* v1.06a LIGHT + SHADOWS (399-v106light; tools/plans/v106/NOTES.md, his ok on the mock-up 2026-10-18). Checks:
    (1) Settings → Board & pieces → Lighting Full / Light / Off: defaults Full on desktop, Light on a phone; the buttons set SETTINGS.light106;
    (2) Off = no shadow draw calls at all (no 399 canvas / anim106 sheet drawn, the pass never runs) and the old discs are back;
@@ -14,7 +15,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/'+page;
 const b=await chromium.launch();const errs=[],miss=[];const ok=(c,n)=>{if(!c)miss.push(n);console.log((c?'ok   ':'FAIL ')+n.slice(0,300))};
 const open=async(ls,view)=>{const c=await b.newContext(view||{viewport:{width:1440,height:900}});await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
-  await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_first100off','1');for(const k in o)localStorage.setItem(k,o[k])},ls||{});
+  await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_first100off','1');for(const k in o)localStorage.setItem(k,o[k])},ls||{});
   await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:90000});
   await pg.evaluate(async()=>{for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await new Promise(r=>setTimeout(r,250))}try{menuHide()}catch(e){}});return pg};
 /* a paused match on Pompeii (12 pillars): the 4 gladiators + a bear and a wolf next to them; spy = counts 399's draws per draw() */

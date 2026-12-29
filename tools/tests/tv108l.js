@@ -101,7 +101,7 @@ await pg.context().close();
    fighters stand next to the rim torches (strong cast); the ops 399 hands to l106DrawFigs are captured: every one is a shadow-sheet cell (flagged _l106,
    with its pose record), the torch draws items for them and skips none; then the same ops reversed (order must not matter), plus a rogue round disc (not a
    cell) and a canvas flagged _l106 that no pose made = skipped, never re-aimed; with an op missing the others are still cast (not all dropped). */
-pg=await open();await start(pg);
+pg=await open({flavius_fittedoff:'1'});await start(pg); // Check 399's baked fighter shadow cells.
 const d8=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));await T108.set({night:1,kill:[]});SETTINGS.calm=true;
   const sp=v108Spots(),used=new Set();S.players.forEach((p,i)=>{const s=sp[(i*2+1)%sp.length];let best=null;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=r*N+c;if(used.has(k)||S.pillars.some(q=>q.r===r&&q.c===c))continue;const d=Math.hypot(r-s.r,c-s.c);if(!best||d<best.d)best={d,r,c,k}}used.add(best.k);p.r=best.r;p.c=best.c;p._fr=null});
   for(let i=0;i<30;i++){draw();await W8(40)}
