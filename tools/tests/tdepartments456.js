@@ -49,6 +49,17 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
     await check('start');assert.deepEqual([...files],['start']);
     await p.evaluate(()=>{newWorld({type:'pre',key:'crispus'});W_().welc99=1;MGR.view=null;MGR.tab='ludus';MGR_REDRAW()});
     assert(await drawn('.slate442 .entry442'));
+    // On a wide screen the week banner's painting reaches the end of its shade: no hard edge, no old drawing beside it.
+    await p.setViewportSize({width:2000,height:993});
+    const reach=await p.evaluate(async()=>{
+      const el=document.querySelector('#mgrBody .lu100ban .lu100sh'),css=getComputedStyle(el),im=new Image();
+      im.src=css.backgroundImage.match(/url\("([^"]*ludus456_ludus[^"]+)"\)/)[1];await im.decode();
+      const [w,h]=css.backgroundSize.split(/,(?![^(]*\))/).pop().trim().split(/ (?![^(]*\))/);
+      const probe=document.createElement('i');probe.style.cssText='position:absolute;'+(w==='auto'?'height:'+h:'width:'+w);el.append(probe);
+      const wide=w==='auto'?probe.offsetHeight*im.naturalWidth/im.naturalHeight:probe.offsetWidth;probe.remove();
+      return {part:wide/el.offsetWidth,tall:wide*im.naturalHeight/im.naturalWidth/el.offsetHeight};
+    });
+    assert(reach.part>=.59&&reach.tall>=1,'week banner '+JSON.stringify(reach));
     for(const width of [1440,390]){
       await p.setViewportSize({width,height:width===1440?940:844});
       for(const key of rooms){

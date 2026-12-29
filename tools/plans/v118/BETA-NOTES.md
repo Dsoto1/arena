@@ -1,14 +1,20 @@
 # v1.18 beta, his notes while playing · 2026-12-29 (page `32fe3193a50e0be3` expected)
 
-He is still sending notes. **Nothing here is built until he says go.**
+He is still sending notes. **Only what is marked BUILT is built (not in the published beta yet); the rest waits for his go.**
 
 ## Fixes
 1. **Slow frames on his Mac** (his recording, Safari 26.6, board 1545x992, zoom 1.4, Quality set to High by hand; Auto had stepped down to Medium).
    39.5 fps over 10 s, 40 frames over 50 ms, longest 299. A still board runs at 60. In the slow frames that drew, the script took 188 of 2748 ms, so the
    time is spent outside our code. His October recordings: 30 to 53 fps in other scenes, so not a like-for-like comparison.
-   Lead: the new props are cut from `arena463-01.webp` about 27 times a redraw. NOT proven; `tools/ci/sheetcost.js` measures it on the GitHub Mac.
-2. **The week banner on Your ludus (his circle):** the painting ends with a hard edge and the old flat city drawing shows beside it. 456 draws the
-   painting about 670 px wide on a banner of about 1650. Fix as in Astra's other rooms: fade the edge, dim the old drawing. Astra to confirm the look.
+   The new props (pillars, jugs) are NOT the cause: on a GitHub Mac the same scene at the same size redraws at 60 fps with and without them (C69, run
+   52544168848). In the recording, 17 of the 40 slow frames (2.0 of 3.6 s) come within 450 ms of a side-panel refresh. `tools/ci/playcost.js` measures real
+   play next (C70).
+2. **BUILT, his go of 29 December ("go ahead with the week banner fix"): the week banner on Your ludus.** The painting ended with a hard edge and the old flat
+   city drawing showed beside it. From 1251 px the painting now reaches as far as the shade does (456). Check in tdepartments456 (fails on the published page).
+2b. **BUILT: the home-city map on the recruit cards** (his note: "sometimes gets positioned in the worst spots"). It was placed for an older card: above
+   the card for signed and own fighters, squeezed under the portrait for free agents with the city name printed over itself. Now at the right end of the card's own header with the
+   name under or beside it (295, 299, 320, 457). REPLACES the v1.0 places. Between 1251 and 1699 px a free agent's panel has no room beside the text: there it stays under
+   the portrait, without the doubled name. Check in tv100mp (fails on the published page).
 3. Seen in the same picture, already in docs/known-issues.md: a woman's name with a man's portrait (Livia Aurelia Magna).
 
 ## Art, for Astra (his words: "corpses, rubble, snakes, spikes, look like they need a visual update")

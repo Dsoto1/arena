@@ -156,9 +156,12 @@ ${root} .rc100 .rc1notes .rc1nr{padding-block:2px}
 @media(min-width:1251px){
   ${root} .rc100 .rc1hg{grid-template-columns:minmax(0,1fr);padding:4px;gap:3px}
   ${root} .rc100 .rc1hgg .hg98c{flex-direction:column;gap:1px;height:auto;padding:1px;line-height:1.08}
-  ${root} .rc100 .rc1prof{grid-template-columns:66px 1fr;gap:5px;padding:5px}
+  ${root} .rc100 .rc1prof{grid-template-columns:66px minmax(0,1fr);grid-template-rows:auto 1fr;gap:5px;padding:5px}
+  ${root} .rc100 .rc1info{grid-area:1/2/3/3}
+  ${root} .rc100 .rc1prof>.rc1map{grid-area:2/1/3/2;align-self:start}
   ${root} .rc100 .rc1por{width:66px;height:85px}
-  ${root} .rc100 .rc1map .mi100{width:66px;--mw:66px}
+  ${root} .rc100 .rc1map .mi100{width:66px;height:62px}
+  ${root} .rc100 .rc1map small{display:none}
   ${root} .rc100 .rc1info{gap:1px}
   ${root} .rc100 .rc1info>div>.rc-sub{-webkit-line-clamp:2}
   ${root} .rc100 .rc1low{grid-template-columns:1fr 1fr 1.1fr}
@@ -167,6 +170,14 @@ ${root} .rc100 .rc1notes .rc1nr{padding-block:2px}
   ${root} .rc100 .rc1suit .rc1need{white-space:normal}
   ${root} .rc100 .rc1offr{grid-template-columns:1.04fr 1fr}
   ${root} .rc100 .rc1pit[data-rec98p^="sand|"] .scene457{object-position:center 24%}
+}
+/* Room beside the text: the home city goes to the panel's lower right, with its name. */
+@media(min-width:1700px){
+  ${root} .rc100 .rc1prof .rc1left{grid-row:1/3}
+  ${root} .rc100 .rc1info{grid-row:1}
+  ${root} .rc100 .rc1prof>.rc1map{grid-area:2/2/3/3;flex-direction:row-reverse;justify-content:flex-start;align-self:end}
+  ${root} .rc100 .rc1map .mi100{width:104px;height:66px}
+  ${root} .rc100 .rc1map small{display:block}
 }
 /* The Training Yard. Distinguish planned sessions from available ones. */
 ${root} .y105 :is(.y105cap,.y105sub,.y105advn){color:#d9cbaf}

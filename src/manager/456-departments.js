@@ -73,6 +73,10 @@ ${root} .roomhd.lu100ban>.lu100sh{
   background:linear-gradient(90deg,#091914da,#10201cd2 21%,#0b141665 39%,#0715125c 47%,#071512 59%),
     ${img('ludus')} left center/auto 103% no-repeat
 }
+/* One row high and wide: the painting reaches as far as the shade does, so its edge and the old city drawing never show. */
+@media(min-width:1251px){
+  ${root} .roomhd.lu100ban>.lu100sh{background-size:auto,max(60%,640px) auto;background-position:0 0,left 42%}
+}
 ${root} .roomhd.lu100ban>.lu100tt{
   text-shadow:0 1px 4px #040a08,0 0 8px #061511
 }

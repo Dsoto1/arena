@@ -1814,3 +1814,4 @@ their bullet at the END of the "Systems" list below (the release that ships them
   - Portraits carry `aftermath` 0 to 3 in the look data only (458, 461); nothing is saved.
   - Off-board icons (`figure437_*.webp`) keep their printed-style base on purpose: the bases setting covers the arena only.
   - Tests tarena463, taftermath461, tpaintworld461, tfitLost. Measuring tool: tools/ci/cutcost.js (what the silhouette costs a frame).
+- **v1.18 beta notes, 29 December** (direct edits, no new module): the recruit card's home map lives in the card's header (`.v101fh` or `.rc1prof`; 295 places it, 299/320/457 lay it out); the Your ludus banner painting reaches the end of its shade from 1251 px (456). Tests tv100mp, tdepartments456.

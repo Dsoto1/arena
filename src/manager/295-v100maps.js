@@ -107,11 +107,13 @@ function mi100Recruit(T,w,m){const rows=[...T.content.querySelectorAll('tr[data-
   const g=MGR.sel&&gById(MGR.sel);if(!g||!g.city)return;const col=T.content.querySelector('.mgrid > div:nth-child(2) > .card2');if(!col)return;
   const top=col.firstElementChild;if(!top||col.querySelector('.mi100rcard'))return;const P=mi100Pt(g.city);if(!P)return;
   const near=P.off?[]:LOCATIONS.map((L,i)=>L&&i).filter(i=>i&&Math.hypot(LOCATIONS[i].x-P.x,LOCATIONS[i].y-P.y)<.12);
-  const ins=mapInset100({w:112,h:84,minW:170,label:_T`${g.city}: ${sx(g,_T('his'),_T('her'))} home city`,frame:P.off?[6,1,5]:[g.city],
-    pts:[...near.filter(i=>LOCATIONS[i].n!==g.city).map(i=>({p:i,k:'dim'})),{p:g.city,k:'home',lab:P.off?'':g.city,tip:g.city}]});
+  const ins=mapInset100({w:138,h:92,minW:170,label:_T`${g.city}: ${sx(g,_T('his'),_T('her'))} home city`,frame:P.off?[6,1,5]:[g.city],
+    pts:[...near.filter(i=>LOCATIONS[i].n!==g.city).map(i=>({p:i,k:'dim'})),{p:g.city,k:'home',tip:g.city}]});   /* the caption names it, and so does the painted map */
   if(!ins)return;const box=document.createElement('div');box.className='mi100rcard';
   box.innerHTML=ins+`<small>${P.off?_T`${esc(g.city)} · beyond the map`:sx(g,_T`${esc(g.city)} · his home`,_T`${esc(g.city)} · her home`)}</small>`;
-  if(top.style&&/flex/.test(top.getAttribute('style')||''))top.appendChild(box);else col.insertBefore(box,col.firstChild)}
+  /* the right end of the card's own header; 299 moves it into the free agent's one */
+  const own=col.querySelector(':scope>.v101fh');if(own)own.appendChild(box);
+  else if(top.style&&/flex/.test(top.getAttribute('style')||''))top.appendChild(box);else col.insertBefore(box,col.firstChild)}
 function mi100House(T,w){const hc=T.content.querySelector('.wd100hc[data-lg90box]');if(!hc)return;const m=mgrById(hc.getAttribute('data-lg90box'));if(!m||!m.city)return;
   const ins=mapInset100({w:104,h:70,minW:150,cls:'mi100hc',label:_T`${m.ludus}: home city ${m.city}`,pts:[{p:m.city,k:'home',lab:m.city,tip:m.city}]});if(!ins)return;
   const top=hc.querySelector('.top2')||hc;top.insertAdjacentHTML('beforeend',`<div class="mi100hcw">${ins}</div>`)}
@@ -210,7 +212,7 @@ body.calm .mi100road .mi100rt{transition:none}
 @media (max-width:600px){
  #mgrBody .strip96 .mi100tr{--mw:60px;--mh:38px}
  .mi100let{float:none;display:block;margin:6px 0 0}
- .mi100rcard .mi100{--mw:84px;--mh:62px}
+ .mi100rcard:not(.rc1map) .mi100{width:92px;height:62px}
  .mi100road{flex-direction:column}.mi100road .mi100rd{width:100%;max-width:320px;align-self:center}.mi100rl{columns:2;width:100%}
  .mi100pgw{flex-direction:column}.mi100pg{--mw:100%;width:100%;height:auto;aspect-ratio:230/250;max-width:300px;align-self:center}
  .mi100hcw .mi100{--mw:84px;--mh:56px}}`;document.head.appendChild(st)}
