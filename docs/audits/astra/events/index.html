@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1918">
+<title>The Games of Rome · Flavius Rule</title>
+<style>
+@font-face{font-family:Marcellus;src:url("../../../../assets/marcellus-sc-latin-400-normal.woff2");font-display:swap}
+@font-face{font-family:Alegreya;src:url("../../../../assets/alegreya-sans-latin-500-normal.woff2");font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#dfbd7d;--light:#ffeec9;--rule:#8e7146;--shadow:#0a1716;--tile:#132726;--muted:#b5c8be;--edge:#9d7a4a80}
+body{color:#f3e6c9;margin:0;background:radial-gradient(ellipse 80% 44vw at 82% 0,#263934 0%,transparent 80%),linear-gradient(140deg,#101e1b 5%,#091315 95%);font:17px/1.35 Alegreya,sans-serif;min-height:100vh}
+main{max-width:1640px;width:95%;margin:auto;padding:clamp(16px,1.55vw,26px) 0 38px}
+header,.bar,.rail,.detail,.dhead,.dfoot,.artbar,.brand{display:flex;justify-content:space-between;align-items:center;gap:14px}
+h1,h2,h3{font:normal clamp(30px,3vw,48px)/1.1 Marcellus,Georgia,serif;margin:0;color:var(--light)}
+h1{margin:2px 0 0}
+h2{font-size:clamp(22px,2vw,30px)}h3{font-size:20px}
+.eyebrow,.folio{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.crest{width:clamp(53px,4.8vw,78px);color:var(--gold)}
+button,a{font:inherit;color:#f5dfb8;cursor:pointer;touch-action:manipulation}
+button{border:1px solid var(--rule);background:var(--tile);border-radius:5px;min-height:42px;padding:7px 16px}
+nav{display:flex;gap:0}nav button{border-radius:0;min-width:90px}
+nav button:first-child{border-radius:5px 0 0 5px}nav button:last-child{border-radius:0 5px 5px 0}nav button+button{border-left:0}
+button:hover,a:hover{color:white;background:#314b43}
+button[aria-pressed=true]{color:var(--shadow);background:linear-gradient(#ffebbf,#d7ae70);box-shadow:inset 0 0 0 2px #ffdf9950}
+button:focus-visible,a:focus-visible{outline:2px solid #ffe3a6;outline-offset:3px}
+.bar{border-top:1px solid var(--edge);margin-top:14px;padding:13px 0}
+#events{display:flex;align-items:center;gap:9px}
+#events button{display:flex;align-items:center;justify-content:center;gap:11px;min-height:46px;font:18px/1.15 Marcellus,serif;color:#dfcfae;padding:6px 18px;background:#101e1d;border-color:#5f5a42}
+#events button:hover{background:#243831;border-color:var(--gold)}
+#events span{color:#dcaf75;font:15px/1 Marcellus,serif;padding-right:11px;border-right:1px solid #a6906780}
+#events button[aria-current]{color:#ffedc8;border-color:#e9bf78;background:linear-gradient(#963728,#64190f);box-shadow:inset 0 0 0 2px #0004,inset 0 0 0 3px #f9c57742}
+#events button[aria-current] span{color:#ffdf9e;border-color:#dbac667a}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(242px,21vw,329px);align-items:start;gap:clamp(14px,1.45vw,24px)}
+section,aside{min-width:0}
+.frame{border-radius:5px;display:block;overflow:hidden;box-shadow:0 10px 30px #0004;border:1px solid #907144;background:#0a1414;cursor:zoom-in}
+img{display:block;width:100%;height:auto}#shot{aspect-ratio:1440/940}.phone #shot{aspect-ratio:390/844}
+.phone .frame{max-width:min(390px,calc((100dvh - 215px)*.4621));min-width:min(100%,306px);margin:auto}
+.layout.phone{max-width:815px;margin-inline:auto;grid-template-columns:minmax(0,1fr) 300px;gap:38px}
+.detail{align-items:center;margin-top:14px}.detail button{display:none}
+.variants{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.variants:has(button:not([hidden]))+ .detail{margin-top:9px}
+.variants button{border-radius:5px;font-size:16px}
+.variants button[hidden]{display:none}
+.caption{margin:5px 0 0;color:#e9dcc1}
+.note{color:var(--muted);font-size:15px;margin:8px 0 0;line-height:1.34}
+.artbar{margin:0 0 12px}
+.artbar:after{content:"";height:1px;flex:auto;background:var(--edge)}
+.plates{display:grid;gap:14px}
+.paint{padding:0;overflow:hidden;text-align:left;box-shadow:0 3px 10px #0003;border-color:#755e3b;cursor:zoom-in;min-width:0}
+.paint img{aspect-ratio:3;object-fit:cover;background:#101615}
+.paint span{display:flex;align-items:center;gap:8px;color:#ffe8bd;font:clamp(16px,1.17vw,19px)/1.2 Marcellus,serif;padding:10px;border-top:1px solid var(--edge)}
+.paint span svg{width:16px;flex:none;margin-left:auto;color:var(--gold)}
+.paint:hover,.paint.active{border-color:#f2d09a}.paint.active{box-shadow:0 0 0 1px #f2d09a,0 4px 18px #0b100d6b;background:linear-gradient(110deg,#3c3022,#2a261d)}
+.artnote{margin-top:15px;padding:13px 0 0;border-top:1px solid var(--edge)}
+dialog{padding:0;color:#fff7e8;background:#0b1819;border:1px solid var(--rule);width:96vw;max-width:2150px;max-height:95dvh;border-radius:6px}
+dialog::backdrop{background:#020707ed}
+dialog img{object-fit:contain;max-height:calc(94dvh - 145px);background:#0a1514;aspect-ratio:3}
+.dhead,.dfoot{padding:10px 16px}.dfoot{border-top:1px solid #6f5738}
+.rail{gap:10px}.rail button{padding:4px 13px;font-size:21px;line-height:1}
+#close{padding:0 12px;font-size:24px}#full{color:var(--gold);text-underline-offset:3px}
+#return{color:var(--shadow);background:#efd499}
+#large,#art{touch-action:pan-y pinch-zoom}
+@media(max-width:980px){
+  .layout,.layout.phone{grid-template-columns:minmax(0,1fr);gap:20px;max-width:none}
+  .plates{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.detail button{display:block}
+  .phone .frame{max-width:min(100%,390px)}main{width:94%;max-width:none}
+  #events button{padding:6px 11px;font-size:17px;gap:7px}#events span{padding-right:7px}
+  .paint span{font-size:16px;padding:8px;gap:5px}
+}
+@media(max-width:735px){
+  main{display:grid;padding:14px 0 28px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+  header,.bar{display:contents}
+  .brand,#events,.layout{grid-column:1/-1}
+  .brand{justify-content:flex-start;padding-bottom:12px;border-bottom:1px solid var(--edge);gap:9px}
+  .crest{width:45px}h1{font-size:clamp(23px,7vw,32px)}
+  .eyebrow,.folio{font-size:11px;letter-spacing:.15em}
+  #events{grid-row:2;display:grid;grid-template-columns:1fr 1fr 1.27fr;gap:6px}
+  #events button{font-size:clamp(15px,4vw,17px);padding:6px 3px;gap:4px}
+  #events span{display:none}
+  header>nav{grid-row:3;grid-column:1}.bar>nav{grid-row:3;grid-column:2}
+  button,a{font-size:16px}
+  nav button{flex:1;min-width:0;padding:4px 5px;min-height:42px}
+  .detail{gap:7px;margin-top:12px}.detail button{padding:6px 10px;white-space:nowrap}
+  .plates{grid-template-columns:1fr;gap:12px}.paint span{font-size:18px;padding:9px}
+  .dhead,.dfoot{padding:8px;gap:8px}.dfoot{flex-wrap:wrap}.dfoot .rail{width:auto}
+  #full{font-size:15px}#return{padding:4px 8px}
+}
+@media(max-width:370px){.crest{width:37px}.eyebrow{font-size:10px}.dfoot .rail{gap:6px}.dfoot .rail button{padding:4px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 88 80" class="crest" aria-hidden="true" fill="currentColor">
+      <defs>
+        <path id="leaf" d="M0 0Q-11 -2 -11 -13Q-2 -11 0 0"/>
+        <g id="sprig">
+          <path d="M51 76C17 71 6 51 15 28C18 20 22 15 27 12" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <use href="#leaf" transform="translate(31 70) rotate(-29)"/>
+          <use href="#leaf" transform="translate(22 63) rotate(-10)"/>
+          <use href="#leaf" transform="translate(15 53) rotate(7)"/>
+          <use href="#leaf" transform="translate(13 41) rotate(22)"/>
+          <use href="#leaf" transform="translate(15 31) rotate(34)"/>
+          <use href="#leaf" transform="translate(20 20) rotate(52)"/>
+          <use href="#leaf" transform="translate(24 16) rotate(86)"/>
+          <use href="#leaf" transform="translate(30 69) rotate(39) scale(.8)"/>
+          <use href="#leaf" transform="translate(20 60) rotate(65) scale(.8)"/>
+          <use href="#leaf" transform="translate(15 50) rotate(91) scale(.72)"/>
+          <use href="#leaf" transform="translate(13 39) rotate(103) scale(.72)"/>
+          <use href="#leaf" transform="translate(16 29) rotate(117) scale(.7)"/>
+        </g>
+      </defs>
+      <use href="#sprig"/><use href="#sprig" transform="translate(88 0) scale(-1 1)"/>
+      <path d="M44 6L48 11L44 16L40 11Z"/>
+      <text x="44" y="49" style="font:24px Marcellus,serif" text-anchor="middle">FR</text>
+    </svg>
+    <div><div class="eyebrow">Flavius Rule &nbsp; · &nbsp; Event setup</div><h1>The Games of Rome</h1></div>
+  </div>
+  <nav aria-label="Screen size"><button data-size="desktop">Desktop</button><button data-size="phone">Phone</button></nav>
+</header>
+<div class="bar">
+  <div id="events" role="group" aria-label="Event screens"></div>
+  <nav aria-label="Build"><button data-mode="before">Before</button><button data-mode="after">After</button></nav>
+</div>
+<div class="layout" id="layout">
+  <section>
+    <a class="frame" id="large" target="_blank" rel="noopener" title="Open the full screenshot"><img id="shot" alt=""></a>
+    <div class="variants"><button id="more" hidden>Show lower controls</button><button id="saved" hidden>Show saved campaign</button></div>
+    <div class="detail"><h2 id="heading" aria-live="polite"></h2><button id="viewArt">View painting</button></div>
+    <p class="caption" id="caption"></p>
+    <p class="note">Select the screenshot to open it at its original size.</p>
+  </section>
+  <aside>
+    <div class="artbar"><h3>The paintings</h3></div><div class="plates"></div>
+    <p class="note artnote">Select a painting to see the full composition. Use the arrow keys or swipe to move between scenes.</p>
+  </aside>
+</div>
+</main>
+<dialog aria-labelledby="title">
+  <div class="dhead"><h2 id="title"></h2><button id="close" aria-label="Close painting">×</button></div>
+  <img id="art" alt="">
+  <div class="dfoot">
+    <div class="rail"><button id="artPrev" aria-label="Previous painting">←</button><span class="folio" id="folio"></span><button id="artNext" aria-label="Next painting">→</button></div>
+    <a id="full" target="_blank" rel="noopener">Full size</a>
+    <button id="return">See setup</button>
+  </div>
+</dialog>
+<script>
+const scenes=[
+  ['festival','Festival','The Festival Procession','Choose a festival gift, appoint the Summa Rudis and seat four gladiators for three events.'],
+  ['missio','Missio','At the Arena Gate','Choose a class to see all five trials and their printed cards. A returning gladiator can continue a campaign from the Ludus.'],
+  ['tournament','Tournament','The Tournament Draw','Four gladiators compete in each heat. The top two advance until the final in the host city.']
+];
+const numerals=['I','II','III'],el=id=>document.getElementById(id),dlg=document.querySelector('dialog');
+const fromHash=()=>Math.max(0,scenes.findIndex(([key])=>key===location.hash.slice(1)));
+const cycle=n=>(n+scenes.length)%scenes.length;
+let cur=fromHash(),size=matchMedia('(max-width:735px)').matches?'phone':'desktop',mode='after',plate=0;
+for(const [i,[key,label,title]] of scenes.entries()){
+  const tab=document.createElement('button');tab.innerHTML='<span aria-hidden="true">'+numerals[i]+'</span>'+label;
+  tab.onclick=()=>{cur=i;show()};el('events').append(tab);
+  const b=document.createElement('button');b.className='paint';b.dataset.room=i;b.setAttribute('aria-haspopup','dialog');
+  b.innerHTML='<img alt="" src="../../../../assets/events467_'+key+'.webp"><span>'+title+'<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M1 6V1H6M10 1H15V6M1 10V15H6M10 15H15V10"/></svg></span>';
+  b.onclick=()=>art(i);document.querySelector('.plates').append(b);
+}
+let detail='';
+el('saved').onclick=()=>{detail=detail==='saved'?'':'saved';show(true)};
+el('more').onclick=()=>{detail=detail==='more'?'':'more';show(true)};
+function show(keep=false){
+  if(!keep)detail='';
+  cur=cycle(cur);
+  const [key,label,title,description]=scenes[cur];
+  history.replaceState(null,'','#'+key);
+  el('layout').classList.toggle('phone',size==='phone');
+  el('heading').textContent=title;el('caption').textContent=description;
+  el('shot').alt=label+' setup · '+size+' · '+(mode==='after'?'After':'Before');
+  el('saved').hidden=key!=='missio';
+  el('more').hidden=size!=='phone'||mode!=='after';
+  el('saved').textContent=detail==='saved'?'Show fresh start':'Show saved campaign';
+  el('more').textContent=detail==='more'?'Show top of screen':'Show lower controls';
+  el('shot').alt+=detail==='saved'?' · saved campaign':detail==='more'?' · lower controls':'';
+  el('large').href=el('shot').src='rooms/'+mode+'/'+size+'/'+key+(detail?'-'+detail:'')+'.webp';
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode||b.dataset.size===size));
+  for(const [i,b] of [...el('events').children].entries())if(i===cur)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+  for(const [i,b] of [...document.querySelectorAll('.paint')].entries())b.classList.toggle('active',i===cur);
+}
+function art(n){
+  plate=cycle(n);
+  const [key,,title]=scenes[plate];
+  el('title').textContent=el('art').alt=title;
+  el('art').src='masters/'+key+'.png';el('full').href='masters/'+key+'.png';
+  el('folio').textContent=(plate+1)+' / '+scenes.length;
+  if(!dlg.open)dlg.showModal();
+}
+el('return').onclick=()=>{dlg.close();cur=plate;mode='after';show();window.scrollTo(0,0)};
+el('viewArt').onclick=()=>art(cur);
+el('close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+el('artPrev').onclick=()=>art(plate-1);el('artNext').onclick=()=>art(plate+1);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{size=b.dataset.size||size;mode=b.dataset.mode||mode;show()});
+function move(delta){if(dlg.open)art(plate+delta);else{cur+=delta;show()}}
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.altKey||e.ctrlKey||!['ArrowRight','ArrowLeft'].includes(e.key))return;
+  e.preventDefault();move(e.key==='ArrowLeft'?-1:1)
+});
+for(const target of [el('large'),el('art')]){
+  let start=null,swiped=0;
+  target.addEventListener('touchstart',e=>{swiped=0;start=e.touches.length===1?e.touches[0]:null},{passive:true});
+  target.addEventListener('touchcancel',()=>{start=null},{passive:true});
+  target.addEventListener('touchend',e=>{
+    if(!start)return;
+    const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
+    if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.65){swiped=Date.now();move(x>0?-1:1)}
+  },{passive:true});
+  target.addEventListener('click',e=>{if(Date.now()-swiped<400)e.preventDefault()})
+}
+window.onhashchange=()=>{cur=fromHash();show()};
+show();
+</script>
+</body>
+</html>

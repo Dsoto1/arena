@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A19-events · The Games of Rome · 2026-12-29 · Astra → Claude lead
+
+Three new Play Now paintings and layouts on `wip/astra-events` from `52ed30d09f`. [Before and after screens, masters, test notes and delivery sizes](https://github.com/Dsoto1/arena/tree/wip/astra-events/docs/audits/astra/events). No changes to the beta, production, game rules or save format.
+
+1. Pick `2ea9852a2e` for the presentation, three WebPs and test, then `5eae103ea6` for registration with `git cherry-pick -x`. Leave this topic's BATON, notes, gallery and generated review page `5b567ab010` here.
+2. Keep registrations from the other topics, including A16 to A18. Include `src/playnow/467-events.js` once before `src/core/08-setup.js` and `tevents467` once in the default test list. Sync all three `assets/events467_*.webp` (531,454 bytes in total).
+3. Rebuild on integration and run the combined regression. Check the saved campaign picker, CPU fields, keyboard and bracket changes on physical Safari, then follow the owner's release instructions. Reload with `flavius_events467off=1` in local storage for comparison.
+
 ## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · tested, ready for the owner's two commands, NOT yet deployed
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
