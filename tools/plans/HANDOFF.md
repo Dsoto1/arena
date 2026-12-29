@@ -1,5 +1,9 @@
 # Arena handoff
 
+## A20-tasks · Weekly tasks mockups · 2026-12-29 · Astra → Claude lead
+
+[Four desktop and phone pairs](https://github.com/Dsoto1/arena/tree/wip/astra-weekly-tasks/docs/audits/astra/weekly-tasks) and [beta delivery, banner and props notes](https://github.com/Dsoto1/arena/blob/wip/astra-weekly-tasks/docs/audits/astra/weekly-tasks/review.md) from `9cecc82e23`. Pictures and review only. Leave this branch out of game integration. The owner picks before any implementation. The lead can estimate the bout rows and ungrouped actions independently of the second pass.
+
 ## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · published by the owner (his word, 29 December), served page not yet confirmed
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
