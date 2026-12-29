@@ -1802,3 +1802,10 @@ their bullet at the END of the "Systems" list below (the release that ships them
   - `462-ahead` fetches files a fighter is likely to need next, compressed, one at a time, 10 MB at most, not on a data saver (off: `flavius_aheadoff=1`). Offline, a first step waits at most 150 ms for its picture.
   - Tests tfitCast, tfitSeats, tfitGuards, tfitHands, tfitSling, tfitHasta, tfitBlade, tfitGear, tfitAhead. Enhanced fighters need http: a page opened from a file shows Classic.
 - A14-pool (17-manager `GLADIATRIX_SHARE`, 272): the sex is rolled once, 20 % women over all random recruits, city specialties counted in; a man is never turned into an Amazonia by his age. Test tv99q.
+- **Arena life (A14-council, A14-current, A15-life, A15-sand; integrated 2026-12-29):**
+  - `463-arena` draws pillars, amphorae, tunnel hatches and spike plates from one atlas (assets/arena463-01.webp) and the bronze edge round reachable sand (off: `flavius_arena463off=1`; missing file = the older painters).
+  - `Foot437` (437-fitted) hides the base baked into every figure cell: the body is drawn through a silhouette (`clip`), with contact shadows and an optional plinth (`ground`). Resting outlines are in the module, moving ones in assets/foot437-01.json, fetched on the first tap. Refused or silent = asked again in the background, and after three failures figures move uncut (test tfitLost). `Foot437.aim` tells the aim recorder (403) the silhouette, so the red ring and the clicks follow the visible body, not the hidden base.
+  - The after-show crew is assets/crewLife_*.webp (238-v96clean); it REPLACES the crew96 sheets, which are deleted.
+  - Portraits carry `aftermath` 0 to 3 in the look data only (458, 461); nothing is saved.
+  - Off-board icons (`figure437_*.webp`) keep their printed-style base on purpose: the bases setting covers the arena only.
+  - Tests tarena463, taftermath461, tpaintworld461, tfitLost. Measuring tool: tools/ci/cutcost.js (what the silhouette costs a frame).

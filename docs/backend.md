@@ -430,6 +430,10 @@ time (opening of a match with eight: 0.9 MB Standard, 1.4 MB Enhanced, 1.5 MB Ul
 check its fingerprint, upload with `Cache-Control: public,max-age=31536000,immutable`, write the mark last, delete the local copy. All packs go
 before the page, so a page never points at art that is not there; a failed upload leaves the old page up. A second beta sends no fighter.
 
+**Changed files under an old name (v28).** Scripts and data (`.js`, `.json`) go up first with `Cache-Control: no-cache`, so a browser asks each
+time and never keeps last week's portrait module or dictionary; the other art follows; the page last. Then `art_check` fetches the files listed in
+tools/deploy/art-check.txt from the public address and compares size, type and compression with the build.
+
 **Guards.** 60 MiB a pack, 420 MiB for all packs, only `.webp` and `.json`, the fingerprint before the upload, the remote check after it, free disk
 before the start (450 MB release, 360 MB beta).
 
