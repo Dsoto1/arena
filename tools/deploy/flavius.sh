@@ -41,13 +41,15 @@
 # Nothing is ever deleted from the bucket. DRY=1 bash flavius.sh … prints the commands instead of running them.
 # Your alert e-mail is asked once and kept in ~/.flavius.conf (never in this file).
 set -euo pipefail
+# v28: scripts and data in assets/ go out with Cache-Control: no-cache (their names stay, so a browser must ask for a newer one); after a beta or a
+#      release the files in tools/deploy/art-check.txt are asked for as a browser does: same bytes, type and compression.
 # v27: fighter packs. Every fighter's art is a folder named after its content (tools/fighter-packs.js). They are fetched, checked and sent ONE at a
 #      time, only those the bucket does not hold yet, with a year of browser cache; then asked for again through CloudFront. beta <commit> = roll back.
 # v26: allow for the three printed fighters and their empty-hand pages.
 # v25: free-space figures measured (release 520 MB, beta 350 MB, 200 MB left after the fetch); the art is uploaded from the checkout, no third copy;
 #      a second space check right after the fetch; an older-than-live release prints a warning and asks for the version number typed.
 # this script's own version: a release only swaps in its copy when that copy is NEWER (a rollback never brings back an old script)
-FSH_VER=27
+FSH_VER=28
 # Keep beta and update on the team's integration branch even when audit notes or a work in progress were pushed more recently.
 INTEGRATION_BRANCH="claude/flavius-game-improvements-yg8qx0"
 BUCKET="flaviusrule.com"
@@ -127,13 +129,16 @@ dl_from_game(){ local d v; d=$(unpack "$1"); [ -f "$d/tools/mkshare.py" ] || { r
   mkdir -p "$d/b/tools"; cp "$d/play/index.html" "$d/b/flavius-arena.html"; cp -r "$d/play/assets" "$d/b/assets"; cp "$d/tools/mkshare.py" "$d/b/tools/"
   (cd "$d/b" && python3 tools/mkshare.py "$v" | tail -1 && cd share && zip -q -9 flavius-rule-arena.zip "flavius-rule-arena-v$v.html") || die "building the download failed"
   put "$d/b/share/flavius-rule-arena.zip" "play/flavius-rule-arena.zip"; clear_cdn "/play/flavius-rule-arena.zip"; rm -rf "$d"; }
+art_sync(){ # art_sync <assets folder> <play|play-beta> — scripts and data first: they keep their names, so the browser must check for a newer one
+  run aws s3 sync "$1" "s3://$BUCKET/$2/assets/" --exclude "*" --include "*.js" --include "*.json" --exclude "fighters/*" --cache-control no-cache --only-show-errors
+  run aws s3 sync "$1" "s3://$BUCKET/$2/assets/" --only-show-errors; }
 UPLOADED_VERSION=""
 game_dir(){ local p="$1" art="${2:-$1/assets}"   # v25: art = the folder to upload (the release passes its checkout, no staging copy)
   [ -f "$p/index.html" ] && [ -f "$p/version.json" ] || die "That zip has no play/index.html + play/version.json — is it a game update?"
   local v; v=$(sed -n 's/.*"v" *: *"\([^"]*\)".*/\1/p' "$p/version.json")
   [[ "$v" =~ ^[0-9]+\.[0-9]+[a-z]?$ ]] || die "Invalid game version in version.json"
   say "Game update v$v"
-  if [ -d "$art" ]; then say "New art first (old files are kept)"; run aws s3 sync "$art" "s3://$BUCKET/play/assets/" --only-show-errors; ok "play/assets synced"; fi
+  if [ -d "$art" ]; then say "New art first (old files are kept)"; art_sync "$art" play; ok "play/assets synced"; fi
   put_page "$p/index.html" "play/index.html"
   [ -f "$p/flavius-rule-arena.zip" ] && put "$p/flavius-rule-arena.zip" "play/flavius-rule-arena.zip"
   [ -f "$p/arena_shot.webp" ] && put "$p/arena_shot.webp" "play/arena_shot.webp"   # the advert shot on play.html, retaken every release
@@ -536,6 +541,21 @@ packs_check(){ # packs_check <address of the game's folder> — two small files 
   ok "fighter art arrives as published ($n files checked)"
   [ "$cold" = 0 ] && ok "browsers may keep it (Cache-Control: immutable)" || printf '\033[1;33m   %s packs arrive without the year of browser cache: they still work, players download them again more often\033[0m\n' "$cold"; }
 
+art_check(){ # art_check <address of the game's folder> — the files of art-check.txt as a browser gets them: same bytes, right type, compressed text
+  local list="$SRC/tools/deploy/art-check.txt" f head type enc n=0 plain="" sent=""
+  [ -f "$list" ] || return 0
+  [ "${DRY:-}" != 1 ] || return 0
+  while read -r f <&3; do [ -n "$f" ] || continue
+    [ "$(page_text "$1/assets/$f" 200 | sha256sum)" = "$(sha256sum < "$SRC/assets/$f")" ] || die "assets/$f does not arrive as published ($1/assets/$f)."
+    head=$(curl -s -m 60 -H 'Accept-Encoding: br, gzip' -D - -o /dev/null "$1/assets/$f" | tr -d '\r' | tr '[:upper:]' '[:lower:]') || head=""
+    type=$(sed -n 's/^content-type: *\([^;]*\).*/\1/p' <<< "$head" | tail -1); enc=$(sed -n 's/^content-encoding: *//p' <<< "$head" | tail -1)
+    case "$f:$type" in *.webp:image/webp|*.json:application/json|*.js:*javascript) ;; *) die "assets/$f arrives as \"$type\": browsers would refuse it.";; esac
+    case "$f" in *.js|*.json) if [ -n "$enc" ]; then sent="$enc"; else plain="$plain $f"; fi;; esac
+    n=$((n+1))
+  done 3< "$list"
+  ok "new and changed art arrives as published ($n files checked)"
+  if [ -z "$plain" ]; then ok "scripts and data arrive compressed ($sent)"; else printf '\033[1;33m   arrive uncompressed (they work, but load more slowly):%s\033[0m\n' "$plain"; fi; }
+
 # ---- update: only this script, from the integration branch (never older than the one running)
 cmd_update(){ gh_token; local t; t=$(mktemp)
   curl -fsS -m 20 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/$REPO/contents/tools/deploy/flavius.sh?ref=$INTEGRATION_BRANCH" -o "$t" || { rm -f "$t"; die "Could not download flavius.sh from $INTEGRATION_BRANCH."; }
@@ -560,7 +580,7 @@ cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
   manifest_hash=$(sha256sum < "$SRC/version.json")
   say "Beta: page + assets → play-beta/ (the live game, the server and the site are not touched)"
   packs_sync play-beta
-  run aws s3 sync "$SRC/assets" "s3://$BUCKET/play-beta/assets/" --only-show-errors
+  art_sync "$SRC/assets" play-beta
   put_page "$SRC/flavius-arena.html" "play-beta/index.html"; put "$SRC/version.json" "play-beta/version.json"
   run aws s3 cp "s3://$BUCKET/play/online.json" "s3://$BUCKET/play-beta/online.json" --cache-control no-cache --only-show-errors || true
   clear_cdn "/play-beta/*"
@@ -581,7 +601,7 @@ cmd_beta(){ gh_token; local br="${1:-$INTEGRATION_BRANCH}"
   [ "$actual" = "$page_hash" ] || die "The beta page does not match $br."
   actual=$(page_text "$dir/version.json?x=$RANDOM" 200 | sha256sum) || die "Could not fetch beta version.json."
   [ "$actual" = "$manifest_hash" ] || die "Beta version.json does not match $br."
-  packs_check "$dir"; rm -rf "$SRC"
+  packs_check "$dir"; art_check "$dir"; rm -rf "$SRC"
   say "Beta ready:  $purl"
   echo "  · its own saves (a different address): to try your careers there, Saves → Backups → Export on the live game, Import on the beta"
   echo "  · Online sign-in only works on flaviusrule.com — test online on the live game"

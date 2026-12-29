@@ -26,7 +26,7 @@ exec "$real_git" "\${a[@]}"
 MOCK
 cat > "$tmp/bin/aws" <<'MOCK'
 #!/usr/bin/env python3
-import json, os, shutil, sys
+import fnmatch, json, os, shutil, sys
 from pathlib import Path
 root = Path(os.environ['BUCKET_DIR']); a = sys.argv[1:]; head = root.parent / 'headers.json'
 def opt(k): return a[a.index(k)+1] if k in a else None
@@ -38,6 +38,13 @@ def note(paths):
 cmd = ' '.join(a[:2])
 if cmd == 's3 sync':
     src, dst = Path(a[2]), at(a[3]); files = [f for f in src.rglob('*') if f.is_file()]
+    def takes(f):  # as the real tool: the last filter that matches wins
+        yes = True
+        for k, v in zip(a, a[1:]):
+            if k in ('--exclude', '--include') and fnmatch.fnmatch(str(f.relative_to(src)), v): yes = k == '--include'
+        t = dst / f.relative_to(src)
+        return yes and not (t.is_file() and t.stat().st_mtime >= f.stat().st_mtime and t.stat().st_size == f.stat().st_size)
+    files = [f for f in files if takes(f)]
     fail = os.environ.get('FAIL_PACK'); broken = fail and f'/{fail}-' in a[3]
     if broken: files = files[:20]
     for f in files:
@@ -71,6 +78,9 @@ out = a[a.index('-o')+1] if '-o' in a else None; w = a[a.index('-w')+1] if '-w' 
 if not url.startswith('https://beta.invalid/'): sys.exit(22)
 if '-sI' in a: print('HTTP/2 %d\r\ncache-control: %s\r' % (200 if f.is_file() else 403, json.loads((root.parent/'headers.json').read_text()).get(path, ''))); sys.exit()
 ok = f.is_file()
+if '-D' in a:
+    kind = {'.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp'}.get(f.suffix, 'text/html')
+    print('HTTP/2 200\r\nContent-Type: %s\r' % kind + ('\nContent-Encoding: br\r' if f.suffix in ('.js', '.json') and not os.environ.get('PLAIN') else ''))
 if out: Path(out).write_bytes(f.read_bytes() if ok else b'no')
 sys.stdout.write(w.replace('%{http_code}', '200' if ok else '403').replace('%{url_effective}', url))
 MOCK
@@ -84,6 +94,12 @@ FAIL_PACK=thraex beta && fail "a failed upload was not noticed"
 [ ! -e "$tmp/bucket/play-beta/index.html" ] || fail "the page went out before its fighters"
 beta || fail "the first beta failed"
 grep -q 'Beta ready' "$tmp/out" && grep -q 'Cache-Control: immutable' "$tmp/out" || fail "the first beta was not checked"
+grep -q 'arrives as published (18 files' "$tmp/out" && grep -q 'arrive compressed (br)' "$tmp/out" || fail "the changed art was not checked"
+python3 - "$tmp/headers.json" <<'PY' || fail "a script or data file went out without no-cache, or a picture with it"
+import json, sys
+h = {k: v for k, v in json.load(open(sys.argv[1])).items() if k.startswith('play-beta/assets/') and '/fighters/' not in k}
+sys.exit(any((v == 'no-cache') != k.endswith(('.js', '.json')) for k, v in h.items()) or not h)
+PY
 grep -Eq "fighter packs: [1-9][0-9]* sent, [0-9]+ already" "$tmp/out" || fail "no packs sent"
 [ "$(find "$tmp/bucket/play-beta/assets/fighters" -name .pack | wc -l)" = "$n" ] || fail "not every pack is marked complete"
 "$real_git" -C "$repo" ls-tree -r -l "$sha" assets | awk '{s+=$4;k++}END{print k,s}' > "$tmp/want"

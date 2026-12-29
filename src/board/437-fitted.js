@@ -9,7 +9,7 @@ const Foot437=(()=>{
   // match on idle. Retry twice in the background, never on a draw tick.
   function start(attempt=0){
     if(pending||motion)return;
-    pending=fetch(assetURL('foot437-01.json')).then(r=>{
+    pending=fetch(assetURL('foot437-01.json'),{priority:'low'}).then(r=>{
       if(!r.ok)throw Error('Foot contours unavailable');
       return r.json();
     }).then(data=>{motion=data}).catch(()=>{
@@ -1240,6 +1240,11 @@ const Fitted437=(()=>{
       outcome:P.outcome,t:paintTime ?? an100Now()});
     return top;
   };
+
+  // The moving contours come with the player's first tap in the menu. By the
+  // time a match opens they are there, and no first step slides in the idle
+  // pose while they compete with the fighters' own pictures.
+  if(available&&!HEADLESS)addEventListener('pointerdown',()=>Foot437.start(),{once:true,capture:true,passive:true});
 
   return {ownsSling,paintStone,finishSling:q=>slingFeedback.delete(q),available,front,marker,stats,detail,sync,asset,decode,refresh,sample:p=>drawn.get(p)};
 })();
