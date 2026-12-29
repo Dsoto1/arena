@@ -70,11 +70,12 @@ const Foot437=(()=>{
   let lastId=0;
   const idOf=o=>{let i=ids.get(o);if(!i)ids.set(o,i=++lastId);return i};
   // k = silhouette units to source pixels. null = draw it through clip().
-  function cell(art,p,sx,sy,w,h,ax,ay,k){
+  function cell(art,p,sx,sy,w,h,ax,ay,k,eager=false){
     if(!kept.on||!p||p===whole)return null;
     const key=idOf(art)+':'+idOf(p)+':'+sx+':'+sy;
     let c=cells.get(key);
-    if(c===undefined){
+    // A corpse needs the cut alpha on its first draw for the contact mask.
+    if(c===undefined&&!eager){
       cells.set(key,null);
       if(cells.size>160)drop(cells.keys().next().value);
       return null;

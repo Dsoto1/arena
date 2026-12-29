@@ -54,6 +54,7 @@ const Arena463=(()=>{
     if(!ready)return false;
     const metal=(THEME.spike||'#6d6862').toLowerCase(),gold=metal==='#9a6a32';
     if(!gold&&metal!=='#6d6862')return false;
+    if(typeof Props468!=='undefined'&&Props468.spikes(m,up,gold))return true;
     const a=TW/320;
     ctx.save();contact(m.x,m.y,TW*.735);
     ctx.drawImage(plate,gold?460:200,364,256,160,m.x-128*a,m.y-84*a,256*a,160*a);

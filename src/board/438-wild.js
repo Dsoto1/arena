@@ -48,7 +48,7 @@ const Wild438=(()=>{
       pages=FighterPages.cache('wild',tier,Fitted437.decode.bind(null,folder));
       for(const n of S.npcs||[]){
         const k=bst100Key(n);
-        if(n.alive&&keys.has(k))request(k+'-rest');
+        if(n.alive&&keys.has(k)&&Snakes468.ready(k)===null)request(k+'-rest');
       }
     }catch{
       if(!signal.aborted){failed=true;Fitted437.refresh()}
@@ -77,6 +77,8 @@ const Wild438=(()=>{
     return keys.has(k)&&Fitted437.detail()!=='classic';
   }
   function ready(k){
+    const snake=Snakes468.ready(k);
+    if(snake!==null)return snake;
     if(!enabled(k))return null;
     if(game!==S){
       reset();game=S;
@@ -102,7 +104,7 @@ const Wild438=(()=>{
   menuShow=function(){
     const result=menu.apply(this,arguments);
     if(!eventLive()){
-      Fitted437.sync();
+      Fitted437.sync();Pages468.clear();
       if(game)reset();
     }
     return result;
@@ -114,8 +116,8 @@ const Wild438=(()=>{
   const nativeFace=miniFace;
   miniFace=function(n,k){
     const face=nativeFace.apply(this,arguments);
-    if(!pages||game!==S||!keys.has(k)||!n?.alive||n.tamedBy!=null||
-       !pages.get(k+'-rest')||!S.npcs?.includes(n))return face;
+    if(!keys.has(k)||!n?.alive||n.tamedBy!=null||!S.npcs?.includes(n))return face;
+    if(!Snakes468.image(k)&&(!pages||game!==S||!pages.get(k+'-rest')))return face;
     const a=BST100.anim.get(n);
     if(a?.g||a?.act==='attack'||a&&(a.r!==n.r||a.c!==n.c))return face;
     let target=null,distance=4;
@@ -139,12 +141,12 @@ const Wild438=(()=>{
     const phase=s&&now-s.start<A.g.dur*2 ? (s.phase+3)%6 : 0;
     steps.set(n,{phase,start:now});
     const face=face89(face82({r:A.g.r0,c:A.g.c0},n))??0;
-    request(bst100Key(n)+'-walk-'+face);
+    if(!Snakes468.image(bst100Key(n)))request(bst100Key(n)+'-walk-'+face);
   };
   const pose=bst100Pose;
   bst100Pose=function(n,k,A,mode,now){
     const p=pose.apply(this,arguments);
-    if(!pages||game!==S||mode!=='full'||!keys.has(k)||p.act||!p.name.startsWith('walk'))return p;
+    if(Snakes468.image(k)||!pages||game!==S||mode!=='full'||!keys.has(k)||p.act||!p.name.startsWith('walk'))return p;
     const step=steps.get(n);
     if(!step||!A.g)return {name:'idle0',act:false};
     const u=Math.min(.999,Math.max(0,(now-A.g.t0)/A.g.dur));
@@ -183,6 +185,8 @@ const Wild438=(()=>{
   // Zero selects the lying still (its picture failed), -1 waits for it,
   // null keeps the native sheet and its own checks.
   function corpseWidth(k,face){
+    const snake=Snakes468.ready(k);
+    if(snake!==null)return snake?Snakes468.rect(k,'die4',face)[2]*TW/112:-1;
     if(!enabled(k))return null;
     if(failed)return 0;
     if(game!==S||!pages)return ready(k)===null?null:-1;
@@ -195,7 +199,7 @@ const Wild438=(()=>{
   bst100GhostLive=function(now){
     const list=ghosts.apply(this,arguments);
     if(pages&&game===S)for(const g of list){
-      if(!g.t0||g.falls||!enabled(g.k))continue;
+      if(!g.t0||g.falls||!enabled(g.k)||Snakes468.ready(g.k)!==null)continue;
       const b=body(g.k,g.face);
       if(b.image||b.failed||now-g.born>1500)g.falls=true;else g.t0=now;
     }
@@ -210,6 +214,14 @@ const Wild438=(()=>{
   };
   const still=st107DrawBeast;
   st107DrawBeast=function(n,k,args){
+    if((BST100.on||window.ASSET_DATA)&&Snakes468.ready(k)!==null){
+      const m=center(n.r,n.c);
+      if(!Snakes468.image(k))return Fitted437.marker(m.x,m.y,n);
+      let opt;
+      for(const a of args)if(a&&typeof a==='object'&&(a.filter||a.dim))opt=a;
+      if(typeof args[2]==='string'&&args[2])opt={filter:args[2]};
+      return bst100Cell(k,miniFace(n,k),{name:'idle0'},m.x,m.y,opt);
+    }
     if(!front107(k)||!keys.has(k)||!BST100.on||!an100On())return still.apply(this,arguments);
     const im=Fitted437.front(st107Mini(k)),m=center(n.r,n.c);
     const x=m.x,y=m.y-(n.t==='zora'&&pillarAt(n.r,n.c)?TW*1.05:0);
@@ -235,7 +247,13 @@ const Wild438=(()=>{
     const fitted=ready(k);
     if(fitted===null)return cell.apply(this,arguments);
     if(!fitted)return null;
-    const rows=pages.tier.cells[k],dir=face||0;
+    const dir=face||0,snake=Snakes468.image(k);
+    if(snake){
+      const top=Snakes468.paint(snake,k,dir,P,x,y,opt);
+      record(k,P,dir,k+'468-01');
+      return top;
+    }
+    const rows=pages.tier.cells[k];
     let rect=rows[P.name]?.[dir];
     const dying=P.name.startsWith('die');
     const shape=Foot437.outline(k,P.name,dir);
@@ -260,15 +278,18 @@ const Wild438=(()=>{
       const M=BEAST100_META[k],u=rect[7]*scale;
       if(!P.corpse)Foot437.ground(x,y-2.94*u,Math.min(TW*MINI_FIT,M.base[0]*u));
       const outline=rect===rows.idle0[dir]?Foot437.outline(k,'idle0',dir):shape;
-      const cut=Foot437.cell(image,outline,sx,sy,w,h,ax,ay,1);
+      const cut=Foot437.cell(image,outline,sx,sy,w,h,ax,ay,1,P.corpse&&CV107.contour);
       if(!cut)Foot437.clip(outline,x,y,scale);
       ctx.drawImage(cut||image,cut?0:sx,cut?0:sy,w,h,x-ax*scale,y-ay*scale,w*scale,h*scale);
     }finally{ctx.restore();Foot437.aim.cut=null}
-    if(MINI_CUR)last.set(MINI_CUR,{key:k,pose:P.name,page:rect[0],face:dir});
+    record(k,P,dir,rect[0]);
+    return y-rows.idle0[dir][6]*scale;
+  };
+  function record(k,P,dir,page){
+    if(MINI_CUR)last.set(MINI_CUR,{key:k,pose:P.name,page,face:dir});
     draws++;BST100.stats.cells++;
     const kind=P.name.replace(/\d+$/,'');
     BST100.stats.poses[kind]=(BST100.stats.poses[kind]||0)+1;
-    return y-rows.idle0[dir][6]*scale;
-  };
+  }
   return {ready,check,corpseWidth,sample:n=>last.get(n),stats:()=>({...pages?.stats(),draws,cold,failed})};
 })();
