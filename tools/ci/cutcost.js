@@ -2,11 +2,11 @@
    in turn. The canvas is read back once a frame so painting that the browser puts off is counted too. A measuring tool, not a test. */
 const {chromium}=require('../tests/_browser');const path=require('path');const page=path.resolve(process.argv[2]||'flavius-arena.html');
 (async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m);else console.log('ok',m.slice(0,160))};
-const open=async(ls)=>{const cx=await b.newContext({viewport:{width:1440,height:900}});const q=await cx.newPage();q.on('pageerror',e=>errs.push(e.message));await q.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
+const open=async(ls)=>{const cx=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:+(process.env.DPR||(process.env.PW_BROWSER==='webkit'?2:1))});const q=await cx.newPage();q.on('pageerror',e=>errs.push(e.message));await q.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
   await q.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');for(const k in ls)localStorage.setItem(k,ls[k])},ls||{});
   await q.goto(await require('../perf95/serve.js')(page),{timeout:180000});await q.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:120000});return q};
 const start=(q,seed)=>q.evaluate(async seed=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
-  SETTINGS.briefing=false;SPEED='pause';startEvent({ev:'democritus',loc:6,seed,seats:['hero','soldier','royalty','venatore'].map(c=>({cls:c,cpu:true})),opts:{spect:0}});
+  SETTINGS.briefing=false;SPEED='pause';startEvent({ev:'democritus',loc:6,seed,seats:['hero','soldier','royalty','venatore','slave','amazonia','veteranus','damnatio'].map(c=>({cls:c,cpu:true})),opts:{spect:0}});
   for(let i=0;i<200;i++){await W8(100);if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);else if(S&&S.phase!=='setup'&&i>6)break}
   SPEED='pause';await W8(400);return !!S},seed);
 const pg=await open(JSON.parse('{}'));const mark=await pg.evaluate(()=>typeof ERR92!=='undefined'?ERR92.n:0).catch(()=>0);
