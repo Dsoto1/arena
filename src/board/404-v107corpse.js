@@ -12,10 +12,10 @@
    • FALLBACK (standalone download — mkshare skips anim100_* / beast100_*; no sheet yet; a load failed; two lost limbs): a LYING POSE made
      from 400's still sheet (still107_<cls> / still107_b_<beast>) — the idle cell in its facing, laid on its side (humanoids) or flattened
      low (four-legged beasts), drained a little; built ONCE per (key, facing, scale) into a cached canvas (LRU 64). Nothing loaded yet →
-     only the contact disc this frame (the sheet's onload redraws). Custom (Studio) beasts / boar / croc kinds keep today's picture.
-   • LIGHT: the contact disc through fl104Sh (399's contact rule for figures; MINI_CUR is null in 'decals' → a plain contact disc).
+     wait for the sheet's onload redraw. Custom (Studio) beasts / boar / croc kinds keep today's picture.
+   • LIGHT: a warm contact shadow from the final body's alpha. flavius_props468off=1 restores the plain contact disc.
      Same place and layer as 07's corpse ('decals', where 07 calls drawCorpseFig); the crew's cart (238) is untouched.
-   • COST: one cached bitmap blit per corpse a frame, no filter per frame (the drained look is baked into the lying canvas).
+   • COST: two cached blits (shadow and body), no filter per frame (the drained look is baked into the lying canvas).
    • beta 4 (his note: a bear corpse 2–3 tiles big): every corpse is checked against the LIVING scale — the die frame's cut once per
      (kind, facing), its drawn size (and a gladiator's fall frame) every frame; a mismatch → the lying still (see "beta 4" below).
    Kill switch localStorage flavius_v107corpseoff=1 → 07's corpse exactly. Test tv107g.
@@ -24,6 +24,9 @@
 const CV107_UP=['tholo','commodus','zora'];
 const CV107={on:true,face:new WeakMap(),gface:new Map(),used:new Set(),frame:0,lie:new Map(),lieMax:64,stats:{d3:0,g3:0,lie:0,wait:0,none:0,base:0,built:0}};
 try{if(localStorage.getItem('flavius_v107corpseoff')==='1')CV107.on=false}catch(e){}
+CV107.contour=CV107.on;
+try{if(localStorage.getItem('flavius_props468off')==='1')CV107.contour=false}catch(e){}
+CV107.shadows=new Map();
 /* the facing a beast / gladiator had when it died (kept, so a corpse never turns) */
 function cv107BeastFace(n,k){let f=CV107.face.get(n);if(f!=null)return f;
   try{const g=typeof BST100!=='undefined'&&BST100.ghosts.find(x=>x.n===n);f=g?g.face:(typeof miniFace==='function'?miniFace(n,k):0)}catch(e){f=0}
@@ -62,9 +65,37 @@ function cv107Lie(key,im,sx,sy,w,h,ax,ay,s,flat,side,B){const ds=cv107DS(),q=Mat
   try{g.filter='saturate(.6) brightness(.82)'}catch(x){}   /* TWEAK: the drained look, baked once */
   g.drawImage(t,-ax,-by,w,h);
   /* on the tile centre: the base (upright) or the body's middle (flat) */
-  const mid=top?[0,0]:T(w/2-ax,h*0.62-by);e={c,mx:mid[0]+1-x0,my:mid[1]+1-y0,k:sq};CV107.stats.built++;CV107.lie.set(id,e);while(CV107.lie.size>CV107.lieMax)CV107.lie.delete(CV107.lie.keys().next().value);return e}
-function cv107Disc(x,y,rx,ry){try{ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';if(typeof fl104Sh==='function')fl104Sh(x+2,y+3,rx,ry);else{ell(x,y,rx,ry);ctx.fill()}ctx.restore()}catch(e){}}
-function cv107DrawLie(e,m,s,rx,ry){cv107Disc(m.x,m.y,rx,ry);const k=s/e.k;ctx.drawImage(e.c,m.x-e.mx*k,m.y-e.my*k,e.c.width*k,e.c.height*k)}
+  const mid=top?[0,0]:T(w/2-ax,h*0.62-by);e={c,mx:mid[0]+1-x0,my:mid[1]+1-y0,k:sq,shade:'lie:'+key+'|'+sx+'|'+side};CV107.stats.built++;CV107.lie.set(id,e);while(CV107.lie.size>CV107.lieMax)CV107.lie.delete(CV107.lie.keys().next().value);return e}
+function cv107Disc(x,y,rx,ry){if(CV107.contour)return;try{ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';if(typeof fl104Sh==='function')fl104Sh(x+2,y+3,rx,ry);else{ell(x,y,rx,ry);ctx.fill()}ctx.restore()}catch(e){}}
+
+// Cast the silhouette of the actual cell, including its facing, missing limbs
+// and base treatment. A shallow offset and baked penumbra keep the body close
+// to the sand. Fixed resolution across zoom and DPR, at most 48 × 100² RGBA.
+function cv107Contact(key,img,sx,sy,sw,sh,x,y,w,h){
+  if(!(w>0&&h>0&&sw>0&&sh>0))return;
+  const pad=6;
+  let c=CV107.shadows.get(key);
+  if(!c){
+    const s=88/Math.max(sw,sh),W=Math.max(1,Math.round(sw*s)),H=Math.max(1,Math.round(sh*s));
+    c=document.createElement('canvas');c.width=W+2*pad;c.height=H+2*pad;c._l106=true;
+    const g=c.getContext('2d');if(!g)return;
+    g.shadowColor='rgba(42,22,8,.85)';g.shadowBlur=3;g.shadowOffsetY=1;
+    g.drawImage(img,sx,sy,sw,sh,pad,pad+H*.04,W,H*.95);
+    g.shadowColor='transparent';g.globalCompositeOperation='source-in';
+    g.fillStyle='rgba(49,26,11,.43)';g.fillRect(0,0,c.width,c.height);
+    if(CV107.shadows.size>=48)CV107.shadows.delete(CV107.shadows.keys().next().value);
+    CV107.shadows.set(key,c);
+  }
+  const kx=w/(c.width-2*pad),ky=h/(c.height-2*pad);
+  // Bypass the figure/base processor and the measurement hooks on ctx.
+  CanvasRenderingContext2D.prototype.drawImage.call(ctx,c,x-(pad-1)*kx,y-(pad-1.5)*ky,c.width*kx,c.height*ky);
+}
+function cv107DrawLie(e,m,s,rx,ry){
+  const k=s/e.k,x=m.x-e.mx*k,y=m.y-e.my*k,w=e.c.width,h=e.c.height;
+  if(CV107.contour)cv107Contact(e.shade,e.c,0,0,w,h,x,y,w*k,h*k);
+  else cv107Disc(m.x,m.y,rx,ry);
+  ctx.drawImage(e.c,x,y,w*k,h*k);
+}
 
 /* ---------------- beta 4 · the corpse at the LIVING beast's size (his note: a bear corpse drawn 2–3 tiles big) ----------------
    Measured in Chromium (tv107g 5, every system beast, zoom 1 / 1.4 / 2, DPR 1 / 2, bases on / off, sheets / stills): the die4 cell is drawn
@@ -86,11 +117,17 @@ function cv107Sane(k,face){const id=k+'|'+face;let v=CV107.sane.get(id);if(v!=nu
   CV107.sane.set(id,v);return v}
 /* the biggest image fn draws on ctx (device px), r = fn's result */
 /* (measured on ctx's own drawImage AND at 321's native call: 321's bs101Patch, run inside an100Cell, puts its own drawImage in place) */
-function cv107Size(fn){
+function cv107Size(fn,shade){
   if(typeof BS101!=='undefined'&&!BS101.nat)BS101.nat=CanvasRenderingContext2D.prototype.drawImage; /* 321 sets it on its first patched figure; the current figures never do, and the first native corpse then measured nothing */
   const own=Object.prototype.hasOwnProperty.call(ctx,'drawImage'),prev=ctx.drawImage,B=typeof BS101!=='undefined'?BS101:null,nat=B&&B.nat;let w=0,h=0;
   const see=(g,A)=>{try{const img=A[0];if(g!==ctx||!img||img._l106)return;   /* 399's shadow sprites are not the body */
-    const n=A.length,dw=n>=9?A[7]:n>=5?A[3]:img.width,dh=n>=9?A[8]:n>=5?A[4]:img.height,t=g.getTransform(),k=Math.hypot(t.a,t.b);if(dw*k>w){w=dw*k;h=dh*k}}catch(e){}};
+    const n=A.length,dw=n>=9?A[7]:n>=5?A[3]:img.width,dh=n>=9?A[8]:n>=5?A[4]:img.height,t=g.getTransform(),k=Math.hypot(t.a,t.b);if(dw*k>w){w=dw*k;h=dh*k}
+    // Both hooks may see this call. Paint exactly once, before the body.
+    if(shade&&CV107.contour){
+      const id=shade;shade=null;
+      if(n>=9)cv107Contact(id,img,A[1],A[2],A[3],A[4],A[5],A[6],dw,dh);
+      else cv107Contact(id,img,0,0,img.width,img.height,A[1],A[2],dw,dh);
+    }}catch(e){}};
   ctx.drawImage=function(){see(this,arguments);return prev.apply(this,arguments)};
   if(nat)B.nat=function(){see(this,arguments);return nat.apply(this,arguments)};
   let r=null;try{r=fn()}finally{if(nat)B.nat=nat;if(own)ctx.drawImage=prev;else delete ctx.drawImage}return {r,w,h}}
@@ -110,7 +147,7 @@ CV107.maxTiles=2.6;CV107.maxTilesH=3.2;CV107.stats.blind=0;
 /* ---------------- beasts ---------------- */
 function cv107Beast(n,m){const k=typeof bst100Key==='function'?bst100Key(n):null;if(!k||!BEAST100_META[k]||!BEAST100_META[k].ar)return false;const M=BEAST100_META[k];
   const face=cv107BeastFace(n,k);
-  const can3=typeof BST100!=='undefined'&&BST100.on&&!HEADLESS;
+  const can3=!HEADLESS&&(typeof BST100!=='undefined'&&BST100.on||window.ASSET_DATA&&Snakes468.ready(k)!==null);
   // Fitted deaths have cropped widths. Never load two complete native
   // sheets to check a fitted cell. 438 keeps the lying frame.
   const fitted=can3?Wild438.corpseWidth(k,face):null;
@@ -121,7 +158,7 @@ function cv107Beast(n,m){const k=typeof bst100Key==='function'?bst100Key(n):null
   const key=fitted==null?k:'wild:'+k;
   if(can3&&!CV107.bad.has(key)&&(fitted==null?bst100Img(k,0)&&bst100Img(k,1)&&cv107Sane(k,face):fitted>0)){const L=M.base?Math.min(M.base[0]*TW*MINI_BASE/25.4,TW*MINI_FIT)*0.55:TW*MINI_BASE*0.55;
     cv107Disc(m.x,m.y,L,L*(M.base?(M.base[1]/M.base[0])*0.75:0.5));
-    const sz=cv107Size(()=>bst100Cell(k,face,{act:true,name:'die4',corpse:true},m.x,m.y,null));
+    const sz=cv107Size(()=>bst100Cell(k,face,{act:true,name:'die4',corpse:true},m.x,m.y,null),key+'|'+face);
     if(sz.r!=null){if(!cv107Check(key,sz,(fitted??M.aw[0]*bst100Scale(M))*cv107DS())){CV107.stats.d3++;return true}}}   /* flagged → the lying still, this frame already */
   /* the still, lying */
   const im=typeof st107Img==='function'&&typeof ST107!=='undefined'&&ST107.on?st107Img(k):null;const M1=typeof BST108X1!=='undefined'&&BST108X1[k]||M,me=M1.iw,s=bst100Scale(M1);   /* v1.08b: the still is cut from the 1× sheet (410 may hold the 2× meta) */
@@ -132,12 +169,21 @@ function cv107Beast(n,m){const k=typeof bst100Key==='function'?bst100Key(n):null
   const e=cv107Lie('b:'+k,im,lf*me[0],0,me[0],me[1],me[2],me[3],s,flat,face<4?1:-1,B);cv107DrawLie(e,m,s,rx,rx*0.4);CV107.stats.lie++;return true}
 
 /* ---------------- gladiators ---------------- */
+function cv107Fall(src,face,i,m){
+  if(!src.limb&&Fallen468.pile(src.cls,face,m))return;
+  // A retained ghost may still be decoding. 311 substitutes idle then, so
+  // never keep that temporary silhouette under the final fallen pose.
+  const ready=src.act.bm.fall&&src.act.bm.fall!==1;
+  return cv107Size(()=>an100Cell(src,{set:'act',name:'fall',i},face,m.x,m.y,null),
+    ready&&'fall:'+src.key+'|'+face+'|'+(typeof bs101Mode==='function'?bs101Mode():0));
+}
 const cv107Lost=pl=>pl&&pl.sev?['rarm','larm','rleg','lleg'].filter(l=>pl.sev[l]):[];
 function cv107Glad(pl,m,sp){let cls=pl.cls;try{if(typeof st107ClsOf==='function')cls=st107ClsOf({cls:pl.cls})}catch(e){}if(!cls||typeof ANIM100_META==='undefined'||!ANIM100_META[cls])return false;
   const gf=CV107.gface.get(pl.owner);const face=gf&&gf.S===S?gf.face:0;const lost=cv107Lost(pl);
+  if(!lost.length&&CV107.contour&&Fallen468.pile(cls,face,m)){CV107.stats.g3++;return true}
   if(typeof AN100!=='undefined'&&AN100.on&&!HEADLESS&&lost.length<=1&&typeof an100Printed==='function'){const src=an100Printed(cls,lost[0]||'');
     const R=src&&src.act&&src.act.meta.rows.fall;if(R&&!CV107.bad.has('g:'+cls)&&an100Bm(src,'act','fall')){const keep=AN100.cur;AN100.cur={color:null};
-      try{const sz=cv107Size(()=>an100Cell(src,{set:'act',name:'fall',i:R.length-1},face,m.x,m.y,null));
+      try{const sz=cv107Fall(src,face,R.length-1,m);
         if(sz.r!=null){if(!cv107Check('g:'+cls,sz,R[R.length-1][1]*TW*MINI_BASE/25.4/src.act.meta.pxmm*cv107DS())){CV107.stats.g3++;return true}}}finally{AN100.cur=keep}}}
   const im=typeof st107Img==='function'&&typeof ST107!=='undefined'&&ST107.on?st107Img(cls):null;const Mv=ANIM100_META[cls].move,r=Mv.rows.idle[0];
   if(!im){cv107Disc(m.x,m.y,TW*0.34,TW*0.13);CV107.stats.none++;return true}
@@ -155,6 +201,6 @@ if(CV107.on){
   if(typeof BUS!=='undefined'){
     BUS.on('hit',e=>{try{if(!e||e.sim||!e.target||!e.target.npc||!S)return;const n=S.npcs.find(x=>x.id===e.target.id);if(n&&!n.alive&&typeof bst100Key==='function'){const k=bst100Key(n);if(k)cv107BeastFace(n,k)}}catch(x){}});
     BUS.on('elim',e=>{try{if(!e||e.sim||!e.victim||!S)return;const v=S.players.find(p=>p.id===e.victim.id);if(v)CV107.gface.set(v.id,{S,face:typeof miniFace==='function'?miniFace(v,'t93'):0})}catch(x){}});
-    BUS.on('event.start',()=>{CV107.gface.clear()});
+    BUS.on('event.start',()=>{CV107.gface.clear();CV107.shadows.clear()});
   }
 }

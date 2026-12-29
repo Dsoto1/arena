@@ -87,7 +87,8 @@ function corpses101(){if(!CORPSE101.length||typeof ctx==='undefined')return;cons
   if(typeof SETTINGS!=='undefined'&&SETTINGS.gore===false)return;
   for(const g of CORPSE101){const R=g.src.act&&g.src.act.meta.rows.fall;if(!R)continue;if(now-g.t0<AN100.poseMs*R.length)continue;
     const m=center(g.r,g.c);const keep=AN100.cur;AN100.cur={color:null};
-    try{an100Cell(g.src,{set:'act',name:'fall',i:R.length-1},g.face,m.x,m.y,null)}finally{AN100.cur=keep}}}
+    try{if(typeof CV107!=='undefined'&&CV107.contour)cv107Fall(g.src,g.face,R.length-1,m);
+      else an100Cell(g.src,{set:'act',name:'fall',i:R.length-1},g.face,m.x,m.y,null)}finally{AN100.cur=keep}}}
 {const base=drawLayers93;drawLayers93=function(layers){
   if(!B101.off&&Array.isArray(layers)&&CORPSE101.length)layers=layers.map(l=>l&&l[0]==='pieces'?['pieces',()=>{try{corpses101()}catch(e){console.error(e)}return l[1]()}]:l);
   return base.call(this,layers)}}

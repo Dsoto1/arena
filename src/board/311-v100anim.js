@@ -393,10 +393,18 @@ function an100CellCanvas(im,key0,fx,sy,w,h,s){try{let id=AN100CCID.get(im);if(!i
   let c=AN100CC.get(key);if(c){AN100CC.delete(key);AN100CC.set(key,c);return c}
   c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sq));c.height=Math.max(1,Math.round(h*sq));const g=c.getContext('2d');g.imageSmoothingQuality='high';
   g.drawImage(im,fx,sy,w,h,0,0,c.width,c.height);AN100CC.set(key,c);while(AN100CC.size>400)AN100CC.delete(AN100CC.keys().next().value);return c}catch(e){return null}}
-function an100Cell(src,P,face,x,y,opt){let o=an100Bm(src,P.set,P.name),row=src[P.set].meta.rows[P.name][P.i];
+function an100Cell(src,P,face,x,y,opt){
+  // Match the held ghost to the final 404 drawing before the ghost fades.
+  if(P.name==='fall'&&!src.limb&&P.i===src.act.meta.rows.fall.length-1&&typeof CV107!=='undefined'&&CV107.contour){
+    const top=Fallen468.paint(src.cls,face,x,y,opt,false);
+    if(top!=null)return top;
+  }
+  let o=an100Bm(src,P.set,P.name),row=src[P.set].meta.rows[P.name][P.i];
   if(!o&&P.set==='act'){o=an100Bm(src,'move','idle');P={set:'move',name:'idle',i:0};row=src.move.meta.rows.idle[0]}   /* the action decodes: idle meanwhile */
   if(!o||!row)return null;const [ry,w,h,ax,ay]=row;const im=o.bm||o.whole,sy=ry-o.y0,k=o.k||1;   /* v1.08b: a 2× cell (k 2) is cut k× and drawn at the same size */
-  const s=TW*MINI_BASE/25.4/src[P.set].meta.pxmm;ctx.save();ctx.fillStyle='rgba(0,0,0,.32)';const rw=TW*MINI_BASE*0.55;fl104Sh(x+2,y+3,rw,rw*0.5);
+  const s=TW*MINI_BASE/25.4/src[P.set].meta.pxmm;ctx.save();ctx.fillStyle='rgba(0,0,0,.32)';const rw=TW*MINI_BASE*0.55;
+  // The held ghost overlaps the retained body. Neither should add a second disc.
+  if(!(P.name==='fall'&&P.i===src.act.meta.rows.fall.length-1&&typeof CV107!=='undefined'&&CV107.contour))fl104Sh(x+2,y+3,rw,rw*0.5);
   if(opt&&opt.dim)ctx.globalAlpha=opt.dim;if(opt&&opt.filter)ctx.filter=opt.filter;
   const dx=x-ax*s,dy=y-ay*s,cc=an100CellCanvas(im,P.set+P.name+P.i,(face||0)*w*k,sy*k,w*k,h*k,s/k),cell=()=>cc?((typeof sh103Blit==='function'&&sh103Blit(cc,dx,dy,w*s,h*s,x,y))||ctx.drawImage(cc,dx,dy,w*s,h*s)):ctx.drawImage(im,(face||0)*w*k,sy*k,w*k,h*k,dx,dy,w*s,h*s);cell();   /* v1.03 T6: 346's sh103Blit = native size on the device grid */
   if(opt&&opt.flash){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=opt.flash;cell();ctx.globalCompositeOperation='source-over'}
