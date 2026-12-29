@@ -22,6 +22,7 @@ const SPIKE_TOK83=(sz=18)=>typeof rtokHTML==='function'?rtokHTML('spike',sz,'Flo
 function spikeHash83(r,c,i){let h=(r*73856093)^(c*19349663)^(i*83492791);h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967296}
 {const base=drawSpikeTile;drawSpikeTile=function(s,sh9){if(!s||typeof ctx==='undefined')return base.apply(this,arguments);
   const m=center(s.r,s.c),up=Math.max(0,Math.min(1,sh9==null?1:sh9)),P=typeof spikePlate82==='function'?spikePlate82():'#3a3129';
+  if(typeof Arena463!=='undefined'&&Arena463.spikes(m,up))return;
   const RX=TW*0.37,RY=RX*0.5,TH=TW*0.05,cx=m.x,cy=m.y+TW*0.01;const Pl=shade(P,0.32); /* the cap reads lighter than the old plate */
   ctx.save();
   /* shadow on the sand */

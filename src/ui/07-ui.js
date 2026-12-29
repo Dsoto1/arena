@@ -1778,6 +1778,7 @@ function draw() {
       for (const t of S.tunnels) {
         const sealed = typeof tunnelUsable === 'function' && !tunnelUsable(t);
         const exitNow = S.players.some(other => other.alive && other.underground && other.r === t.r && other.c === t.c) || S.tunExit && S.tunExit.r === t.r && S.tunExit.c === t.c && S.tunExit.until > S.turnNo;
+        if (typeof Arena463 !== 'undefined' && Arena463.tunnel(t, exitNow, sealed)) continue;
         const img = IMG[exitNow ? 'tunnel_open' : 'tunnel_door']; /* v0.53: the door side by default; the dark shaft side marks the exit a gladiator came up through */
         if (img && img.complete && img.naturalWidth) {
           // the printed square tunnel tokens: an open shaft, or the barred door when sealed
@@ -1965,6 +1966,7 @@ function draw() {
       for (const [k, h] of HL) {
         const r = Math.floor(k / N),
           c = k % N;
+        if ((h.t === 'move' || h.t === 'cmove') && typeof Arena463 !== 'undefined' && Arena463.move(r, c, h.cost)) continue;
         tilePath(r, c, 2);
         const col = {
           move: TB.hlMove,

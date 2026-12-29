@@ -35,6 +35,7 @@ function drawPillar82(pl){const m=center(pl.r,pl.c);const rx=TW*0.17,h=TW*0.95;
   let y=m.y-h-TW*0.09;pl.pots.forEach(()=>{drawPot(m.x,y,TW*0.46,false);y-=TW*0.44});
   if(pl.pots.length>1&&TW>28){ctx.fillStyle='#f0cf7d';ctx.font=`500 ${Math.round(TW*0.18)}px IBM Plex Mono, monospace`;ctx.fillText('×'+pl.pots.length,m.x+TW*0.34,m.y-h)}}
 {const base=drawPillar;drawPillar=function(pl){if(!pl||pl.f76||pl.w76||!pl.pots)return base.apply(this,arguments);
+  if(typeof Arena463!=='undefined'&&Arena463.pillar(pl))return;
   if(typeof miniOn==='function'&&miniOn()&&miniImg('pillar'))return base.apply(this,arguments);return drawPillar82(pl)}}
 
 /* ---- 2. floor spikes ---- */
