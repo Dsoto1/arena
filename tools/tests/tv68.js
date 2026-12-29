@@ -10,7 +10,7 @@ o.a=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if
   ros[0].inj={until:w.week+2,label:'a torn shoulder',pen:2};ros[1].contract.weeks=1;MGR.tab='ludus';MGR_REDRAW();await W8(500);
   const r={items:[...document.querySelectorAll('#desk99 .dk99tw .dk99row:not(.dk101g)' /* v1.01 (319): rows of one advisor are grouped; count the lines inside too */)].filter(x=>!x.querySelector('[data-re95]')).length /* v0.95: healed fighter gets an extra 'equip him again' nudge (229) */,ledger:(document.querySelector('.badge.ledger')||{}).textContent||'',money:weekMoney(),
     econ:TIERS.main.fee===ECON.fees.main&&WAGE_MUL<1&&gateShare({fame:200})===ECON.gateMax,bonus:!!w._econ68,
-    hurt:/is hurt/.test(document.querySelector('#desk99 .dk99tw').textContent),renewBtn:!!document.querySelector(`#desk99 [data-mg="extend"][data-id="${ros[1].id}"]`)};
+    hurt:[...document.querySelectorAll('#desk99 .dk99tw')].some(x=>/is hurt/.test(x.textContent)) /* v1.18 (470): two lists */,renewBtn:!!document.querySelector(`#desk99 [data-mg="extend"][data-id="${ros[1].id}"]`)};
   r.skip=(endConfirmHTML()||'').includes('You are about to skip');
   {const riv=w.mgrs.find(x=>!x.isPlayer&&!x.dead&&rosterOf(x).length);riv.p.discipline=90;riv.coin=500;const g=rosterOf(riv).find(x=>!x.inj);g.fat=0;const s0={...gStats(g)},x0={...(g.sxp||{})},c0=riv.coin;
    rivalTrain(w);const s1=gStats(g);r.riv={reg:riv.train,paid:c0-riv.coin===TRAIN_REGIMES.hard.c,grew:(s1.str+s1.spd)>(s0.str+s0.spd)||((g.sxp||{}).str||0)+((g.sxp||{}).spd||0)>(x0.str||0)+(x0.spd||0)||s1.str>=STAT_MAX||!!g.inj,fat:g.fat>0||!!g.inj};

@@ -34,3 +34,6 @@ He is still sending notes. **Only what is marked BUILT is built (not in the publ
 8. Proposal given. **His answer: "Mock up weekly tasks"** = Astra draws it (queue row A20-tasks, brief docs/briefs/weekly-tasks.md on wip/astra-oversight); he picks, then it is built. REPLACES, if he agrees: the lineup card under the tasks (442, v1.18). Keeps his m1a
    of 2026-10-17 (tasks can be acted on and clear themselves, mail is information).
    **Mock-up ready, 29 December** (`wip/astra-weekly-tasks`, docs/audits/astra/weekly-tasks: four weeks, desktop and phone), covers a to e. **BUILT on his "Build all three": module 470.**
+
+## Found on the way
+- **Week banner and weekly tasks in the seven other languages (29 December):** "Feature" was translated as an attribute and "Sun" as the sun; both now read as the bout and the weekday. The Studio's sun emblem is called Sunburst so the two no longer share a text.

@@ -35,7 +35,7 @@ const Tasks470=(()=>{
     const label=`${x.day} ${x.name}`.trim(),who=g?` data-who442="${esc(g.id)}"`:'';
     const when=`<button class="wh470" type="button" data-room442="night"${who} data-bout442="${i}" aria-label="${esc(_T('Open Match Week')+' · '+label+(g?' · '+g.name:''))}"${again?' data-again470="1"':''}><em>${esc(x.day)}</em><b>${esc(x.name)}</b></button>`;
     const man=g?`<button class="man470" type="button" data-room442="roster"${who} aria-label="${esc(g.name)} · ${esc(_T('Roster'))}"><span class="face470" aria-hidden="true">${gArt(g,'xs')}</span><span class="nm470"><b>${esc(g.name)}</b><small class="${g.inj?'worn':band}" title="${esc(F[1])}">${g.inj?_T('Hurt'):esc(F[0])}${!g.inj&&band==='worn'?' · '+_T('−1 movement'):''}</small></span></button>`
-      :`<span class="man470 none"><span class="face470" aria-hidden="true">${svg(P.shield)}</span><i>${b.done?_T('No fighter'):_T('Open')}</i></span>`;
+      :`<span class="man470 none"><span class="face470" aria-hidden="true">${svg(P.shield)}</span><i>${b.done?_T('No fighter'):_T('Open slot')}</i></span>`;
     const act=b.done?`<span class="ok470">✓ ${_T('Fought')}</span>`:g?`<button class="go470 quiet" type="button" data-room442="armory"${who} aria-label="${esc(g.name)} · ${esc(_T('Armory'))}">${_T('Armory')}</button>`
       :can?`<button class="go470" type="button" data-room442="night" data-bout442="${i}" aria-label="${esc(_T('Pick a fighter')+' · '+label)}">${_T('Pick a fighter')} <span aria-hidden="true">›</span></button>`:'';
     return `<div class="bo470${g&&!b.done&&(g.inj||band==='worn')?' warn':''}${b.done?' done':''}">${when}${man}${act}</div>`}
@@ -63,7 +63,7 @@ const Tasks470=(()=>{
       if(ic){ic.innerHTML=`<span class="em470">${esc(ic.textContent)}</span>${MARK[em]?svg(P[MARK[em]]):''}`;ic.classList.toggle('plain470',!MARK[em])}
       const tl=row.querySelector(':scope>.tx>.tl');if(tl&&loss[em]&&(!r||r.src==='ck')&&!tl.querySelector('.q'))tl.insertAdjacentHTML('beforeend',` <span class="q"><i>· </i>${loss[em]}</span>`);
       const bt=[...row.querySelectorAll(':scope>.dk99b .btn')];if(bt.length>1||(bt[0]&&bt[0].textContent.length>22))row.classList.add('two470'); /* two buttons or a long one: under the text on a phone */
-      const now=!!(r&&r.due&&r.due.c==='now'),dec=!!(r&&r.decide),urgent=tier<=2||now||!!(r&&r.req);
+      const now=!!(r&&r.due&&r.due.c==='now'),dec=!!(r&&r.decide),urgent=tier<=2||now||!!(r&&r.req)||!!row.querySelector('[data-wq109="go|classic"]'); /* the Winter Classic must be answered before the week ends */
       if(dec&&now)decide++;
       if(!urgent)rest.push(row);else if(dec||tier===1||(r&&r.src==='mail'))top.push(row);else mid.push(row)}
     const urgent=top.length+mid.length,open=urgent+rest.length;
@@ -71,13 +71,14 @@ const Tasks470=(()=>{
     const f=document.createDocumentFragment(),add=h=>f.appendChild(lu100Tpl(h).content),group=rows=>{const d=document.createElement('div');d.className='dk99tw';for(const r of rows)d.appendChild(r);if(rows.length)f.appendChild(d)};
     const showB=B.length&&!(fought&&!open);
     if(urgent||showB){const own=B.filter(x=>x.own.length).length;
-      add(head(fought?_T('Before the week ends'):_T('Before the games'),decide?_T`${decide} decision${decide===1?'':'s'} due`:showB?_T`${own} of ${B.length} entered`:_T`${urgent} open`));
+      add(head(fought?_T('Before the week ends'):_T('Before the games'),decide?_T`${decide} decision${decide===1?'':'s'} due`:showB?_T`${own} of ${B.length} entered`:_T`${urgent} to do`));
       group(top);if(showB)add(table(B,can));group(mid)}
-    if(rest.length){add(head(_T('Worth doing'),_T`${rest.length} open`));group(rest)}
+    if(rest.length){add(head(_T('Worth doing'),_T`${rest.length} to do`));group(rest)}
     tw.replaceWith(f);
     const last=D.querySelector('.lu100more');const fin=lu100Tpl(finish({open,urgent,decide,slots,ready:weekReady().ok,games:B.length})).content;
     if(open){sc.appendChild(fin)}else{const foot=sc.querySelector(':scope>.dk99foot');if(foot)foot.before(fin);else sc.appendChild(fin)}
     if(last)last.classList.add('off470');
+    {const h=D.querySelector('.dk99hd h2');D.classList.toggle('long470',!!h&&h.textContent.trim().length>13&&!/[\u3000-\u9fff]/.test(h.textContent))} /* a longer title in another language: smaller, without the wreath */
     /* Astra's line icons where 294 has emoji */
     const swap=(q,re,d)=>{const e=D.querySelector(q);if(e&&re.test(e.innerHTML))e.innerHTML=e.innerHTML.replace(re,d)};
     swap('.lu100mb',/📬\uFE0F?/u,svg(P.letter));swap('.lu100up',/📅\uFE0F?/u,svg(P.cal));swap('.lu100qt',/🌿\uFE0F?\s*/u,'')}
@@ -91,7 +92,7 @@ ${A}{position:relative;inset:auto;min-height:100%;box-sizing:border-box;padding:
 ${A} .off470{display:none}
 ${A} .lu100tl{overflow:visible;-webkit-mask:none;mask:none;flex:1 1 auto;display:flex;flex-direction:column}
 ${A} .dk99hd{padding-bottom:12px;margin-bottom:4px;border-bottom:3px double #b48f5c}
-${A} .dk99hd h2{font-size:25px}
+${A} .dk99hd h2{font-size:25px;flex:none}${A} .lu100bar{flex:0 1 110px;min-width:20px}${A} .lu100n2,${A} .lu100mb{flex:none}
 ${A} .lu100bar i{background:linear-gradient(#a2391f,#6f2213)}${A} .lu100bar i[style*="width:100%"]{background:#3b6a35}
 ${A} .hd470{display:flex;align-items:center;gap:12px;margin:14px 0 2px}
 ${A} .hd470 h3{margin:0;font:400 19px/1.2 var(--display);letter-spacing:.03em;color:#33220f}
@@ -151,11 +152,11 @@ ${A} :is(button):focus-visible{outline:2px solid #8a2c17;outline-offset:1px}
 ${A} .lu100ft{margin-top:10px;border-top:0;padding-top:4px}
 @media(max-width:900px){${A}{min-height:0}body.lu100on #mgrPane>.lu100:has(.tk470){grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1251px) and (max-width:1500px){${A}{padding:15px 14px 12px}${A} .bo470{grid-template-columns:118px minmax(0,1fr) auto;padding-right:9px}${A} .wh470{grid-template-columns:1fr;gap:1px;padding-left:11px!important;align-content:center}
- ${A} .man470{margin:0 9px}${A} .dk99b .btn,${A} .go470{min-width:104px;max-width:170px}${A} .lu100bar{width:70px}}
+ ${A} .man470{margin:0 9px}${A} .dk99b .btn,${A} .go470{min-width:104px;max-width:170px}${A} .lu100bar{flex-basis:70px}}
 /* a narrow parchment: phones, and tablets where the tiles stand beside it */
 @media(max-width:600px),(min-width:901px) and (max-width:1250px){
  ${A}{padding:12px 11px}
- ${A} .dk99hd .lu100wr,${A} .lu100mb span{display:none}${A} .lu100mb{flex:none}${A} .lu100bar{width:56px}${A} .q>i{display:none}
+ ${A} .dk99hd .lu100wr,${A} .lu100mb span{display:none}${A} .lu100mb{flex:none}${A} .lu100bar{flex-basis:56px}${A} .q>i{display:none}
  ${A} .dk99hd h2{font-size:20px}${A} .hd470 h3{font-size:18px}
  ${A} .dk99row{grid-template-columns:32px minmax(0,1fr) auto 30px;grid-template-rows:auto;gap:8px;padding:8px 0}
  ${A} .dk99row>.ic{width:30px;height:30px;grid-row:1;align-self:center;margin:0}
@@ -168,4 +169,7 @@ ${A} .lu100ft{margin-top:10px;border-top:0;padding-top:4px}
  ${A} .wh470{grid-template-columns:1fr;gap:1px;padding:6px 6px 6px 8px!important;align-content:center}${A} .wh470 b{font-size:14px;overflow-wrap:normal}
  ${A} .man470{gap:8px;margin:0 6px}${A} .face470{width:32px;height:42px}${A} .nm470 b{font-size:15px}
  ${A} .fin470.big{min-height:250px}${A} .fin470.big b{font-size:23px}}
+${A}.long470 .dk99hd .lu100wr,${A}.long470 .lu100mb span{display:none}${A}.long470 .dk99hd h2{font-size:20px;letter-spacing:.02em}
+@media(max-width:600px),(min-width:901px) and (max-width:1300px){${A}.long470 .dk99hd h2{font-size:17px;letter-spacing:0}${A}.long470 .dk99hd{gap:7px}}
+@media(max-width:374px),(min-width:901px) and (max-width:1000px){${A} .dk99hd{gap:6px}${A} .dk99hd h2{font-size:17px;letter-spacing:.02em}${A}.long470 .dk99hd h2{font-size:14px}${A} .lu100bar{display:none}}
 `;document.head.appendChild(st);return T})();

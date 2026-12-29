@@ -1,0 +1,122 @@
+[
+ {
+  "k": "{0} bouts, Friday to Sunday. Get the house ready, then light the torches.",
+  "w": "294-v100ludus.js:95"
+ },
+ {
+  "k": "Show on the map",
+  "w": "295-v100maps.js:110"
+ },
+ {
+  "k": "Show {0} on the map",
+  "w": "295-v100maps.js:111"
+ },
+ {
+  "k": "−1 movement",
+  "w": "470-weektasks.js:37"
+ },
+ {
+  "k": "No fighter",
+  "w": "470-weektasks.js:38"
+ },
+ {
+  "k": "Choose this week’s regime.",
+  "w": "470-weektasks.js:45"
+ },
+ {
+  "k": "Spend them before the week ends.",
+  "w": "470-weektasks.js:45"
+ },
+ {
+  "k": "They only count once locked in.",
+  "w": "470-weektasks.js:45"
+ },
+ {
+  "k": "Still untreated.",
+  "w": "470-weektasks.js:45"
+ },
+ {
+  "k": "Renew to keep them.",
+  "w": "470-weektasks.js:45"
+ },
+ {
+  "k": "The games are fought.",
+  "w": "470-weektasks.js:50"
+ },
+ {
+  "k": "Nothing waits for you.",
+  "w": "470-weektasks.js:50"
+ },
+ {
+  "k": "Your school is ready for next week.",
+  "w": "470-weektasks.js:50"
+ },
+ {
+  "k": "Ready for the games.",
+  "w": "470-weektasks.js:51"
+ },
+ {
+  "k": "{0} bout{1} without a fighter of yours.",
+  "w": "470-weektasks.js:51"
+ },
+ {
+  "k": "Every task is done.",
+  "w": "470-weektasks.js:51"
+ },
+ {
+  "k": "Nothing urgent is left.",
+  "w": "470-weektasks.js:52"
+ },
+ {
+  "k": "{0} decision{1} due",
+  "w": "470-weektasks.js:53"
+ },
+ {
+  "k": "{0} bout{1} open",
+  "w": "470-weektasks.js:53"
+ },
+ {
+  "k": "{0} task{1} open",
+  "w": "470-weektasks.js:53"
+ },
+ {
+  "k": "Decide before the week ends.",
+  "w": "470-weektasks.js:54"
+ },
+ {
+  "k": "Enter more fighters or leave these slots open.",
+  "w": "470-weektasks.js:54"
+ },
+ {
+  "k": "Before the week ends",
+  "w": "470-weektasks.js:74"
+ },
+ {
+  "k": "Before the games",
+  "w": "470-weektasks.js:74"
+ },
+ {
+  "k": "{0} of {1} entered",
+  "w": "470-weektasks.js:74"
+ },
+ {
+  "k": "Worth doing",
+  "w": "470-weektasks.js:76"
+ },
+ {
+  "k": "Weekly tasks: every bout on one list, with what is urgent first",
+  "w": "34-notes.js:8"
+ },
+ {
+  "k": "Painted snakes, rubble and fallen fighters",
+  "w": "34-notes.js:8"
+ },
+ {
+  "k": "Open slot",
+  "w": "470-weektasks.js:38"
+ },
+ {
+  "k": "Sunburst",
+  "w": "20-tokens.js:30"
+ }
+]
