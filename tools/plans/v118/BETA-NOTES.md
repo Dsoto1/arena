@@ -11,10 +11,9 @@ He is still sending notes. **Only what is marked BUILT is built (not in the publ
    play next (C70).
 2. **BUILT, his go of 29 December ("go ahead with the week banner fix"): the week banner on Your ludus.** The painting ended with a hard edge and the old flat
    city drawing showed beside it. From 1251 px the painting now reaches as far as the shade does (456). Check in tdepartments456 (fails on the published page).
-2b. **BUILT: the home-city map on the recruit cards** (his note: "sometimes gets positioned in the worst spots"). It was placed for an older card: above
-   the card for signed and own fighters, squeezed under the portrait for free agents with the city name printed over itself. Now at the right end of the card's own header with the
-   name under or beside it (295, 299, 320, 457). REPLACES the v1.0 places. Between 1251 and 1699 px a free agent's panel has no room beside the text: there it stays under
-   the portrait, without the doubled name. Check in tv100mp (fails on the published page).
+2b. **BUILT, his idea of 29 December: a globe beside the home city's name on the recruit cards** (free agents, signed, his own); a click opens a large map zoomed in on
+   the city, "Syracusae · his home". Escape, ✕ or a click elsewhere closes it. REPLACES the small map on the card (v1.0, M21), which he saw "positioned in the worst spots",
+   and the header placement tried the same day (f1fe026b). The Compare view keeps its small maps. Two new texts wait for the release translations. Test tv100mp.
 3. Seen in the same picture, already in docs/known-issues.md: a woman's name with a man's portrait (Livia Aurelia Magna).
 
 ## Art, for Astra (his words: "corpses, rubble, snakes, spikes, look like they need a visual update")

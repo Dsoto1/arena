@@ -260,7 +260,6 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
   background:linear-gradient(110deg,#2e2216 0,#1c140e 70%);box-shadow:inset 0 0 0 2px #e2c88e22,inset 0 0 0 3px #8a2a1a55,0 3px 8px #0007}
 .v101fpor{grid-row:1/3;width:100px;height:138px;background:radial-gradient(circle at 50% 35%,#5a4430,#2a1d12)}
 .v101fpor>.portrait{position:absolute!important;inset:0;width:100%!important;height:100%!important;z-index:1}.v101fpor>.portrait svg{width:100%;height:100%}
-.v101fh:has(>.mi100rcard){grid-template-columns:100px minmax(0,1fr) auto}.v101fh>.mi100rcard{grid-area:1/3/3/4;align-self:center}
 .v101fi{min-width:0}.v101fi>div>div:first-child{font:400 22px/1.15 var(--display)!important}
 .v101fi .rc-sub{font-size:12.5px;line-height:1.4}
 .v101fc{display:flex;flex-wrap:wrap;gap:5px;align-self:end}
@@ -275,8 +274,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
   .v101lh{display:none}.v101lr{grid-template-columns:22px 26px minmax(0,1fr) auto 26px;row-gap:2px;padding:4px 6px}
   .v101lr .v101n,.v101lr .v101fm{display:none}
   .v101plts{grid-template-columns:minmax(0,1fr)!important}.v101fb{grid-template-columns:minmax(0,1fr)}
-  .v101fh,.v101fh:has(>.mi100rcard){grid-template-columns:76px minmax(0,1fr)}.v101fpor{width:76px;height:104px}
-  .v101fh>.mi100rcard{grid-area:3/1/4/3;flex-direction:row;gap:8px}}
+  .v101fh{grid-template-columns:76px minmax(0,1fr)}.v101fpor{width:76px;height:104px}}
 `;document.head.appendChild(st)}
 /* the sandstone main buttons (306's generator, so its kill switch and Reduce motion rules apply) */
 try{if(typeof sd100CSS==='function'){const st=document.createElement('style');st.id='v101csd';

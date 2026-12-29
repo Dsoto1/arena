@@ -7,8 +7,8 @@
      1 · Match Week travel strip (244's .travelcard.strip96): home city → this week's host, curved route, host lit (`.mi100tr`).
      2 · World letters (mailLive items: the Consilium's counsel, edicts, programmata — keys `MI100_LETTERS` — or any letter carrying loc96):
          a small inset marking the city(ies) the letter names (`.mi100let`, floats right, drops under the text on phones).
-     3 · Recruiting: the selected fighter's home city on his/her card (`.mi100rcard`, "Lugdunum · her home"; birthplaces beyond the 12 arenas
-         use `MI100_XTRA` approximate spots; off the map = an edge arrow) + a home-city filter on the list (`select[data-rc100]`, MGR.rc100,
+     3 · Recruiting: the selected fighter's home city on his/her card is a button with a globe (`.mi100go`); it opens a large map (`#mi100pop`,
+         "Lugdunum · her home"; birthplaces beyond the 12 arenas use `MI100_XTRA` approximate spots; off the map = an edge arrow) + a home-city filter on the list (`select[data-rc100]`, MGR.rc100,
          rows removed like 87's MGR.rf).
      4 · The Annals Road (roadVisualHTML wrapper): the painted road svg is replaced by the REAL map — the 12 arenas in HALL_ORDER joined by the
          road, won stops ✓ green, the next one lit gold, the gladiator's token on the last arena he won (start: beside Arles); keeps id roadSvg +
@@ -55,12 +55,13 @@ function mi100Crop(pts,pw,ph,pad,minW){const P=pts.length?pts:[{x:.5,y:.5}];cons
   const a=pw/ph;let w=Math.max(x1-x0,minW)*(1+pad*2),h=Math.max(y1-y0,minW/a)*(1+pad*2);if(w/h<a)w=h*a;else h=w/a;
   if(w>MAPW){w=MAPW;h=w/a}if(h>MAPH){h=MAPH;w=h*a}
   let cx=(x0+x1)/2-w/2,cy=(y0+y1)/2-h/2;cx=Math.max(0,Math.min(MAPW-w,cx));cy=Math.max(0,Math.min(MAPH-h,cy));return {x:cx,y:cy,w,h}}
+const MI100_GLOBE='<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.6"/><ellipse cx="8" cy="8" rx="2.9" ry="6.6"/><path d="M1.6 8h12.8M2.6 4.6h10.8M2.6 11.4h10.8"/></g></svg>';
 const MI100_COL={host:'#f0cf7d',home:'#7fc7ff',sel:'#e0503a',won:'#8fc25a',next:'#f0cf7d',pin:'#ffd27a',dim:'#2a1e12',off:'#ffd27a'};
 /* mapInset100(o) → HTML. o: {pts:[{p (city name|index) | x,y, k:'host'|'home'|'sel'|'won'|'next'|'pin'|'dim', lab, n (number in the pin), attrs, ic}],
    route:[place,…] (curved line through them) · roadK:'road' · frame:[places] (default: the points) · w,h (css px) · pad · minW (map px) · cls · id ·
    label (aria) · extra (raw svg over the pins) · key (cache key; default from o) · role ('img' | 'group') · labels (show names) */
 function mapInset100(o){if(MI100.off())return '';o=o||{};const w=o.w||120,h=o.h||80;const still=typeof reduceMotion==='function'&&reduceMotion();
-  const key=o.key?o.key+'|'+w+'x'+h+'|'+still:JSON.stringify([o.pts,o.route,o.frame,w,h,o.pad,o.minW,o.cls,o.id,o.label,o.roadK,o.labels,o.extra&&o.extra.length,still]);
+  const key=o.key?o.key+'|'+w+'x'+h+'|'+still:JSON.stringify([o.pts,o.route,o.frame,w,h,o.pad,o.minW,o.cls,o.id,o.label,o.arrow,o.roadK,o.labels,o.extra&&o.extra.length,still]);
   const hit=MI100.html.get(key);if(hit&&!o.extra)return hit;
   const pts=(o.pts||[]).map(q=>{const p=q.x!=null?{x:q.x,y:q.y,n:q.n||''}:mi100Pt(q.p);return p?{...q,...p,n:p.n}:null}).filter(Boolean);
   const fr=(o.frame?o.frame.map(mi100Pt).filter(Boolean):pts).filter(p=>!p.off);
@@ -74,7 +75,7 @@ function mapInset100(o){if(MI100.off())return '';o=o||{};const w=o.w||120,h=o.h|
       :`<path d="${d}" fill="none" stroke="#1a120c" stroke-width="${(4*U).toFixed(1)}" stroke-linecap="round" opacity=".8"/><path d="${d}" fill="none" stroke="#ffe6a8" stroke-width="${(2*U).toFixed(1)}" stroke-linecap="round" stroke-dasharray="${(4*U).toFixed(1)} ${(3*U).toFixed(1)}"/>`}
   const pin=q=>{const [x,y]=XY(q);const col=MI100_COL[q.k]||MI100_COL.pin;const lit=q.k==='host'||q.k==='next'||q.k==='sel'||q.k==='pin';const r=(q.n!=null&&q.num!=null?6.5:q.k==='dim'?3.6:4.6)*U;
     let g='';if(q.off){/* beyond the map: an arrow at the edge pointing at it */const cx=c.x+c.w/2,cy=c.y+c.h/2;const tx=q.x*MAPW,ty=q.y*MAPH;const ang=Math.atan2(ty-cy,tx-cx);
-      const ex=Math.max(c.x+9*U,Math.min(c.x+c.w-9*U,cx+Math.cos(ang)*c.w)),ey=Math.max(c.y+9*U,Math.min(c.y+c.h-9*U,cy+Math.sin(ang)*c.h));const s=6*U;
+      const s=(o.arrow||6)*U,m=s+3*U,ex=Math.max(c.x+m,Math.min(c.x+c.w-m,cx+Math.cos(ang)*c.w)),ey=Math.max(c.y+m,Math.min(c.y+c.h-m,cy+Math.sin(ang)*c.h));
       g=`<g class="mi100p off"><path d="M${(ex+Math.cos(ang)*s).toFixed(1)} ${(ey+Math.sin(ang)*s).toFixed(1)} L${(ex+Math.cos(ang+2.4)*s).toFixed(1)} ${(ey+Math.sin(ang+2.4)*s).toFixed(1)} L${(ex+Math.cos(ang-2.4)*s).toFixed(1)} ${(ey+Math.sin(ang-2.4)*s).toFixed(1)}Z" fill="${col}" stroke="#1a120c" stroke-width="${(1.2*U).toFixed(1)}"/></g>`;
       return g}
     g=`<g class="mi100p k-${q.k||'pin'}"${q.attrs?' '+q.attrs:''}>${q.tip?`<title>${esc(q.tip)}</title>`:''}${lit&&!still?`<circle class="mi100glow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*2.3).toFixed(1)}" fill="${col}" opacity=".35"/>`:lit?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*2).toFixed(1)}" fill="${col}" opacity=".3"/>`:''}`+
@@ -103,17 +104,11 @@ function mi100Recruit(T,w,m){const rows=[...T.content.querySelectorAll('tr[data-
     const q=T.content.querySelector('#recQ');const opts=Object.keys(cnt).sort((a,b)=>a.localeCompare(b));
     const html=`<select class="tin mi100rc" data-rc100="" aria-label="${_T`Home city`}" title="${_T`Show fighters from one home city`}"><option value="">${_T`🗺 Every home city`}</option>${opts.map(c=>`<option value="${esc(c)}"${c===MGR.rc100?' selected':''}>${esc(c)} · ${cnt[c]}</option>`).join('')}</select>`;
     if(q)q.insertAdjacentHTML('beforebegin',html)}
-  /* the card: the selected fighter's home city */
-  const g=MGR.sel&&gById(MGR.sel);if(!g||!g.city)return;const col=T.content.querySelector('.mgrid > div:nth-child(2) > .card2');if(!col)return;
-  const top=col.firstElementChild;if(!top||col.querySelector('.mi100rcard'))return;const P=mi100Pt(g.city);if(!P)return;
-  const near=P.off?[]:LOCATIONS.map((L,i)=>L&&i).filter(i=>i&&Math.hypot(LOCATIONS[i].x-P.x,LOCATIONS[i].y-P.y)<.12);
-  const ins=mapInset100({w:138,h:92,minW:170,label:_T`${g.city}: ${sx(g,_T('his'),_T('her'))} home city`,frame:P.off?[6,1,5]:[g.city],
-    pts:[...near.filter(i=>LOCATIONS[i].n!==g.city).map(i=>({p:i,k:'dim'})),{p:g.city,k:'home',tip:g.city}]});   /* the caption names it, and so does the painted map */
-  if(!ins)return;const box=document.createElement('div');box.className='mi100rcard';
-  box.innerHTML=ins+`<small>${P.off?_T`${esc(g.city)} · beyond the map`:sx(g,_T`${esc(g.city)} · his home`,_T`${esc(g.city)} · her home`)}</small>`;
-  /* the right end of the card's own header; 299 moves it into the free agent's one */
-  const own=col.querySelector(':scope>.v101fh');if(own)own.appendChild(box);
-  else if(top.style&&/flex/.test(top.getAttribute('style')||''))top.appendChild(box);else col.insertBefore(box,col.firstChild)}
+  /* the card: the home city's name opens the map (mi100PopShow) */
+  const g=MGR.sel&&gById(MGR.sel);if(!g||!g.city||!mi100Pt(g.city))return;const col=T.content.querySelector('.mgrid > div:nth-child(2) > .card2');if(!col||col.querySelector('.mi100go'))return;
+  for(const sub of col.querySelectorAll('.rc-sub')){const W=document.createTreeWalker(sub,4);for(let n;n=W.nextNode();){const at=n.data.indexOf(g.city);if(at<0)continue;
+    const rest=n.splitText(at);rest.data=rest.data.slice(g.city.length);const b=document.createElement('button');b.type='button';b.className='mi100go';b.dataset.mi100city=g.id;b.title=_T`Show on the map`;
+    b.setAttribute('aria-label',_T`Show ${g.city} on the map`);b.setAttribute('aria-haspopup','dialog');b.innerHTML=esc(g.city)+MI100_GLOBE;rest.before(b);return}}}
 function mi100House(T,w){const hc=T.content.querySelector('.wd100hc[data-lg90box]');if(!hc)return;const m=mgrById(hc.getAttribute('data-lg90box'));if(!m||!m.city)return;
   const ins=mapInset100({w:104,h:70,minW:150,cls:'mi100hc',label:_T`${m.ludus}: home city ${m.city}`,pts:[{p:m.city,k:'home',lab:m.city,tip:m.city}]});if(!ins)return;
   const top=hc.querySelector('.top2')||hc;top.insertAdjacentHTML('beforeend',`<div class="mi100hcw">${ins}</div>`)}
@@ -162,6 +157,26 @@ if(typeof pg84SetupHTML==='function'){const base=pg84SetupHTML;pg84SetupHTML=fun
   const T=document.createElement('template');T.innerHTML=h;const cs=T.content.querySelector('.pg84cities');if(!cs)return h;
   const wrap=document.createElement('div');wrap.className='mi100pgw';cs.replaceWith(wrap);wrap.insertAdjacentHTML('afterbegin',ins);wrap.appendChild(cs);return T.innerHTML}catch(e){console.error(e);return h}}}
 
+/* ---------- 3b · a fighter's home on a large map: the globe beside the city's name opens it (his idea, 29 December) ---------- */
+const MI100P={el:null,from:null};
+function mi100PopHide(back){const el=MI100P.el;if(!el||el.hidden)return false;el.hidden=true;const id=MI100P.from;MI100P.from=null;
+  if(back){const b=document.querySelector('#mgrBody .mi100go[data-mi100city="'+id+'"]');if(b)b.focus({preventScroll:true})}return true}
+function mi100PopShow(b){const g=gById(b.dataset.mi100city),P=g&&mi100Pt(g.city);if(!P||MI100.off())return;
+  let el=MI100P.el;if(!el||!el.isConnected){el=MI100P.el=document.createElement('div');el.id='mi100pop';el.setAttribute('role','dialog');document.body.appendChild(el)}
+  const vw=window.innerWidth,vh=window.innerHeight,w=Math.min(460,vw-36),h=Math.min(Math.round(w*.74),vh-90);
+  /* the painted map names the twelve arenas itself; only the other birthplaces need a name of their own */
+  const map=mapInset100({w,h,minW:P.off?MAPW:w*1.2,pad:0,arrow:13,frame:[g.city],label:_T`${g.city}: ${sx(g,_T('his'),_T('her'))} home city`,pts:[{p:g.city,k:P.off?'host':'home',lab:P.off||P.i?'':g.city,tip:g.city}]});if(!map)return;
+  const cap=P.off?_T`${esc(g.city)} · beyond the map`:sx(g,_T`${esc(g.city)} · his home`,_T`${esc(g.city)} · her home`);
+  el.setAttribute('aria-label',g.city);el.innerHTML=`<div class="hd"><b>${cap}</b><button type="button" class="x" aria-label="${_T`Close`}">✕</button></div>${map}`;el.hidden=false;MI100P.from=b.dataset.mi100city;
+  const r=b.getBoundingClientRect(),W=el.offsetWidth,H=el.offsetHeight;let y=r.bottom+8;if(y+H>vh-8)y=r.top-H-8;
+  el.style.left=Math.max(8,Math.min(vw-W-8,r.left+r.width/2-W/2))+'px';el.style.top=Math.max(8,Math.min(vh-H-8,y))+'px';el.querySelector('.x').focus({preventScroll:true})}
+window.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest('.mi100go');
+  if(b){e.preventDefault();e.stopPropagation();if(MI100P.from===b.dataset.mi100city)mi100PopHide(true);else mi100PopShow(b);return}
+  if(t.closest('#mi100pop')){if(t.closest('.x'))mi100PopHide(true);e.stopPropagation();return}mi100PopHide()},true);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&mi100PopHide(true)){e.preventDefault();e.stopPropagation()}},true);
+window.addEventListener('resize',()=>mi100PopHide());
+if(typeof BUS!=='undefined'&&BUS.on)BUS.on('window.close',()=>mi100PopHide());
+
 /* ---------- 7 · calendar hover: the week's host city ---------- */
 const MI100T={el:null,at:null};
 function mi100TipHide(){if(MI100T.el)MI100T.el.hidden=true;MI100T.at=null}
@@ -188,8 +203,13 @@ if(typeof BUS!=='undefined'&&BUS.on)BUS.on('window.close',()=>mi100TipHide());
 @media (prefers-reduced-motion:reduce){.mi100 .mi100glow{animation:none}}
 #mgrBody .strip96 .mi100tr{margin:-2px 4px -2px -6px!important;flex:none}
 .mi100let{float:right;margin:0 0 6px 10px;line-height:0}
-.mi100rcard{display:flex;flex-direction:column;align-items:center;gap:3px;margin-left:auto;flex:none}
-.mi100rcard small{font-size:11.5px;color:var(--dim,#a3907a);white-space:nowrap;line-height:1.2}
+.mi100go{all:unset;cursor:pointer;color:var(--gold2,#e0b95a);white-space:nowrap;padding:3px 2px;margin:-3px -2px;border-radius:4px}
+.mi100go svg{width:1.15em;height:1.15em;margin-left:.3em;vertical-align:-.2em}
+.mi100go:hover{color:#fff1cf;text-decoration:underline}.mi100go:focus-visible{outline:2px solid #f0cf7d}
+#mi100pop{position:fixed;z-index:9000;padding:8px;border-radius:10px;background:#10211f;border:1px solid #c9a458;box-shadow:0 14px 40px #000c}
+#mi100pop[hidden]{display:none}#mi100pop .hd{display:flex;align-items:center;gap:8px;margin:0 2px 6px 6px;color:#fff1cf}
+#mi100pop .hd b{flex:1;font:400 18px/1.2 var(--display,Georgia)}#mi100pop .x{all:unset;cursor:pointer;width:32px;height:32px;text-align:center;border-radius:6px}
+#mi100pop .x:hover{background:#ffffff1c}#mi100pop .x:focus-visible{outline:2px solid #f0cf7d}
 #mgrBody select.mi100rc{max-width:190px;margin-right:6px}
 .mi100hcw{margin-left:auto;align-self:center;line-height:0}
 .mi100road{display:flex;gap:12px;align-items:flex-start;margin:4px 0}
@@ -212,7 +232,6 @@ body.calm .mi100road .mi100rt{transition:none}
 @media (max-width:600px){
  #mgrBody .strip96 .mi100tr{--mw:60px;--mh:38px}
  .mi100let{float:none;display:block;margin:6px 0 0}
- .mi100rcard:not(.rc1map) .mi100{width:92px;height:62px}
  .mi100road{flex-direction:column}.mi100road .mi100rd{width:100%;max-width:320px;align-self:center}.mi100rl{columns:2;width:100%}
  .mi100pgw{flex-direction:column}.mi100pg{--mw:100%;width:100%;height:auto;aspect-ratio:230/250;max-width:300px;align-self:center}
  .mi100hcw .mi100{--mw:84px;--mh:56px}}`;document.head.appendChild(st)}

@@ -215,7 +215,7 @@ function rc100Steps(T,g,w,m){const st=T.content.querySelector('.rsteps');if(!st)
   for(const b of st.querySelectorAll('[data-recstep]')){const s=+b.dataset.recstep;b.classList.add('rc1st',cls[s]);b.innerHTML=`<span class="n">${s}</span>${esc(nm[s])} <small class="rc1o">${esc(sub[s])}</small>`;b.setAttribute('role','tab');b.setAttribute('aria-selected',b.classList.contains('cur')?'true':'false');b.setAttribute('aria-pressed',b.classList.contains('cur')?'true':'false')}}
 function rc100Card(h,g){const w=W_(),m=me();if(!w||!m)return h;const T=document.createElement('template');T.innerHTML=h;const card=T.content.querySelector('.card2');if(!card||!card.querySelector('.rsteps'))return h;
   const step=MGR.recStep||recStepNow(g,m);
-  const top=card.firstElementChild;const info=top&&top.querySelector(':scope > div[style*="flex:1"]');const map=card.querySelector('.mi100rcard');const cmp=card.querySelector('[data-reccmp]');const wr=card.querySelector('.want88row');const bid=card.querySelector('.bid88');
+  const top=card.firstElementChild;const info=top&&top.querySelector(':scope > div[style*="flex:1"]');const cmp=card.querySelector('[data-reccmp]');const wr=card.querySelector('.want88row');const bid=card.querySelector('.bid88');
   const gs=card.querySelector('.gs98');if(gs)gs.remove();card.querySelectorAll('.pe98').forEach(x=>{if(!x.closest('.rpane'))x.remove()});
   /* head */
   const head=document.createElement('div');head.className='rc1head';
@@ -224,7 +224,6 @@ function rc100Card(h,g){const w=W_(),m=me();if(!w||!m)return h;const T=document.
     <section class="rc1pnl rc1pers"><div class="rc1phd">${_T`Personality`}</div>${rc100Pers(g,m)}</section>`;
   const inf=head.querySelector('.rc1info');if(info){inf.appendChild(info)}
   const chips=document.createElement('div');chips.className='rc1chips';if(cmp){cmp.removeAttribute('style');cmp.classList.add('rc1ch');chips.appendChild(cmp)}if(wr){wr.classList.add('rc1ch');chips.appendChild(wr)}inf.appendChild(chips);
-  if(map){map.classList.add('rc1map');head.querySelector('.rc1prof').appendChild(map)}
   if(top&&top!==head)top.replaceWith(head);else card.insertBefore(head,card.firstChild);
   if(bid)head.after(bid);
   /* stray head leftovers before the steps stay where they were */
@@ -241,7 +240,6 @@ function rc100List(T){const grid=[...T.content.querySelectorAll('.mgrid')].find(
   for(const tr of grid.querySelectorAll('#recTable tr[data-mg="sel"][data-id]')){const g=gById(tr.dataset.id);if(!g)continue;const f=tr.querySelector('.r85f');if(!f||f.querySelector('.rc1cl'))continue;
     const c=CLASSES[g.cls];const s=document.createElement('span');s.className='rc1cl';s.setAttribute('translate','no');s.textContent=c?c.name:g.cls;const n=f.querySelector('.r85n');if(n)n.after(s);else f.appendChild(s);
     const sub=tr.querySelector('.r85s');if(sub&&!tr.title)tr.title=`${g.name} · ${rc100Clip(sub.innerHTML)}`}
-  const card=grid.querySelector(':scope > div:nth-child(2) > .card2.rc100');const map=card&&card.querySelector(':scope > .mi100rcard');const prof=card&&card.querySelector('.rc1prof');if(map&&prof){map.classList.add('rc1map');prof.appendChild(map)}
   const hd=grid.querySelector('#recTable tr:first-child');if(hd&&!hd.querySelector('[data-mg]'))hd.classList.add('rc1lh')}
 {const base=mgrHTML;mgrHTML=function(){const h=base.apply(this,arguments);try{if(!rc100On()||typeof h!=='string'||typeof MGR==='undefined'||MGR.tab!=='recruit'||h.indexOf('recTable')<0)return h;
   const T=document.createElement('template');T.innerHTML=h;rc100List(T);return T.innerHTML}catch(e){console.error(e);return h}}}
@@ -356,8 +354,7 @@ function sg100Show(g){const old=document.getElementById('signCard');if(old)old.r
 .rc1chips .want88row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0;font-size:12px}.rc1chips .want88row>b{font-weight:500;color:var(--gold2)}
 .rc1chips .want88row .rc-sub{font-size:11.5px}
 .rc1left{display:flex;flex-direction:column;gap:5px;min-width:0}
-/* the home city sits beside the text, never under the portrait: a third column, or the panel's lower right where it is narrow */
-.rc1prof:has(>.rc1map){grid-template-columns:96px minmax(0,1fr) auto}.rc1map{margin:0;align-self:center;min-width:0}.rc1map small{white-space:normal;text-align:center}
+
 .rc1grades,.rc1pers{padding:7px 8px}
 .gs98.rc1gs{display:flex;flex-direction:column;gap:3px;margin:0}
 .gb98.rc1g{display:grid;grid-template-columns:18px minmax(0,1fr) 36px 34px;grid-template-rows:auto;align-items:center;gap:5px;height:22px;padding:0 6px;border-radius:4px;background:#160f0b;border:1px solid #3a2c1e;font-size:12.5px;cursor:help}
@@ -470,7 +467,7 @@ function sg100Show(g){const old=document.getElementById('signCard');if(old)old.r
 @media (max-width:900px){.rc1offr{grid-template-columns:minmax(0,1fr)}.pg98.rc1pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){
  .card2.rc100{padding:6px}.rc1head,.rc1low,.rc1learn{grid-template-columns:minmax(0,1fr)}
- .rc1prof{grid-template-columns:76px minmax(0,1fr)}.rc1prof:has(>.rc1map){grid-template-columns:76px minmax(0,1fr)}.rc1por{width:76px;height:106px}.rc1prof .rc1left{grid-row:1/3}.rc1prof>.rc1map{grid-area:2/2/3/3;flex-direction:row-reverse;justify-content:flex-start;align-self:end}.rc1map .mi100{width:92px;height:60px}
+ .rc1prof{grid-template-columns:76px minmax(0,1fr)}.rc1por{width:76px;height:106px}
  .rsteps.rc1steps{position:sticky;top:0;z-index:8;background:#1a120d;padding:4px 0}
  .rc1st small{display:none}.rc1steps .rstep.rc1st{font-size:15px;gap:5px}
  .ra98.rc1acts{grid-template-columns:repeat(2,minmax(0,1fr))}.btn.rc1act{grid-template-rows:90px 20px 18px 16px}.btn.rc1act .rc1fr{height:90px}

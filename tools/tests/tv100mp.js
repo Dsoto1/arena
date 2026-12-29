@@ -24,12 +24,17 @@ const RUN=`(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MO
   MGR.tab='ludus';MGR_REDRAW();await W8(400);o.letterDom=document.querySelectorAll('#mgrBody .mi100let .mi100').length;o.ov.ludus=ov();
   /* 3 · recruiting: the card + the filter */
   MGR.tab='recruit';MGR_REDRAW();await W8(300);document.querySelector('#mgrBody tr[data-mg="sel"]').click();await W8(300);
-  const g=gById(MGR.sel);const rc=document.querySelector('#mgrBody .mi100rcard');o.rcard=!!rc&&!!rc.querySelector('.mi100');o.rcardTxt=rc?rc.textContent:'';o.rcity=g.city;o.fem=!!g.fem;
-  /* the map sits inside the card's header, whoever the fighter is (his beta note of 29 December: it floated above the signed fighters' card) */
-  {const M=me(),keep=[MGR.sel,MGR.filter],home=x=>{const m=document.querySelector('#mgrBody .mi100rcard'),h=m&&m.closest('.rc1prof,.v101fh');if(!h)return false;const a=m.getBoundingClientRect(),b=h.getBoundingClientRect(),q=h.querySelector('.rc1info,.v101fi').firstElementChild.getBoundingClientRect();
-      return a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&(a.left>=q.right-1||a.top>=q.bottom-1||a.right<=q.left+1)};
-    o.mapIn={free:home()};
-    for(const [k,f] of [['signed',x=>x.contract&&x.contract.mgr!==M.id],['mine',x=>x.contract&&x.contract.mgr===M.id]]){const x=W_().glads.find(x=>x.alive&&x.city&&f(x));MGR.filter=k;MGR.sel=x.id;MGR_REDRAW();await W8(300);o.mapIn[k]=home()}
+  const g=gById(MGR.sel);o.rcard=!!document.querySelector('#mgrBody .mi100go');o.rcity=g.city;o.fem=!!g.fem;
+  /* every fighter's card: the globe beside the city opens a large map of it inside the window; Escape or a click elsewhere closes only the map */
+  {const M=me(),keep=[MGR.sel,MGR.filter],pop=()=>{const e=document.getElementById('mi100pop');return e&&!e.hidden?e:null};
+    const home=async x=>{const b=document.querySelector('#mgrBody .mi100go');if(!b||b.dataset.mi100city!==x.id||!b.textContent.includes(x.city))return 'no globe';b.scrollIntoView({block:'center'});b.click();await W8(150);const e=pop();if(!e)return 'no map';
+      const r=e.getBoundingClientRect(),m=e.querySelector('.mi100').getBoundingClientRect(),pin=e.querySelector('.mi100p').getBoundingClientRect();const txt=e.textContent,sel=MGR.sel;
+      if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||m.width<300||pin.left<m.left||pin.right>m.right||pin.top<m.top||pin.bottom>m.bottom)return 'outside '+JSON.stringify([r,m,pin]);
+      if(!txt.includes(x.city)||!(mi100Pt(x.city).off?/beyond the map/:x.fem?/her home/:/his home/).test(txt))return txt;
+      e.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));if(pop()||!document.getElementById('mgrBody')||MGR.sel!==sel)return 'Escape';
+      if(!document.activeElement.classList.contains('mi100go'))return 'focus';b.click();await W8(60);document.querySelector('#mgrBody').click();return pop()?'click elsewhere':true};
+    o.mapPop={free:await home(g)};
+    for(const [k,f] of [['signed',x=>x.contract&&x.contract.mgr!==M.id],['mine',x=>x.contract&&x.contract.mgr===M.id]]){const x=W_().glads.find(x=>x.alive&&x.city&&f(x));MGR.filter=k;MGR.sel=x.id;MGR_REDRAW();await W8(300);o.mapPop[k]=await home(x)}
     [MGR.sel,MGR.filter]=keep;MGR_REDRAW();await W8(300)}
   const s=document.querySelector('#mgrBody select[data-rc100]');o.rsel=!!s;o.rows0=q('tr[data-mg="sel"]');o.ov.recruit=ov();
   if(s){const c=s.options[1].value;s.value=c;s.dispatchEvent(new Event('change',{bubbles:true}));await W8(300);
@@ -56,8 +61,7 @@ const RUN=`(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MO
 let pg=await boot({width:1440,height:900});const D=await pg.evaluate(RUN);
 ok(D.strip&&D.stripHost&&(!D.away||D.stripRoute),'1 travel strip inset: host lit, route from home '+JSON.stringify([D.strip,D.stripHost,D.stripRoute,D.away]));
 ok(D.letterMap.length===1&&/^L:consil-/.test(D.letterMap[0])&&D.letterCapua&&D.letterDom>=1,'2 world letter inset (counsel, not the gift) '+JSON.stringify([D.letterMap,D.letterCapua,D.letterDom]));
-ok(D.rcard&&D.rcardTxt.includes(D.rcity)&&(/beyond the map/.test(D.rcardTxt)||(D.fem?/her home/:/his home/).test(D.rcardTxt)),'3 recruit card shows the home city (his/her) '+JSON.stringify([D.rcardTxt,D.fem]));
-ok(D.mapIn.free&&D.mapIn.signed&&D.mapIn.mine,'3 the map sits in the header, clear of the text: '+JSON.stringify(D.mapIn));
+ok(Object.values(D.mapPop).every(x=>x===true),'3 the globe on the card opens the home map (his/her) '+JSON.stringify(D.mapPop));
 ok(D.rsel&&D.rows1<D.rows0&&D.rows1>=1&&D.rowsOK,'3 home-city filter keeps only that city '+JSON.stringify([D.rows0,D.rows1,D.rowsOK]));
 ok(D.road&&D.roadStops===12&&D.roadWon===3&&D.roadNext===1&&D.roadList===12,'4 Annals Road on the map: 12 stops, 3 won, next lit '+JSON.stringify([D.road,D.roadStops,D.roadWon,D.roadNext,D.roadList]));
 ok(D.hc&&D.hcCity,'5 league house card: home city inset '+JSON.stringify([D.hc,D.hcCity]));
@@ -74,7 +78,7 @@ ok(!K.errs.length,'kill switch: no errors '+JSON.stringify(K.errs).slice(0,200))
 await pg.context().close();
 /* ================= PHONE 390 ================= */
 pg=await boot({width:390,height:844});const P=await pg.evaluate(RUN);
-ok(P.mapIn.free&&P.mapIn.signed&&P.mapIn.mine,'phone: the map sits in the header '+JSON.stringify(P.mapIn));
+ok(Object.values(P.mapPop).every(x=>x===true),'phone: the globe opens the home map '+JSON.stringify(P.mapPop));
 ok(P.strip&&P.rcard&&P.hc&&P.pgPins===12&&P.road,'phone: insets present '+JSON.stringify([P.strip,P.rcard,P.hc,P.pgPins,P.road]));
 for(const [k,v] of Object.entries(P.ov))ok(v.doc<=1,'phone 390: no sideways scroll on '+k+' '+JSON.stringify(v));
 ok(P.roadBox<=1,'phone: road box fits '+P.roadBox);
