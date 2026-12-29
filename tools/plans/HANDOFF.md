@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A22-roma · 29 December 2026 · isolated review
+
+Astra on wip/astra-roma-match from b2487bc736. Feature commits b667ebc538 for the approved A21 terrain and rigs, and 42350d7b24 for the [match prototype, measurements and checks](roma/README.md). Repeat data and Chromium touch checks in 9a9b7258c1. Queue Tested at 093d4af3c1. No gameplay, save, beta, production, CI or deployment changes. Keep out of integration pending owner review.
+
+- The record and on-demand worker run the game simulator with normal CPU seats, clear weather, 32 spectators, two practice loadouts and five verified seeds. The renderer plays the resulting actions, block and break state, location totals, crowd favor and winner. These duels cover only the two opposing facings. The separate exhibition keeps manual crowd throws available.
+- Two Linux WebKit zoom passes gave 5.9 → 24.2 and 6.1 → 28.9 redraws/s. A21 was the exhibition, A22 the CPU match. Same 1152×794 backing size. WebKit still has long frames. Software Chromium preferred Canvas. Keep the fallback, page warmup, fixed viewport, and paused frame re-presentation together.
+- Chromium and WebKit each checked 266 events across five duels. Visible images passed after paused load, day/night and orientation changes. Both exhibition suites passed all 32 seats, 64 throws and four paired contacts. Engine build, worker isolation, smartreg dry selection and mocked deploy tests passed. No full regression. Worker is generated locally with bash build-match.sh and is intentionally untracked.
+- Next owner check is on physical Safari using Test zoom plus actual pinches with all 32 fans. Record first load, memory pressure and long frames, including after another bout. Six decoded sheets alone total about 116 MiB. Broader camera, gear, full match UI and arbitrary gameplay coverage remain future work.
+
 ## Weekly tasks, board art, faster panels (C14) · 2026-12-29 · next private beta v1.18 READY, not published
 
 Owner: "Build all three", plus his week banner and globe map. Production untouched, badge stays v1.18.
