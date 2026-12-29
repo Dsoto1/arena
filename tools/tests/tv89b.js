@@ -1,7 +1,7 @@
 /* v0.89 168-v89rotate: my corner at the bottom. With one human the board turns (display only) so their start corner is the
    lowest on screen; hovering a tile's screen spot maps back to that tile in every turn; hot seat, Naumachia, Chariot Racing,
    lessons and all-CPU tables keep the standard view; Flavius's box sits at the top centre, clear of the tiles, every time. */
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1440,height:900}});await pg.route(/fonts\.g/,r=>r.abort());const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+const {chromium}=require('./_browser');(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1440,height:900}});await pg.route(/fonts\.g/,r=>r.abort());const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown')});
 await pg.goto('file://'+process.argv[2]);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:20000});
 const miss=[];const out={};

@@ -35,15 +35,15 @@ const probe=(pg,mk)=>pg.evaluate(async(mk)=>{const W8=ms=>new Promise(r=>setTime
   P.ellipse=function(x,y,rx,ry){if(this===C){const t=this.getTransform(),d=dv(t,x,y);pth.push({x:d.x,y:d.y,rx:rx*t.a})}return oE.apply(this,arguments)};
   P.fill=function(){if(this===C&&inPieces)for(const g of pth)log.push({k:'fill',g,s:String(this.fillStyle),inA,inO});return oF.apply(this,arguments)};
   P.stroke=function(){if(this===C&&inPieces)for(const g of pth)log.push({k:'stroke',g,s:String(this.strokeStyle),inA,inO});return oS.apply(this,arguments)};
-  const B1=typeof BS101!=='undefined'&&BS101.nat?BS101:null,oD=B1?B1.nat:P.drawImage;
-  const hk=function(im){if(this===C&&inA&&im&&(im.width>20||im.naturalWidth>20)){log.push({k:'img',inA});if(fa==null||this.globalAlpha<fa)fa=this.globalAlpha}return oD.apply(this,arguments)};if(B1)B1.nat=hk;else P.drawImage=hk;
+  const B1=typeof BS101!=='undefined'&&BS101.nat?BS101:null,oD=P.drawImage,oN=B1&&B1.nat;
+  const hk=to=>function(im){if(this===C&&inA&&im&&(im.width>20||im.naturalWidth>20)){log.push({k:'img',inA});if(fa==null||this.globalAlpha<fa)fa=this.globalAlpha}return to.apply(this,arguments)};P.drawImage=hk(oD);if(B1)B1.nat=hk(oN);/* the current figures (437) draw on the canvas itself, 321's through B1.nat (set in Safari's engine too): watch both */
   const o1=floor104;floor104=function(){inPieces=1;dev=TW*ctx.getTransform().a;return o1.apply(this,arguments)};
   const o2=drawPlayer;drawPlayer=function(q){if(q===p)inA++;else inO++;try{return o2.apply(this,arguments)}finally{if(q===p)inA--;else inO--}};
   const o3=drawNPC;drawNPC=function(n){if(n===wolf)wa=ctx.globalAlpha;inO++;try{return o3.apply(this,arguments)}finally{inO--}};
   const o4=drawPillar;drawPillar=function(){inO++;try{return o4.apply(this,arguments)}finally{inO--}};
   const oe=floor104End;floor104End=function(){const r=oe.apply(this,arguments);return r};
   const pr0=bs101Proc;let cells=0,based=0;bs101Proc=function(img,sx,sy,sw,sh,f,ax,ay,ppm,mode){const r=pr0.apply(this,arguments);if(mode===2){cells++;if(!r._off)based++}return r};
-  try{draw()}finally{P.beginPath=oB;P.ellipse=oE;P.fill=oF;P.stroke=oS;if(B1)B1.nat=oD;else P.drawImage=oD;floor104=o1;drawPlayer=o2;drawNPC=o3;floor104End=oe;bs101Proc=pr0;drawPillar=o4}
+  try{draw()}finally{P.beginPath=oB;P.ellipse=oE;P.fill=oF;P.stroke=oS;P.drawImage=oD;if(B1)B1.nat=oN;floor104=o1;drawPlayer=o2;drawNPC=o3;floor104End=oe;bs101Proc=pr0;drawPillar=o4}
   const gold=log.find(e=>e.k==='stroke'&&e.s==='#f0cf7d'&&!e.inA),c0=gold?gold.g:null;
   const at=e=>c0&&e.k!=='img'&&!e.inO&&Math.abs(e.g.x-c0.x)<dev*0.3&&Math.abs(e.g.y-c0.y)<dev*0.12;
   const fi=log.findIndex(e=>e.k==='img'&&e.inA),li=log.map(e=>e.k==='img'&&e.inA).lastIndexOf(true);
