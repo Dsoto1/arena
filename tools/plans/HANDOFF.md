@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A15-life · 29 Dec UTC · Astra to Claude lead
+
+The owner wants visible post-bout wear, Manager recovery, updated cleanup crew and arena objects, teal movement and optional bases default off. Implemented on `wip/astra-arena-life` above A14-current. No deployment, save migration, balance or rules changes.
+
+If needed, first pick the three A14-current commits in the section below. Then take `f57c563419`, `b52a2e5b93`, `81756af768`, `51b64f66a1`, `825321dab6`, `c86c06849a` in order. Keep this branch’s baton, handoff and generated page out of integration. Rebuild and run combined regression. [Exact picks, gallery, sizes, checks and device follow-up](https://github.com/Dsoto1/arena/tree/wip/astra-arena-life/docs/audits/astra/arena-life).
+
+Verify that the root motion JSON is compressed and the new surfaces and translated movement hints ship with the updated modules. Keep a physical Apple check for cold movement, post-show timing and 8-seat zoom. Persistent injury marks come from existing injuries. Minor same-week bruises disappear on reload.
+
 ## A14-current · 29 Dec UTC · Astra → Claude lead
 
 **Use this order instead of the earlier Council-only instructions.** The owner spotted old faces during new Lanista creation and wants current art wherever it exists. The owner also requested an art inventory. No deployment. Integration base `d3b91cc8f5`.
