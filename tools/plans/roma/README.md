@@ -1,10 +1,52 @@
 # Roma · Aulus and Cassius
 
-A21-roma · 29 December 2026 · Standalone art and movement prototype for owner review.
+A22-roma · 29 December 2026 · Standalone match renderer for owner review. Built on the A21 terrain and rigs. Nothing imports this scene into a release, writes a save or changes the game.
 
-Serve this directory over HTTP. From this directory run `python3 -m http.server 3000 --bind 127.0.0.1`, then visit `http://127.0.0.1:3000/`. The page needs its sibling files. No game build, account, storage or network service is involved.
+### Watch a match
 
-### Watch and direct the exhibition
+The first bout plays a compact recording made from the game's own simulation. Use **New bout** to run a fresh instance of the built game in a dedicated browser worker. The game completes its decisions before the renderer plays its events. **Replay** returns to the start of that same bout. Playback loops after the winner’s salute. The camera, playback speed and lighting are spectator controls. This is CPU versus CPU with no live player input.
+
+* Tap a fighter or select **Ringside** to follow. Pinch or scroll to zoom, drag to pan, and use Fit to return. Reduced motion starts paused. **Test zoom** runs three sweeps through the fighters and both stands at normal speed. It restores the camera and playback settings when done. The result counts 180 observed animation intervals using the browser clock, including scheduling. It cannot measure display scanout. Record device, OS, browser, light, viewport orientation, average rate, 95th percentile interval and count above 50 ms. Repeat first cold and then warm. Test real pinches separately.
+* The 32 active spectators follow actual section memberships and favorites, including neutrals. Names and cheering sections come from the match. The crowd above them is painted scenery. At two fighters the rules allow cheers and prevent new spectator purchases or throws. Tap a spectator to inspect their loyalty. Use **Exhibition** for the separate manual throw and attack study.
+* HP and AP total the remaining locations. Defeat comes from the game's alive flag, so a vital injury can end the duel with points elsewhere. A shield disappears after the last blocking motion when the game removes it. The defeated figure fades during recoil. Day and Night are purely visual.
+
+### Build the isolated worker
+
+Use the trusted local checkout at the recorded integration base. From the repository root, with the normal build dependencies installed, run
+
+```sh
+BUILD_REQUIRE_MIN=1 sh build.sh
+cd tools/plans/roma
+bash build-match.sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+Visit http://127.0.0.1:3000/ in a current browser. The included first bout and exhibition work without the generated engine.bin. **New bout** needs the generated local file, gzip DecompressionStream and a same-origin server allowing blob workers. The only runtime network requests are sibling files. The worker reuses the same game script, simulated DOM and clock as tools/node/sim. The worker has no access to the page's localStorage, and no simulated markup is mounted on the real page. Each match uses a private channel. The host terminates the worker, closes the port and revokes the object URL on success or error.
+
+### Match scope
+
+source/engine.js observes the built game's own decisions and results. It validates the two Studio kits and custom duel via the existing budget and event checks. The practice setup follows 439-duel with both seats on normal CPU, Cassius first, clear weather, three approach steps, no NPCs or chest, and 32 spectators. Only these five seeds are offered, all verified to keep the two fighters facing each other with no weapon throws. This is bounded coverage of two kits. General board play, other facings, arbitrary equipment, moving obstacles and more fighters need separate art and testing.
+
+| Seed | Game hash | Winner | Turns | Events |
+| --- | --- | --- | ---: | ---: |
+| 6 | h2286806110 | Cassius | 11 | 37 |
+| 98 | h728555349 | Aulus | 26 | 82 |
+| 49 | h4166610097 | Cassius | 11 | 37 |
+| 58 | h1016423456 | Cassius | 23 | 73 |
+| 42 | h1924168112 | Cassius | 11 | 37 |
+
+Refresh the reviewed seed list if the game changes. The adapter refuses a different result hash. Preserve the underlying game.
+
+### Rendering
+
+The camera transforms board coordinates in one fixed-size WebGL surface. Both terraces, masks, artwork and actor atlases are bound once and reused during zoom. Out-of-view seats, sparks and rails are culled. The viewport uses A21's backing-size policy (up to 1920 pixels wide). The same images and geometry are available through Canvas 2D on unsupported browsers or via `?renderer=canvas`. Storage of the immutable pages costs memory. The first frame includes the cost of preparing the alternate lighting, guards and unshielded poses so first use during combat avoids an upload. Flavius now uses a small baked atlas. CPU turn, log and score changes reuse their text slots. The scene keeps animating through zoom.
+
+Rerun the shield bash and dodge bake from [source/guards](source/guards/README.md) and the empty-hand tracks from [source/bare](source/bare/README.md) with the pinned rig below. Flavius can be baked with `node source/box/bake-box.cjs .`. The 64 guard and 190 unshielded frames passed offline pose checks, including exact retained weapon and foot anchors on corresponding frames. The primary two kits use the earlier 288 samples.
+
+### Earlier art controls
+
+Select **Exhibition** or append `?exhibition` before trying the manual controls below.
+
 
 * Select **Ringside** to follow the action. Drag to pan, pinch or scroll to zoom and use the fit control to return. **Day** and **Night** switch the lights without restarting the exchange.
 * Tap Aulus or Cassius on the board or in the header. Each new cue replaces the next request. The current move finishes first. A repeated attack alternates between an overhead strike and a rising cut.
@@ -13,34 +55,49 @@ Serve this directory over HTTP. From this directory run `python3 -m http.server 
 
 ### Inspect the foreground seating
 
-Append `?view=stands` to open the south aisle close up, or `?view=stands&light=night` to inspect it by torchlight. Fit the arena to return to the whole board.
+Append `?exhibition&view=stands` to open the south aisle close up, or `?exhibition&view=stands&light=night` to inspect it by torchlight. Fit the arena to return to the whole board.
 
-The near terraces now rise away from the arena rail on both wings. The red rows, six steps in each flight, stone supports and 16 near spectator positions share the projection in terraces.js. The back row is higher than the front one. Draw the upper bench lip in front of the lower spectators before drawing the back row and its standards. The two base paintings still contain the earlier foreground underneath. Use the assembled scene for thumbnails and captures. The terrace geometry is drawn once at load for each lighting setup.
+The near terraces now rise away from the arena rail on both wings. The red rows, six steps in each flight, stone supports and the near spectator positions share the projection in terraces.js. The back row is higher than the front one. Draw the upper bench lip in front of the lower spectators before drawing the back row and its standards. The two base paintings still contain the earlier foreground underneath. Use the assembled scene for thumbnails and captures. The terrace geometry is drawn once at load for each lighting setup.
 
 ### Art and action
 
-The original paintings establish the daylight, night illumination and gallery. The upper crowd is fixed. The two active rows on all four sides remain clear of painted spectators. Each of the eight sections has four named people with separate poses, timing, hand positions and loyalty. The seated silhouettes are roughly three fifths of the height of a standing fighter. A raised arm can extend above that. The far balustrades and near standards cover the seated figures at the front edge.
+The original paintings establish the daylight, night illumination and gallery. The upper crowd is fixed. The two active rows on all four sides remain clear of painted spectators. In Exhibition each of the eight sections has four named people with separate poses, timing, hand positions and loyalty. The seated silhouettes are roughly three fifths of the height of a standing fighter. A raised arm can extend above that. The far balustrades and near standards cover the seated figures at the front edge.
 
 The two printed kits use the existing Flavius articulated models. The pose source, offline 3D raster pass and packing scripts are in [source](source/README.md). Each fighter has ten clips with 144 pose samples. The two atlases store 262 distinct images. Tracks include a wind-up, fast weapon travel, a shared contact pose, a brief hold, recoil, a planted recovery and cloth follow-through. The weapon sweep samples the tip and grip. Sparks use the shield contact point, which can be short of a sword's tip. The standing height in stage coordinates is 127. The lighting changes the surrounds, fire, shadows and reflected light on the figures.
 
-This is a **choreographed exhibition**. It illustrates a selection of crowd actions, not the entire spectator turn. No decisions about movement, economy, seating changes, targeting rules, damage, healing or Crowd Favor are written back to a match. The painted labels, grid and spacing are visual guides. Actual board projection, entrances, every legal seat, sight lines, occlusion and hit testing would have to follow the rules engine in a playable implementation. Only one facing pair and these two kits were baked. Nothing here is imported by the game or its release helper.
+### What was measured
+
+Playwright on an isolated Linux host, headless WebKit 26.5 and Chromium 156.0.8078.79, 1280×800 at DPR 1. Both versions use 1152×794 backing pixels and 32 active spectators. Each row is a single run on the same host with other browser runs stopped. The harness waits for a complete scene, warms each phase, then observes 96 callbacks on the board, 120 moving zoom samples across six wheel cycles around the fighters and stands (1× to 3.43× and back), then 96 callbacks at night ringside. Redraws per second use changes in the render marker. Frame intervals include scheduling. Neither measures display scanout.
+
+| Scene and renderer | Day redraws/s | Zoom redraws/s | Zoom p50 / p95 ms | Zoom over 50 ms | Night ringside redraws/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| WebKit A21 exhibition, Canvas | 8.8 | 5.9 | 160 / 237 | 120 of 120 | 14.8 |
+| WebKit A22 match, WebGL | 28.5 | 24.2 | 33 / 104 | 16 of 120 | 29.6 |
+| Chromium A22 match, Canvas | 59.6 | 52.7 | 17.7 / 26 | 0 of 120 | 50.6 |
+
+The A21 baseline is the earlier choreography, while A22 shows actual CPU events and updates the panels. This compares two prototypes under the same input. It does not isolate a single change or establish live-game frame rates. A separate intermediate A22 exhibition run gave 24.2 zoom redraws/s in WebKit. The linked scene runs the duel by default. Recheck on actual Apple hardware before taking this renderer further. The Linux run still shows occasional long frames, even after removing large panel shadow blurs and preparing the WebGL textures before playback.
+
+On this host, Chromium's software SwiftShader WebGL path dropped to 12.6 redraws/s during zoom. The automatic Canvas fallback there retained the art and raised that to 52.7. Use `?renderer=gpu` only to investigate the other backend. With WebKit and WebGL, cold loopback startup was 9.87 seconds compared with 12.22 for the earlier scene. This includes local decode, preparation and browser scheduling. The animation test does not include simulating a new duel, a full game HUD, audio or the rest of a full game session.
+
+The static preview requests about 10.37 MB before optional effects (0.10 MB) or engine.bin (3.29 MB). Six sprite sheets for the two fighters, shield attacks, unshielded states, crowd and box contain 115.88 MiB of RGBA8 pixels at full size. Paintings, masks, viewport, decoded copies, GPU storage and simulator memory are extra. This is a real mobile risk. A game integration would need to bound residency by loadout, try device memory pressure and context loss, verify on iPhone, iPad and Mac Safari and test the full game UI and higher player counts.
 
 ### Reproduce the checks
 
-With Playwright and its browsers available, leave the local server running and use
+After building the local worker and serving the directory, run the following with Playwright browsers and sharp available. For comparable timing, run one command at a time with the machine idle. The tests do not update the live game.
 
 ```sh
-node check.cjs chromium http://127.0.0.1:3000/
-node check.cjs webkit http://127.0.0.1:3000/
+url=http://127.0.0.1:3000/
+for browser in webkit chromium; do
+  ALL=1 node check-match.cjs "$browser" "$url"
+  node check-picture.cjs "$browser" "$url"
+  node check.cjs "$browser" "${url}?exhibition"
+  node check-worker.cjs "$browser" . 42
+  node measure.cjs "$browser" "$url"
+done
 ```
 
-Both passed in Linux. The smoke test checks uphill elevation, its projected direction, symmetry and two seats per tier. It exercises the UI, lighting switch, camera, pause, restart, all 32 seat hit tests, 64 throw paths checked for target, quadrant and receiving pose, four paired contacts on frame 10 and 50 seconds of simulated choreography. It checks page errors and duplicate IDs. Separate visual checks included desktop, portrait and landscape layouts. The offline pose check evaluated 288 frames. All passed the elbow check. The game build passed its syntax check, the regression selector ran in dry mode and the mocked deployment tests passed. No release or broad game regression was requested.
+The timeline check follows 266 events across five duels, checking seat selection, contacts, defenses, changing equipment, winning state and mobile width. Picture checks verify that the WebGL or Canvas output is visible after paused boot, lighting and camera changes, orientation changes and active motion. The separate exhibition checks cover 64 quadrant throws, alternate blocks, terraces and 50 seconds of animation. Worker checks cover same-origin loading, storage isolation, invalid seeds and forged window messages. The normal build, dry regression selection and offline deployment helper are scoped checks. No full gameplay regression or deployment is implied.
 
-### Cost and limits
-
-The complete browser files total 6,945,343 bytes including the optional sound effects. The two whole fighter sheets would occupy about 55.6 MiB decoded, plus about 12.7 MiB for the seats. We copy distinct poses into small surfaces once to avoid repeatedly sampling large sheets. The fighter and seat crops contain about 58.5 MiB of raw RGBA pixels combined. The original sheets and scratch surfaces can overlap during startup. The two paintings, cut rail masks, Flavius, active throw cache, viewport, browser overhead and GPU copies are additional.
-
-Linux headless tests still showed uneven frame pacing, especially in WebKit. Neither 60 fps nor physical Mac, iPhone or iPad performance is established. Judge the stand scale, character of the animation and response timing here. Re-test frame pacing, worst-case decoded memory and zoom on target devices before considering game integration.
 
 ### Asset provenance
 

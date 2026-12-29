@@ -25,18 +25,18 @@ i{color:var(--g);pointer-events:none}
 #aulus{background:linear-gradient(100deg,#773229,#311e1ccc)}
 #cassius{background:linear-gradient(265deg,#2c4973,#142131aa)}
 .pair i svg{width:23px;height:23px}
-.pair button.active{border-color:var(--g);box-shadow:inset 0 0 14px #ffa73739,0 0 12px #fca84318}
+.pair button.active{border-color:var(--g);box-shadow:inset 0 -2px 0 #ebc281}
 .settings{gap:9px}.seg,#sound,.selector button{background:#071412a6;border:1px solid var(--line);border-radius:6px}
 #sound{padding:0 9px;min-height:42px}.seg{padding:2px;gap:2px}.seg button{min-height:36px;color:#dbd5c4}
 .seg [aria-pressed=true],button[aria-pressed=true]{color:#fff0ce;background:linear-gradient(#693449,#452037);border-color:#bc8f53}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) var(--panel);gap:16px;align-items:stretch}
-.board,aside{background:linear-gradient(140deg,#203832,#0b1d19 65%);border-radius:8px;box-shadow:0 10px 32px #0004;overflow:hidden;border:1px solid var(--line)}
+.board,aside{background:linear-gradient(140deg,#203832,#0b1d19 65%);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .board{display:flex;flex-direction:column;align-self:start}
 .arena{position:relative;overflow:hidden;border-bottom:1px solid #ab774d;aspect-ratio:1511/1041;background:#261810;isolation:isolate}
 #view{display:block;width:100%;height:100%;touch-action:none}
 #loader{background:linear-gradient(#110c0ccd,#201409f2);position:absolute;inset:0;display:grid;gap:12px;align-content:center;justify-items:center;z-index:2}
 #loader strong{font:44px Marcellus;color:var(--g)}
-#tip{position:absolute;z-index:1;background:#151913f5;box-shadow:0 3px 10px #0008;padding:6px 10px;color:#ffeecc;border:1px solid #d5a456;border-radius:5px;font-size:16px;pointer-events:none;white-space:nowrap}
+#tip{position:absolute;z-index:1;background:#151913f5;padding:6px 10px;color:#ffeecc;border:1px solid #d5a456;border-radius:5px;font-size:16px;pointer-events:none;white-space:nowrap}
 [hidden]{display:none!important}
 nav{height:52px;padding:0 7px;background:linear-gradient(#19332b,#0d211b)}
 .cluster{gap:3px}.cluster button{padding:0 9px}.cluster i{color:#f4dbaf}
@@ -45,7 +45,7 @@ nav{height:52px;padding:0 7px;background:linear-gradient(#19332b,#0d211b)}
 #speed,#ringside{border-color:var(--line);background:#08161291;padding:0 13px;color:var(--white)}
 #speed{min-width:68px}#ringside[aria-pressed=true]{background:#73432c;border-color:var(--g)}
 aside{display:flex;flex-direction:column;min-width:0;position:relative}
-.painting{display:flex;justify-content:flex-end;flex-direction:column;flex:1 1 0;min-height:105px;max-height:310px;padding:18px;background:linear-gradient(0deg,#0e211efd,#10171099 23%,transparent 64%),url(favor.webp) 43% 40%/cover;border-bottom:1px solid #b18447a8;text-shadow:0 2px 3px #000}
+.painting{display:flex;justify-content:flex-end;flex-direction:column;flex:1 1 0;min-height:105px;max-height:310px;padding:18px;background:linear-gradient(0deg,#0e211efd,#10171099 23%,transparent 64%),url(favor.webp) 43% 40%/cover;border-bottom:1px solid #b18447a8;text-shadow:0 1px #000}
 .painting h2{font-size:30px}
 .painting .eyebrow{color:#ffe5a9;margin-bottom:3px}
 .seat{padding:16px}
@@ -117,3 +117,52 @@ button:active{transform:translateY(1px)}
 @media(min-width:1001px) and (max-height:640px){main{min-width:min(94vw,840px)}.history{min-height:80px}.painting{min-height:80px}}
 
 @media(min-width:961px){.history{mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}}
+
+#meter{border:1px solid var(--line);padding:0 9px;font-size:16px;color:var(--g)}
+#timing{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;background:#0a1b18f2;color:#ede2c9;border:1px solid #ba935c;border-radius:6px;padding:5px 5px 5px 13px;white-space:nowrap;font-size:15px}
+#timing strong,#timing button{color:var(--g);font-size:18px}
+#timing button{min-height:26px;padding:0 6px}
+#score,.manage{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:5px}
+#score>div{display:grid;gap:3px;padding:8px 0;font-size:14px;border-radius:4px;background:#170c0761;border-top:2px solid #c46949}
+#score #blue{border-color:#629abc}
+#score b{font:normal 17px Marcellus}
+#score small{font-size:14px;color:var(--muted)}
+.manage{margin-top:9px}
+#new,.manage a,.return{display:flex;justify-content:center;align-items:center;border:1px solid var(--line);border-radius:5px;background:#233d33;color:var(--white);text-decoration:none;min-height:39px}
+#new{border-color:#c68253;background:linear-gradient(#a1412b,#742018)}
+#new:disabled{opacity:.68}
+.manage a:hover,.return:hover{border-color:var(--g)}
+.matchmode #pending{min-height:18px;margin:8px 0 0;color:var(--g)}
+.matchmode #patron{font-size:20px}
+.matchmode #loyalty{font-size:14px}
+.matchmode .selector{min-height:50px;margin-bottom:11px}
+.matchmode .hint{margin-bottom:9px}
+@media(max-width:680px){
+ #ringside span{display:none}
+ #meter{font-size:14px;padding:0 4px;min-height:33px}
+ #timing{display:grid;gap:0 11px;padding:6px 7px 6px 12px;bottom:6px}
+ #timing strong{font-size:15px}#timing span{font-size:13px}
+ #timing button{grid-column:2;grid-row:1/3}
+}
+@media(max-width:374px){.cluster button,#speed,#ringside{padding:0 3px}#speed{min-width:36px}#run{width:29px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){
+ .matchmode .seat{padding:5px}.matchmode .selector{margin-bottom:6px}
+ .matchmode #score>div{padding:3px 0;font-size:12px}
+ .matchmode #score small{font-size:12px}
+ .matchmode .manage{margin-top:6px;font-size:15px}
+ .matchmode .manage button,.matchmode .manage a{min-height:33px}
+}
+
+/* An update to text or a nameplate need only paint this panel. */
+aside,header{transform:translateZ(0);contain:layout paint}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){
+  header{transform:none;contain:none}
+}
+.matchmode .pair button{transition:none}
+.matchmode #score>div{min-width:0}
+.matchmode .history{mask-image:none}
+.matchmode .history li:empty{display:none}
+@media(max-width:960px){
+ .matchmode .history{min-height:54px}
+}
+#tip{top:0;left:0;will-change:transform}

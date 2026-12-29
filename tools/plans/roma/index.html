@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0c1d1a">
 <title>Roma • Aulus & Cassius | Flavius Rule</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="arena.css?v=2">
+<link rel="stylesheet" href="arena.css?v=3">
 <link rel="preload" as="image" href="day.webp">
 </head><body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -52,6 +52,7 @@
 <div class="grid">
  <section class="board" aria-label="Duel">
   <div class="arena"><canvas id="view" width="1511" height="1041" aria-label="Aulus and Cassius. Select a spectator around the sand or use the seat arrows. Drag to pan when zoomed." tabindex="0"></canvas>
+    <div id="timing" hidden><strong></strong><span></span><button id="close" title="Close results" aria-label="Close results">×</button></div>
     <div id="tip" hidden></div>
     <div id="loader"><strong>Roma</strong><span>Opening the gates…</span></div>
   </div>
@@ -62,6 +63,7 @@
     <button id="step" title="Step 1/30 second (.)" aria-label="Step 1/30 second"><i data-icon="next"></i></button>
     <button id="speed" title="Change playback speed (S)">1×</button>
    </div>
+   <button id="meter" aria-pressed="false" title="Measure zoom performance">Test zoom</button>
    <div class="cluster">
     <button id="ringside" title="Toggle close-up (Z)"><i data-icon="lens"></i><span>Ringside</span></button>
     <button id="less" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
@@ -79,6 +81,10 @@
        <div class="profile" aria-live="polite"><div id="patron"></div><div id="loyalty"></div></div>
        <button id="forward" title="Next spectator" aria-label="Next spectator"><i data-icon="right"></i></button>
      </div>
+     <div class="match" hidden>
+      <div id="score"><div id="red"></div><div id="blue"></div></div>
+      <div class="manage"><button id="new">New bout</button><a href="?exhibition">Exhibition</a></div>
+     </div>
      <div class="actions">
       <button id="offer" title="Throw a Health Elixir to your favorite"><i data-icon="elixir"></i>Toss elixir</button>
       <button id="cheer" title="Lead a cheer for your favorite"><i data-icon="horn"></i>Cheer</button>
@@ -93,5 +99,5 @@
  </aside>
 </div>
 </main>
-<script src="terraces.js?v=2"></script><script src="stage.js?v=2"></script><script src="box.js"></script><script src="fans.js"></script><script src="duel.js"></script><script src="exhibition.js?v=2"></script>
+<script>const isMatch=!new URLSearchParams(location.search).has("exhibition")</script><script src="surface.js"></script><script src="terraces.js?v=2"></script><script src="stage.js?v=2"></script><script src="box.js"></script><script src="fans.js"></script><script src="duel.js"></script><script src="runner.js"></script><script src="bout.js"></script><script src="timing.js"></script><script src="exhibition.js?v=3"></script>
 </body></html>

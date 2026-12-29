@@ -358,7 +358,9 @@ window.RomaFans = (() => {
   const pages=new Map(), anchors=[];
   let img=new Image(),decoded=0;
   let baked=false,cells;
-  const ready=new Promise(resolve=>{
+  const src=new URL('fans.webp',document.currentScript?.src||document.baseURI).href;
+  let ready;
+  const start=()=>new Promise(resolve=>{
     img.onload=async()=>{
       // Do the first decode and upload before the clock starts.
       try{await img.decode()}catch(_){}
@@ -375,7 +377,7 @@ window.RomaFans = (() => {
       resolve(baked);
     };
     img.onerror=()=>resolve(false);
-    img.src=new URL('fans.webp',document.currentScript?.src||document.baseURI).href;
+    img.src=src;
   });
   const access=(x,y,h,Q)=>({x:x+h*(Q.west?-1:1)*Q.near.prop[0]/200,y:y+h*Q.near.prop[1]/200});
   const hand=(x,y,h,seed,dir,act,t)=>access(x,y,h,rig(seed,dir,act,quant(act,t)));
@@ -427,5 +429,5 @@ window.RomaFans = (() => {
     ctx.restore();
     return access(x,y,h,pg.q);
   }
-  return {draw,hand,ready,release:.6,stats:()=>({cells:pages.size,bytes,baked,decoded})};
+  return {draw,hand,get ready(){return ready||(ready=start())},release:.6,stats:()=>({cells:pages.size,bytes,baked,decoded})};
 })();

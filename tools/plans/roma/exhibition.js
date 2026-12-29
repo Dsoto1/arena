@@ -1,6 +1,13 @@
 'use strict';
-const view=$('view'),ctx=view.getContext('2d',{alpha:false});
-const show=new Exhibition();
+let view=$("view");
+let ctx=makeSurface(view);
+if(!ctx){
+  // The original surface has already acquired a software WebGL context.
+  // Start fresh so Canvas can take over before binding input handlers.
+  const next=view.cloneNode(false);view.replaceWith(next);view=next;
+  ctx=view.getContext('2d',{alpha:false});
+}
+const show=isMatch?new Bout():new Exhibition();
 const settings={night:false,paused:false,sound:false,speed:1};
 const cam={x:WIDTH/2,y:HEIGHT/2,z:1,tx:WIDTH/2,ty:HEIGHT/2,tz:1,follow:false};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,12 +40,41 @@ const sound=(()=>{
   return {enable,play,silence};
 })();
 function logLine(message,clear=false){
+  if(isMatch){
+    const rows=$('log').children;
+    for(let i=rows.length-1;i>0;i--){
+      const value=clear?'':rows[i-1].textContent;
+      if(rows[i].textContent!==value)rows[i].textContent=value;
+    }
+    rows[0].textContent=message;return;
+  }
   if(clear)$('log').replaceChildren();
   const li=document.createElement('li');li.textContent=message;
   $('log').prepend(li);
   while($('log').childElementCount>5)$('log').lastChild.remove();
 }
 function status(){
+  if(isMatch){
+    const {job:j,state,record}=show;
+    for(const [i,k] of ['aulus','cassius'].entries()){
+      $(k).classList.toggle('active',j.side===i);
+      const p=state.players[i],cell=$(i?'blue':'red');
+      const text=p.alive?p.hp+' HP · '+p.ap+' AP · '+p.cf+' CF':'Fallen';
+      const key=text+p.shield;
+      if(cell.dataset.value!==key){
+        cell.dataset.value=key;
+        const [,v,h]=cell.children;
+        if(v.textContent!==text)v.textContent=text;
+        const guard=p.L?'Shield · '+p.shield:'No shield';
+        if(h.textContent!==guard)h.textContent=guard;
+      }
+    }
+    if(chosen.label!==chosen.name+chosen.stand+chosen.backing)select(chosen);
+    const label=j.type==='end'?romans[j.side]+' wins · '+record.turns+' turns':
+      'Turn '+state.turn+' · '+romans[j.side]+' · CPU duel '+record.seed;
+    if($('pending').textContent!==label)$('pending').textContent=label;
+    return;
+  }
   const j=show.job,m=show.manual;
   for(const [i,k] of ['aulus','cassius'].entries())$(k).classList.toggle('active',j.type==='attack'&&j.side===i);
   $('pending').textContent=m?'Up next · '+(m.type==='attack'?romans[m.who]+' strikes':m.who.name+' · '+({offer:'Elixir',stone:'Stone',cheer:'Cheer'})[m.type]):
@@ -46,9 +82,10 @@ function status(){
     'Tap a fighter’s name to cue an attack.';
 }
 function select(f){
-  chosen=f;
+  chosen=f;f.label=f.name+f.stand+f.backing;
   $('patron').textContent=f.name;
-  $('loyalty').innerHTML='<b style="background:'+f.color+'"></b>'+f.stand+' · Backs '+romans[f.side];
+  $('loyalty').innerHTML='<b style="background:'+f.color+'"></b>'+f.stand+' · '+(isMatch?f.backing:'Backs '+romans[f.side]);
+  if(isMatch){changed=true;return}
   $('offer').title='Toss a Health Elixir to '+romans[f.side];
   $('stone').title='Hurl a stone at '+romans[1-f.side];
   changed=true;
@@ -66,6 +103,7 @@ function pause(on){
 }
 function cue(type,who){
   if(!loaded)return;
+  if(isMatch){ringside(true);return}
   pause(false);show.cue(type,who);
   if(cam.tz>1&&!cam.follow)ringside(true);
 }
@@ -76,7 +114,7 @@ function focus(x,y,z,instant=false){
   cam.tx=clamp(x,a/cam.tz,2*a-a/cam.tz);
   cam.ty=clamp(y,b/cam.tz,2*b-b/cam.tz);
   if(instant||reduced){cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz}
-  press('ringside',cam.follow);changed=true;
+  if($('ringside').getAttribute('aria-pressed')!==String(cam.follow))press('ringside',cam.follow);changed=true;
 }
 function ringside(on){
   cam.follow=on;focus(CX,on?CY-61:HEIGHT/2,on?2.55:1);
@@ -103,6 +141,7 @@ function camera(dt){
     changed=true;
   }
 }
+let presentAgain=false;
 function render(){
   const c=ctx,xs=view.width/WIDTH,ys=view.height/HEIGHT;
   c.setTransform(xs,0,0,ys,0,0);
@@ -112,6 +151,10 @@ function render(){
   c.scale(cam.z,cam.z);c.translate(-cam.x,-cam.y);
   house.draw(c,show.now,settings.night,chosen,hover,cam);
   c.translate(jx*.55,jy*.55);show.draw(c,settings.night);
+  if(c.gpu)c.end();
+  // A paused WebKit compositor can present the previous backing store after
+  // a resize or a single step. Submit the same pose once more on the next tick.
+  presentAgain=!!c.gpu&&settings.paused&&changed;
   rendered=show.now;changed=false;
 }
 function resize(){
@@ -123,6 +166,33 @@ function resize(){
 }
 function controls(){
   const click=(k,fn)=>$(k).addEventListener('click',fn);
+  if(isMatch){
+    document.body.classList.add('matchmode');
+    for(let i=0;i<5;i++)$('log').append(document.createElement('li'));
+    for(const [i,id] of ['red','blue'].entries()){
+      $(id).innerHTML='<b>'+romans[i]+'</b><span></span><small></small>';
+    }
+    document.querySelector('h1 span').textContent='Duel';
+    document.querySelector('.actions').hidden=true;
+    document.querySelector('.match').hidden=false;
+    document.querySelector('.painting .eyebrow').textContent='Roma  ◆  32 spectators';
+    $('replay').title='Replay this bout (R)';$('replay').setAttribute('aria-label','Replay this bout');
+    $('aulus').title=$('cassius').title='Watch from ringside';
+    $('new').disabled=true;
+    click('new',async()=>{
+      const button=$('new'),list=[...games.keys()],id=list[(list.indexOf(show.record.seed)+1)%list.length];
+      button.disabled=true;button.textContent='Preparing…';
+      try{
+        const record=await playRoma(id);
+        show.setGame(record);sound.silence();show.reset();pause(false);
+      }catch(err){
+        console.warn(err);logLine('New bout unavailable. Replay is still available.');
+      }finally{button.textContent='New bout';button.disabled=false}
+    });
+  }else{
+    $('pending').insertAdjacentHTML('afterend','<a class="return" href="?">Return to the CPU duel</a>');
+  }
+  timing.setup();
   click('sunny',()=>toggleNight(false));click('dark',()=>toggleNight(true));
   click('sound',async()=>{
     settings.sound=!settings.sound;
@@ -143,7 +213,7 @@ function controls(){
     $('speed').textContent=settings.speed+'×';
   });
   click('ringside',()=>ringside(!cam.follow));click('fitview',()=>ringside(false));
-  function detach(){cam.follow=false;$('ringside').querySelector('span').textContent='Ringside';icon('ringside','lens')}
+  function detach(){if(!cam.follow)return;cam.follow=false;$('ringside').querySelector('span').textContent='Ringside';icon('ringside','lens')}
   click('more',()=>{detach();focus(cam.tx,cam.ty,cam.tz*1.4)});
   click('less',()=>{detach();focus(cam.tx,cam.ty,cam.tz/1.4)});
   window.addEventListener('keydown',e=>{
@@ -155,7 +225,9 @@ function controls(){
   const pointers=new Map();
   const pt=e=>{const r=view.getBoundingClientRect();return [(e.clientX-r.left)/r.width*WIDTH,(e.clientY-r.top)/r.height*HEIGHT]};
   const world=([x,y])=>[cam.x+(x-WIDTH*.5)/cam.z,cam.y+(y-HEIGHT*.5)/cam.z];
+  let hoverAfter=0,tipLimit=0;
   function zoom(point,z){
+    hoverAfter=performance.now()+110;
     const [x,y]=world(point);z=clamp(z,1,4.5);
     detach();focus(x-(point[0]-WIDTH/2)/z,y-(point[1]-HEIGHT/2)/z,z,true);
   }
@@ -166,7 +238,10 @@ function controls(){
     if(!loaded)return;
     pointers.set(e.pointerId,pt(e));view.setPointerCapture(e.pointerId);
     if(pointers.size===1){origin=[...pt(e),cam.x,cam.y];dragging=false}
-    if(pointers.size===2){dragging=true;pinch=[cam.z,Math.max(1,sep())]}
+    if(pointers.size===2){
+      const [a,b]=[...pointers.values()];dragging=true;
+      pinch=[cam.z,Math.max(1,sep()),world([(a[0]+b[0])/2,(a[1]+b[1])/2])];
+    }
     hideTip();
   };
   function hideTip(){if(hover){changed=true;hover=null}$('tip').hidden=true}
@@ -176,26 +251,35 @@ function controls(){
     if(pointers.has(e.pointerId)){
       pointers.set(e.pointerId,a);
       if(pointers.size===2){
-        const [u,v]=[...pointers.values()];zoom([(u[0]+v[0])/2,(u[1]+v[1])/2],pinch[0]*sep()/pinch[1]);
+        const [u,v]=[...pointers.values()],z=clamp(pinch[0]*sep()/pinch[1],1,4.5);
+        detach();focus(pinch[2][0]-(u[0]+v[0]-WIDTH)/(2*z),pinch[2][1]-(u[1]+v[1]-HEIGHT)/(2*z),z,true);
       }else if(pointers.size===1&&origin){
         const [x,y,cx,cy]=origin;
         if(Math.hypot(a[0]-x,a[1]-y)>7)dragging=true;
         if(dragging){detach();focus(cx+(x-a[0])/cam.z,cy+(y-a[1])/cam.z,cam.z,true)}
       }
     }else {
+      if(performance.now()<hoverAfter)return;
       const f=house.pick(...world(a));if(hover!==f)changed=true;hover=f;
       view.style.cursor=f?'pointer':cam.z>1?'grab':'default';
       const tip=$('tip');tip.hidden=!f;
       if(f){
-        tip.textContent=f.name+'  ·  '+romans[f.side];
-        tip.style.left=clamp(e.offsetX+10,3,view.clientWidth-tip.offsetWidth-3)+'px';
-        tip.style.top=Math.max(0,e.offsetY-43)+'px';
+        const label=f.name+'  ·  '+(romans[f.side]||'Neutral');
+        if(tip.textContent!==label){
+          tip.textContent=label;
+          tipLimit=view.clientWidth-tip.offsetWidth-3;
+        }
+        tip.style.transform='translate3d('+clamp(e.offsetX+10,3,tipLimit)+'px,'+Math.max(0,e.offsetY-43)+'px,0)';
       }
     }
   };
   view.onpointerup=e=>{
     if(!pointers.has(e.pointerId))return;
     pointers.delete(e.pointerId);origin=null;
+    if(pointers.size===1){
+      origin=[...pointers.values().next().value,cam.x,cam.y];
+      dragging=true;
+    }
     if(!dragging){
       const [x,y]=world(pt(e)),f=house.pick(x,y);
       if(f)select(f);
@@ -212,30 +296,50 @@ function controls(){
 let lastTime=null;
 function tick(t){
   const dt=lastTime===null?0:Math.min(80,t-lastTime);lastTime=t;
-  if(loaded&&active){
+  if(loaded&&active&&!lost){
     if(!settings.paused)show.advance(dt*settings.speed);
-    camera(dt);
-    const motion=show.beat<0||show.job.type==='attack'||!!show.job.release;
-    if(changed||show.now-rendered>=(motion?14:32))render();
+    timing.tick(t);camera(dt);
+
+    if(changed||presentAgain||show.now-rendered>=14)render();
   }
   requestAnimationFrame(tick);
 }
+function warm(){
+  if(!ctx.gpu)return;
+  house.prewarm(ctx);
+  const pages=new Set();
+  for(const actor of [...show.actors,...(show.bare||[])])
+    for(const clip of Object.values(actor.clips))pages.add(clip[0].sprite.page);
+  ctx.warm(pages);
+}
+let lost=false;
+view.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();lost=true;sound.silence();
+  $('loader').querySelector('span').textContent='Restoring the arena…';$('loader').hidden=false;
+});
+view.addEventListener('webglcontextrestored',()=>{
+  ctx=makeSurface(view);lost=false;lastTime=null;
+  if(loaded){warm();render();$('loader').hidden=true}
+});
 async function boot(){
   icons();controls();select(chosen);resize();
   new ResizeObserver(resize).observe(view);
   document.addEventListener('visibilitychange',()=>{
-    active=!document.hidden;lastTime=null;if(!active)sound.silence();
+    active=!document.hidden;lastTime=null;changed=true;if(!active)sound.silence();
   });
   try{
-    await Promise.all([house.setup(),show.init(logLine,status,sound.play),RomaFans.ready]);
+    if(isMatch)await show.load();
+    await Promise.all([house.setup(),show.init(logLine,status,sound.play),RomaFans.ready,RomaBox.ready]);
+    if(isMatch)$('new').disabled=false;
     const query=new URLSearchParams(location.search);
     if(query.get('view')==='stands'){
-      select(house.people[30]);focus(353,768,2.36,true);
+      select(isMatch?house.people.find(f=>f.s===6||f.s===7):house.people[30]);
+      focus(353,768,2.36,true);
     }
     if(query.get('light')==='night')toggleNight(true);
-    loaded=true;render();$('loader').hidden=true;
-    if(reduced)pause(true);
+    loaded=true;if(!lost){warm();render();$('loader').hidden=true}
+    if(reduced)pause(true);if(query.get('view')==='ringside')ringside(true);
     requestAnimationFrame(tick);
-  }catch(e){console.error(e);$('loader').innerHTML='<strong>Roma</strong><span>Unable to load the exhibition. Reload to try again.</span>'}
+  }catch(e){console.error(e);$('loader').innerHTML='<strong>Roma</strong><span>Unable to load the arena. Reload to try again.</span>'}
 }
 boot();

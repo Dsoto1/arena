@@ -1,6 +1,7 @@
 /* Roma. All stage coordinates are in the same space as the two paintings. */
 'use strict';
 const WIDTH=1511, HEIGHT=1041, CX=755, CY=602, HUMAN=127;
+const tile=({r,c})=>({x:CX+(c-r)*50.7,y:CY+(c+r-12)*25.35});
 const clamp=(v,a=0,b=1)=>Math.min(Math.max(v,a),b), mix=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>clamp(t)**2*(3-2*clamp(t)), tau=2*Math.PI;
 const frac=x=>x-Math.floor(x), rand=i=>frac(Math.sin(232.1*i+91.2)*8318.109);
@@ -10,6 +11,7 @@ function ellipse(g,x,y,w,h,fill,angle=0){
 }
 const softSpots=new Map();
 function haze(g,x,y,w,h,color,angle=0){
+  if(g.gpu)return g.haze(x,y,w,h,color,angle);
   let spot=softSpots.get(color);
   if(!spot){
     spot=document.createElement('canvas');spot.width=spot.height=96;
@@ -52,12 +54,75 @@ const house=(()=>{
       action:'idle',at:-10000,until:-1000};
   }));
   const byDepth=people.slice().sort((a,b)=>a.tier-b.tier||a.y-b.y);
+  // Keep the actor and selection keyed by real spectator ID, independent
+  // of the sprite family. The engine starts its clockwise count at green.
+  const stands=['North-west stand','North-east stand','East stand (upper)','East stand (lower)',
+    'South-east stand','South-west stand','West stand (lower)','West stand (upper)'];
+  const quadrants=[2,1,1,4,4,3,3,2];
+  const groups=Array.from({length:8},()=>[]);
+  function position(s,j,n){
+    // Distribute fans between the two courses of their own bay. The AI
+    // can seat a large contingent together, especially behind Aulus.
+    if(n<=4)return seats[s][[[1],[0,3],[0,1,3],[0,1,2,3]][n-1][j]];
+    const row=j%2,count=Math.ceil((n-row)/2),i=j>>1;
+    if(s>=4){
+      const outer=s===4||s===7;
+      // Stagger the tiers in screen space so heads and hit regions
+      // remain distinct when the stands fill unevenly.
+      const tier=(n+j+1)%2,{d,z}=Terraces.courses[tier];
+      const lo=(outer?93:371)+(n%2?34:0),hi=outer?312:632;
+      const [x,y]=Terraces.project(mix(lo,hi,j/(n-1))+d,d,z);
+      return [s>=6?x:WIDTH-x,y,tier];
+    }
+    const outer=s===0||s===3;
+    const x=mix(outer?148:443,outer?353:638,i/(count-1))+(row?-10:10);
+    return [s<2?x:WIDTH-x,602-.512*x-(row?63:35),-1];
+  }
+  function sync(state){
+    if(!state?.spect)return;
+    let reseat=false;
+    for(const sp of state.spect){
+      const f=people[sp.id];
+      if(!f)continue;
+      if(f.sec!==sp.sec||f.gone!==!!sp.gone)reseat=true;
+      if(f.side!==sp.fav||f.backing===undefined){
+        f.side=sp.fav??null;
+        f.backing=f.side===null?'Neutral':'Backs '+state.players[f.side].name;
+      }
+      Object.assign(f,sp);
+    }
+    if(!reseat)return people;
+    for(const group of groups)group.length=0;
+    for(const f of people)f.gone=true;
+    for(const sp of state.spect){
+      const f=people[sp.id],s=(sp.sec+2)%8;
+      if(!f)continue;
+      f.gone=!!sp.gone;
+      f.s=s;f.stand=stands[sp.sec];f.quadrant=quadrants[sp.sec];
+      f.dir=dirs[s];f.color=dyes[s];
+      if(!f.gone)groups[s].push(f);
+    }
+    byDepth.length=0;
+    for(let s=0;s<8;s++){
+      const group=groups[s],n=group.length;
+      for(let j=0;j<n;j++){
+        const f=group[j];
+        [f.x,f.y,f.tier=-1]=position(s,j,n);
+        f.sprite=4*s+j%4;
+        f.h=(98+6*rand(f.k))*clamp(1-(n-8)*.031,.72,1);
+        byDepth.push(f);
+      }
+    }
+    byDepth.sort((a,b)=>a.tier-b.tier||a.y-b.y);
+    return people;
+  }
   let emperor={at:-3000,action:'idle'},plates=[];
   function reset(){
     for(const f of people){f.action='idle';f.at=f.until=-3000}
     emperor.at=-3000;emperor.action='idle';
   }
   function animate(f,action,at,duration){
+    if(f.gone)return;
     if(f.until>at&&f.action!=='cheer')return;
     f.action=action;f.at=at;f.until=at+duration;
   }
@@ -81,11 +146,24 @@ const house=(()=>{
         g.strokeStyle=i===1?'#fff9dc68':'#66301526';g.lineWidth=1.9;g.stroke();
       }g.restore();
     }
-    for(const [x,y,jug] of [[349,651,0],[1162,651,1]]){
+    // Only the static practice board is baked here. Its tunnels and
+    // columns share the fighters' projection for both lights and all zooms.
+    const board=isMatch?show.record.initial:null;
+    if(board)for(const p of board.tunnels){
+      const {x,y}=tile(p);
+      haze(g,x+2,y+3,42,20,'#31160f9f');
+      g.drawImage(marble,460,4,256,160,x-37,y-25.44,74,46.25);
+    }
+    const columns=board?board.pillars.map(p=>{const {x,y}=tile(p);return [x,y,p.pots]}):
+      [[349,651,0],[1162,651,1]];
+    for(const [x,y,jug] of columns){
+      // Keep the vessels below the back parapet, clear of the fans' legs.
+      g.save();g.translate(x,y);if(board)g.scale(.59,.59);g.translate(-x,-y);
       haze(g,x+27,y+12,93,20,night?'#54172e64':'#56381c80',.38);
       haze(g,x+3,y+4,45,19,'#31160f9f');
       g.drawImage(marble,4,4,192,512,x-31,y-142,62,165);
       if(jug)g.drawImage(marble,200,4,192,192,x-24,y-168,48,48);
+      g.restore();
     }
     Terraces.build(g,night);
     return {layer,rails:railMasks(layer)};
@@ -113,18 +191,23 @@ const house=(()=>{
   }
   function pick(x,y){
     let min=1,fan=null;
-    for(const f of people){
+    for(const f of byDepth){
+      if(isMatch){
+        const d=((x-f.x)/(.29*f.h))**2+((y-f.y+.215*f.h)/(.47*f.h))**2;
+        if(d<min){min=d;fan=f}
+        continue;
+      }
       const d=((x-f.x-(f.dir.endsWith('E')?7:-7))/35)**2+((y-f.y+14)/52)**2;
       if(d<min){min=d;fan=f}
     }
     return fan;
   }
-  function draw(g,time,night,selected,hover,camera){
+  function draw(g,time,night,selected,hover,camera,transparent=false){
     // Do not animate the seats or the box outside a ringside close-up.
     const visible=camera&&camera.z>1?((x,y,w,h)=>
       Math.abs(x-camera.x)<=WIDTH*.5/camera.z+w&&Math.abs(y-camera.y)<=HEIGHT*.5/camera.z+h):()=>true;
     const p=plates[+night];
-    g.drawImage(p.layer,0,0);
+    if(!transparent)g.drawImage(p.layer,0,0);
     flames(g,time,night,visible);
     const e=(time-emperor.at)/1700;
     if(visible(755,129,70,80))RomaBox.draw(g,755,129,63,e<1?emperor.action:'idle',e<1?e:frac(time/3000));
@@ -135,20 +218,23 @@ const house=(()=>{
         if(visible(r.x+w/2,r.y+h/2,w/2,h/2))g.drawImage(r.bmp,r.x,r.y);
       }
     }
+    for(const f of byDepth){
+      if(visible(f.x,f.y,44,25))haze(g,f.x,f.y+4,f.h*.32,f.h*.12,'#230914c5',f.dir==='SE'||f.dir==='NW'?-.46:.46);
+    }
     let behind=true;
     for(const f of byDepth){
       if(behind&&f.tier===1){cover(true);behind=false}
       if(!visible(f.x,f.y,74,116))continue;
       const {x,y,h,k,color,dir}=f,active=time>=f.at&&time<f.until;
       const a=active?f.action:'idle',t=active?(time-f.at)/(f.until-f.at):frac(time/2600+k*.43);
-      haze(g,x,y+4,h*.32,h*.12,'#230914c5',dir==='SE'||dir==='NW'?-.46:.46);
+
       if(f===selected||f===hover){
         haze(g,x,y-h*.17,h*.47,h*.67,f===selected?'#ffd05987':'#fff5bb9a');
         const near=f.tier>=0;
         g.beginPath();
         g.ellipse(x,y+(near?1:6),h*.29,h*(near?.08:.13),near?(dir==='NE'?.49:-.49):0,0,tau);g.strokeStyle='#ffe6a3';g.lineWidth=2;g.stroke();
       }
-      RomaFans.draw(g,x,y,h,color,k,dir,a,t);
+      RomaFans.draw(g,x,y,h,color,f.sprite??k,dir,a,t);
       if(f===selected||f===hover){
         const top=y-h*(.64+(a==='cheer'?.29*Math.sin(Math.PI*t):0))-2*Math.sin(time*.005);
         g.beginPath();g.moveTo(x-8,top-7);g.lineTo(x,top+2);g.lineTo(x+8,top-7);
@@ -180,23 +266,29 @@ const house=(()=>{
     Terraces.foreground(cut);
     return rails;
   }
-  return {setup,people,draw,animate,acclaim,react,pick,reset};
+  return {setup,sync,prewarm:c=>{for(const p of plates)c.warm([p.layer,...p.rails.map(r=>r.bmp)])},people,draw,animate,acclaim,react,pick,reset};
 })();
 
 // Copy a sheet once, then release it. Drawing a tiny crop can otherwise make
 // WebKit resample or upload a 30 MB page over and over again.
 const splitCells=(image,entries)=>{
+  if(ctx.gpu){for(const f of entries)f.sprite={page:image,x:f.x,y:f.y,w:f.w,h:f.h};return}
   const atlas=document.createElement('canvas');
   atlas.width=image.width;atlas.height=image.height;
   const g=atlas.getContext('2d',{willReadFrequently:true});
   g.drawImage(image,0,0);
-  const cells=new Map();
+  const cells=new Map(),pixels=g.getImageData(0,0,atlas.width,atlas.height).data;
   for(const f of entries){
     const key=f.y*atlas.width+f.x;
     if(!cells.has(key)){
       const cell=document.createElement('canvas');
       cell.width=f.w;cell.height=f.h;
-      cell.getContext('2d').putImageData(g.getImageData(f.x,f.y,f.w,f.h),0,0);
+      const c=cell.getContext('2d'),tile=c.createImageData(f.w,f.h);
+      for(let r=0;r<f.h;r++){
+        const start=((f.y+r)*atlas.width+f.x)*4;
+        tile.data.set(pixels.subarray(start,start+f.w*4),r*f.w*4);
+      }
+      c.putImageData(tile,0,0);
       cells.set(key,cell);
     }
     f.sprite=cells.get(key);

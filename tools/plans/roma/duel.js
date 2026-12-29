@@ -88,10 +88,10 @@ class Exhibition {
     for(const a of this.actors)for(const k of ['launch','stop','walk','idle','attack','attack2','taunt','block','hit','catch']){
       if(!a.clips[k]?.length)throw Error('Missing pose '+k);
     }
-    for(const a of this.actors){
+    await Promise.all(this.actors.map(async a=>{
       const image=await loadImage(a.image);
       splitCells(image,Object.values(a.clips).flat());
-    }
+    }));
     this.reset();
   }
   reset(){
@@ -236,10 +236,12 @@ class Exhibition {
       x=mix(source.x,to.x,l);y=mix(source.y,to.y,l);
     } else if(j.type==='attack'){
       const b=t-j.wind,def=i!==j.side;
-      if(def&&!j.block){
+      if(def&&j.evade){
+        if(b>-315&&b<315){name='dodge';n=Math.round((b+315)/63)}
+      }else if(def&&!j.block){
         if(b>=0&&b<515){name='hit';n=sampleFrames(0,a.clips.hit.length-1,b/515)}
       } else if(t<j.end){
-        name=def?'block':j.alt?'attack2':'attack';
+        name=def?'block':j.bash?'bash':j.alt?'attack2':'attack';
         // Emphasise anticipation and accelerate the last part of the strike.
         if(b<0){
           const u=t/j.wind;
@@ -247,7 +249,7 @@ class Exhibition {
         } else if(b<j.hold)n=10;
         else n=sampleFrames(11,20,(b-j.hold)/(j.end-j.wind-j.hold));
       }
-    } else if(j.type==='intro'||(j.type==='cheer'&&i===j.fan.side)){
+    } else if(j.type==='intro'||(j.type==='cheer'&&j.fan&&i===j.fan.side)){
       const u=t-i*65;if(u>=0&&u<850){name='taunt';n=sampleFrames(0,14,u/850)}
     } else if(j.arrive&&j.target===i){
       const u=t-j.arrive;
@@ -260,13 +262,15 @@ class Exhibition {
   }
   shake(){
     const j=this.job,u=this.beat-(j.wind||j.arrive||1e6);
-    if(u<0||u>190||j.type==='offer')return [0,0];
+    if(j.evade||u<0||u>190||j.type==='offer')return [0,0];
     const k=3.6*(1-u/190)**2;
     return [Math.cos(.105*u)*k,Math.sin(.129*u)*k*.5];
   }
   draw(g,night){
     const j=this.job,t=this.beat,figs=[this.figure(0),this.figure(1)];
     for(const p of figs){
+      if(p.fade===0)continue;
+      if(p.fade!=null){g.save();g.globalAlpha*=p.fade}
       const {frame:f,x,y}=p;
       haze(g,x+(night?10:24),y+6,67,17,night?'#35153173':'#4a2a1a85',.26);
       for(const foot of f.feet){
@@ -274,17 +278,21 @@ class Exhibition {
         haze(g,a,b+4,18,7,foot[2]>.04?'#42222342':'#2e160fbd');
         if(p.name==='walk')dust(g,a,b,(this.elapsed+foot[0]*890+2000)%335,.48);
       }
+      if(p.fade!=null)g.restore();
     }
     const order=j.type==='attack'&&(j.block?j.side===1:j.side===0)?[figs[1],figs[0]]:figs;
     for(const p of order){
+      if(p.fade===0)continue;
+      if(p.fade!=null){g.save();g.globalAlpha*=p.fade}
       const {x,y,n,name,i,frame:f}=p,a=this.actors[i],s=HUMAN/f.unit;
       if(name.startsWith('attack'))trail(g,p,a.clips[name],n,t-j.wind);
       g.drawImage(f.sprite,x-f.ax*s,y-f.ay*s,f.w*s,f.h*s);
       if(night){g.save();g.globalCompositeOperation='lighter';haze(g,x,y-70,46,73,'#ff6b171b');g.restore()}
+      if(p.fade!=null)g.restore();
     }
-    if(j.type==='attack'){
+    if(j.type==='attack'&&!j.evade){
       const u=t-j.wind;
-      const f=figs[j.side],hit=xy(f,this.actors[j.side].impact);
+      const f=figs[j.side],hit=xy(f,(j.bash?this.guards:this.actors)[j.side].impact);
       glints(g,...hit,u,j.block?'block':'hit');
       const d=figs[1-j.side];dust(g,d.x+(j.side?-12:12),d.y,u-50);
       dust(g,f.x,f.y,u+140,.48);
