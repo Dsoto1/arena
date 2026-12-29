@@ -239,6 +239,40 @@ const server=http.createServer((req,res)=>{
       assert.ok(fits,'whole portrait inside '+target);
     }
     await remove();
+    // Safari can paint a foreignObject canvas outside the Council medallion
+    // even when the browser reports the right bounding rect. Check both
+    // the HTML frame and the absence of a second rendered face.
+    await pg.evaluate(()=>{MGR.view=null;MGR.tab='ludus';MGR_REDRAW()});
+    const council='#mgrBody .lu100t.k-adv',rings=council+' .c83f';
+    await pg.locator(council).scrollIntoViewIfNeeded();
+    async function checkAdvisors(selector,count){
+      await pg.waitForFunction(({selector,count})=>{
+        const rows=[...document.querySelectorAll(selector)];
+        return rows.length===count&&rows.every(r=>r.querySelector('fr-paint461')?.shadowRoot?.querySelector('canvas'));
+      },{selector,count});
+      const fits=await pg.locator(selector).evaluateAll(rows=>rows.every(r=>{
+        const h=r.querySelector('fr-paint461'),svg=r.querySelector('svg.sface');
+        const c=h.shadowRoot.querySelector('canvas').getBoundingClientRect(),b=r.getBoundingClientRect();
+        return !h.closest('svg')&&svg&&svg.getBoundingClientRect().width===0&&
+          c.width>0&&c.width===c.height&&c.width<=b.width&&c.width>=b.width-12&&
+          Math.abs(c.x+c.width/2-b.x-b.width/2)<1&&Math.abs(c.y+c.height/2-b.y-b.height/2)<1;
+      }));
+      assert.ok(fits,'one painted advisor centred inside each '+selector);
+    }
+    await checkAdvisors(rings,6);
+    const fallback=await pg.locator(rings+' fr-paint461').first().evaluate(h=>{
+      h.clear();
+      const visible=!h.shadowRoot.querySelector('canvas')&&h.querySelector('svg.sface').getBoundingClientRect().width>0;
+      h.enqueue();
+      return visible;
+    });
+    assert.ok(fallback,'clearing the painting restores the advisor SVG');
+    await pg.evaluate(()=>MGR_REDRAW());
+    await checkAdvisors(rings,6);
+    await pg.locator(council+' [data-c83="doctore"]').first().click();
+    await checkAdvisors('#lu100pop .pf',1);
+    await pg.locator('#lu100pop .x').click();
+    await pg.locator('#lu100pop').waitFor({state:'detached'});
     const used=await stats();
     assert.ok(used.cached>0&&used.cached<=48&&used.bytes>0&&used.bytes<=3*1024*1024,'bounded thumbnail cache');
     await pg.evaluate(()=>CUR_MODAL.done(null));
@@ -246,7 +280,7 @@ const server=http.createServer((req,res)=>{
     await idle();
     assert.equal((await stats()).bytes,0,'finished thumbnails released after the modal closes');
     assert.deepEqual(errors,[]);
-    console.log('PASS paintworld461 · accessory pixels, Studio controls, missing sheet, reuse, legacy guard, Manager roster and cleanup');
+    console.log('PASS paintworld461 · accessory pixels, Studio controls, missing sheet, reuse, legacy guard, Manager roster, Council and cleanup');
   }finally{
     await browser.close();server.close();server.closeAllConnections?.();
   }
