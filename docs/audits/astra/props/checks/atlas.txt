@@ -1,0 +1,3 @@
+glykon 160 nonempty, separate projections. Solid pixel range [ 1584, 2644 ] longer bounding edge in TW [ 0.598, 0.938 ]
+arenosus 160 nonempty, separate projections. Solid pixel range [ 1569, 2325 ] longer bounding edge in TW [ 0.571, 0.938 ]
+fallen 64 nonempty, separate projections. Solid pixel range [ 2687, 4288 ] longer bounding edge in TW [ 0.879, 1.174 ]

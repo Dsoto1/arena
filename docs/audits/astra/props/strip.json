@@ -1,0 +1,272 @@
+{
+  "browser": "chromium",
+  "info": {
+    "size": [
+      2060,
+      1420
+    ],
+    "tw": 163.2,
+    "step": 120,
+    "shadows": 2
+  },
+  "clip": {
+    "x": 82,
+    "y": 129,
+    "width": 1000,
+    "height": 640
+  },
+  "strip": [
+    {
+      "file": "frame-00.png",
+      "height": 0,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-01.png",
+      "height": 0.125,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "attack0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-02.png",
+      "height": 0.25,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "attack1",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-03.png",
+      "height": 0.375,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "attack2",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-04.png",
+      "height": 0.5,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "attack3",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-05.png",
+      "height": 0.625,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "attack4",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-06.png",
+      "height": 0.75,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-07.png",
+      "height": 0.875,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "attack0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-08.png",
+      "height": 1,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "attack1",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-09.png",
+      "height": 1,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "attack2",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-10.png",
+      "height": 1,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "attack3",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-11.png",
+      "height": 0.75,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "attack4",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-12.png",
+      "height": 0.5,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    },
+    {
+      "file": "frame-13.png",
+      "height": 0.25,
+      "seen": [
+        {
+          "key": "glykon",
+          "pose": "idle0",
+          "page": "glykon468-01",
+          "face": 3
+        },
+        {
+          "key": "arenosus",
+          "pose": "idle0",
+          "page": "arenosus468-01",
+          "face": 6
+        }
+      ]
+    }
+  ]
+}

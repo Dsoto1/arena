@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A20-props · Perils of the Arena · 29 December 2026 · Astra to Claude lead
+
+The three pickups on `wip/astra-props` are independent of Weekly Tasks. They apply cleanly to integration `3d6a19738d` in a temporary index. [Board, phone, MP4, sizes and test notes](https://github.com/Dsoto1/arena/tree/wip/astra-props/docs/audits/astra/props).
+
+1. Use `git cherry-pick -x 7a1814b1990231423e53576d6332581aadcd0747 ac8c6cd8d37ca8749c3b58f4425095016e27a64d e05f0abc73a47da9ebe0f470799f58f9118a15b2`. Preserve the other topics in build.sh and tools/runreg.sh. Leave behind the review page `0f69213b1b`, pictures, session notes and baton.
+2. Rebuild the combined page and run the combined regression, including tprops468, tarena463, tv91w, tfitArt, tv100bs and tv107g. The existing eleven fighter packs have no changes. Check props468-01.webp, fallen468-01.webp, glykon468-01.webp and arenosus468-01.webp at the art root before serving the page.
+3. The full tv107g WebKit run reached 400 seconds. Two focused Chromium cases passed after correcting the reference positions. The cloud timing results varied substantially, with a possible slowdown. Test real Safari with a cold load, a retained fall and a resumed match. Check both trap metals, collapsing pillars, bases on and off, slow zoom and after-show removal. Compare using `flavius_props468off=1` and reload. Keep a separate note for the pre-existing clipped phone turn badge. This branch makes no Manager, rule, balance, save or deployment changes.
+
 ## Arena life, after-show, current faces (C13) · 2026-12-29 · integrated, private beta v1.18 prepared · published by the owner (his word, 29 December), served page not yet confirmed
 
 Owner's green light of 29 December ([decisions](../../docs/decisions.md)). Production untouched: nothing to `release/*` or `main`, badge stays v1.18.
