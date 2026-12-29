@@ -30,11 +30,11 @@
      Begins at z99Rim (or the stands / tiles layer when 260 keeps the rim in the tiles cache). 420's hysteresis back-off (Z1.rest).
    • Z2 THE JUGS ZOOMED: keyed by their place on the BOARD (device pixels from the camera) + box size, compared relative to their box.
    • Z3 SHARPEN OFF THE MAIN THREAD: 346's unsharp mask of an up-scaled cell runs in a Worker (346's own sh103Sharpen source, unchanged,
-     on an OffscreenCanvas): the cell is copied with createImageBitmap (no read-back), the result comes back as pixels and is put into the
+     on plain pixels, 412's rb108Pixels; v1.18, was an ImageBitmap: see there), the result comes back as pixels and is put into the
      same cell (putImageData — the same call the sync path ends with = the same pixels; tv111c). Until then (1–3 frames) the cell draws
      unsharpened, as 346 already did when its 2-a-frame budget was spent. Anything made from the cell meanwhile (321's base clean-up
      cache, 412's jobs for it, 396's outline sprites) is dropped when the pixels land, so it is made again from the sharp cell. No Worker /
-     no OffscreenCanvas 2D / a worker error: the cell is sharpened on the main thread only once the board is quiet (no board draw for
+     a worker error: the cell is sharpened on the main thread only once the board is quiet (no board draw for
      Z3.quietMs), never inside a busy frame.
    • Z4 AIM HIT MASKS: 396's body test (one 1-px read-back per figure image per hover) reads each image's source rectangle ONCE (per
      image × rectangle × content version) into an alpha mask (alpha > 40, as before); later tests are array look-ups.
@@ -253,15 +253,14 @@ if(V111C.zOn){const base=draw;draw=function(){if(V111.frame%60===0){for(const k 
 
 
 /* ---------------- Z3 · sharpen off the main thread ---------------- */
-const Z3_111C={on:false,w:null,ok:null,id:0,jobs:new Map(),maxPend:24 /* TWEAK: cells in flight */,quietMs:220 /* TWEAK: no board draw this long = quiet (the fallback) */,idleQ:[],idleT:0,
+const Z3_111C={on:false,w:null,ok:null,id:0,jobs:new Map(),maxPend:24 /* TWEAK: cells in flight */,perDraw:4 /* TWEAK: cells read a draw */,nd:0,fr:-1,quietMs:220 /* TWEAK: no board draw this long = quiet (the fallback) */,idleQ:[],idleT:0,
   src:typeof sh103Sharpen==='function'?sh103Sharpen.toString():''};
 Z3_111C.on=V111C.on&&!!Z3_111C.src&&typeof sh103Maybe==='function'&&typeof V103C!=='undefined'&&!V103C.off;
 function z3Worker(){const Z=Z3_111C;if(Z.w)return Z.w;if(Z.ok===false)return null;
-  try{if(location.protocol==='file:'||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function'){Z.ok=false;return null}
+  try{if(location.protocol==='file:'||typeof Worker==='undefined'||typeof rb108Pixels!=='function'){Z.ok=false;return null}
     const src=`const V103C={sharpAmt:0.55};const sh103Sharpen=${Z.src};
-self.onmessage=e=>{const q=e.data;let buf=null,err=0,same=false;try{V103C.sharpAmt=q.amt;const oc=new OffscreenCanvas(q.W,q.H);const g=oc.getContext('2d',{willReadFrequently:true});if(!g)throw new Error('2d');
-  g.drawImage(q.bm,0,0);try{q.bm.close()}catch(x){}let out=null;const sh={width:q.W,height:q.H,getContext:()=>({getImageData:(a,b,c,d)=>g.getImageData(a,b,c,d),putImageData:id=>{out=id}})};
-  const ok=sh103Sharpen(sh);if(!ok)err=1;else if(out)buf=out.data.buffer;else same=true}catch(x){err=String(x&&x.message||x)==='2d'?2:1}
+self.onmessage=e=>{const q=e.data;let buf=null,err=0,same=false;try{V103C.sharpAmt=q.amt;const id={data:new Uint8ClampedArray(q.px),width:q.W,height:q.H};let out=null;const sh={width:q.W,height:q.H,getContext:()=>({getImageData:()=>id,putImageData:id=>{out=id}})};
+  const ok=sh103Sharpen(sh);if(!ok)err=1;else if(out)buf=out.data.buffer;else same=true}catch(x){err=1}
   self.postMessage({id:q.id,buf,err,same},buf?[buf]:[])};`;
     const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));const w=new Worker(u);
     w.onmessage=e=>z3Done(e.data);w.onerror=()=>{Z.ok=false;try{w.terminate()}catch(x){}Z.w=null;for(const J of Z.jobs.values())z3Fallback(J.c);Z.jobs.clear();V111C.st.sh.pend=0};
@@ -273,7 +272,6 @@ function z3Land(c){c.__sh111c=(c.__sh111c|0)+1;
   try{if(typeof AIM106!=='undefined'&&AIM106.oc)AIM106.oc.clear()}catch(e){}
   if(!Z3_111C.raf)Z3_111C.raf=requestAnimationFrame(()=>{Z3_111C.raf=0;try{if(S&&!HEADLESS)draw()}catch(e){}})}
 function z3Done(m){const Z=Z3_111C,J=Z.jobs.get(m.id),T=V111C.st.sh;if(!J)return;Z.jobs.delete(m.id);T.pend=Z.jobs.size;const c=J.c;
-  if(m.err===2){Z.ok=false;T.fail++;z3Fallback(c);return}
   if(m.err){c._sh103=2;T.fail++;return}   /* unreadable pixels (346's sync path: false → 2) */
   if(c.width!==J.W||c.height!==J.H){T.late++;c._sh103=0;return}
   if(m.same){c._sh103=1;T.same++;return}
@@ -288,10 +286,11 @@ if(Z3_111C.on){const base=sh103Maybe;sh103Maybe=function(c,up){const Z=Z3_111C;
   if(!c||c._sh103||HEADLESS||V103C.off||!(up>V103C.sharpMin)||zoom103Moving())return base.apply(this,arguments);
   const W=c.width,H=c.height;if(W<3||H<3)return base.apply(this,arguments);
   if(!z3Worker()){z3Fallback(c);return c}
-  if(Z.jobs.size>=Z.maxPend){V103C.st.sharpSkip++;return c}   /* tried again on a later draw */
-  const id=++Z.id;c._sh103=3;Z.jobs.set(id,{c,W,H});V111C.st.sh.async++;V111C.st.sh.pend=Z.jobs.size;
-  try{createImageBitmap(c,{premultiplyAlpha:'premultiply'}).then(bm=>{const w=z3Worker();if(!w||!Z.jobs.has(id)){try{bm.close()}catch(x){}return}w.postMessage({id,bm,W,H,amt:V103C.sharpAmt},[bm])},
-    ()=>{if(Z.jobs.delete(id)){c._sh103=2;V111C.st.sh.fail++}})}catch(e){Z.jobs.delete(id);z3Fallback(c)}
+  const fr=typeof V111!=='undefined'?V111.frame:0;if(fr!==Z.fr){Z.fr=fr;Z.nd=0}
+  if(Z.jobs.size>=Z.maxPend||Z.nd>=Z.perDraw){V103C.st.sharpSkip++;return c}   /* tried again on a later draw */
+  let px;try{px=rb108Pixels(c,0,0,W,H,W,H)}catch(e){c._sh103=2;V111C.st.sh.fail++;return c}
+  Z.nd++;const id=++Z.id;c._sh103=3;Z.jobs.set(id,{c,W,H});V111C.st.sh.async++;V111C.st.sh.pend=Z.jobs.size;
+  z3Worker().postMessage({id,px,W,H,amt:V103C.sharpAmt},[px]);
   return c}}
 /* main-thread sharpen time (the recorder's 'sharpen' area is the same function; this counts outside recordings too) */
 if(V111C.on&&typeof sh103Sharpen==='function'){const base=sh103Sharpen;sh103Sharpen=function(){const t0=performance.now();try{return base.apply(this,arguments)}finally{V111C.st.sh.mainN++;V111C.st.sh.mainMs+=performance.now()-t0}}}

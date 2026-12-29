@@ -54,11 +54,21 @@ try{
     ok(r.on&&r.zOn&&r.z>1.3&&r.zDraws>10,'WebKit path zoomed: 423 on, zoomed board draws '+JSON.stringify(r));
     ok((r.M>0||(r.R1>0&&r.R2>0))&&r.D>0,'zoomed: the still board and the decals picture come from their caches '+JSON.stringify({M:r.M,R1:r.R1,R2:r.R2,D:r.D}));
     ok(r.moving>=8&&r.still>=1,'zoomed: hits while the camera moves (board-frame picture) and once it holds (screen picture) '+JSON.stringify({moving:r.moving,still:r.still,builds:r.builds,strips:r.strips}));
-    ok(r.worker===true&&r.shJobs>0&&r.shMain===0,'sharpen in the Worker, never on the main thread '+JSON.stringify({worker:r.worker,jobs:r.shJobs,main:r.shMain}));
+    ok(r.shMain===0,'current figures: no sharpen on the main thread '+JSON.stringify({main:r.shMain}));
     /* ---- 2 ---- */
     for(const mv of [false,true,false,true]){await pg.waitForTimeout(600);const s=await pg.evaluate(SHOT,mv);
       if(mv)ok(s.movHit>0&&s.mean<0.2&&s.over8pct<0.05&&s.max<=32,'camera moving: board-frame slide ≈ live '+JSON.stringify(s));
       else ok(s.stillHit>0&&s.max<=16&&s.over8pct<0.002&&s.mean<0.2 /* v1.11d: a handful of speckle pixels inside a jug (<=0.001% of the frame, max 15) differ in sub-pixel phase now the speckles are pinned to the jug */,'camera holding: same pixels as live '+JSON.stringify(s))}
+    /* ---- 5 ---- */
+    const dl=pg.waitForEvent('download',{timeout:30000});await pg.evaluate(()=>{SETTINGS.fps100=true;applySettings();REC107.secs=2;rec107Start()});
+    const d=await dl;const f=path.join(os.tmpdir(),'tv111c-'+process.pid+'.json');await d.saveAs(f);const j=JSON.parse(fs.readFileSync(f,'utf8'));fs.unlinkSync(f);const v=j.v111c;
+    ok(v&&v.on===true&&v.board&&v.board.hitPct&&'stillHits' in v&&'movingHits' in v&&v.sharpen&&typeof v.sharpen.mainMs==='number'&&v.aim,'recorder: v111c block '+JSON.stringify(v&&{hit:v.board.hitPct,still:v.stillHits,moving:v.movingHits,sh:v.sharpen,aim:v.aim}));
+    await c.close()}
+  /* sharpening works on the legacy 311 / 312 cells only (the fitted figures are drawn as baked, no sharpen: tfit*) */
+  {const {c,pg}=await open({flavius_v107safariforce:'1',flavius_fittedoff:'1',flavius_settings:'{"bases101":true}'},2);await pg.evaluate(START);
+    await pg.waitForFunction(()=>V111C.st.sh.done>0,null,{timeout:30000}).catch(()=>{});
+    const r=await pg.evaluate(()=>{const s=v111cSnap();SPEED='pause';return {worker:Z3_111C.ok,shJobs:s.sh.done,shMain:s.sh.mainN}});
+    ok(r.worker===true&&r.shJobs>0&&r.shMain===0,'sharpen in the Worker, never on the main thread '+JSON.stringify({worker:r.worker,jobs:r.shJobs,main:r.shMain}));
     /* ---- 3 · worker pixels = the sync unsharp mask ---- */
     const w=await pg.evaluate(async()=>{let src=null;for(const c of AN100CC.values()){if(c.width>40&&c.height>60){src=c;break}}if(!src)return {err:'no cell'};
       const mk=()=>{const c=document.createElement('canvas');c.width=Math.round(src.width*1.3);c.height=Math.round(src.height*1.3);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);return c};
@@ -77,10 +87,6 @@ try{
       let wrong=0,n=0,r1=0;try{for(let pass=0;pass<2;pass++){for(let y=0;y<img.height;y+=3)for(let x=0;x<img.width;x+=3){const got=aim106Body(fig,100+x+0.5,50+y+0.5),exp=d[(y*img.width+x)*4+3]>40;if(got!==exp)wrong++;n++}if(!pass)r1=reads}}
       finally{P.getImageData=gi}return {n,wrong,readsFirst:r1,readsSecond:reads-r1,built:V111C.st.aim.built,hits:V111C.st.aim.hits}});
     ok(m.n>100&&m.wrong===0&&m.readsFirst<=1&&m.readsSecond===0,'aim masks: same answers as a pixel read, read back once '+JSON.stringify(m));
-    /* ---- 5 ---- */
-    const dl=pg.waitForEvent('download',{timeout:30000});await pg.evaluate(()=>{SETTINGS.fps100=true;applySettings();REC107.secs=2;rec107Start()});
-    const d=await dl;const f=path.join(os.tmpdir(),'tv111c-'+process.pid+'.json');await d.saveAs(f);const j=JSON.parse(fs.readFileSync(f,'utf8'));fs.unlinkSync(f);const v=j.v111c;
-    ok(v&&v.on===true&&v.board&&v.board.hitPct&&'stillHits' in v&&'movingHits' in v&&v.sharpen&&typeof v.sharpen.mainMs==='number'&&v.aim,'recorder: v111c block '+JSON.stringify(v&&{hit:v.board.hitPct,still:v.stillHits,moving:v.movingHits,sh:v.sharpen,aim:v.aim}));
     await c.close()}
   /* ---- 6 ---- */
   {const {c,pg}=await open({flavius_v107safariforce:'1',flavius_v111csoff:'1'},2);await pg.evaluate(START);await pg.waitForTimeout(2500);
