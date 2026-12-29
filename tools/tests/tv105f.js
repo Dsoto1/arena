@@ -1,6 +1,6 @@
 /* v1.05 B36 · the ACTIVE gladiator on his move is never see-through, every floor mark stays under him, and with bases off no base-sized disc
    (366-v105fixb3). See-through stays at its default 'auto' (tv104i / tv104l ran with it off and never saw B36). Setup: 3D minis, the human's
-   move phase (orange move tiles round him), beside a pillar at the arena edge, a wolf in front of him.
+   move phase (highlighted move tiles round him), beside a pillar at the arena edge, a wolf in front of him.
    (1) STILL: his figure is drawn at full opacity, his gold ring / seat ring / shadow are painted before his figure and no floor-mark ellipse
        at his cell comes after it; the wolf in front of his tile still fades (see-through kept for the others);
    (2) hovering a move tile behind him: still opaque;  (3) GLIDING (just moved): the same;  (4) zoomed in: the same;
@@ -81,6 +81,14 @@ await pg.context().close();
 /* ---- 6 · switch ---- */
 pg=await open({flavius_v105b3off:'1'});const st2=await start(pg);ok(st2.human,'6a switch: start');
 const K=await probe(pg);ok(K.fa!=null&&K.fa<1,'6b switch off: the active piece fades on his move again (beta 1) '+JSON.stringify(K));
+await pg.evaluate(async()=>{SETTINGS.bases101=false;applySettings();XRAY='auto';for(let i=0;i<6;i++){draw();await new Promise(r=>setTimeout(r,60))}});
+// The fitted cast paints a soft contact sprite, even with 366 off. The
+// pre-366 full disc belongs specifically to the 321/356 renderer.
+const current=await probe(pg);
+ok(current.sh.every(v=>v<=.38),'6b fitted ground has no legacy full disc '+JSON.stringify(current.sh));
+await pg.context().close();
+pg=await open({flavius_v105b3off:'1',flavius_fittedoff:'1'});
+await start(pg);
 await pg.evaluate(async()=>{SETTINGS.bases101=false;applySettings();XRAY='auto';for(let i=0;i<6;i++){draw();await new Promise(r=>setTimeout(r,60))}});
 const K2=await probe(pg);ok(K2.sh.some(v=>v>0.4),'6c switch off + bases off: the pass draws the full-size disc (B36 bases) '+JSON.stringify(K2.sh));
 await pg.context().close();
