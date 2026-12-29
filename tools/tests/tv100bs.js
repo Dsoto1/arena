@@ -12,7 +12,8 @@ const open=async(off,now)=>{const cx=await b.newContext({viewport:{width:1440,he
   await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
   await pg.addInitScript(([off,now])=>{if(sessionStorage.getItem('tv100bs'))return;sessionStorage.setItem('tv100bs','1');Object.defineProperty(navigator,'webdriver',{get:()=>false});
     localStorage.setItem('flavius_firstrun','shown');if(!now){localStorage.setItem('flavius_fittedoff','1');localStorage.setItem('flavius_settings','{"bases101":true}')}if(off)localStorage.setItem('flavius_beasts100off','1');else localStorage.removeItem('flavius_beasts100off')},[off,now]);
-  await pg.goto('file://'+page,{timeout:120000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:120000});return {pg,cx}};
+  /* the current figures (438) load only from a web address, so 3f never opens the file */
+  await pg.goto(now?await require('../perf95/serve')(require('path').resolve(page)):'file://'+page,{timeout:120000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:120000});return {pg,cx}};
 const start=(pg,allCpu,seed)=>pg.evaluate(async([allCpu,seed])=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(120)}try{menuHide()}catch(e){}
   SETTINGS.briefing=false;try{applySettings()}catch(e){}SPEED='pause';
   const cfg={ev:'democritus',loc:6,seats:['venatore','soldier','royalty','hero'].map((c,i)=>({cls:c,cpu:!!allCpu})),opts:{spect:0}};if(seed!=null)cfg.seed=seed;startEvent(cfg);
