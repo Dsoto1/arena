@@ -688,7 +688,7 @@
   "w": "07-ui.js:2708"
  },
  {
-  "k": "Command <b>{0}</b>: click an orange tile to move{1}{2}{3}.",
+  "k": "Command <b>{0}</b>: click a highlighted tile to move{1}{2}{3}.",
   "w": "07-ui.js:2718"
  },
  {
@@ -956,7 +956,7 @@
   "w": "07-ui.js:2765"
  },
  {
-  "k": "Click an orange tile to move. Numbers show the movement it costs.",
+  "k": "Click a highlighted tile to move. Numbers show the movement it costs.",
   "w": "07-ui.js:2768"
  },
  {

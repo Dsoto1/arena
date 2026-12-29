@@ -1452,7 +1452,7 @@
   "w": "29-guide.js:118"
  },
  {
-  "k": "Move: straight steps cost 1 movement, diagonals 2. Orange tiles show where you can go and what it costs.",
+  "k": "Move: straight steps cost 1 movement, diagonals 2. Highlighted tiles show where you can go and what it costs.",
   "w": "29-guide.js:119"
  },
  {
