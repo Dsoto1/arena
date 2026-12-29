@@ -7,11 +7,10 @@ window.RomaBox=(()=>{
   let frames,ready;
   async function load(){
     const {w,h,pad,columns,count,actions,indices}=atlas;
-    const image=await loadImage(src);
     const cells=Array.from({length:count},(_,i)=>({
       x:i%columns*(w+2*pad)+pad,y:Math.floor(i/columns)*(h+2*pad)+pad,w,h
     }));
-    splitCells(image,cells);
+    await sprites.fixed(src,cells);
     frames=Object.create(null);
     actions.forEach((name,i)=>{frames[name]=indices[i].map(k=>cells[k].sprite)});
   }

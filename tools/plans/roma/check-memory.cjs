@@ -1,5 +1,5 @@
 'use strict';
-// node check.cjs webkit http://127.0.0.1:3000/roma-fast/ [--step=33] [--restore-only|--no-restore]
+// node check-memory.cjs webkit http://127.0.0.1:3000/roma-fast/ [--step=33] [--restore-only|--no-restore]
 // Count requested RGBA8 texture storage. Excludes driver padding, framebuffers,
 // decoded source images, the JS heap, and staging buffers. No WebGL handles or
 // decoded images held by the observer after their owner releases them.
