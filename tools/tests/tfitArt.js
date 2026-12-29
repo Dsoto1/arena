@@ -40,6 +40,7 @@ for(const name of Object.keys(pages.limits)){
     menuShow();playNowMenu();
   });
   assert.equal(await p.evaluate(()=>SETTINGS.fighterDetail),'standard','old browser preference upgraded in memory');
+  assert.equal(await p.evaluate(()=>SETTINGS.bases101),false,'older settings without a stored choice start on the sand');
   assert.deepEqual(requests,[]);
   await p.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();
   await p.check('#duel439beasts');
@@ -47,6 +48,25 @@ for(const name of Object.keys(pages.limits)){
   await p.waitForFunction(()=>e94Testing()&&humanTurn()&&!S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase));
   await p.waitForFunction(()=>!Fitted437.stats().loading&&Fitted437.stats().quality==='standard');
   assert(requests.includes('standard-aulus-idle.webp'));
+  await p.waitForFunction(()=>!!Foot437.outline('aulus','w1',0));
+  const contours=await p.evaluate(()=>{
+    const missing=[];
+    const check=(id,key,face,changed)=>{
+      if(!Foot437.outline(id,key,face,changed))missing.push([id,key,face,changed]);
+    };
+    for(const fighter of [...FighterPages.profiles,...FighterPages.cast]){
+      if(!Foot437.front(fighter.cls||fighter.id))missing.push([fighter.id,'front']);
+      for(const key of new Set(Object.values(fighter.clips).flat()))
+        for(let f=0;f<8;f++)for(const changed of [false,true])check(fighter.id,key,f,changed);
+    }
+    for(const id of Object.keys(BEAST100_META)){
+      if(id==='spider')continue;
+      for(const [name,n] of Object.entries({idle:1,walk:6,attack:5,hit:3,die:5}))
+        for(let i=0;i<n;i++)for(let f=0;f<8;f++)check(id,name+i,f,false);
+    }
+    return missing;
+  });
+  assert.deepEqual(contours,[],'All poses retain a valid clip at every facing');
   const snapshot=()=>p.evaluate(()=>[cur().id,S.turnNo,S.phase,...[...S.players,...S.npcs].map(v=>[v.name,v.r,v.c,v.hp,v.ap])]);
   const before=await snapshot();
   const quality=async name=>p.evaluate(name=>{

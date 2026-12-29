@@ -47,9 +47,9 @@ const same=(a,b,keys)=>keys.filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]
 const CL_A=[['pieces','[data-q110=medium]'],['pieces','[data-light106=full]'],['general','[data-anim88=quick]'],['general','[data-sxray=off]'],['pieces','[data-face99=light]'],
   ['help','[data-hit100=quiet]'],['pieces','[data-spike98=bronze]'],['access','[data-ts98="115"]'],['help','[data-hit115=off]'],['access','[data-set=shake]'],['pieces','[data-set=gore]'],
   ['crowd','[data-set=flavius]'],['crowd','[data-set=thoughts]'],['general','[data-set=cam88]'],['pieces','[data-set=bases101]'],['crowd','[data-set=famous]'],['access','[data-set=calm]'],['help','[data-set=reveals]']];
-const WANT_A={mode:'medium',n:'medium',pref:'full',anim:'quick',xray:'off',calm:true,spike:'#9a6a32',tscale:115,face:'light',hit:'quiet',fx:false,shake:false,gore:false,flavius:false,thoughts:false,cam:false,bases:false,famous:false,reveals:false};
+const WANT_A={mode:'medium',n:'medium',pref:'full',anim:'quick',xray:'off',calm:true,spike:'#9a6a32',tscale:115,face:'light',hit:'quiet',fx:false,shake:false,gore:false,flavius:false,thoughts:false,cam:false,bases:true,famous:false,reveals:false};
 const CL_B=[['pieces','[data-q110=low]'],['pieces','[data-light106=q]']];
-const WANT_B={mode:'low',n:'low',pref:'off'};
+const WANT_B={mode:'low',n:'low',pref:'off',bases:false};
 try{
   for(const [path,ls] of [['chromium',{}],['webkit',{flavius_v107safariforce:'1'}]]){
     for(const [sc,CL,WANT,lm] of [['A',CL_A,WANT_A,'full'],['B',CL_B,WANT_B,'off']]){

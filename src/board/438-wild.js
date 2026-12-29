@@ -38,6 +38,7 @@ const Wild438=(()=>{
     failed=false;missing.clear();pending.clear();
   }
   async function load(signal){
+    Foot437.start();
     try{
       const r=await fetch(Fitted437.asset(folder,'index.json'),{signal});
       if(!r.ok)throw Error('Missing beast index');
@@ -185,6 +186,8 @@ const Wild438=(()=>{
       }
       if(!im)return Fitted437.marker(x,y,n);
       const top=y-ay*scale;
+      Foot437.ground(x,y-2.94*unit*scale,Math.min(TW*MINI_FIT,M.base[0]*unit*scale));
+      Foot437.clip(Foot437.outline(k,'idle0',7),x,y,scale);
       ctx.drawImage(im,x-ax*scale,top,im.naturalWidth*scale,im.naturalHeight*scale);
       return top;
     }finally{ctx.restore()}
@@ -197,7 +200,8 @@ const Wild438=(()=>{
     const rows=pages.tier.cells[k],dir=face||0;
     let rect=rows[P.name]?.[dir];
     const dying=P.name.startsWith('die');
-    if(!rect||missing.has(rect[0])){
+    const shape=Foot437.outline(k,P.name,dir);
+    if(!rect||!shape||missing.has(rect[0])){
       if(dying)return null;
       rect=rows.idle0[dir];
     }
@@ -215,6 +219,9 @@ const Wild438=(()=>{
       if(opt?.dim)ctx.globalAlpha*=opt.dim;
       if(opt?.alpha!=null)ctx.globalAlpha*=opt.alpha;
       if(opt?.filter)ctx.filter=opt.filter;
+      const M=BEAST100_META[k],u=rect[7]*scale;
+      if(!P.corpse)Foot437.ground(x,y-2.94*u,Math.min(TW*MINI_FIT,M.base[0]*u));
+      Foot437.clip(rect===rows.idle0[dir]?Foot437.outline(k,'idle0',dir):shape,x,y,scale);
       ctx.drawImage(image,sx,sy,w,h,x-ax*scale,y-ay*scale,w*scale,h*scale);
     }finally{ctx.restore()}
     if(MINI_CUR)last.set(MINI_CUR,{key:k,pose:P.name,page:rect[0],face:dir});
