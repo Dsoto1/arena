@@ -34,7 +34,10 @@ o.s=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if
   r.preset=!document.querySelector('#mBody [data-pnpre]')&&!!document.querySelector('#mBody [data-pnrand90]');
   CUR_MODAL&&CUR_MODAL.done(null);await W8(300);openSettings('general');await W8(500);r.noSkip=!document.querySelector('[data-set="skipMenu"]');CUR_MODAL&&CUR_MODAL.done(null);await W8(300);return r});
 const Q=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));openManager();await W8(800);newWorld({type:'pre',key:MGR_PRE[0].key});MGR.view=null;const w=W_();w.night.loc=8;MGR.tab='night';MGR_REDRAW();await W8(500);
-  const b=document.querySelector('.roomhd.b75city .roomttl b');return {city:!!b&&b.textContent==='Pompeii'}});o.q=Q;
+  const b=document.querySelector('.roomhd.b75city .roomttl b');
+  // Module 472 uses the full event title over HTTP. File mode keeps the city alone.
+  const expected=location.protocol==='file:'?'Pompeii':'The Games of Pompeii';
+  return {city:!!b&&b.textContent===expected,title:b?.textContent,expected}});o.q=Q;
 ok(o.redraw,'ratings always show');ok(o.once,'ratings stay after redraws');ok(o.view,'no fold button');const A=o.a,M=o.m,P=o.s;ok(A.ico,'his weapon icons');ok(A.ornate,'Ornate chest + single greave');ok(A.pillar,'shorter pillar');
 ok(A.top&&o.pop,'top bar + event pop-up');ok(A.panel,'turn panel rules');ok(A.crowd,'one crowd count');ok(A.piles&&A.free,'armor dealt across 4 slots');
 ok(M.cells===24&&M.buy,'market board');ok(P.layout&&P.pick&&P.seats&&P.preset,'Play Now layout');ok(M.back,'his weapon card backs');ok(P.noSkip,'no Skip the main menu');ok(Q.city,'Match Week city banner');
