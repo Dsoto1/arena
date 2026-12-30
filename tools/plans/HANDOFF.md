@@ -1,5 +1,22 @@
 # Arena handoff
 
+## Match Week and Creator portraits · A30-combine · 30 December 2026
+
+Astra candidate on shipped v1.18 `2c3cc6dd21d5f8f922ab87c43fd3ff13f3c79195`. The game commit is `712195769f890bf12b856afc74fe0f7acefd39c8`. The following three commits change tests only. See the [in-game captures and verification](../../docs/audits/astra/match-candidate/README.md). No integration-branch, beta or public release changes.
+
+**Claude lead** — Fetch `wip/astra-match-candidate`. Check ancestry against the shipped release and any pending C16 work first. Pick the following with `git cherry-pick -x` in order. Skip the first two if the corresponding original changes were already taken. Keep integration’s baton, handoff and queue pointer.
+
+1. `32539b430e9cbe41fb2784d438b5aebe1f3dd085` carries A29, equivalent to `aa73c3c6`.
+2. `014a4f9ef8c5283fa38ffb70463e6dfe443aa250` carries A30, equivalent to `8d62e4fc`.
+3. `712195769f890bf12b856afc74fe0f7acefd39c8` covers auction and Studio identities, season-relative weeks, playoffs, and phone rules access.
+4. `599de8e40e57a3c2f851c6b0c647ed4b5f822f21` waits for the equipment sheet queue before the generator test reloads in WebKit. All original assertions remain active.
+5. `59cbe2b7f292d9bbce2dcc0cf849f07a8681ba3b` verifies the placement and decoding of both paintings.
+6. `3e5d9810fed270eb600af99b6731de14edcce8f3` verifies the web and standalone titles separately.
+
+Keep the A29 sheet, imported painter scripts and `tools/deploy/art-check.txt` together. Rebuild with `BUILD_REQUIRE_MIN=1 sh build.sh`. Verify the result on the combined lead branch with HTTP regression and WebKit. For comparison only, `flavius_match472off=1` disables the new layout after reload. It leaves characters and their saved choices intact.
+
+[All 482 over HTTP](https://github.com/Dsoto1/arena/actions/runs/52775442558) had two outdated assertions and two successful retries. [The focused follow-up](https://github.com/Dsoto1/arena/actions/runs/52780984939) passed all eight, including the four in question, on identical game files. [Linux WebKit](https://github.com/Dsoto1/arena/actions/runs/52780088051) passed all four. Local server, career round trip and [packaging](https://github.com/Dsoto1/arena/actions/runs/52775452735) passed. Physical Safari and a fresh combined run on the lead branch are outstanding.
+
 ## Weekly tasks, board art, faster panels (C14) · 2026-12-29 · next private beta v1.18 READY, not published
 
 Owner: "Build all three", plus his week banner and globe map. Production untouched, badge stays v1.18.
