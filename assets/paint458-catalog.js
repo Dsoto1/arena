@@ -21,7 +21,12 @@ export const earrings=['none','gold','hoop','pearl','stud'];
 // positions stable for existing characters and the old study token format.
 export const helmets=['none','laurel','galea','crested','horned','murmillo','iron','flavian','hunter','diadem','band','lion','hood','circlet','thraex','provocator','pileus','pelt','veil','plumed','hoplo','secutor','phrygian','turban','kerchief','flowers','goldwreath','knot'];
 export const garments=['','eagle','musculata','gryphon','manica','lorica','scale','falcon','ash','fur','toga','bare','chain','cape','leopard','robe','pteruges'];
-export const faces=['original','decimus','varinius','thraex','trajan','cato','gallic','tullia','meroe','junia'];
+export const faces=['original','decimus','varinius','thraex','trajan','cato','gallic','tullia','meroe','junia',
+  'octavius','mors','acer','silanus','liang','manu','oleg','amaru','brennus','arun',
+  'mei','moana','mila','killa','livia','asha'];
+// Append-only indices preserve every earlier portrait token, including the
+// three women at positions 7 to 9 on the first likeness sheet.
+const femaleFaces=new Set(['tullia','meroe','junia','mei','moana','mila','killa','livia','asha']);
 export const beards=['none','stubble','stache','goatee','full','forked','braided','chin','mutton','longbeard'];
 export const hairpieces=['','long','crop','braid','crest','bald','bun','ponytail','topknot','wild','twinbraid'];
 export const necklaces=['','torque','bulla','chain','pearls','fang','collar'];
@@ -43,7 +48,7 @@ export function normalize(input={}){
     hairpiece:member(hairpieces,input.hairpiece),
     second:['scar','paint','scar paint','paint scar'].includes(input.second)?input.second:'' };
   const face=faces.indexOf(input.likeness);
-  o.likeness=face>0&&m.female===(face>=7)?faces[face]:'original';
+  o.likeness=face>0&&m.female===femaleFaces.has(faces[face])?faces[face]:'original';
   o.garb=member(garments,input.garb);
   // Only the painter receives this transient field. token() omits it.
   if([1,2,3].includes(input.aftermath)){

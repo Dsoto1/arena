@@ -31,10 +31,48 @@
     garb:{bare:'Leather harness',eagle:'Eagle harness',musculata:'Gilded cuirass',gryphon:'Gryphon guard',manica:'Saffron wrap',lorica:'Silver pauldrons',scale:'Sun scales',falcon:'Falcon harness',ash:'Ash sash & collar',fur:'Wolf mantle'}
   };
   const faces=[
-    {decimus:'Decimus',varinius:'Varinius',thraex:'Thraex',trajan:'Trajan',cato:'Cato',gallic:'Damnatio'},
-    {tullia:'Tullia',meroe:'Meroë',junia:'Junia'}
+    {decimus:'Decimus',varinius:'Varinius',thraex:'Thraex',trajan:'Trajan',cato:'Cato',gallic:'Damnatio',
+      octavius:'Octavius',mors:'Mors',acer:'Acer',silanus:'Silanus',liang:'Liang',manu:'Manu',
+      oleg:'Oleg',amaru:'Amaru',brennus:'Brennus',arun:'Arun'},
+    {tullia:'Tullia',meroe:'Meroë',junia:'Junia',mei:'Mei',moana:'Moana',
+      mila:'Mila',killa:'Killa',livia:'Livia',asha:'Asha'}
   ];
+  // The Match Week examples are appearance recipes. Unlike the printed
+  // archetypes they never replace a character's name, class, gear or stats.
+  const examples={
+    octavius:['vibius','eagle',1,5,1,1,'curly','full',''],
+    mors:['felix','bare',5,10,8,0,'bald','goatee','scarX'],
+    acer:['vibius','lorica',3,4,0,1,'long','',''],
+    silanus:['vibius','fur',5,2,5,3,'bald','full','']
+  };
   /* i18n:skip-end */
+  const previews=new WeakMap();
+  function sample(d,key){
+    if(!Object.hasOwn(examples,key)||d.portrait.fem)return;
+    if(!previews.has(d))previews.set(d,{prior:d.portrait,visits:new Map()});
+    const state=previews.get(d);
+    if(state.current)state.visits.set(state.current,d.portrait);
+    const [paintId,garb,paintCloak,skin,hair,eye,hs,bs,mark]=examples[key];
+    d.portrait=state.visits.get(key)||{paintId,garb,paintCloak,skin:SKINS[skin],hair:HAIRS[hair],
+      eyes:EYES[eye][0],hs,bs,mark,helm:'none',fem:false,likeness:key,bg:state.prior.bg};
+    state.current=key;
+  }
+  function exampleRow(d){
+    const group=df99El('div','p459-examples');
+    group.setAttribute('role','group');group.setAttribute('aria-label',_T('Use portrait'));
+    for(const id of Object.keys(examples)){
+      const btn=df99El('button','',faces[0][id]);
+      btn.type='button';btn.dataset.p459Example=id;
+      btn.title=_T('Use portrait')+' · '+faces[0][id];
+      btn.setAttribute('aria-pressed',String(d.portrait.likeness===id));
+      group.append(btn);
+    }
+    if(previews.has(d)){
+      const btn=df99El('button','p459-return','↶ '+_T('Undo')+' · '+_T('Appearance'));
+      btn.type='button';btn.dataset.p459Revert='1';group.append(btn);
+    }
+    return group;
+  }
   function recipeData(key){
     if(!Object.hasOwn(recipes,key))return null;
     const [paintId,likeness,helm,garb,paintCloak,skin,hair,eye,hs,bs,ear]=recipes[key];
@@ -276,7 +314,7 @@
       grid.append(label);
       if(k==='fem')grid.append(faceList(m,p));
     }
-    const details=DF99.card(_T('Appearance'),'','p458-details',[grid]);
+    const details=DF99.card(_T('Appearance'),'','p458-details',m.woman?[grid]:[exampleRow(d),grid]);
     if(hair)for(const o of hair.options){
       const i=m.hs.indexOf(o.value);
       if(i>=0)o.textContent=_T(m.cut[i]);
@@ -482,7 +520,8 @@
   }
   function refresh(button){
     const focus=button===document.activeElement&&button.matches(':focus-visible');
-    const sel=button.dataset.p459Class?'[data-p459-class="'+button.dataset.p459Class+'"]':
+    const sel=button.dataset.p459Example?'[data-p459-example="'+button.dataset.p459Example+'"]':
+      button.dataset.p459Revert?'[data-p459-face]':button.dataset.p459Class?'[data-p459-class="'+button.dataset.p459Class+'"]':
       button.dataset.p459Return?'[data-df99t="look"]':button.dataset.p458Id?'[data-p458-id="'+button.dataset.p458Id+'"]':
       button.dataset.p458Color?'[data-p458-color="'+button.dataset.p458Color+'"][data-ix="'+button.dataset.ix+'"]':'[data-st="rlook"]';
     studioRedraw();
@@ -493,7 +532,13 @@
     if(!b||!b.closest('#studio .p458'))return;
     const d=ST.draft,k=b.dataset.p458Color;
     if(!d?.portrait)return;
-    if(b.dataset.p459Class){
+    if(b.dataset.p459Example){
+      sample(d,b.dataset.p459Example);
+    }else if(b.dataset.p459Revert){
+      const state=previews.get(d);
+      if(state)d.portrait=state.prior;
+      previews.delete(d);
+    }else if(b.dataset.p459Class){
       browse(d,b.dataset.p459Class);
     }else if(b.dataset.p459Return){
       const state=sessions.get(d);
@@ -501,7 +546,7 @@
     }else if(b.dataset.p458Id){
       const m=models.find(x=>x.id===b.dataset.p458Id);
       if(!m)return;
-      choose(d,m);
+      previews.delete(d);choose(d,m);
     }else if(b.matches('.p458-retry')){
       e.preventDefault();e.stopPropagation();b.closest('.df99pv').querySelector('fr-portrait').update();return;
     }else if(k){
@@ -516,7 +561,7 @@
     }else if(b.matches('.p458-zoom')){
       e.preventDefault();e.stopPropagation();enlarge(b.closest('fr-portrait'));return;
     }else if(b.dataset.st==='rlook'){
-      shuffle(d);
+      previews.delete(d);shuffle(d);
     }else{
       return;
     }
@@ -531,7 +576,7 @@
     if(!t.dataset.f?.startsWith('portrait.'))return;
     const k=t.dataset.f.slice(9);
     if(k==='fem'&&!!p.fem!==!!t.value){
-      p.paintId=t.value?'lucia':'vibius';p.likeness='original';
+      previews.delete(d);p.paintId=t.value?'lucia':'vibius';p.likeness='original';
       if(t.value)clearPortraitBeard(p);
     }
     if(k==='hs'&&!['diadem','band','circlet','flowers','goldwreath'].includes(p.helm))p.helm='none';
@@ -668,6 +713,10 @@
   `;
   css.textContent+=`
   #studio .p458:not([data-tab=look]) .p459-roster{display:none}
+  #studio .p458 .p459-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(67px,100%),1fr));gap:5px;margin-bottom:9px}
+  #studio .p458 .p459-examples button[data-p459-example]{appearance:none;cursor:pointer;min-width:0;min-height:35px;padding:4px 0;background:linear-gradient(#213d37,#122722);color:#f3e3c4;border:1px solid #867249;border-radius:4px;font:500 14px var(--fr-body,Georgia,serif)}
+  #studio .p458 .p459-examples button:is(:hover,[aria-pressed=true]){color:#ffdf9c;border-color:#dcb674;background:#4e3720}
+  #studio .p458 .p459-examples .p459-return{grid-column:1/-1;justify-self:end}
   #studio .p458 .p459-roster{display:grid;gap:6px;min-width:0}
   #studio .p458 .p459-title{display:flex;align-items:baseline;justify-content:space-between;min-height:24px;gap:5px}
   #studio .p458 .p459-title b{color:#efd499;font:500 18px var(--p458-type);letter-spacing:.045em}
