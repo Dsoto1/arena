@@ -1,4 +1,52 @@
-# Roma · Aulus and Cassius
+# Roma · Wounded rivals
+
+## A25-cast · 30 December 2026
+
+Review only, feature `4547bb7551` and phone layout `b1b9d80760` on `wip/astra-roma-match`. Serve this directory over HTTP. The game, beta, AI, combat rules, roster, balance and save formats are unchanged. The [recordings](source/cast/engine/README.md) come from the game simulator. Injuries are deliberately carried in and the seeds are selected for visual checks. The outcomes and all subsequent hits come from the game.
+
+| Address suffix | What to look for |
+| --- | --- |
+| `?cast=4&view=ringside&finish` | Publius and Cornelia are generated Manager recruits. Watch the last-leg loss on turn 19. Publius lands, keeps his dagger and wins on turn 26. His older wraps remain gold. |
+| `?cast=0&view=ringside&finish` | Tullia takes Decimus’s last arm. The wound appears on impact. The body remains with the printed tracker on the sand. |
+| `?cast=1&view=ringside` | Don and Varinius. Check the grip in close quarters, the two-tile trident strike and the closing step. |
+| `?cast=2&view=ringside` | Thraex and Cato. The Thracian shield stays braced for the third impact, breaks and disappears. |
+| `?cast=3&view=ringside&light=night` | Trajan and Damnatio. Watch the stone leave the pouch, the eagle dive and the two-tile thrust. |
+| `?roster=0&mask=13` | Switch printed fighters, toggle each limb and inspect legal poses for that kit. The study shows healed, banded injuries. |
+
+Remove `&finish` or press Replay to see a whole bout. The match picker changes opponents. Select **Last leg** or **Last blow** for the decisive exchange. Use **Arena** to see the whole layout and the 32 spectators. **Test zoom** measures local animation timing. With reduced motion, playback starts paused and the short blood spray is suppressed. A mark on the ground and the wound on the fighter still distinguish a new injury. The old Aulus replay now has the same treatment on his final arm.
+
+### Checks and limits
+
+* Three rendering cases apply. A carried loss has a linen wrap with a gold band. A fresh loss has a dark red wound and a brief impact effect. A fighter with HP left in both head and chest and one arm can keep fighting even after losing both legs. The engine resolves elimination. The presentation follows its result.
+* Chromium 156 Canvas and Linux WebKit 26.5 WebGL passed all five bouts, 68 turns, 208 events and 960 timeline samples per browser. This includes 62 weapon attacks, three special attacks, three blocks, three sling releases and four new losses. Both engines passed a failed download and retry. Simulation regeneration matched all five recordings byte for byte.
+* The study passed all 128 printed combinations on both engines, including 32 collapse-only cases, 640 selectable motions and 3,987 frame references per browser. A failed sheet change kept the previous figure. The earlier A24 replay also passed 1,228 WebKit timeline checks and 32 study states.
+* The [Manager planner](source/cast/rig/README.md) passed 22 tests. The two rendered recruits demonstrate their class grips, body selection, skin, hair and clothing colors. Six further female class fits passed 69 pose checks and 16 mask checks each. The shield fit used the full-resolution body and the other five used a coarser test skin. Those additional combinations need visual sign-off. Creator accessories, nonstandard gear swaps and all live match orientations are outside this preview.
+* There are 135 cast sheets and coordinate files totaling 26,891,604 bytes. This includes the 128 printed combinations, a broken-shield variant, three additional closing falls and three recruit sheets. The opening code loads only the chosen match. A bout uses 535,033 to 876,949 bytes of those files, excluding its recording, arena, crowd, tracker and optional 27,900-byte Zora. The Aulus closing page is separate.
+* On a new selection, keep the current bout until all replacement sheets have loaded, then release the old textures. There is no pose rasterization during play. [Offline source and limitations](source/cast/README.md) explain the build, verified art fits and why a full game integration needs live event handling.
+
+### WebKit zoom
+
+The tests use the headless Linux port with a 120-step wheel sweep while the bout is animating. The measurements count redraw submissions and browser scheduling. They cannot predict native Safari frame rates, Apple GPU limits or total device memory.
+
+| Viewport and starting bout | Redraws/s | 95th percentile | Over 50 ms | Texture peak across swaps | Returned to |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 390 × 844, DPR 2, Manager | 20.3 | 83 ms | 37/120 | 53.38 MiB | 39.81 MiB |
+| 1280 × 800, DPR 1, Trajan | 17.6 | 122 ms | 49/120 | 53.38 MiB | 42.15 MiB |
+
+[Test results](cast-checks.json) record both samples. Both runs include day and night, landscape rotation and all five bouts. GPU texture uploads during the zoom and each bout were zero. Texture storage returned to its starting size after cycling opponents. Slow intervals still occur. Real-device review remains open. Check an iPhone and an iPad with pinch zoom through the end of the Manager bout and rotate with the eagle in flight before considering any release.
+
+```sh
+# From tools/plans/roma with this folder served on localhost port 3000
+node check-cast-art.cjs
+node --test source/cast/rig/manager.test.cjs
+node check-cast.cjs webkit http://localhost:3000/
+node check-cast.cjs chromium http://localhost:3000/
+node check-cast-study.cjs both http://localhost:3000/
+node check-cast-perf.cjs webkit 'http://localhost:3000/?cast=4&view=ringside'
+WIDTH=1280 HEIGHT=800 DPR=1 node check-cast-perf.cjs webkit 'http://localhost:3000/?cast=3&view=ringside'
+```
+
+## Earlier Aulus and Cassius review
 
 A23-roma and A24-limbs · 29 December 2026 · Isolated review, no release pick. The prototype uses the existing game simulator and a separate renderer. Nothing imports this scene into the game.
 

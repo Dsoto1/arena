@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A25-cast · 30 December 2026 · Roma review
+
+Astra on `wip/astra-roma-match`, feature `4547bb7551` and phone layout `b1b9d80760` on A24. [Review paths, tests and limits](roma/README.md). Tools only. Keep this work separate from the game build pending owner review. No game, balance, saves, deployments or release assets changed.
+
+- Serve `tools/plans/roma` over HTTP. Start with `?cast=4&view=ringside&finish` for the generated Publius and Cornelia, `?cast=0&view=ringside&finish` for Decimus and Tullia, and `?roster=0&mask=13` for the eight printed fighters. These are complete recordings from the game simulator with selected carry-in injuries. They are spectator views.
+- Owner direction. Retain a wrap and gold band for limbs already absent on entry. Show a dark wound, a short spray and a mark on the sand for a loss resolved during play. Preserve earlier dressings beside a new wound. Respect a successful Elixir or regrowth and the game’s elimination outcome. A surviving single arm can still win without legs. Keep just the fallen body and tracker after the final arm goes.
+- Chromium Canvas and Linux WebKit WebGL passed 208 recorded events and 128 printed states each. The 22 Manager planner tests and all five recording comparisons passed. The strict local build, dry regression selection and offline deploy-helper fixtures passed. The lead’s combined game regression remains separate.
+- GPU texture uploads during zoom and playback were zero. Peak requested storage reached 53.38 MiB across swaps. Slow frame intervals remain in WebKit. Physical Safari pinch, heat and memory testing are open. The lead should cost the active pages and their replacement peaks before planning a live model integration. Keep the study library outside the production bundle. Only two generated recruits are shown on the board. Additional body fits require visual review, and the current planner covers class kits, selected hand changes and creator colors.
+
 ## A23-roma and A24-limbs · 29 December 2026 · owner review only
 
 Astra on wip/astra-roma-match. Performance 59fd54fc66, injury poses 6c70cb13c4, crowd sheet recovery 4980916c2a and rule checks 5bf0882e0b follow A22. Review the branch as a unit. [Instructions and measurements](roma/README.md) and [printed rules, source notes and tests](roma/RULES.md). Leave these isolated. No deployment, production renderer, save, rule or CI changes.

@@ -1,0 +1,372 @@
+{
+  "scope": "A25 isolated Roma recordings. Headless Linux. Texture figures are requested RGBA storage only.",
+  "cpuChecks": {
+    "chromium": [
+      {
+        "duel": "decimus-tullia",
+        "turns": 9,
+        "events": 28,
+        "attacks": 9,
+        "specials": 0,
+        "losses": 1,
+        "blocks": 0,
+        "shots": 0,
+        "samples": 130,
+        "won": "Tullia Maxima"
+      },
+      {
+        "duel": "don-varinius",
+        "turns": 16,
+        "events": 51,
+        "attacks": 16,
+        "specials": 0,
+        "losses": 0,
+        "blocks": 0,
+        "shots": 0,
+        "samples": 234,
+        "won": "Varinius Gracchi"
+      },
+      {
+        "duel": "thraex-cato",
+        "turns": 11,
+        "events": 34,
+        "attacks": 11,
+        "specials": 0,
+        "losses": 1,
+        "blocks": 3,
+        "shots": 0,
+        "samples": 158,
+        "won": "Thraex Murmillo"
+      },
+      {
+        "duel": "trajan-damnatio",
+        "turns": 6,
+        "events": 22,
+        "attacks": 6,
+        "specials": 3,
+        "losses": 1,
+        "blocks": 0,
+        "shots": 3,
+        "samples": 118,
+        "won": "Trajan Falto"
+      },
+      {
+        "duel": "manager",
+        "turns": 26,
+        "events": 73,
+        "attacks": 20,
+        "specials": 0,
+        "losses": 1,
+        "blocks": 0,
+        "shots": 0,
+        "samples": 320,
+        "won": "Publius Durus"
+      }
+    ],
+    "webkit": [
+      {
+        "duel": "decimus-tullia",
+        "turns": 9,
+        "events": 28,
+        "attacks": 9,
+        "specials": 0,
+        "losses": 1,
+        "blocks": 0,
+        "shots": 0,
+        "samples": 130,
+        "won": "Tullia Maxima"
+      },
+      {
+        "duel": "don-varinius",
+        "turns": 16,
+        "events": 51,
+        "attacks": 16,
+        "specials": 0,
+        "losses": 0,
+        "blocks": 0,
+        "shots": 0,
+        "samples": 234,
+        "won": "Varinius Gracchi"
+      },
+      {
+        "duel": "thraex-cato",
+        "turns": 11,
+        "events": 34,
+        "attacks": 11,
+        "specials": 0,
+        "losses": 1,
+        "blocks": 3,
+        "shots": 0,
+        "samples": 158,
+        "won": "Thraex Murmillo"
+      },
+      {
+        "duel": "trajan-damnatio",
+        "turns": 6,
+        "events": 22,
+        "attacks": 6,
+        "specials": 3,
+        "losses": 1,
+        "blocks": 0,
+        "shots": 3,
+        "samples": 118,
+        "won": "Trajan Falto"
+      },
+      {
+        "duel": "manager",
+        "turns": 26,
+        "events": 73,
+        "attacks": 20,
+        "specials": 0,
+        "losses": 1,
+        "blocks": 0,
+        "shots": 0,
+        "samples": 320,
+        "won": "Publius Durus"
+      }
+    ]
+  },
+  "study": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "renderer": "canvas",
+      "states": 128,
+      "fallen": 32,
+      "shield": 8,
+      "motions": 640,
+      "frames": 3987,
+      "peakSteadySpriteMiB": 24.14,
+      "recovery": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "renderer": "gpu",
+      "states": 128,
+      "fallen": 32,
+      "shield": 8,
+      "motions": 640,
+      "frames": 3987,
+      "peakSteadySpriteMiB": 27.22,
+      "recovery": true,
+      "pass": true
+    }
+  ],
+  "webKitZoom": [
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        390,
+        844,
+        2
+      ],
+      "canvas": [
+        760,
+        524
+      ],
+      "day": [
+        212.4,
+        30.1
+      ],
+      "night": [
+        209.6,
+        30.6
+      ],
+      "timing": {
+        "samples": 120,
+        "redraws": 120,
+        "redrawsPerSec": 20.3,
+        "p95ms": 83,
+        "over50": 37,
+        "zoom": [
+          1,
+          3.4,
+          1
+        ]
+      },
+      "rows": [
+        {
+          "index": 4,
+          "pair": "manager",
+          "events": 73,
+          "strikes": 20,
+          "draws": 153,
+          "hash": "h57092228",
+          "liveMiB": 39.81,
+          "textures": 9
+        },
+        {
+          "index": 0,
+          "pair": "decimus-tullia",
+          "events": 28,
+          "strikes": 9,
+          "draws": 64,
+          "hash": "h3219954407",
+          "liveMiB": 38.75,
+          "textures": 9
+        },
+        {
+          "index": 1,
+          "pair": "don-varinius",
+          "events": 51,
+          "strikes": 16,
+          "draws": 115,
+          "hash": "h1762778967",
+          "liveMiB": 41.27,
+          "textures": 8
+        },
+        {
+          "index": 2,
+          "pair": "thraex-cato",
+          "events": 34,
+          "strikes": 11,
+          "draws": 78,
+          "hash": "h3657554927",
+          "liveMiB": 42.59,
+          "textures": 10
+        },
+        {
+          "index": 3,
+          "pair": "trajan-damnatio",
+          "events": 22,
+          "strikes": 9,
+          "draws": 58,
+          "hash": "h2428330066",
+          "liveMiB": 42.15,
+          "textures": 10
+        }
+      ],
+      "peakMiB": 53.38,
+      "returnMiB": 39.81,
+      "uploadsDuringBouts": 0,
+      "uploadsDuringZoom": 0,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "canvas": [
+        1152,
+        794
+      ],
+      "day": [
+        212.1,
+        29.3
+      ],
+      "night": [
+        207.8,
+        30
+      ],
+      "timing": {
+        "samples": 120,
+        "redraws": 120,
+        "redrawsPerSec": 17.6,
+        "p95ms": 122,
+        "over50": 49,
+        "zoom": [
+          1,
+          3.4,
+          1
+        ]
+      },
+      "rows": [
+        {
+          "index": 3,
+          "pair": "trajan-damnatio",
+          "events": 22,
+          "strikes": 9,
+          "draws": 58,
+          "hash": "h2428330066",
+          "liveMiB": 42.15,
+          "textures": 10
+        },
+        {
+          "index": 4,
+          "pair": "manager",
+          "events": 73,
+          "strikes": 20,
+          "draws": 153,
+          "hash": "h57092228",
+          "liveMiB": 39.81,
+          "textures": 9
+        },
+        {
+          "index": 0,
+          "pair": "decimus-tullia",
+          "events": 28,
+          "strikes": 9,
+          "draws": 64,
+          "hash": "h3219954407",
+          "liveMiB": 38.75,
+          "textures": 9
+        },
+        {
+          "index": 1,
+          "pair": "don-varinius",
+          "events": 51,
+          "strikes": 16,
+          "draws": 115,
+          "hash": "h1762778967",
+          "liveMiB": 41.27,
+          "textures": 8
+        },
+        {
+          "index": 2,
+          "pair": "thraex-cato",
+          "events": 34,
+          "strikes": 11,
+          "draws": 78,
+          "hash": "h3657554927",
+          "liveMiB": 42.59,
+          "textures": 10
+        }
+      ],
+      "peakMiB": 53.38,
+      "returnMiB": 42.15,
+      "uploadsDuringBouts": 0,
+      "uploadsDuringZoom": 0,
+      "pass": true
+    }
+  ],
+  "priorReplay": [
+    {
+      "engine": "webkit",
+      "match": {
+        "hash": "h3342671223",
+        "events": 52,
+        "frames": 1228,
+        "draws": 190,
+        "attacks": 10,
+        "throws": 1,
+        "misses": 2,
+        "head": 2,
+        "moves": [
+          2,
+          1
+        ],
+        "falls": 8
+      }
+    },
+    {
+      "engine": "webkit",
+      "study": {
+        "cases": 32,
+        "living": 24,
+        "eliminated": 8,
+        "actions": 132,
+        "frames": 868,
+        "peakBytes": 30529612
+      },
+      "controls": true,
+      "pass": true
+    }
+  ]
+}
