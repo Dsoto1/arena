@@ -1,4 +1,4 @@
-// Registration data for the three new 3x3 plates. No class IDs, token art
+// Registration data for the painted likeness and costume sheets. No class IDs, token art
 // or game state enter the painter. Every garment fits every foundation.
 import {SIZE as N,mantles,faces,helmets,garments} from './paint458-catalog.js';
 import {finishing} from './paint458-finishing.js';
@@ -16,16 +16,23 @@ const surface=()=>{
 const anchors=[
   [174,270,145,246,314,4],[164,261,138,243,312,4],[162,261,137,242,320,6],
   [167,270,134,237,308,10],[166,269,134,234,306,5],[165,261,144,248,314,3],
-  [171,266,150,252,316,4],[162,265,142,243,308,10],[172,265,146,245,311,4]
+  [171,266,150,252,316,4],[162,265,142,243,308,10],[172,265,146,245,311,4],
+  // Additional frontal likenesses. The 4 x 4 sheet uses the same overall
+  // resolution as the first 3 x 3 sheet. Cell origins are rounded down.
+  [117,201,122,210,281,5],[116,206,127,213,284,10],[123,207,128,211,279,5],[121,209,126,214,282,3],
+  [119,204,125,224,286,4],[122,208,119,203,274,7],[118,206,121,213,279,3],[123,209,118,210,277,6],
+  [125,210,123,212,280,2],[122,208,125,214,279,8],[120,204,133,226,283,4],[119,204,122,209,279,6],
+  [120,207,130,225,284,2],[116,204,129,222,285,5],[115,203,130,225,280,2],[119,205,132,223,279,8]
 ];
 // Align eyes and mouth independently. Colour match to the underlying skin
 // before the ordinary pigment stage so changing complexion is reversible.
-// Only the centre of each likeness is sampled. Keep those nine crops
-// (2.92 MiB total) instead of decoding the same atlas again for every row.
-// The box includes all four foundations and the bilinear neighbour pixels.
-const cropX=84,cropWidth=248,cropHeight=342;
+// Keep only one bank of facial crops (at most 4.67 MiB). Both boxes include
+// all four foundations and the neighbouring pixels for bilinear sampling.
+const cropWidth=248,classic={name:'likeness',cols:3,x:84,h:342,first:0},
+  range={name:'range',cols:4,x:32,h:308,first:9};
+const bank=i=>i<range.first?classic:range;
 function register(data,index,m){
-  const [left,right,eyes,mouth,tip,skin]=anchors[index];
+  const [left,right,eyes,mouth,tip,skin]=anchors[index],cropX=bank(index).x;
   const out=new Uint8ClampedArray(N*N*4);
   const transfer=complexion(skin,m.skin);
   for(let y=m.eyeY-84;y<m.chin+3;y++){
@@ -228,19 +235,23 @@ export function wardrobe(read,signal){
     if(i<0)return null;
     const last=cache.get('likeness');
     if(last?.i===i&&last.model===m.id)return last.value;
-    if(!patches){
-      const sheet=await read('likeness',signal);
+    const group=bank(i),{name,cols,x,h,first}=group;
+    if(patches?.group!==group){
+      const sheet=await read(name,signal);
       try{
         if(signal.aborted)throw new DOMException('Studio closed','AbortError');
         const ctx=surface();
-        patches=anchors.map((_,index)=>{
-          ctx.clearRect(0,0,cropWidth,cropHeight);
-          ctx.drawImage(sheet,index%3*N+cropX,Math.floor(index/3)*N,cropWidth,cropHeight,0,0,cropWidth,cropHeight);
-          return ctx.getImageData(0,0,cropWidth,cropHeight).data;
+        const step=sheet.width/cols;
+        const data=Array.from({length:cols*cols},(_,index)=>{
+          ctx.clearRect(0,0,cropWidth,h);
+          const sx=Math.floor((index%cols)*step)+x,sy=Math.floor(index/cols)*step;
+          ctx.drawImage(sheet,sx,Math.floor(sy),cropWidth,h,0,0,cropWidth,h);
+          return ctx.getImageData(0,0,cropWidth,h).data;
         });
+        patches={group,data};
       }finally{sheet.close?.()}
     }
-    const value=register(patches[i],i,m);
+    const value=register(patches.data[i-first],i,m);
     cache.set('likeness',{i,model:m.id,value});
     return value;
   }

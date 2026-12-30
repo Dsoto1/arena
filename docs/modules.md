@@ -1777,6 +1777,8 @@ their bullet at the END of the "Systems" list below (the release that ships them
 - **438-wild** draws optional built-in NPC poses, using the native glide and a separate shared cache. Studio creatures keep their own art.
 - **439-duel** adds Play Now practice with a selectable fighter, CPU opponent and optional pair of bears through the existing unrecorded event flow.
 
+- **A29 · Studio portrait range** (458 and paint458, wip/astra-portrait-range). The first ten likeness indices stay fixed. Sixteen frontal faces share a lazy 4×4 sheet and the existing four foundations. Four optional Match Week looks set only the current male draft’s portrait. The appearance undo is local to that draft. See `tools/tests/tfaceRange.js` and `docs/audits/astra/portrait-range/`.
+
 ## A8 · The match and the ludus
 
 - `443-arena` applies the Roman frame to the standard interface and defers to a custom palette or high contrast. It loads before 440–442. Set `flavius_ui443off=1` in local storage before loading to disable the group.
