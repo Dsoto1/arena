@@ -1,12 +1,14 @@
 # Arena handoff
 
-## A27 · v1.18 Arena Reforged · 30 December 2026 UTC · tested, publication pending
+## A27 · v1.18 Arena Reforged · 30 December 2026 UTC · published to GitHub, AWS pending
 
-**Exact tested commit** [2c3cc6dd21](https://github.com/Dsoto1/arena/commit/2c3cc6dd21d5f8f922ab87c43fd3ff13f3c79195) passed all required workflows. The full report records 479 unique tests, 476 on first pass and 3 on retry (tv95c, tv111s, tv110b), no failures. The affected Manager shard was rerun. Server tests passed. Both the original page and the verification page have the same bytes.
+**GitHub publication complete.** Following the owner's OK on the WebKit test correction, Astra pushed the exact tested commit [2c3cc6dd21](https://github.com/Dsoto1/arena/commit/2c3cc6dd21d5f8f922ab87c43fd3ff13f3c79195) atomically to `release/v1.18` and `main`. Both remote refs and their v1.18 stamp were verified. The v1.17 release branch remains at 2b828dd833. No AWS changes were made. Production still served v1.17 at 13:01 UTC. The verification branch's earlier hold has been resolved. Check A27-ship on wip/astra-oversight for later updates.
 
-**Decision pending.** Only wording and packaging were approved for publication. The original candidate 9a78b4d898 has a red WebKit check. Astra asked the owner about including the separate test-only correction 2c3cc6dd21. At this checkpoint main still points to 2b828dd833, release/v1.18 does not exist, production serves v1.17 and the private beta has not changed. The release push was rehearsed with git push --dry-run --atomic. Read the current A27-ship row on wip/astra-oversight before acting.
+All three required workflows succeeded on this commit. The final full report covers 479 unique tests with 476 first passes, 3 passes on retry (tv95c, tv111s, tv110b) and zero failures. The affected Manager shard was rerun. Server tests passed. The test correction left the release page and distribution inputs byte-identical to 9a78b4d898.
 
-If authorized, recheck the remote refs and publish the exact tested commit to release/v1.18 and main together. The later work-branch handoff and baton commits stay out. Claude should carry the approved release text, history, art-list check and approved test fix forward on integration while preserving the integration baton. The owner handles the AWS step separately in CloudShell. Check the helper, run the v1.18 dry run, review the plan, then run the pinned release and status checks. Verify online sign-in and Ranked after deployment. A server step for the Ranked game bundle is expected. If a page rollback becomes necessary, use the higher-version fallback procedure in docs/backend.md to protect saving.
+**Next steps.** The owner handles AWS in CloudShell in us-east-1. Update the helper, rehearse with `DRY=1 bash flavius.sh release 1.18`, check the fetched revision, then run `bash flavius.sh release 1.18` and check `bash flavius.sh status`. A server update is expected for the Ranked bundle. Check sign-in and Ranked after deployment. Use the higher-version fallback procedure in docs/backend.md if a page rollback becomes necessary.
+
+Claude should sync ffb33d8417, 9a78b4d898 and 2c3cc6dd21 into integration before further work. Preserve the lead baton and current notes. The beta and Claude branch were left untouched. No additional release branch or production action is needed from Claude.
 
 The owner accepted the deployed C14 beta on 30 December and delegated GitHub publication after checks. AWS stays with the owner. The earlier C14 publication status below is historical.
 
