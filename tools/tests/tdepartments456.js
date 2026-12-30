@@ -32,15 +32,25 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
         const layer=key==='ludus'?el.querySelector('.lu100sh'):el;
         const pseudo=intro||key==='ludus'?null:key==='night'?'::before':'::after';
         const css=getComputedStyle(layer,pseudo),root=document.getElementById('mgrBody');
-        const src=css.backgroundImage.match(/url\("([^"]*ludus456_[^"]+)"\)/)?.[1];
-        if(!src)return {missing:key};
-        const img=new Image();img.src=src;await img.decode();
+        const picture=async style=>{
+          const src=style.backgroundImage.match(/url\("([^"]*ludus456_[^"]+)"\)/)?.[1];
+          if(!src)return {missing:key};
+          const img=new Image();img.src=src;await img.decode();
+          return {src:src.split('/').pop(),w:img.naturalWidth};
+        };
+        // Match Week moved the arena below the festival standard.
+        const field=key==='night'&&root.querySelector('.bill472 .mw105b.open .field472');
+        const backdrop=field&&await picture(getComputedStyle(field));
         const title=el.querySelector('.roomttl b,.roomttl h2');
-        return {src:src.split('/').pop(),w:img.naturalWidth,h:el.offsetHeight,over:root.scrollWidth-root.clientWidth,
+        return {...await picture(css),backdrop,h:el.offsetHeight,over:root.scrollWidth-root.clientWidth,
           clipped:title&&title.scrollWidth>title.clientWidth+2,hit:pseudo&&css.pointerEvents};
       },key);
       const label=JSON.stringify(state);
-      assert.equal(state.src,art+key+'.webp',label);
+      if(key==='night'){
+        assert.equal(state.src,art+'promote.webp',label);
+        assert.equal(state.backdrop?.src,art+'night.webp',label);
+        assert(state.backdrop.w>=1000,label);
+      }else assert.equal(state.src,art+key+'.webp',label);
       assert(state.w>=1000&&state.over<=2,label);
       if(state.hit)assert.equal(state.hit,'none',label);
       if(key==='infirm')assert(!state.clipped,label);
