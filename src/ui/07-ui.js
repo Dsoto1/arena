@@ -2880,9 +2880,14 @@ function render() {
   } catch (e) {}
   if (typeof crowdPanelHTML === 'function') {
     const cp = $('#crowdPanel');
-    const h = crowdPanelHTML();
-    cp.hidden = !h;
-    if (h) cp.innerHTML = h;
+    /* 474 (C15): the side tabs (89) keep this panel out of sight for good; its rows are not built for nobody */
+    if (typeof CROWD474 !== 'undefined' && CROWD474.on && cp.classList.contains('sidehide')) {
+      CROWD474.skipped++; if (!cp.hidden) cp.hidden = true; if (cp.firstChild) cp.textContent = '';
+    } else {
+      const h = crowdPanelHTML();
+      cp.hidden = !h;
+      if (h) cp.innerHTML = h;
+    }
   }
   $('#npcPanel').innerHTML = npcTrackerHTML();
   if (typeof renderDrawer === 'function') renderDrawer();
