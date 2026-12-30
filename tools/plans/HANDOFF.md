@@ -2,6 +2,10 @@
 
 ## Match Week and Creator portraits · A30-combine · 30 December 2026
 
+**Required in the next release after v1.18.** The owner approved the [Verona build](../../docs/audits/astra/match-candidate/README.md) for inclusion. See the [release notes draft](ROADMAP.md#required-for-the-next-release-after-v118). The web version includes the painted card. The downloadable file retains the existing layout.
+
+At the time of approval, integration was at C14 `b2487bc736`. First reconcile the shipped v1.18 commits `ffb33d84`, `9a78b4d8` and `2c3cc6dd` if absent. A dry run from that C14 tree with the three release changes and six picks below reproduced the tested tree at `3e5d9810` exactly except for the branch baton. All four changed portrait assets are in the deployment checklist. Preserve the tested game together and record the resulting integration commit in A30-combine.
+
 Astra candidate on shipped v1.18 `2c3cc6dd21d5f8f922ab87c43fd3ff13f3c79195`. The game commit is `712195769f890bf12b856afc74fe0f7acefd39c8`. The following three commits change tests only. See the [in-game captures and verification](../../docs/audits/astra/match-candidate/README.md). No integration-branch, beta or public release changes.
 
 **Claude lead** — Fetch `wip/astra-match-candidate`. Check ancestry against the shipped release and any pending C16 work first. Pick the following with `git cherry-pick -x` in order. Skip the first two if the corresponding original changes were already taken. Keep integration’s baton, handoff and queue pointer.
@@ -12,6 +16,7 @@ Astra candidate on shipped v1.18 `2c3cc6dd21d5f8f922ab87c43fd3ff13f3c79195`. The
 4. `599de8e40e57a3c2f851c6b0c647ed4b5f822f21` waits for the equipment sheet queue before the generator test reloads in WebKit. All original assertions remain active.
 5. `59cbe2b7f292d9bbce2dcc0cf849f07a8681ba3b` verifies the placement and decoding of both paintings.
 6. `3e5d9810fed270eb600af99b6731de14edcce8f3` verifies the web and standalone titles separately.
+7. `54c83670400e6b80ca8a7aabf51846ade562dd32` records the owner’s release decision and proposed wording in the roadmap. Carry these notes forward if the lead plan has moved.
 
 Keep the A29 sheet, imported painter scripts and `tools/deploy/art-check.txt` together. Rebuild with `BUILD_REQUIRE_MIN=1 sh build.sh`. Verify the result on the combined lead branch with HTTP regression and WebKit. For comparison only, `flavius_match472off=1` disables the new layout after reload. It leaves characters and their saved choices intact.
 
