@@ -69,10 +69,11 @@ class CastDuel extends Bout {
     await this.choose(this.pair);
   }
   async choose(i){
+    if(lost){$('bouts').value=String(this.pair);return}
     if(this.busy||!castGames[i])return;
     if(this.pages&&i===this.pair)return;
     this.busy=true;
-    const incoming=new Map();
+    const incoming=new Map(),version=surfaceVersion;
     $('bouts').disabled=$('new').disabled=true;
     try{
       const game=this.pages?await this.read(i):this.record;
@@ -81,8 +82,12 @@ class CastDuel extends Bout {
         state.players.forEach((p,k)=>keys.add(castKey(i,k,p)));
       // No textures are decoded during combat. Keep the current match
       // playable until its replacement is complete, including on failure.
-      for(const key of keys)incoming.set(key,await artPage(key,'cast'));
+      const ids=[...keys],pages=await Promise.all(ids.map(key=>poseManifest(key,'cast')));
+      if(lost||version!==surfaceVersion)throw Error('Graphics reset');
+      await sprites.fixedGroup(pages);
+      ids.forEach((key,k)=>incoming.set(key,pages[k]));
       if(i===3)await loadZora();
+      if(lost||version!==surfaceVersion)throw Error('Graphics reset');
       if(this.pages){
         for(const page of this.pages.values())sprites.release(page.image);
         if(this.pair===3)releaseZora();
@@ -315,15 +320,14 @@ class CastDuel extends Bout {
       $(k).classList.toggle('active',j.side===i);
       const p=state.players[i],cell=$(i?'blue':'red');
       const text=p.alive?p.hp+' HP · '+p.ap+' AP · '+p.cf+' CF':'Fallen';
-      const key=[text,p.L,p.shield,p.R,p.mask,p.fresh].join('/');
-      if(cell.dataset.value!==key){
-        cell.dataset.value=key;
-        const [,health,kit,injury]=cell.children;
-        health.textContent=text;
-        kit.textContent=p.alive?(p.R||'Unarmed')+(p.L?' · shield '+p.shield:''):'Eliminated';
-        injury.textContent=wounds(p);
-        injury.title=p.fresh?'Fresh wound this bout':'Treated before the bout';
-      }
+      const [,health,kit,injury]=cell.children;
+      const equipment=p.alive?(p.R||'Unarmed')+(p.L?' · shield '+p.shield:''):'Eliminated';
+      const loss=wounds(p),treatment=p.fresh?'Fresh wound this bout':'Treated before the bout';
+      // Spending one AP shouldn't replace the equipment and injury labels.
+      if(health.textContent!==text)health.textContent=text;
+      if(kit.textContent!==equipment)kit.textContent=equipment;
+      if(injury.textContent!==loss)injury.textContent=loss;
+      if(injury.title!==treatment)injury.title=treatment;
     }
     if(chosen.label!==chosen.name+chosen.stand+chosen.backing)select(chosen);
     const label=j.type==='end'?romans[j.side]+' wins · '+record.turns+' turns':

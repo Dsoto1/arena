@@ -48,6 +48,23 @@ const sprites=(()=>{
   async function fixed(path,cells){
     return bind(path,cells,await fetchPage(path));
   }
+  // Overlap only compressed downloads. Use one decoder at a time and
+  // don't keep a new texture if a later sheet fails to decode.
+  async function fixedGroup(pages){
+    const ticket=generation,added=[];
+    const blobs=await Promise.all(pages.map(p=>fetchPage(p.image)));
+    try{
+      for(const [i,page] of pages.entries()){
+        if(lost||ticket!==generation)throw Error('Graphics reset');
+        if(resident.has(page.image))throw Error('Duplicate art '+page.image);
+        await bind(page.image,Object.values(page.clips).flat(),blobs[i],[page.width,page.height]);
+        added.push(page.image);
+      }
+    }catch(error){
+      for(const path of added)release(path);
+      throw error;
+    }
+  }
   async function init(){
     const response=await fetch('atlas.json');
     if(!response.ok)throw Error('Missing fighter coordinates');
@@ -105,5 +122,5 @@ const sprites=(()=>{
     }
     return {bytes,source,pages};
   }
-  return {init,fixed,release,choose,stats,restore,invalidate(){generation++}};
+  return {init,fixed,fixedGroup,release,choose,stats,restore,invalidate(){generation++}};
 })();

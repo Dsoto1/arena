@@ -1,10 +1,13 @@
 /* Magnus Edition, pp. 13 and 21. These views read the recorded match or
  * the real game's 32 equipment fixtures. No combat decisions live here. */
 'use strict';
-async function artPage(key,dir='limbs'){
+async function poseManifest(key,dir){
   const res=await fetch(dir+'/'+key+'.json');
   if(!res.ok)throw Error('Missing pose set '+key);
-  const page=await res.json();
+  return res.json();
+}
+async function artPage(key,dir='limbs'){
+  const page=await poseManifest(key,dir);
   await sprites.fixed(page.image,Object.values(page.clips).flat());
   return page;
 }

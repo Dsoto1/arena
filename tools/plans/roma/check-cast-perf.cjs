@@ -96,7 +96,8 @@ async function picture(p){
   assert(l.mean>15&&l.stdev>4,'Blank board '+JSON.stringify(l));
   return [round(l.mean),round(l.stdev)];
 }
-(async()=>{
+module.exports={zoom};
+if(require.main===module)(async()=>{
   const b=await pw[engine].launch(),errors=[];
   try{
     const p=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr,hasTouch:true,reducedMotion:'no-preference'});
