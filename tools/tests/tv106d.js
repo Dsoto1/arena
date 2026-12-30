@@ -40,9 +40,20 @@ const pts=pg=>pg.evaluate(()=>{const R=cv.getBoundingClientRect(),k=cv.width/R.w
   const A=window.__A,B=window.__B;const fa=AIM106.figs.find(f=>f.u===A),fb=AIM106.figs.find(f=>f.u===B);if(!fa||!fb)return {err:'no figs '+AIM106.figs.length};
   const body=(f,X,Y)=>aim106Body(f,X,Y);let both=null,onlyB=null,headA=null;
   for(let Y=fb.bb.y0;Y<fb.bb.y1&&!(both&&onlyB);Y+=2)for(let X=fb.bb.x0;X<fb.bb.x1;X+=2){const ia=body(fa,X,Y),ib=body(fb,X,Y);if(ia&&ib&&!both)both=[X,Y];if(ib&&!ia&&!onlyB&&Y<fa.bb.y0)onlyB=[X,Y]}
-  for(let Y=fa.bb.y0;Y<fa.bb.y1&&!headA;Y+=2)for(let X=fa.bb.x0;X<fa.bb.x1;X+=2){if(!body(fa,X,Y)||body(fb,X,Y))continue;const P=toP(X,Y);const t=aim106Tile(P.x-R.left,P.y-R.top);if(t&&!(t.r===A.r&&t.c===A.c)&&!(t.r===B.r&&t.c===B.c)){headA=[X,Y];break}}
+  /* The first opaque pixel can be fractional. WebKit delivered (446,346) for (446.83,346.93), outside
+     both bears. Sample integer client coordinates on A alone, with one pixel of clearance, over a third tile.
+     Use the canvas dimensions directly so a bad aim106Dev conversion still fails the real pointer test. */
+  const insideA=(x,y)=>{const X=(x-R.left)*cv.width/R.width,Y=(y-R.top)*cv.height/R.height;
+    return body(fa,X,Y)&&!body(fb,X,Y)};
+  const yEnd=R.top+fa.bb.y1*R.height/cv.height,xEnd=R.left+fa.bb.x1*R.width/cv.width;
+  for(let y=Math.ceil(R.top+fa.bb.y0*R.height/cv.height);y<yEnd&&!headA;y++)
+    for(let x=Math.ceil(R.left+fa.bb.x0*R.width/cv.width);x<xEnd;x++){
+      const t=aim106Tile(x-R.left,y-R.top);
+      if(!t||(t.r===A.r&&t.c===A.c)||(t.r===B.r&&t.c===B.c))continue;
+      if(insideA(x,y)&&insideA(x-1,y)&&insideA(x+1,y)&&insideA(x,y-1)&&insideA(x,y+1)){headA={x,y};break}
+    }
   const far=center(1,11);
-  return {A:toP((fa.bb.x0+fa.bb.x1)/2,(fa.bb.y0*0.4+fa.bb.y1*0.6)),both:both&&toP(...both),onlyB:onlyB&&toP(...onlyB),headA:headA&&toP(...headA),far:{x:R.left+far.x,y:R.top+far.y},
+  return {A:toP((fa.bb.x0+fa.bb.x1)/2,(fa.bb.y0*0.4+fa.bb.y1*0.6)),both:both&&toP(...both),onlyB:onlyB&&toP(...onlyB),headA,far:{x:R.left+far.x,y:R.top+far.y},
     names:[A.name,B.name],taint:AIM106.stats.taint}});
 const state=pg=>pg.evaluate(()=>{const s=aim106Shown();return {shown:s?s.ref.name:null,sel:AIM106.sel?AIM106.sel.ref.name:null,cursor:cv.style.cursor,tag:AIM106.tag||'',
   hits:[...cur().hitTargets],aKey:'n'+window.__A.id}});
