@@ -1,2 +1,2 @@
-/* roma471n.js — one set of roma471.js for the Mac job, which takes names only (C15) */
-Object.assign(process.env,{ONLY:'stdN,night,stdN',...process.env});require('./roma471.js');
+/* roma471n.js — night, 473 + 474 off against on, both orders (C15) */
+Object.assign(process.env,{ONLY:'nightOld,night,night,nightOld',REL:'0',...process.env});require('./roma471.js');

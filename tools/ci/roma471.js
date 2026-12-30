@@ -1,6 +1,6 @@
 /* roma471.js — C15: what Roma (471, Astra's A28) costs against the ordinary arena, in the real Practice duel (Aulus v Cassius, seed 793, 32 fans).
    One page a variant, in both orders:  std = Roma chosen but its art refused (the ordinary arena, the same crowd and match: Astra's fallback),
-   day, night, stdN (ordinary arena at night), dayOff / nightOff (473's release switched off), and rel = another page given as argv[3] (the released game; its Practice has no fans).
+   day, night, stdN (ordinary arena at night), dayOff / nightOff (473's release switched off), …Old (473 and 474 both off = the build as Astra handed it over), and rel = another page given as argv[3] (the released game; its Practice has no fans).
    Parts: opening (pick → first painted frame, bytes), a still board, zoom 1 → 2.6 → 1 twice, a pinch (zoom changing every frame), the camera
    travelling zoomed, pointing at fans, then the match playing itself at Normal, zoomed 1.4 and whole. Memory: canvases and bitmaps alive (pixels),
    JS heap where the engine tells. A report, never a pass or fail.   SIZE=1920x990@2  ONLY=day,std  PLAY=8 (seconds a play block)  QUICK=1 */
@@ -12,9 +12,9 @@ let RELF=process.argv[3]||'';if(!RELF&&process.env.REL!=='0'&&/rel/.test(process
 (async()=>{console.log('REPORT roma471 on '+engine+' '+W+'x'+H+'@'+D+(RELF?' · rel = main':''));const url=await serve(path.resolve(process.argv[2]||'flavius-arena.html')),rel=RELF?url.replace(/[^/]+$/,path.basename(RELF)):null;
   const b=await chromium.launch(),errs=[];
   const one=async v=>{if(v==='rel'&&!rel)return {v,error:'no released page'};const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:D,serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(v+': '+e.message));
-    let bytes=0,files=0;const arena=v==='rel'?'':/N(Off)?$|night/.test(v)?'night':'day',block=/^std/.test(v);
+    let bytes=0,files=0;const arena=v==='rel'?'':/N(Off|Old)?$|night/.test(v)?'night':'day',block=/^std/.test(v);
     await p.route(/roma471-/,async r=>{if(block)return r.fulfill({status:503,body:''});const q=await r.fetch();bytes+=(await q.body()).length;files++;return r.fulfill({response:q})});
-    await T.boot(p,{seed:439,ls:Object.assign({flavius_tok93auto:'0'},/Off$/.test(v)?{flavius_roma473off:'1'}:{})});
+    await T.boot(p,{seed:439,ls:Object.assign({flavius_tok93auto:'0'},/Off$|Old$/.test(v)?{flavius_roma473off:'1'}:{},/Old$/.test(v)?{flavius_crowd474off:'1'}:{})});
     await p.addInitScript(()=>{const live=window.__live={cv:[],bm:[]};const ce=document.createElement;document.createElement=function(t){const e=ce.apply(this,arguments);if(String(t).toLowerCase()==='canvas')live.cv.push(new WeakRef(e));return e};
       if(window.createImageBitmap){const cb=createImageBitmap;window.createImageBitmap=function(){return cb.apply(this,arguments).then(x=>{live.bm.push(new WeakRef(x));return x})}}
       window.__mem=()=>{const s=a=>a.reduce((n,r)=>{const e=r.deref();return n+(e?e.width*e.height:0)},0),n=a=>a.filter(r=>{const e=r.deref();return e&&e.width*e.height>0}).length;
