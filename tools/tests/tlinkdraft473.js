@@ -1,6 +1,6 @@
 /* tlinkdraft473 · C16-studio: a character's draft survives the trip to the class designer (473-linkdraft).
    Save & use, Cancel, the rail, a shared class (Edit for all / Make a copy), a failed save, a reload (Continue / Discard), 390 px, the switch. */
-const {chromium:type}=require('./_browser');
+const {chromium:type,url:fix}=require('./_browser');
 const url=/^https?:/.test(process.argv[2])?process.argv[2]:'file://'+require('path').resolve(process.argv[2]);
 const errs=[],bad=[];
 const is=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(ok||info===undefined?'':' '+JSON.stringify(info)));if(!ok)bad.push(name)};
@@ -9,7 +9,10 @@ const is=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(ok||info===unde
   const ctx=await b.newContext({viewport:{width:1280,height:900}});
   const pg=await ctx.newPage();
   pg.setDefaultTimeout(8000);pg.setDefaultNavigationTimeout(90000);
-  pg.on('pageerror',e=>errs.push(e.message));
+  /* WebKit reports every load a reload cuts short ("… due to access control checks"): not an error while this test reloads, one at any other time. */
+  let leaving=false;
+  pg.on('pageerror',e=>{if(!(leaving&&/ due to access control checks\.$/.test(e.message)))errs.push(e.message)});
+  const reload=async()=>{leaving=true;await pg.reload();leaving=false};
   const boot=async()=>{await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
     await pg.evaluate(()=>{menuHide();if(CUR_MODAL)CUR_MODAL.done(null)})};
   const open=async tab=>{await pg.evaluate(t=>{openStudio(t)},tab);await pg.waitForSelector('#studio .df99')};
@@ -19,7 +22,7 @@ const is=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(ok||info===unde
   const tab=k=>press(`[data-df99t="${k}"]`);
   const st=()=>pg.evaluate(()=>({tab:ST.tab,name:ST.draft&&ST.draft.name,nick:ST.draft&&ST.draft.nickname,ref:ST.draft&&ST.draft.classRef,skin:ST.draft&&ST.draft.portrait&&ST.draft.portrait.skin,
     classes:CUSTOM.classes.map(c=>c.name),chars:CUSTOM.chars.map(c=>[c.name,c.classRef,c.coin]),pane:(document.querySelector('#studio .df99')||{dataset:{}}).dataset.tab,scroll:mBody.scrollTop,line:(document.querySelector('#studio .lk473')||{}).textContent||'',kept:!!localStorage.getItem('flavius_draft473')}));
-  await pg.goto(url);await boot();
+  await pg.goto(fix(url));await boot();
 
   /* 1 · name kept, class made, both ways back */
   await open('chars');
@@ -58,7 +61,7 @@ const is=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(ok||info===unde
 
   /* 2 · reload before the character is saved */
   await pg.waitForFunction(()=>/ccl:/.test(localStorage.getItem('flavius_draft473')||''));
-  await pg.reload();await boot();await open('all').catch(()=>{});
+  await reload();await boot();await open('all').catch(()=>{});
   s=await st();
   is('after a reload the Studio offers the draft',/Fulvia Prima/.test(s.line),s);
   is('it is not a saved creation',!s.chars.length&&s.classes.length===1,s);
@@ -97,11 +100,11 @@ const is=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(ok||info===unde
   is('fits 390 px',ph.fit&&ph.btn.every(x=>x[1]>40&&x[2]>=30&&x[3]<=391),ph);
   await set('name','Half Done');
   await pg.waitForFunction(()=>/Half Done/.test(localStorage.getItem('flavius_draft473')||''));
-  await pg.reload();await boot();await open('classes');
+  await reload();await boot();await open('classes');
   s=await st();is('an open class waits after a reload',/Fulvia Prima/.test(s.line)&&/Half Done/.test(s.line)&&s.name!=='Half Done',s);
   await press('[data-lk473="go"]');
   s=await st();is('Continue opens the class for its character',s.name==='Half Done'&&/Fulvia Prima/.test(s.line),s);
-  await pg.reload();await boot();await open('chars');
+  await reload();await boot();await open('chars');
   await press('[data-lk473="drop"]');
   is('Discard asks first',(await st()).kept);
   await press('[data-lk473="drop"]');
@@ -110,7 +113,7 @@ const is=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(ok||info===unde
 
   /* 5 · the switch */
   await pg.evaluate(()=>localStorage.setItem('flavius_linkdraft473off','1'));
-  await pg.reload();await boot();await open('chars');
+  await reload();await boot();await open('chars');
   await press('[data-clsa="copybase"],#studio [data-clsa="edit"]');await at('classes');
   is('switched off, the old page',await pg.evaluate(()=>!document.querySelector('#studio [data-lk473],#studio .lk473')));
   console.log('ERRS',JSON.stringify(errs));
