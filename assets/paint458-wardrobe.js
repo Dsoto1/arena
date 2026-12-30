@@ -12,11 +12,13 @@ const surface=()=>{
     Object.assign(document.createElement('canvas'),{width:N,height:N});
   return c.getContext('2d',{willReadFrequently:true});
 };
-// Left pupil, right pupil, eye line, lips, chin and neutral skin index.
+// Left pupil, right pupil, eye line, lip seam, chin and neutral skin index.
+// Match each study to the line where the lips meet, one pixel above
+// lipY on the foundation. The lower lip highlight varies by likeness.
 const anchors=[
-  [174,270,145,246,314,4],[164,261,138,243,312,4],[162,261,137,242,320,6],
-  [167,270,134,237,308,10],[166,269,134,234,306,5],[165,261,144,248,314,3],
-  [171,266,150,252,316,4],[162,265,142,243,308,10],[172,265,146,245,311,4],
+  [174,270,145,245,314,4],[164,261,138,239,312,4],[162,261,137,236,320,6],
+  [167,270,134,230,308,10],[166,269,134,231,306,5],[165,261,144,247,314,3],
+  [171,266,150,249,316,4],[162,265,142,229,308,10],[172,265,146,243,311,4],
   // Additional frontal likenesses. The 4 x 4 sheet uses the same overall
   // resolution as the first 3 x 3 sheet. Cell origins are rounded down.
   [117,201,122,210,281,5],[116,206,127,213,284,10],[123,207,128,211,279,5],[121,209,126,214,282,3],

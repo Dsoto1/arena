@@ -278,20 +278,15 @@ function fineDetail(ctx,m,d){
   if(d.piercing==='brow'){
     hoop(ctx,r+14,y-16,4.2,6,1.9,3.24);bead(ctx,r+10,y-16,2);
   }
-  if(d.piercing==='goldtooth'||d.grin){
-    ctx.save();ctx.translate(x,lip);
-    const w=d.grin?23:11;
-    const mouth=new Path2D('M-'+w+' -1 Q-4 1 0 0 Q6 1 '+w+' -1 Q0 9 -'+w+' -1Z');
-    ctx.fillStyle='#341a13df';ctx.fill(mouth);ctx.clip(mouth);
-    const teeth=ctx.createLinearGradient(-w,-1,w,0);
-    ['#513221','#c9aa88','#eddac0','#c0a080','#613c29'].forEach((c,i)=>teeth.addColorStop(i/4,c));
-    ctx.fillStyle=teeth;ctx.fillRect(-w,0,2*w,2.9);
-    ctx.fillStyle='#4925164a';
-    for(let i=-3;i<=3;i++)ctx.fillRect(i*6,2,1,1);
-    if(d.piercing==='goldtooth'){
-      ctx.fillStyle='#d9a23d';ctx.fillRect(2,-2,6.5,7);
-      stroke('M3 2H7','#fff3a7',1.6);
-    }
+  // Keep the painted lip seam on a closed smile. Only the chosen gold
+  // tooth needs a small opening, shaded back into the corners.
+  if(d.piercing==='goldtooth'){
+    ctx.save();ctx.translate(x,lip-1);
+    const gap=new Path2D('M-10 0 Q-4 .6 0 0 Q7 .4 15 -1 Q5 6 -10 0Z');
+    ctx.fillStyle='#381b14';ctx.fill(gap);ctx.clip(gap);
+    const enamel=ctx.createLinearGradient(2,0,8,0);
+    enamel.addColorStop(0,'#734013');enamel.addColorStop(.32,'#f4ca69');enamel.addColorStop(1,'#a66518');
+    ctx.fillStyle=enamel;ctx.fillRect(2,.1,6,4);
     ctx.restore();
   }
   ctx.translate(l,y);
