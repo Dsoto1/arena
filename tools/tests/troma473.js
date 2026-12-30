@@ -20,14 +20,16 @@ async function run(browser,url,off){
     await page.evaluate(()=>document.getElementById('evIntro')?.click());
   };
   const held=()=>page.evaluate(()=>{let px=0;for(const k in AR91.L)px+=AR91.L[k].cv.width*AR91.L[k].cv.height;
-    if(AMPH111.comp)px+=AMPH111.comp.width*AMPH111.comp.height;for(const c of [TILES96.cv,TILES96.tmp])if(c)px+=c.width*c.height;return px});
+    if(AMPH111.comp)px+=AMPH111.comp.width*AMPH111.comp.height;for(const c of [TILES96.cv,TILES96.tmp])if(c)px+=c.width*c.height;
+    px+=zb101Px();for(const n in Cover448.home)px+=Cover448.home[n].cv.width*Cover448.home[n].cv.height;return px});
   /* a still frame: reduced motion stops the fans and the fires; hashed after the board has settled */
   const frame=()=>page.evaluate(async()=>{for(let i=0;i<6;i++){draw();await __W.frames(1)}
     const d=ctx.getImageData(0,0,cv.width,cv.height).data;let h=2166136261;for(let i=0;i<d.length;i+=4)h=Math.imul(h^(d[i]|d[i+1]<<8|d[i+2]<<16),16777619)>>>0;return h+':'+cv.width+'x'+cv.height});
   await enter('day');
   assert(await T.until(page,'painted Roma',()=>ROMA471.active(),null,60000));
   const out={off,roma:await frame(),held:await held(),st:await page.evaluate(()=>({...ROMA473}))};
-  out.zoom=await page.evaluate(async()=>{CAM.z=1.8;S.zoomIn=true;for(let i=0;i<4;i++){draw();await __W.frames(1)}CAM.z=null;S.zoomIn=false;return true});
+  /* zoomed and idle for a while: 448's warm-up and 330's pre-bake get their chance */
+  out.zoom=await page.evaluate(async()=>{CAM.z=1.8;S.zoomIn=true;for(let i=0;i<4;i++){draw();await __W.frames(1)}await new Promise(r=>setTimeout(r,3200));draw();const px=zb101Px()+Object.values(Cover448.home).reduce((n,h)=>n+h.cv.width*h.cv.height,0);CAM.z=null;S.zoomIn=false;return px});
   out.romaAfterZoom=await frame();out.heldAfterZoom=await held();
   await page.evaluate(()=>menuAsk());
   assert(await T.until(page,'return to menu',()=>!E94T.live&&!E94T.snap&&!$('#mainMenu').hidden));
@@ -45,6 +47,7 @@ async function run(browser,url,off){
   assert(a.held>0&&!a.st.on&&a.st.times===0,'switch off: the layers are kept, as before');
   assert.equal(c.held,0,'on: nothing of the ordinary arena is held under Roma');
   assert.equal(c.heldAfterZoom,0,'a zoom does not rebuild them');
+  assert.equal(c.zoom,0,'idling zoomed paints no copies of them');
   assert(c.st.on&&c.st.times===1&&c.st.freedMiB>1,'released once');
   assert.equal(c.roma,a.roma,'the Roma frame is the same picture');
   assert.equal(c.romaAfterZoom,a.romaAfterZoom,'and after a zoom in and out');
