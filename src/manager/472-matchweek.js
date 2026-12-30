@@ -240,6 +240,66 @@
     const why=card.querySelector('details.nofit101');
     if(why)why.open=false;
   }
+  // The printed card belongs to the booking, not necessarily the arena
+  // currently on screen. Keep the city's map and the row toggle independent.
+  function eventButton(head){
+    const slot=head.querySelector('.a1art'),name=head.querySelector('.a1nm');
+    const ref=slot?.querySelector('[data-card]')?.dataset.card;
+    slot?.remove();
+    if(!name||!ref?.startsWith('e:'))return;
+    const line=node('span','event472'),info=node('button','info472');
+    info.type='button';
+    info.dataset.info472=ref;
+    info.setAttribute('aria-haspopup','dialog');
+    info.setAttribute('aria-label',cardLabel(ref)||name.textContent);
+    name.replaceWith(line);
+    line.append(name,info);
+  }
+  function showEvent(button){
+    const ref=button.dataset.info472,key=ref.slice(2),ev=EVENTS[key],w=W_();
+    if(!w?.night||!ev)return;
+    const dialog=node('dialog','folio472'),page=node('div','leaf472');
+    dialog.setAttribute('role','dialog');
+    dialog.setAttribute('aria-modal','true');
+    dialog.setAttribute('aria-label',ev.n);
+    const image=node('div','print472');
+    image.innerHTML=cardHTML(ref,'xl');
+    // In this viewer the full card is already visible. Suppress the
+    // delegated hover / touch preview, which would duplicate it.
+    image.querySelector('[data-card]')?.removeAttribute('data-card');
+    const heading=node('header',''),title=node('div',''),close=node('button','','×');
+    const tier=button.closest('.a1tt').querySelector('.a1tier')?.textContent;
+    const city=mw105City(w),host=city&&(LANG_DICT?_T`Your week at ${city}`:'Hosted in '+city);
+    title.append(node('small','',[host,tier].filter(Boolean).join(' · ')),node('h2','',ev.n));
+    close.type='button';
+    close.setAttribute('aria-label',_T('Close'));
+    close.onclick=()=>dialog.close();
+    heading.append(title,close);
+    const detail=node('div','brief472');
+    if(ev.blurb)detail.append(node('p','',ev.blurb));
+    if(ev.rounds?.length){
+      detail.append(node('h3','',_T('The rounds')));
+      const list=node('ol','');
+      for(const [i,r] of ev.rounds.entries()){
+        const line=node('li',''),end=BF100_END[key+'|'+r.end]||END_TXT[r.end];
+        line.append(node('span','',RN(i+1)),node('b','',r.n));
+        if(end)line.append(node('small','',bf100Cap(end)));
+        list.append(line);
+      }
+      detail.append(list);
+    }
+    page.append(heading,image,detail);
+    dialog.append(page);
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+    dialog.onkeydown=e=>e.stopPropagation(); // Escape belongs to the card, not Manager.
+    dialog.onclose=()=>{
+      dialog.remove();
+      a11ySync93();
+      if(button.isConnected)button.focus({preventScroll:true});
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   const compose=mw105Shape;
   mw105Shape=function(T,w){
     const shaped=compose.apply(this,arguments);
@@ -250,6 +310,7 @@
     const chip=C.firstElementChild?.querySelector(':scope > img.flagchip.ins100c');
     if(chip&&ins100On()&&!me().flag)chip.src=stamped(mgrFlagOf(me()),false);
     list.classList.add('bill472');
+    for(const head of list.querySelectorAll('.mw105b > .a1ev'))eventButton(head);
     const mine=new Set(rosterOf(me()).map(g=>g.id));
     for(const finished of list.querySelectorAll('.mw105b.done:not(.open) .mw105tg')){
       finished.prepend(document.createTextNode((LANG_DICT?_T('Result'):'Results')+' '));
@@ -263,6 +324,8 @@
   // Only transient disclosure state. A wager redraw reopens the same table
   // and a new week's objects naturally begin closed.
   document.addEventListener('click',event=>{
+    const info=event.target.closest?.('#mgrBody .bill472 [data-info472]');
+    if(info)return showEvent(info);
     const button=event.target.closest?.('#mgrBody .bill472 [data-odds472]');
     if(!button)return;
     const panel=document.getElementById(button.getAttribute('aria-controls'));
@@ -318,7 +381,7 @@ ${bill} .mw105b{border:1px solid #987847;border-radius:6px;background:#102420;bo
 ${bill} .mw105b.open{border-color:#e6bb71;box-shadow:0 0 0 1px #a17940,0 4px 10px #0006}
 ${bill} .mw105b.vd{border-color:#cf704d}
 ${bill} .mw105b>.a1ev{
-  display:grid;grid-template-columns:minmax(50px,6%) 38px minmax(155px,1fr) auto auto minmax(165px,22%);
+  display:grid;grid-template-columns:minmax(50px,6%) minmax(155px,1fr) auto auto minmax(165px,22%);
   gap:12px;padding:6px 48px 6px 14px;align-items:center;min-height:49px;
   background:linear-gradient(110deg,#19332d,#0b211e 95%);border-radius:5px;color:#ffedc8
 }
@@ -339,8 +402,53 @@ ${bill} .mw105tg{right:6px;top:6px;width:36px;height:36px;background:#0b211ed9;b
 ${bill} .mw105b>.a1ev>*{min-width:0;grid-row:auto;grid-column:auto}
 ${bill} .a1day{font:400 20px/1.05 var(--display);color:#ffdf9c;border:0;background:none;padding:0;text-align:center}
 ${bill} .a1day small{display:none}
-${bill} .a1art{display:block}
-${bill} .a1art .cimg{width:33px;height:44px}
+/* A31 · A small ink mark inside a full touch target. */
+${bill} .event472{display:flex;align-items:center;min-width:0}
+${bill} .event472 .a1nm{min-width:0;margin:0}
+${bill} .info472{display:grid;place-items:center;flex:0 0 44px;height:44px;margin:-4px 0;padding:0;
+  border:0;background:none;box-shadow:none;cursor:pointer;color:#ebc887;border-radius:50%}
+${bill} .open:not(.done) .info472{color:#7b401c}
+${bill} .info472::before{content:"i";display:grid;place-items:center;box-sizing:border-box;
+  width:21px;height:21px;border:1.5px solid currentColor;border-radius:50%;font:italic bold 16px/1 Georgia,serif}
+${bill} .info472:is(:hover,:focus-visible)::before{color:#26170b;background:#f3d193;border-color:#a57842}
+${bill} .info472:focus-visible{outline:2px solid currentColor;outline-offset:-6px}
+dialog.folio472{margin:auto;box-sizing:border-box;max-width:calc(100vw - 24px);max-height:94vh;max-height:94dvh;
+  padding:0;border:1px solid #d1a45e;border-radius:10px;background:#112924;color:#fff1cc;
+  box-shadow:0 20px 64px #000b,0 0 0 3px #24190d;overscroll-behavior:contain;overflow:auto}
+.folio472::backdrop{background:rgba(2,10,9,.78)}
+.folio472 .leaf472{display:grid;grid-template-columns:min(45vw,55vh,450px) minmax(220px,345px);
+  grid-template-rows:auto 1fr;gap:16px 24px;padding:19px 24px 19px 19px;
+  background:radial-gradient(ellipse at 0 0,#3d4938,#18342e 48%,#0b201d);
+  box-shadow:inset 0 0 0 4px #151e16,inset 0 0 0 5px #cc9c554d}
+.folio472 .print472{grid-area:1/1/3/2;align-self:center;box-shadow:0 6px 16px #0009;border-radius:6px}
+.folio472 .print472>.cimg{display:block;width:100%;height:auto;max-width:none;margin:0;border:0}
+.folio472 header{display:flex;align-items:start;justify-content:space-between;gap:8px;padding:9px 0 16px;
+  border-bottom:1px solid #bf995f8a}
+.folio472 header small,.folio472 h3{display:block;font:600 13px/1.35 var(--fr-body,serif);
+  text-transform:uppercase;letter-spacing:.12em;color:#e0b779}
+.folio472 h2{margin:6px 0 0;color:#fff0c8;font:400 clamp(23px,2.3vw,34px)/1.08 var(--display);overflow-wrap:anywhere}
+.folio472 header button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;cursor:pointer;
+  color:#f5d595;background:#081d19;border:1px solid #be995c9c;font:24px/1 sans-serif}
+.folio472 header button:is(:hover,:focus-visible){background:#3f3420;outline:2px solid #f2d28c;outline-offset:2px}
+.folio472 .brief472{font:17px/1.4 var(--fr-body,serif);color:#efe4ce;overflow-wrap:anywhere}
+.folio472 p{margin:0 0 25px}
+.folio472 h3{margin:0 0 6px}
+.folio472 ol{padding:0;margin:0;list-style:none}
+.folio472 li{display:grid;grid-template-columns:34px 1fr;align-items:baseline;border-top:1px solid #c9a46540;padding:12px 0}
+.folio472 li span,.folio472 li b{color:#ffebbf;font:400 20px/1.25 var(--display)}
+.folio472 li span{color:#d7ac6e}
+.folio472 li small{grid-column:2;color:#dacfb8;font-size:15px}
+@media(max-width:690px) and (orientation:portrait), (max-width:590px){
+  .folio472 .leaf472{display:flex;flex-direction:column;gap:12px;padding:0 16px 15px;width:min(86vw,410px)}
+  .folio472 header{position:sticky;top:0;z-index:1;background:#142f29;align-items:center;padding:12px 0}
+  .folio472 header small{font-size:11px}
+  .folio472 h2{font-size:22px;margin-top:2px}
+  .folio472 .print472{width:min(100%,44vh)}
+  .folio472 .brief472{font-size:16px}
+  .folio472 p{margin-bottom:10px}
+  .folio472 li{padding:6px 0}
+  .folio472 li span,.folio472 li b{font-size:18px}
+}
 ${bill} .a1tt{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:1px 15px;align-items:center}
 ${bill} .a1tier{font:400 16px/1.16 var(--display);letter-spacing:.03em;color:#f7d595;min-width:0}
 ${bill} .a1nm{font:400 clamp(17px,1.28vw,23px)/1.12 var(--display);white-space:normal;color:#fff2d8;overflow-wrap:anywhere}
@@ -434,9 +542,6 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${hero} .flag472{width:96px}
   ${hero} .flag472 img{height:140%;top:-7%}
   ${bill} .mw105b>.a1ev{grid-template-columns:48px minmax(150px,1fr) auto auto minmax(145px,23%);gap:9px}
-  ${bill} .mw105b:not(.done)>.a1ev .a1day,${bill} .done.open>.a1ev .a1day{grid-area:1/1;align-self:start;padding-bottom:39px}
-  ${bill} .mw105b>.a1ev .a1art{grid-area:1/1;place-self:end center;width:33px;height:36px}
-  ${bill} .mw105b>.a1ev .a1art>*{width:33px!important}
   ${bill} .a1tt{grid-template-columns:1fr}
   ${bill} .a1tt .a1tier{font-size:13px}
   ${bill} .a1chips{grid-column:1}
@@ -481,8 +586,6 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${hero} .walk96{flex:auto;width:100%}
   ${hero} .walk96b{width:100%}
   ${bill} .mw105b>.a1ev{grid-template-columns:43px minmax(0,1fr) auto;gap:4px 9px;padding:8px 42px 8px 7px}
-  ${bill} .mw105b.spc>.a1ev{grid-template-columns:43px minmax(130px,1fr) minmax(0,auto)}
-  ${bill} .spc .a1mon>div{flex-wrap:wrap;justify-content:flex-end}
   ${bill} .mw105b>.a1ev .a1act{grid-column:1/-1;justify-content:center;align-items:center;flex-direction:row;flex-wrap:wrap}
   ${bill} .mw105b.done.mine:not(.open)>.a1ev{grid-template-columns:54px minmax(0,1fr)}
   ${bill} .mw105b>.a1ev .a1act:empty{display:none}
@@ -511,6 +614,8 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
 }
 ${hero} .flag472.stamp472 img{height:100%;width:100%;top:0;object-fit:contain}
 @media(max-width:500px){
+  ${bill} .mw105b:is(:not(.done),.open)>.a1ev .a1tt{grid-column:2/-1}
+  ${bill} .mw105b:is(.spc,*)>.a1ev .a1mon{grid-column:1/-1;flex-direction:row;justify-content:center;align-items:center;gap:4px 20px;flex-wrap:wrap}
   ${bill} .mw105b.done:not(.open)>.a1ev{padding-right:95px;gap:4px;padding-left:5px}
   ${bill} .mw105b.done:not(.open) .mw105tg{font-size:14px}
   ${bill} .row472:has(>.entry472:only-child){grid-template-columns:1fr}

@@ -6,7 +6,7 @@ async function run(){
   const url=await serve(path.resolve(process.argv[2]||'flavius-arena.html'));
   const browser=await chromium.launch();
   try{
-    const p=await browser.newPage({serviceWorkers:'block',viewport:{width:1440,height:1000}});
+    const p=await browser.newPage({hasTouch:true,serviceWorkers:'block',viewport:{width:1440,height:1000}});
     p.setDefaultTimeout(90000);
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
@@ -40,6 +40,43 @@ async function run(){
       }finally{w.week=week}
     }),'Week 1  ·  Match Week');
     const before=await state();
+    // Match Week can display several events at the same venue. Each info
+    // button opens that row's printed card, independent of the active game.
+    const showCard=async (row,action)=>{
+      const info=p.locator(row+' .info472').first();
+      const prior=await info.evaluate(button=>{
+        const article=button.closest('article'),b=W_().night.bouts[+article.dataset.mw105b];
+        return {key:b.ev,name:EVENTS[b.ev].n,city:mw105City(W_()),open:article.classList.contains('open')};
+      });
+      assert.equal(await info.getAttribute('data-info472'),'e:'+prior.key);
+      if(action==='key')await info.press('Enter');
+      else if(action==='tap')await info.tap();
+      else await info.click();
+      const dialog=p.locator('dialog.folio472[open]');
+      await dialog.waitFor({timeout:10000});
+      const art=await dialog.evaluate((d,key)=>{
+        const img=d.querySelector('.print472 .cimg'),r=img.getBoundingClientRect();
+        const src=getComputedStyle(img).backgroundImage;
+        const pic=new Image();pic.src=src.slice(5,-2);
+        return pic.decode().then(()=>({
+          title:d.querySelector('h2').textContent,venue:d.querySelector('header small').textContent,
+          correct:img.getAttribute('aria-label')===cardLabel('e:'+key),w:r.width,h:r.height,
+          fits:r.x>=0&&r.right<=innerWidth+1&&d.scrollWidth<=d.clientWidth+1,
+          tip:!!d.querySelector('[data-card]'),rounds:d.querySelectorAll('li').length===EVENTS[key].rounds.length
+        }));
+      },prior.key);
+      assert.equal(art.title,prior.name);
+      assert(art.venue.includes(prior.city)&&art.correct&&art.fits&&art.rounds&&!art.tip,JSON.stringify(art));
+      assert(art.w>=240&&Math.abs(art.w/art.h-240/346)<.01,'card framing '+JSON.stringify(art));
+      if(action==='key')await p.keyboard.press('Escape');
+      else if(action==='tap')await dialog.locator('button').tap();
+      else await p.mouse.click(2,2);
+      await dialog.waitFor({state:'detached',timeout:5000});
+      await p.evaluate(()=>__W.frames(5));
+      assert(await info.evaluate((btn,open)=>document.activeElement===btn&&btn.closest('article').classList.contains('open')===open,prior.open),'focus or bout changed');
+    };
+    await showCard(bill,'key');
+    await showCard('.bill472 .mw105b:not(.open)','click');
     assert(await p.locator(bill+' .bar472 [data-mg=sim][data-bt106]').count(),'road lock');
     const toggle=p.locator(bill+' .odds472');
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
@@ -128,12 +165,15 @@ async function run(){
     assert.equal(await p.locator(field+' .entry472').count(),4);
     assert.equal(await p.locator(bill+' .bar472 [data-bt106]').count(),0);
     for(const action of ['fight','watch','sim'])assert(await p.locator(bill+' .bar472 [data-mg='+action+']').isVisible(),action);
+    const travelChoice=p.locator('.ask76bg [data-ask76="0"]').first();
+    if(await travelChoice.isVisible())await travelChoice.click();
     const booked=await state();
     for(const [width,height] of [[1440,1000],[1024,800],[390,844]]){
       await p.setViewportSize({width,height});
       await p.evaluate(async()=>{await document.fonts.ready;await __W.frames(5)});
       await p.locator(field).evaluate(e=>e.scrollIntoView({block:'center'}));
       await p.waitForFunction(()=>[...document.querySelectorAll('.field472 fr-paint461')].every(e=>e.dataset.p461==='ready'));
+      if(width===390)await showCard(bill,'tap');
       const issues=await p.evaluate(()=>{
         const a=document.querySelector('.bill472 .mw105b.open'),b=W_().night.bouts[+a.dataset.mw105b];
         const issues=[];
@@ -144,7 +184,7 @@ async function run(){
           if(r.width&&(r.right>box.right+1||r.left<box.left-1))issues.push('banner overflow '+n.className);
         }
         if(innerWidth<500)for(const n of document.querySelectorAll('.games472 .mw105ba .btn')){const h=n.getBoundingClientRect().height;if(h&&h<34)issues.push('thumb size '+n.textContent.trim()+' '+h)}
-        if(!a.querySelector('.a1art [data-card]')?.getBoundingClientRect().width)issues.push('hidden rules');
+        if(a.querySelector('.a1ev .a1art,.a1ev [data-card]')||!(a.querySelector('.a1ev .info472')?.offsetWidth>=44))issues.push('event info button');
         for(const n of a.querySelectorAll('.entry472,.bar472 button,.arch472,.name472,.crest472,.profile472')){
           const r=n.getBoundingClientRect();
           if(r.width<1||r.left< -1||r.right>innerWidth+1)issues.push(n.className+' outside');
@@ -174,7 +214,7 @@ async function run(){
       return match('.flag472 img','vexillum',240)&&match('.owned472 .crest472 img','parma',96);
     }),'Studio design was substituted');
     assert.deepEqual(errors,[]);
-    console.log('PASS tmatch472',engine,'· travel, wagers, teams, results, active four, custom flag, 1440/1024/390');
+    console.log('PASS tmatch472',engine,'· event cards, travel, wagers, teams, results, active four, custom flag, 1440/1024/390');
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
