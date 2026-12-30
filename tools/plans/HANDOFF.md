@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A30 · Manager Match Week and new league faces · 30 Dec 2026
+
+Astra’s branch `wip/astra-match-week` is ready for lead review. Start with C14 `b2487bc736`. Pick A29 feature **aa73c3c67701b2abec50e60a8451eeea1ed63242** first if missing, then A30 feature **8d62e4fcc14fd3a5b9df3e891dad90bb2dfbf4c9**. Keep integration’s baton, queue and handoff. [Manager gallery, test conditions and rollout notes](https://github.com/Dsoto1/arena/tree/wip/astra-match-week/docs/audits/astra/match-week).
+
+472 styles the standard painted Match Week using live bookings, portrait looks and flags. The stage shows the active entrants. The Odds & Wagers disclosure owns the existing market. Old hand-edited flag designs use 304. 458 + 268 apply A29 identities to new generated recruits. Existing fighters keep their appearance. Compare with `flavius_match472off=1` for layout only. No rule, save schema, printed class or release change.
+
+Scoped checks passed for tmatch472 in Chromium and WebKit and tgenRange, tv105a and tludus442 in Chromium. Run the strict rebuild, HTTP tests tmatch472, tgenRange, tfaceRange, tv105a and tludus442 with the combined smart run. Include the A29 assets and art check. Check any overlapping C16 draft or Manager changes before merging. Test on Apple hardware before judging device performance. No beta or production deployment.
+
 ## A29 · Creator Studio portrait range · 30 Dec 2026 · scoped tests
 
 Branch `wip/astra-portrait-range` from C14 `b2487bc736`. Lead may pick feature **aa73c3c67701b2abec50e60a8451eeea1ed63242**. [Gallery, real Studio captures, Match Week study and checks](../../docs/audits/astra/portrait-range/README.md). Keep the same straight-on portraits everywhere. The Verona layout is a study, with no Manager controls changed.
