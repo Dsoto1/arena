@@ -94,7 +94,15 @@ FAIL_PACK=thraex beta && fail "a failed upload was not noticed"
 [ ! -e "$tmp/bucket/play-beta/index.html" ] || fail "the page went out before its fighters"
 beta || fail "the first beta failed"
 grep -q 'Beta ready' "$tmp/out" && grep -q 'Cache-Control: immutable' "$tmp/out" || fail "the first beta was not checked"
-grep -q 'arrives as published (18 files' "$tmp/out" && grep -q 'arrive compressed (br)' "$tmp/out" || fail "the changed art was not checked"
+# The list grows independently of the fighter packs. Both messages can
+# show the same count, so require the changed-art message specifically.
+"$real_git" -C "$repo" show "$sha:tools/deploy/art-check.txt" > "$tmp/art-check.txt"
+for file in props468-01.webp glykon468-01.webp arenosus468-01.webp fallen468-01.webp; do
+  grep -Fxq "$file" "$tmp/art-check.txt" || fail "the release art list omits $file"
+done
+art_count=$(awk 'NF{n++}END{print n+0}' "$tmp/art-check.txt")
+grep -Fq "new and changed art arrives as published ($art_count files checked)" "$tmp/out" &&
+  grep -Fq 'scripts and data arrive compressed (br)' "$tmp/out" || fail "the changed art was not checked"
 python3 - "$tmp/headers.json" <<'PY' || fail "a script or data file went out without no-cache, or a picture with it"
 import json, sys
 h = {k: v for k, v in json.load(open(sys.argv[1])).items() if k.startswith('play-beta/assets/') and '/fighters/' not in k}
