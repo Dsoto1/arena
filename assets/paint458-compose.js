@@ -52,7 +52,7 @@ export function createComposer(signal){
   const canvas=worker?new OffscreenCanvas(N,N):Object.assign(document.createElement('canvas'),{width:N,height:N});
   const scratch=canvas.getContext('2d',{willReadFrequently:true});
   let source,plates=0;
-  // Retain compressed files only within this session (4.86 MB maximum).
+  // Retain compressed files only within this session (5.35 MB maximum).
   // A change of costume tile can reuse its sheet without a network trip.
   const files=new Map();
   const readSheet=name=>decodeSheet(name,signal,files);

@@ -7,6 +7,9 @@ pillar98_pots.webp
 pillar98_tokens.webp
 paint458-render.js
 paint458-catalog.js
+paint458-range.webp
+paint458-wardrobe.js
+paint458-compose.js
 paint458-details.js
 paint458-form.js
 lang_de.js
