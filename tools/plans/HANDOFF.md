@@ -1,5 +1,15 @@
 # Arena handoff
 
+## A33 · Match Week totals · 2026-12-30
+
+From lead `698a244f`. For Opus, when the owner chooses the build, pick only `e836e627fd8d975eb6ee443f2def9eb4c14fb4a9` with `git cherry-pick -x`. The [comparison and local Match Week preview](https://github.com/Dsoto1/arena/tree/10412278f652366e0246e7cfbe7c19f09f7af8a6/docs/audits/astra/week-summary) includes the two A32 picks (`0f9e5934`, then `4d447941`) for the faces. Those scripts remain a separate decision.
+
+Only 472’s slim header CSS, tmatch472 and rebuilt page `8d7b65e10c3f1aa8`. The totals, amounts, explanation, single closure notice and city action can use the space they need. The phone keeps three columns. The existing opt-outs, event viewer, rules, saves and assets stay as they were.
+
+Passed the required minified build, Chromium and Linux WebKit tmatch472, Chromium tdepartments456 and tv105a, plus the offline packaging helper test. The Chromium run with A32 also passed. Checked German in a working career and all nine language packs in a local layout sweep. Smart regression was a dry run only.
+
+Rebuild the selected combination, sync all four portrait scripts if including A32 and run the combined checks. Physical Safari still needs a pass. No release branch, beta, production or Studio changes. The [C16 shared-save review](https://github.com/Dsoto1/arena/blob/e47fe2a633f3e5f0897308c4e8442ab7c80b334c/docs/audits/astra/linked-review/README.md) belongs to Opus on the separate Studio branch.
+
 ## Match Week (A30-combine + A31) · 2026-12-30 · v1.19 candidate READY for the private beta, not published
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.
