@@ -25,8 +25,11 @@ async function exercise(browser,url,fail){
   const prior=await page.evaluate(async()=>{
     while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}
     SETTINGS.briefing=SETTINGS.rulePops=false;
+    // The start-up seeding of the Empire's crowd (50-v48) may still be running: let it finish before the snapshot, and give the regular
+    // a purse, which that seeding otherwise fills in later (C15: both failed the snapshot here on a slower machine).
+    await seedEmpireCrowd();
     // A ticketed regular would be mutated when seating a normal crowd.
-    CROWD_CACHE.push({...specIdentity(new Set()),id:'ticket471',name:'Paulus',ticket:1});
+    CROWD_CACHE.push({...specIdentity(new Set()),id:'ticket471',name:'Paulus',ticket:1,purse:10});
     localStorage.setItem('flavius_seedOpen','{"outsidePractice":{}}');
     window.before471=()=>[localStorage.getItem(MSAVE_KEY('auto')),localStorage.getItem(MSAVE_KEY('table')),
       localStorage.getItem(R102.KEY),sessionStorage.getItem(R102.TAB),localStorage.getItem('flavius_seedOpen'),
