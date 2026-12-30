@@ -63,7 +63,7 @@ function validRows(c,rows){
 }
 // Sign-in and connection state belongs to the browser. Also filter older shelf
 // saves at the download and restore boundaries, without changing the saved originals.
-const privateKey=k=>/^flavius_(onl|patron82\.|tab84|tab92|newestver|v117asaveoff)/.test(k);
+const privateKey=k=>/^flavius_(onl|patron82\.|tab84|tab92|newestver|v117asaveoff|draft473)/.test(k);
 const prefKey=k=>!privateKey(k)&&k.startsWith('flavius_')&&k!=='flavius_infamis'&&!SAVE_COLS.includes(k.slice(8));
 const matchKeys=[...MSAVE_SLOTS,HS_SLOT].map(MSAVE_KEY);
 function validatePref(k,v){

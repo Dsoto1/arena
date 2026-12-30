@@ -1,6 +1,13 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
 
+## 2026-12-30 · found while building C16-studio (both older than it, not changed)
+- **Class designer in other languages:** 335 sorts the cards into tabs by their English titles (`m:/…/`), so German shows two of the four tabs
+  ("Grundlagen", "Börse und Hand") and the weapons, armor and lore cards all sit on the first.
+- **Character designer at 390 px:** the preview's card of a class of your own is 44 px wider than the screen (57 px in German); printed classes fit.
+- **473-linkdraft keeps one unfinished pair:** starting another class from another character replaces a pair that still waits. The look undo of
+  458 lives as long as the page, not over a reload. Two browser tabs share the one place; the last one writing wins.
+
 ## 2026-12-29 · arena life, after-show, current faces (C13)
 - **REPAIRED · aiming took the hidden base and shadow for part of the body** (bases off is the new default): the click area and the aiming outline now follow the cut figure (437, 403, 396, 423).
 - **REPAIRED · a silhouette file that never arrived froze every fighter in its resting pose.** 437 keeps retrying; after three failures or 12 s the figures move without the cut. Test tfitLost.
