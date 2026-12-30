@@ -183,6 +183,32 @@ async function run(){
           const r=n.getBoundingClientRect();
           if(r.width&&(r.right>box.right+1||r.left<box.left-1))issues.push('banner overflow '+n.className);
         }
+        // Check the live week box, then stress the same slots with long labels
+        // and concurrent open/settled bets. Only change text, never a career.
+        const week=document.querySelector('.games472.mw105slim .mw105wk');
+        const cells=[...week.querySelectorAll('.mw105ti div')];
+        if(cells.length!==6)issues.push('missing week total');
+        const checkWeek=()=>{
+          for(const n of week.querySelectorAll('.mw105wh b,.mw105wh span,.mw105ti i,.mw105ti b,.mw105nt,button')){
+            if(!n.offsetWidth||n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1)issues.push('week label clipped '+n.textContent);
+          }
+          for(const n of document.querySelectorAll('.games472 .walk96b,.games472 span.mw105chip:only-child')){
+            if(n.offsetWidth&&n.scrollWidth>n.clientWidth+1)issues.push('banner label clipped '+n.textContent);
+          }
+          const columns=cells.filter(e=>e.offsetTop===cells[0].offsetTop).length;
+          if(columns!==(innerWidth<=760?3:6))issues.push('week columns '+columns);
+        };
+        checkWeek();
+        const saved=new Map();
+        function replace(el,text){saved.set(el,el.textContent);el.textContent=text}
+        ['Gemeldet','Gebühren','Dein Anteil','Wetten','Urteile','Gekämpft'].forEach((label,i)=>replace(cells[i].querySelector('i'),label));
+        const walk=document.querySelector('.games472 .walk96b');
+        if(walk)replace(walk,'Passeggia per la piazza della città');
+        replace(cells[3].querySelector('b'),'1250 gesetzt · +250');
+        replace(cells[4].querySelector('b'),'3 wartend');
+        replace(week.querySelector('.mw105nt'),'Wochenende simuliert die 2 verbleibenden Kämpfe.');
+        checkWeek();
+        for(const [el,text] of saved)el.textContent=text;
         if(innerWidth<500)for(const n of document.querySelectorAll('.games472 .mw105ba .btn')){const h=n.getBoundingClientRect().height;if(h&&h<34)issues.push('thumb size '+n.textContent.trim()+' '+h)}
         if(a.querySelector('.a1ev .a1art,.a1ev [data-card]')||!(a.querySelector('.a1ev .info472')?.offsetWidth>=44))issues.push('event info button');
         for(const n of a.querySelectorAll('.entry472,.bar472 button,.arch472,.name472,.crest472,.profile472')){
@@ -214,7 +240,7 @@ async function run(){
       return match('.flag472 img','vexillum',240)&&match('.owned472 .crest472 img','parma',96);
     }),'Studio design was substituted');
     assert.deepEqual(errors,[]);
-    console.log('PASS tmatch472',engine,'· event cards, travel, wagers, teams, results, active four, custom flag, 1440/1024/390');
+    console.log('PASS tmatch472',engine,'· event cards, travel, wagers, teams, results, active four, custom flag, week totals, 1440/1024/390');
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

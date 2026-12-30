@@ -612,6 +612,50 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${bill} .tag472{font-size:10px;padding:2px 4px}
   ${bill} .mw105bd>.card2.bout .boutstats .bstat{flex:1 1 42%;min-width:0}
 }
+/* Give the week totals room for translations, stakes and pending verdicts.
+   Keep 374's compact layout and phone order. The ledger fills a wrapped row. */
+${hero}.mw105slim .mw105L{flex-grow:20;gap:4px}
+${hero}.mw105slim .mw105wk{flex:1 1 414px;gap:5px 8px}
+${hero}.mw105slim .mw105wh :is(b,span),${hero}.mw105slim .mw105nt,${hero}.mw105slim .mw105ti :is(i,b){
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere
+}
+${hero}.mw105slim .mw105wh span{text-align:right}
+${hero}.mw105slim .mw105ti{grid-template-columns:repeat(6,auto);gap:1px;border:1px solid #b9935d47;border-radius:5px;overflow:hidden;background:#95774466}
+${hero}.mw105slim .mw105ti div{display:grid;grid-template-rows:1fr auto;align-items:end;text-align:center;padding:3px;border:0;border-radius:0;background:#091b19}
+${hero}.mw105slim .mw105ti i{font:600 11px/1.1 var(--fr-body,sans-serif);letter-spacing:.025em;color:#e2c68f;text-transform:none}
+${hero}.mw105slim .mw105ti b{font-size:14px;font-variant-numeric:tabular-nums}
+${hero}.mw105slim .mw105ba :is(.btn,.mw105sb),${hero}.mw105slim .mw105off{
+  display:flex;align-items:center;text-align:center;height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.1;padding:3px 9px
+}
+${hero}.mw105slim span.mw105chip:only-child{
+  white-space:normal;height:auto;line-height:1.15;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere
+}
+${hero}.mw105slim .walk96 .btn.walk96b{
+  flex:0 1 auto;max-width:100%;white-space:normal;height:auto;min-height:34px;line-height:1.1;overflow-wrap:anywhere
+}
+@media(min-width:761px){
+  ${hero}.mw105slim .mw105r1:has(.mw105chip:only-child){display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px}
+  ${hero}.mw105slim .mw105r1:has(.mw105chip:only-child) .roomttl{display:contents}
+  ${hero}.mw105slim .mw105r1:has(.mw105chip:only-child) .roomttl b{grid-area:2/1/3/-1}
+  ${hero}.mw105slim .mw105r1:has(.mw105chip:only-child) .mw105chips{grid-area:1/2;justify-content:flex-end}
+}
+@media(min-width:951px){
+  ${hero}.mw105slim{padding-block:3px}
+  ${hero}.mw105slim .mw105row{row-gap:3px}
+  ${hero}.mw105slim .roomttl b{font-size:clamp(24px,2.25vw,44px)}
+}
+@media(max-width:950px){
+  ${hero}.mw105slim .mw105L,${hero}.mw105slim .mw105wk{flex:none}
+}
+@media(max-width:760px){
+  ${hero}.mw105slim .mw105row .bt85w{align-items:stretch}
+  ${hero}.mw105slim .mw105row .bt85w .bt85{justify-content:center}
+  ${hero}.mw105slim .mw105ti{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  ${hero}.mw105slim .mw105wh{align-items:start;flex-direction:column;gap:1px}
+  ${hero}.mw105slim .mw105wh span{text-align:left}
+}
 ${hero} .flag472.stamp472 img{height:100%;width:100%;top:0;object-fit:contain}
 @media(max-width:500px){
   ${bill} .mw105b:is(:not(.done),.open)>.a1ev .a1tt{grid-column:2/-1}
