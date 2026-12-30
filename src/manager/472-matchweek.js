@@ -144,9 +144,10 @@
     // Retain the calendar, event chips, map, travel button and week ledger.
     // Use the actual booked count in the ledger, including special events.
     const week=title.querySelector('span');
-    if(week){
+    // 348 supplies the Superbus round and season on playoff nights.
+    if(week&&!w.night.po104&&!w.night.bouts.some(b=>b.po104)){
       week.title=week.textContent;
-      week.textContent=_T('Week')+' '+w.week+'  ·  '+_T('Match Week');
+      week.textContent=_T('Week')+' '+wkOf(w.week)+'  ·  '+_T('Match Week');
     }
   }
   function entrant(g,own,house,route){
@@ -163,7 +164,7 @@
       route.replaceChildren(arch,name);
       frame.append(route);
     }else frame.append(arch,name);
-    const label=house?.ludus||_T('Free agent');
+    const label=house?.ludus||_T('free agent');
     frame.append(node('span','school472',label));
     if(own){
       const band=fatBand90(gFat(g));
@@ -249,7 +250,7 @@
     list.classList.add('bill472');
     const mine=new Set(rosterOf(me()).map(g=>g.id));
     for(const finished of list.querySelectorAll('.mw105b.done:not(.open) .mw105tg')){
-      finished.prepend(document.createTextNode(_T('Results')+' '));
+      finished.prepend(document.createTextNode((LANG_DICT?_T('Result'):'Results')+' '));
     }
     for(const art of list.querySelectorAll('article.mw105b.open:not(.done)')){
       const i=Number(art.dataset.mw105b),b=w.night.bouts[i];
@@ -426,7 +427,9 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${hero} .flag472{width:96px}
   ${hero} .flag472 img{height:140%;top:-7%}
   ${bill} .mw105b>.a1ev{grid-template-columns:48px minmax(150px,1fr) auto auto minmax(145px,23%);gap:9px}
-  ${bill} .mw105b>.a1ev .a1art{display:none}
+  ${bill} .mw105b:not(.done)>.a1ev .a1day,${bill} .done.open>.a1ev .a1day{grid-area:1/1;align-self:start;padding-bottom:39px}
+  ${bill} .mw105b>.a1ev .a1art{grid-area:1/1;place-self:end center;width:33px;height:36px}
+  ${bill} .mw105b>.a1ev .a1art>*{width:33px!important}
   ${bill} .a1tt{grid-template-columns:1fr}
   ${bill} .a1tt .a1tier{font-size:13px}
   ${bill} .a1chips{grid-column:1}
@@ -436,6 +439,9 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${hero} .roomttl b{font-size:24px;overflow-wrap:anywhere}
   ${bill} .mw105b>.a1ev{grid-template-columns:48px minmax(120px,1fr) auto minmax(134px,28%)}
   ${bill} .mw105b>.a1ev .a1st{display:none}
+  ${bill} .mw105b.spc>.a1ev .a1st{display:block;grid-row:2;grid-column:2/-1;text-align:left}
+  ${bill} .mw105b.spc>.a1ev .a1seats{display:none}
+  ${bill} .mw105b.open>.a1ev .a1sn b{color:#355220}
   ${bill} .entry472 .name472{font-size:16px}
   ${bill} .bar472{gap:6px;padding:8px}
   ${bill} .bar472 :is(button,.btn){font-size:15px;padding:6px 10px}
@@ -474,6 +480,7 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${bill} .mw105b>.a1ev .a1act .a1ent{flex-wrap:wrap;max-width:100%}
   ${bill} .mw105tg{right:3px}
   ${bill} .a1day{font-size:16px}
+  ${bill} .mw105b.spc>.a1ev .a1st{grid-column:1/-1;text-align:center}
   ${bill} .a1nm{font-size:16px}
   ${bill} .a1mon>div{gap:4px;font-size:12px}
   ${bill} .a1mon b{font-size:14px}
