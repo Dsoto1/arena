@@ -1,3 +1,8 @@
+## C15 · Roma and Safari (specialist, wip/claude-roma-safari) · 30 December 2026
+
+Report: docs/audits/claude/roma-safari/README.md. From A28 `48c7548e`. Feature commits: 473 `9c4f1aca` + `959ac41c`, 474 `0fb46725`; test-only repair of troma471 in `824e0c42`; the rest are probes under tools/ci (roma471*.js) and the report. Switches `flavius_roma473off`, `flavius_crowd474off`. Tests troma473, tcrowd474 (in tools/runreg.sh). The built page on this branch is for testing here; the lead rebuilds at integration.
+Not done: physical Apple devices; the full regression; Linux WebKit; the right-hand panels' repaint cost (the measured bottleneck, section 4 of the report).
+
 # Arena handoff
 
 ## A28 · The Living Arena in human Practice · 30 Dec 2026 · scoped tests
