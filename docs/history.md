@@ -467,3 +467,8 @@ One entry per release, oldest first. The newest three are also in CLAUDE.md §7.
   shard 7 hung (TERM ignored by smartreg, cancelled at 40 min); the one re-run green; 445 pass + 3 flaky passed alone (tv115z tv90w
   tv91a). release/v1.17 = main = 2b828dd.
 
+- **v1.18 · Arena Reforged** (30 December 2026). The owner accepted the C14 beta. The release uses the same game,
+  with revised zoom wording in What's new. It includes safer saves, fitted fighters for all eight printed classes,
+  painted portraits, refreshed menus and match controls, Manager rooms and weekly tasks, new arena props and after-show crew.
+  Enhanced figures are available in the hosted game under Settings → Graphics → Fighter detail. The standalone Roma
+  animation study stays outside the game. See tools/plans/v118 and docs/known-issues.md for remaining Safari work.
