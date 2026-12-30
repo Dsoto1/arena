@@ -583,7 +583,9 @@ function fx99Roll(r,o){o=o||{};const fem=!!o.fem,fighter=!!o.fighter;return {
   ln:W99(r,[['',74],['f',10],['c',10],['fc',6]])}}
 /* a look gladPortrait made (Manager fighters, Ludus/Hall records, CPU seats): its own key list, in order, survives every save */
 const GEN99='skin,hair,helm,beard,long,smile,scar,paint,bg';
-function isGen99(p){if(!p||typeof p!=='object'||p.fx!=null)return false;return Object.keys(p).filter(k=>k!=='fem'&&k!=='color'&&k!=='v').join(',')===GEN99}
+// A new league recruit can also carry a Studio likeness. It must not
+// change the underlying facial traits or make generated hair a custom dye.
+function isGen99(p){if(!p||typeof p!=='object'||p.fx!=null)return false;return Object.keys(p).filter(k=>k!=='fem'&&k!=='color'&&k!=='v'&&k!=='likeness').join(',')===GEN99}
 const genSeed99=p=>'fx:'+GEN99.split(',').map(k=>String(p[k])).join('|');
 const spectSeed99=l=>'fx:sp|'+['skin','hair','long','fem','beard','hat','tunic','robe','city'].map(k=>String(l[k]==null?'':l[k])).join('|');
 const fx99Gen=p=>fx99Pack(fx99Roll(rng99(fnv99(genSeed99(p))),{fem:!!p.fem,fighter:true}));
