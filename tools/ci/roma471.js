@@ -26,7 +26,10 @@ let RELF=process.argv[3]||'';if(!RELF&&process.env.REL!=='0'&&/rel/.test(process
       if(v!=='rel')await p.selectOption('#duel439arena',arena);const t=Date.now();await p.locator('#mBtns button').filter({hasText:'Aulus'}).first().click();
       await p.waitForFunction(()=>typeof DUEL439!=='undefined'&&DUEL439.active()&&S&&S.players&&humanTurn()&&!S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase),null,{timeout:60000,polling:50});await p.evaluate(()=>{document.getElementById('evIntro')?.click()});
       if(v!=='rel'&&!block)await p.waitForFunction(()=>ROMA471.active(),null,{timeout:60000,polling:20});await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>{draw();requestAnimationFrame(r)})));return Date.now()-t};
+    const leave=()=>p.evaluate(async()=>{try{delete ROT89.k;ROT89.k=3}catch(e){}try{await e94TestEnd()}catch(e){return String(e)}for(let i=0;i<100&&(E94T.live||E94T.snap);i++)await new Promise(r=>setTimeout(r,50));await new Promise(r=>setTimeout(r,300));return E94T.live?'still live':''});
     out.open=await enter();out.bytes=bytes;out.files=files;
+    /* leave and come back twice, at the human's turn as a player would: is anything kept? */
+    if(!Q){out.memIn=await p.evaluate(()=>__mem());out.again=[];for(let i=0;i<2;i++){await leave();if(!i)out.memLeft1=await p.evaluate(()=>__mem());out.again.push(await enter())}out.memIn3=await p.evaluate(()=>__mem())}
     Object.assign(out,await p.evaluate(async Q=>{const o={};const raf=()=>new Promise(r=>requestAnimationFrame(r)),q=(a,k)=>+a.slice().sort((x,y)=>x-y)[Math.floor(k*(a.length-1))].toFixed(1);
       o.roma=typeof ROMA471!=='undefined'&&ROMA471.active();o.fans=S.spect.filter(s=>!s.gone).length;o.night=!!S.night;o.tw=+TW.toFixed(1);o.cv=cv.width+'x'+cv.height;
       for(let i=0;i<(Q?6:20);i++){draw();await new Promise(r=>setTimeout(r,80))}
@@ -48,10 +51,7 @@ let RELF=process.argv[3]||'';if(!RELF&&process.env.REL!=='0'&&/rel/.test(process
       draw=d0;SPEED='pause';const s=F.slice().sort((a,b)=>a-b),big=F.filter(x=>x>50),secsRan=(last-t0)/1000;
       return {fps:+(F.length/secsRan).toFixed(1),p50:+s[Math.floor(s.length*.5)].toFixed(1),p95:+s[Math.floor(s.length*.95)].toFixed(1),max:Math.round(s[s.length-1]),over50:big.length,over50ms:Math.round(big.reduce((a,b)=>a+b,0)),draws:n,secs:+secsRan.toFixed(1),turns:(S.turnNo|0)-t1,over:!!S.over}},[z,PLAY]);
     out.playZoom=await play(1.4);out.playWhole=await play(1);out.romaEnd=await p.evaluate(()=>typeof ROMA471!=='undefined'&&ROMA471.active());out.mem1=await p.evaluate(()=>__mem());
-    /* leave and come back twice: is anything kept? */
-    const leave=()=>p.evaluate(async()=>{try{delete ROT89.k;ROT89.k=3}catch(e){}try{E94T.snap.exit()}catch(e){return String(e)}await new Promise(r=>setTimeout(r,400));return ''});
     out.leave=await leave();out.memLeft=await p.evaluate(()=>__mem());
-    if(!Q){for(let i=0;i<2;i++){await enter();await p.evaluate(async()=>{for(let i=0;i<10;i++){draw();await new Promise(r=>requestAnimationFrame(r))}});await leave()}out.memLeft3=await p.evaluate(()=>__mem())}
     await c.close();return out};
   const V=(process.env.ONLY||(rel?'rel,std,day,night,stdN,night,day,std':'std,day,night,stdN,night,day,std')).split(',');
   for(const v of V){try{console.log('READY '+JSON.stringify(await one(v)))}catch(e){console.log('READY '+JSON.stringify({v,error:String(e).slice(0,300)}))}}
