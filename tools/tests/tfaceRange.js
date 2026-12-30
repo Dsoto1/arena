@@ -19,6 +19,27 @@ async function run(){
     const {faces,failed}=await pg.evaluate(async()=>{
       const {faces,models,token,fromToken,normalize}=await import(new URL(assetURL('paint458-catalog.js'),document.baseURI).href);
       const failed=[];
+      // A32. Check the actual inverse sampling grid. A reversed triangle
+      // means the same painted skin appears twice. Very small areas pinch
+      // lips and lids even before a fold becomes visible.
+      const {portraitGrid}=await import(new URL(assetURL('paint458-form.js'),document.baseURI).href);
+      const poses=[
+        {fs:3,jw:3,lp:6,grin:true}, {fs:1,jw:2,lp:3,grin:true,ck:1},
+        {fs:2,jw:3,lp:2,grin:true,ns:4}, {fs:4,jw:1,lp:4,ck:1},
+        {fs:5,jw:1,lp:5,grin:true,ey:2,es:1,br:1,ck:1},
+        {fs:1,jw:2,lp:2,ey:3,br:3,ck:2,ns:2}
+      ];
+      for(const m of models)for(const pose of poses){
+        const a=portraitGrid(m,normalize({id:m.id,...pose})),n=Math.sqrt(a.length/2);
+        const area=(i,j,k)=>(a[j]-a[i])*(a[k+1]-a[i+1])-(a[j+1]-a[i+1])*(a[k]-a[i]);
+        let least=Infinity;
+        for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){
+          const p=2*(y*n+x),q=p+n*2;
+          least=Math.min(least,area(p,p+2,q),area(q+2,q,p+2));
+        }
+        // A neutral 3 px square has a cross product of 9. Keep at least 15%.
+        if(!(least>1.35))failed.push([m.id,pose,'collapsed skin',least]);
+      }
       for(const {id,female} of models)for(const [i,likeness] of faces.entries()){
         const expected=female===((i>=7&&i<=9)||i>=20)?likeness:'original';
         const d={id,likeness,beard:'full',helm:'galea',garb:'lorica',mark:'scar'};

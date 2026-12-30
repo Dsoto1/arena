@@ -25,25 +25,33 @@ const anatomy={
   vibius: {radius:82,join:250,base:0,  jaw:.85,neck:[[0,0],[8,-10],[-9,12],[14,-6]]},
   felix:  {radius:84,join:249,base:0,  jaw:.82,neck:[[0,0],[9,-10],[-9,12],[14,-6]]}
 };
-function field(m,d) {
+export function portraitGrid(m,d) {
   const [top,middle,angle,tip,len]=shape[d.fs], [jawW,chinW,chinH]=jaw[d.jw];
   const [ew,eh,slant]=lids[d.ey], [lw,lh,curl]=lips[d.lp], [earW,earH,earOut]=ears[d.ea];
   const body=anatomy[m.id];
   const [thick,long]=body.neck[d.nk];
   const metal=d.helm==='galea', eye=m.eyeY, lip=m.lipY, cx=m.cx, chin=m.chin;
   const out=new Float32Array(count*count*2);
-  const sep=[0,5,-5][d.es], tall=len+chinH+(d.ag===1?-3:0);
+  // Adjacent controls share tissue. Keep the silhouette and the jaw
+  // distinct without adding both full displacements at the same point.
+  const sep=[0,3.3,-3.3][d.es], tall=.72*len+.64*chinH+(d.ag===1?-3:0);
+  const angleWidth=.68*angle+.62*jawW,chinWidth=.74*tip+.66*chinW;
+  const pain=d.aftermath===3 ? 1 : d.aftermath===2 ? .52 : 0;
+  const smile=d.grin?1-pain:0;
+  const corner=curl*(d.grin ? .34 : .74)*(1-.6*pain);
   for(let j=0,k=0;j<count;j++){
     const y=j*step, dy=y-eye, below=ease((y-lip)/(chin-lip)), shoulder=bell((y-chin-64)/97);
-    const widths=top*bell((dy+44)/82)+middle*bell((dy-23)/61);
-    const lower=body.jaw*((angle+jawW)*bell((y-chin+47)/55)+(tip+chinW)*bell((y-chin+7)/43));
+    const widths=.88*top*bell((dy+44)/82)+.80*middle*bell((dy-23)/61);
+    const lower=body.jaw*(angleWidth*bell((y-chin+50)/66)+chinWidth*bell((y-chin+9)/51));
     const nape=ease((y-body.join+21)/47)*bell((y-chin-6)/86);
     const collar=ease((y-body.join+2)/42)*bell((y-chin-30)/88);
     const stretch=tall*(.38*ease((dy+18)/115)+.62*below),lowerFade=bell((y-chin)/160);
     const width=body.base*nape+thick*collar,cheek=bell((dy-33)/47);
     const orbitY=bell(Math.max(0,Math.abs(dy+3)-10)/28),lidY=bell(dy/22);
-    const brow=dy+(m.female?17:16),lift=ease((-dy-5)/8);
+    const brow=dy+(m.female?17:16),browMask=ease((-dy-5)/11);
     const ly=y-lip,zone=bell(ly/29);
+    // A smile lifts cheek pads and the outer lower lids with the corners.
+    const cheekLift=smile*bell((dy-35)/39),lidLift=smile*bell((dy-9)/11);
     for(let i=0;i<count;i++){
       const x=i*step,u=x-cx,a=Math.abs(u),sign=u<0?-1:1;
       const ex=sign<0?m.leftEye:m.rightEye,w=x-ex;
@@ -58,9 +66,11 @@ function field(m,d) {
       ay+=long*shoulder*bell(a/200);
       if(d.ck&&cheek) {
         const q=bell((a-60)/44)*cheek;
-        ax+=sign*(d.ck===1?5:-3)*q;
-        ay+=(d.ck===1?-6:3)*q;
+        ax+=sign*(d.ck===1?3.9:-2.6)*q;
+        ay+=(d.ck===1?-4.3:2.5)*q;
       }
+      if(cheekLift)ay-=3.3*cheekLift*bell((a-47)/33);
+      if(lidLift)ay-=1.25*lidLift*bell((w-6*sign)/23);
       if(!metal&&d.ea){
         const ea=m.lobes[sign<0?0:1],rx=x-ea[0],ry=y-ea[1]+24;
         const q=bell(rx/40)*bell(ry/66);
@@ -75,12 +85,12 @@ function field(m,d) {
         const orbit=bell(Math.max(0,Math.abs(w)-12)/37)*orbitY;
         const rim=ease((horizontal*horizontal+dy*dy-12)/60);
         ax+=sep*sign*orbit+ew*horizontal*e*rim;
-        ay+=(eh*dy*1.32-slant*sign*horizontal/16)*e*rim;
-        if(d.ey===3)ay+=1.5*bell(horizontal/32)*bell((dy+7)/9)*rim;
-        const b=bell(w/39)*bell(brow/15)*lift;
-        if(d.br===1||d.br===2)ay+=brow*(d.br===1?.35:-.29)*b;
-        if(d.br===3)ay-=4*bell((w-7*sign)/21)*bell(brow/16)*lift;
-        if(d.br===4)ay+=(-2.7+5*bell((w-9*sign)/21))*b;
+        ay+=(eh*dy*1.11-slant*sign*horizontal/16)*e*rim;
+        if(d.ey===3)ay+=1.05*bell(horizontal/32)*bell((dy+7)/9)*rim;
+        const b=bell(w/39)*bell(brow/15)*browMask;
+        if(d.br===1||d.br===2)ay+=brow*(d.br===1 ? .27 : -.25)*b;
+        if(d.br===3)ay-=2.7*bell((w-7*sign)/24)*bell(brow/16)*browMask;
+        if(d.br===4)ay+=(-2.2+4.1*bell((w-9*sign)/21))*b;
       }
       const ny=y-lip+32;
       if(d.ns&&a<41&&Math.abs(ny)<62){
@@ -91,20 +101,19 @@ function field(m,d) {
         if(d.ns===4){ax+=u*.07*bridge;ay+=7*tip}
         if(d.ns===5){ax+=5.8*bridge-3*tip;ay+=sign*1.7*tip}
       }
-      if((d.lp||d.grin)&&a<61&&zone){
-        ax+=lw*u*zone*bell(u/60)*1.45;
-        if(d.grin){
-          ax+=.17*u*zone*bell(u/50);
-          ay-=8.6*bell((a-30)/24)*zone;
-        }
-        ay+=lh*ly*zone*bell(u/48)*1.55+curl*(d.lp===6?sign:1)*bell((a-28)/24)*zone;
+      if((d.lp||d.grin||pain)&&a<73&&zone){
+        // Move the corners together with the lip seam. Stacking a smirk
+        // on the old grin could fold the skin just below one corner.
+        const lift=ease((a-2)/39)*bell(Math.max(0,a-43)/30);
+        ax+=u*zone*(lw*.96*bell(u/67)+smile*.093*bell(Math.max(0,a-34)/35));
+        ay+=zone*(lh*ly*bell(u/48)*1.12+
+          (corner*(d.lp===6?sign:1)-7.4*smile+2.9*pain)*lift);
       }
       if(d.aftermath>=2){
         // Guard the swollen eye, knit the inside brows and tense the lips.
-        const pain=d.aftermath===3?1:.52,hit=d.hitLeft?sign<0:sign>0;
+        const hit=d.hitLeft?sign<0:sign>0;
         ay-=pain*(hit?.94:.19)*dy*bell(w/34)*lidY;
         ay-=pain*4*bell((w+14*sign)/24)*bell(brow/16);
-        ay+=pain*(d.grin?10:4)*bell((a-29)/23)*zone;
       }
       out[k++]=x-ax;out[k++]=y-ay;
     }
@@ -112,7 +121,7 @@ function field(m,d) {
   return out;
 }
 export function sculpt(input,model,draft){
-  const points=field(model,draft), image=new ImageData(N,N),src=input.data,dst=image.data;
+  const points=portraitGrid(model,draft), image=new ImageData(N,N),src=input.data,dst=image.data;
   for(let y=0,k=0;y<N;y++){
     const row=Math.floor(y/step)*count*2,vy=(y%step)/step;
     for(let j=0;j<count-1;j++){

@@ -195,6 +195,12 @@ export function paint(tiles,m,d,mask,extra,likeness,scalp){
           const edge=(u-2)*(u-2)/4624+(y-lip-20)*(y-lip-20)/5625;
           amount=sat((1-edge)*3.6)*sat((y-lip+36)/10);
         }
+        // The whisker sheet includes the model's own mouth. Preserve
+        // the selected person's lips inside the edge of the beard.
+        if(likeness&&a<39&&Math.abs(y-lip)<16){
+          const aperture=(u/38)**2+((y-lip-1)/14)**2;
+          amount*=sat((aperture-.37)*1.65);
+        }
         if(metal)amount*=sat((chin+33-y-.004*a*a)/16);
         amount*=zone;
         const dark=sat((base[i]-whiskers[i]-12)/48);
@@ -254,8 +260,10 @@ export function paint(tiles,m,d,mask,extra,likeness,scalp){
       }
       if(eyeArea&&iris){
         const radius=Math.hypot(ex,v);
-        const k=sat((8.3-radius)*1.4)*sat((radius-2.6)*.8)*sat((5-Math.abs(v))*.7)*sat((140-r)/80);
-        const glare=(.25+.37*sat(v/6));
+        // Keep the pupil, the dark rim and the painted catchlight
+        // visible even with light irises on a deeply shadowed face.
+        const k=sat((7.6-radius)*1.25)*sat((radius-2.9)*.8)*sat((5-Math.abs(v))*.7)*sat((140-r)/80);
+        const glare=(.22+.34*sat(v/6))*sat(.45+light(r,g,b)/80);
         r+=(eyeTint[0]*glare-r*.74)*k;g+=(eyeTint[1]*glare-g*.77)*k;b+=(eyeTint[2]*glare-b*.77)*k;
       }
       // Very restrained local relief in addition to the landmark shifts.
