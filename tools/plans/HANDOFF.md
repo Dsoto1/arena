@@ -1,5 +1,11 @@
 # Arena handoff
 
+## A28 · The Living Arena in human Practice · 30 Dec 2026 · scoped tests
+
+Branch `wip/astra-roma-play`. Pick **b919905bda3ae5365b4507b5fdeba8ebf79d13f3** only. [Instructions, live captures, cost and measurements](../../docs/audits/astra/roma-play/README.md). Parent ce236537 contains the A26 source studies on C14 b2487bc736. The runtime needs only this feature’s five packaged assets and rebuilt game. Standard stays the default. No deployment or change to gameplay rules or save formats.
+
+A28 adds a Practice-only 439 picker, 471, assets, export tool, test and asset checks. A29 **aa73c3c67701b2abec50e60a8451eeea1ed63242** is independently selectable. Keep both entries in docs/modules.md and both tests in tools/runreg.sh, retain all art checks and rebuild with the strict flag. The scratch combined page passed both targeted Chromium suites. Linux WebKit passed interactive Roma before the final reduced-motion and bear guard refinements. No hardware Safari results yet. C15 owns real-device zoom and memory profiling. Lead owns integration review and combined smart regression. Keep A26 injury animation studies separate.
+
 ## A26-roma · 30 December 2026 · Input and cast loading
 
 Astra on `wip/astra-roma-match`, feature `4f3b3babb7` after A25. [Instructions and evidence](roma/README.md). Review the standalone viewer only. No game pick, beta change or deployment.
