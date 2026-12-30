@@ -13,6 +13,7 @@
   }
   // House dies for automatic flags only. The host SVG supplies the foil gradient.
   // All coordinates in a 100-square, with heavy engraved cuts for the small parma.
+  /* i18n:skip-begin · drawing paths */
   function device472(shape){
     const gold=d=>`<path fill="url(#foil)" d="${d}"/>`;
     const cut=d=>`<path fill="#39220d" d="${d}"/>`;
@@ -78,6 +79,7 @@
     default:return '';
     }
   }
+  /* i18n:skip-end */
   // Same device and tinctures as the generated banner, with larger engraving
   // on a bronze shield. Custom designs continue through the Studio renderer.
   function stamped(flag,large){
