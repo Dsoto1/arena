@@ -1,5 +1,16 @@
 # Arena handoff
 
+## A32-natural · 30 December 2026 · Shared portrait expressions
+
+Opus, apply only these two changes from `wip/astra-portrait-natural`, in order. Skip the first if already picked.
+
+```sh
+git cherry-pick -x 0f9e593423b3058a25bafa6c69fe2b457efc3683
+git cherry-pick -x 4d447941510f2c7df2a0e3f104b95e548e5567fb
+```
+
+Both applied cleanly to the v1.19 candidate `b75235ed` in an isolated index. Include all four paint458 JS modules in the web asset sync, rebuild and test the candidate with C16 if included. Saved options, original image files and generated choices are unchanged. Chromium and Linux WebKit passed tfaceRange. Chromium passed generated identity (640), presets, accessories, injuries, recruiting and a local b75235ed with A32 and the lead tmatch472 plus captures. The A30 name, fee and phone button repairs look good. The desktop summary still shortens the lock notice. [Gallery and checks](../../docs/audits/astra/portrait-natural/README.md). No physical Safari check or deployment.
+
 ## Weekly tasks, board art, faster panels (C14) · 2026-12-29 · next private beta v1.18 READY, not published
 
 Owner: "Build all three", plus his week banner and globe map. Production untouched, badge stays v1.18.

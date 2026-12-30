@@ -41,3 +41,13 @@ The only runtime changes are the four existing `assets/paint458-*.js` files for 
 
 - Chromium passed `tportraitcast459` for all eight presets, editing, returning to draft, save/reopen and phone layout. `tpaintworld461` verified accessory pixels, fallback, roster and Council. `taftermath461` covered injuries, healing and leaving a career. `tgenRange` matched 640 generated rolls and checked identity on reopen. These ran on the first revision.
 - The final local geometry study sampled 450 combinations per foundation. Both triangles in every sampled cell retained positive area. The smallest area was 29% of neutral. The committed `tfaceRange` checks seven difficult combinations per foundation. The sample does not cover every possible combination.
+- On the final revision, `tfaceRange` passed in Chromium and Linux WebKit. `tmarketpaint` passed in Chromium. On return to the 18-row Recruiting list there were 20 cached uses and zero new renders. Timings on the shared cloud machine do not predict iPhone performance.
+- Both minified builds passed. The selection dry run listed 482 tests and the offline deploy helper passed with simulated free space. The lead owns the combined run after integration. No physical Apple test or deployment.
+
+## Match Week on the candidate
+
+[Desktop](integrated1440.jpg) · [Phone](integrated390.jpg) · [Original card viewer](https://github.com/Dsoto1/arena/tree/3709cc98bbd2c08f4b2ad87c6785194c31dc15c9/docs/audits/astra/match-info)
+
+I paired the actual `b75235ed` page (SHA-256 prefix `576b0e6a5258308c`) and language files with the A32 painter locally. I ran the lead's `tmatch472` with screenshot capture added and its imports pointed at the checkout. It passed on Chromium at 1440, 1024 and 390 px, including the long special-event layout, fee clearance, phone controls and event cards. The lineup has no overlapping labels. On the 390 px capture, scroll down to reach Fight. The desktop summary still abbreviates the long lock and end-week notices. I would keep Opus's changes to the special-event name, fees and phone button height.
+
+![Local candidate showing the updated fighters and event buttons](integrated1440.jpg)
