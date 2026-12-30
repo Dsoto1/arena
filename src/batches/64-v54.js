@@ -95,7 +95,7 @@ document.addEventListener('input',e=>{const t=e.target;if(typeof ST==='undefined
    TROPHY (printed or yours), then the purse, the field and how often it comes. New ones start off the
    rolls. Cohorts belong to Custom Events now (Event Designer → Classes & NPCs). */
 {const baseOnly=specialOnlyHTML;specialOnlyHTML=function(){let h=baseOnly();try{
-  h=h.replace(/<div class="sect">🤝 Cohorts in this event[\s\S]*?<\/div>\s*<div class="chkgrid">[\s\S]*?<\/div>/,'');
+  h=h.replace(new RegExp('<div class="sect">'+RXE(TX('🤝 Cohorts in this event'))+'[\\s\\S]*?<\\/div>\\s*<div class="chkgrid">[\\s\\S]*?<\\/div>'),'');
   const pull=re=>{const m=h.match(re);if(!m)return '';h=h.replace(m[0],'');return m[0]};
   const arenaRx=new RegExp('<label>('+RXE(TX('The bout'))+'|'+RXE(TX('The heats'))+')'),trophyPre='<label>'+TXPRE('Trophy{0}');const arena=pull(new RegExp('<label>(?:'+RXE(TX('The bout'))+'|'+RXE(TX('The heats'))+')<select[\\s\\S]*?<\\/select><\\/label>'));const trophy=pull(new RegExp(RXE(trophyPre)+'<select[\\s\\S]*?<\\/select><\\/label>'));
   const shell=`<div class="card2 sxshell"><div class="sect" style="margin-top:0">${_T`The invitational`}</div><div class="formgrid">${arena.replace(arenaRx,`<label>${_T`🏟 The arena · $1`} <span class="rc-sub">${_T`printed or your Custom Event`}</span>`)}${trophy.replace(trophyPre,`<label>${_T`🏆 The trophy`} <span class="rc-sub">${_T`printed or yours`}</span>`)}</div></div>`;

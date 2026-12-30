@@ -49,17 +49,26 @@ function d102Secs(nodes,S,save){const secs=[];let cur=null,base=null;
     if(el.matches('h4,h3.sxh3')){start(d102Title(el),d102Sub(el));el.remove();continue}
     if(el.matches('div.sect,div.sp91sect')){start(d102Title(el),d102Sub(el),[...el.querySelectorAll('button')]);el.remove();continue}
     const bh=d102BoxHead(el);if(bh){let sub=d102Sub(bh);const s2=bh.nextElementSibling;if(!sub&&s2&&s2.matches('span.rc-sub')){sub=s2.textContent.replace(/\s+/g,' ').trim();s2.remove()}
-      const t=(S.titles&&S.titles[d102Title(bh)])||d102Title(bh);const btns=[...bh.querySelectorAll('button')];bh.remove();el.classList.add('d102flat');start(t,sub,btns,true);add(el);cur=base;continue}
+      const t0=d102Title(bh),tk=S.titles&&Object.keys(S.titles).find(k=>k===t0||TX(k)===t0),t=tk?S.titles[tk]:t0;const btns=[...bh.querySelectorAll('button')];bh.remove();el.classList.add('d102flat');start(t,sub,btns,true);add(el);cur=base;continue}
     if(el.matches('.formgrid')){if(S.s77)el.dataset.s77='1';const parts=d102Split(el,S.split);
       for(const p of parts){if(p.t)start(p.t,p.sub,p.btns);if(p.el.children.length)add(p.el)}continue}
     add(el)}
   return secs.filter(s=>s.nodes.length||s.btns.length)}
 const d102W=c=>c.querySelectorAll('label,button,textarea,.slider,select,tr').length+2;
+/* The tab patterns below are written for the English titles. In another language a title is tried as the English text(s) it translates (the pack
+   read backwards once): the whole title first, then without its leading picture. Before this, every other language put most cards under the
+   first tab (German: two of the class designer's four tabs). */
+let D102_BACK=null;
+function d102Is(m,t){if(typeof LANG_DICT==='undefined'||!LANG_DICT||!t)return m.test(t);
+  const whole=x=>String(x).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),bare=x=>whole(x).replace(/^[^\p{L}]+/u,'');
+  if(!D102_BACK){D102_BACK=new Map();const add=(v,k)=>{if(v){if(!D102_BACK.has(v))D102_BACK.set(v,[]);D102_BACK.get(v).push(k)}};
+    for(const k in LANG_DICT){const v=LANG_DICT[k];if(k.length>60||typeof v!=='string'||k.includes('{'))continue;const w=whole(v),b=bare(v);add(w,bare(k));add('·'+b,bare(k))}}
+  const L=D102_BACK.get(whole(t))||D102_BACK.get('·'+bare(t));return L?L.some(k=>m.test(k)):m.test(t)}
 /* lay a tab's cards out: full-width cards break the flow, the rest is balanced into two columns (order kept inside each) */
 function d102Lay(pane,cards,lay,big){if(lay==='one'){cards.forEach(c=>pane.appendChild(c));return}
   let seg=[];const flush=()=>{if(!seg.length)return;if(seg.length===1){const a=DF99.col([seg[0]]);a.classList.add('d102wide');pane.appendChild(a);seg=[];return}
     const A=[],B=[];let wa=0,wb=0;for(const c of seg){const w=d102W(c);if(wa<=wb){A.push(c);wa+=w}else{B.push(c);wb+=w}}pane.appendChild(DF99.col(A));pane.appendChild(DF99.col(B));seg=[]};
-  for(const c of cards){if(big&&big.test(c.dataset.d102t||'')){flush();c.classList.add('d102wide');pane.appendChild(c)}else seg.push(c)}flush()}
+  for(const c of cards){if(big&&d102Is(big,c.dataset.d102t||'')){flush();c.classList.add('d102wide');pane.appendChild(c)}else seg.push(c)}flush()}
 const d102Txt=(R,sel)=>{const e=sel&&R.querySelector(sel);if(!e)return '';if(e.tagName==='SELECT'){const o=e.selectedOptions&&e.selectedOptions[0]||e.options&&e.options[e.selectedIndex];return o?o.textContent.trim():''}return String(e.value||'').trim()};
 const d102Val=(R,sel)=>{const e=sel&&R.querySelector(sel);return e?String(e.value||'').trim():''};
 /* ================= the specs ================= */
@@ -140,7 +149,7 @@ function d102Frame(R,key){const S=D102_SPEC[key];if(!S)return false;
   const take=[];for(const sel of S.pvTake||[]){const x=sg.querySelector(sel);if(x)take.push(x)}take.forEach(x=>pv.push(x));
   const save=[];const secs=d102Secs([...(right?(right.matches('.formgrid')?[right]:right.children):[]),...formMore],{first:S.first&&S.first(),split:S.split&&S.split(),grab:S.grab&&S.grab(),titles:S.titles,s77:S.s77},save);
   const tabs=S.tabs();const by={};tabs.forEach(t=>by[t.k]=[]);
-  const pick=t=>{for(const x of tabs)if(x.m&&x.m.test(t))return x.k;return tabs[0].k};
+  const pick=t=>{for(const x of tabs)if(x.m&&d102Is(x.m,t))return x.k;return tabs[0].k};
   for(const c of pre)(by[c.dataset.d102tab]||by[tabs[0].k]).push(c);
   for(const s of secs){const c=DF99.card(esc(s.t||''),esc(s.sub||''),'d102c'+(s.box?' d102box':''),s.nodes);c.dataset.d102t=s.t||'';
     if(s.btns.length){const h=c.querySelector('header');s.btns.forEach(b=>h.appendChild(b))}

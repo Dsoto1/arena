@@ -462,8 +462,8 @@ function charEditorHTML(){
   const c=ST.draft;const cost=charCost(c);const over=cost>CHAR_BUDGET&&!c.sandbox;
   const A=c.arm;
   const armRow=s=>`<div class="card2"><div class="sect" style="margin-top:0">${s==='rarm'?_T('Right arm'):_T('Left arm')}</div><div class="formgrid" style="grid-template-columns:1fr 1fr">
-     <label>${_T`Upper${fSel(_T`arm.${s}.upper`,armorOpts(a=>a.slot==='arm'&&a.pt==='upper'),A[s].upper)}`}</label><label>${_T`Lower${fSel(_T`arm.${s}.lower`,armorOpts(a=>a.slot==='arm'&&a.pt==='lower'&&!a.stack),A[s].lower)}`}</label></div>
-     <div class="chkgrid" style="margin-top:6px">${fChk(_T`arm.${s}.wraps`,A[s].wraps,_T('Padded wraps (stackable)'))}${fChk(_T`arm.${s}.cestus`,A[s].cestus,_T('Cestus (+1 damage)'))}</div></div>`;
+     <label>${_T`Upper${fSel(/* i18n:skip */`arm.${s}.upper`,armorOpts(a=>a.slot==='arm'&&a.pt==='upper'),A[s].upper)}`}</label><label>${_T`Lower${fSel(/* i18n:skip */`arm.${s}.lower`,armorOpts(a=>a.slot==='arm'&&a.pt==='lower'&&!a.stack),A[s].lower)}`}</label></div>
+     <div class="chkgrid" style="margin-top:6px">${fChk(/* i18n:skip */`arm.${s}.wraps`,A[s].wraps,_T('Padded wraps (stackable)'))}${fChk(/* i18n:skip */`arm.${s}.cestus`,A[s].cestus,_T('Cestus (+1 damage)'))}</div></div>`;
   return `<div class="setup-grid" style="grid-template-columns:minmax(0,260px) minmax(0,1fr)">
    <div><div class="mbtns chartop" style="margin:0 0 8px;justify-content:center"><button class="btn primary" type="button" data-st="new">${_T`✚ New character`}</button><button class="btn" type="button" data-st="random">${_T`🎲 Randomize character`}</button></div><div id="stPortrait" style="display:flex;justify-content:center">${portraitHTML(c,'lg')}</div>
     <div class="formgrid" style="grid-template-columns:1fr 1fr;margin-top:8px">
@@ -557,10 +557,10 @@ function edBoardHTML(){
 function edRulesHTML(){
   const e=ST.draft;
   const round=(roundDef,i)=>`<div class="card2"><div style="display:flex;justify-content:space-between;align-items:center">${_T`<b style="font-family:var(--display);color:var(--gold2)">Round ${i+1}</b>${e.rounds.length>1?`<button type="button" class="btn" data-st="rmround" data-i="${i}" style="padding:2px 8px">${_T`Remove`}</button>`:''}`}</div>
-    <div class="formgrid" style="margin-top:6px"><label>${_T`Name${fTxt(_T`rounds.${i}.n`,roundDef.n,'maxlength="24"')}`}</label><label>${_T`Zone${fSel(_T`rounds.${i}.zone`,[[1,_T('Zone 1 · whole arena 13×13')],[2,_T('Zone 2 · 9×9')],[3,_T('Zone 3 · 5×5')]],roundDef.zone)}`}</label>
-     <label>${_T`End condition${fSel(_T`rounds.${i}.end`,END_CONDS,roundDef.end)}`}</label>${['npc','rot','cf','survive'].includes(roundDef.end)?`<label>N = ${fNum(_T`rounds.${i}.endN`,roundDef.endN||4,1,roundDef.end==='cf'?60:30)}</label>`:''}</div>
-    <div class="chkgrid" style="margin-top:6px">${fChk(_T`rounds.${i}.pve`,roundDef.pve,'PVE')}${fChk(_T`rounds.${i}.pvp`,roundDef.pvp,'PVP')}${fChk(_T`rounds.${i}.cf`,roundDef.cf,_T('CF (crowd favor can be spent)'))}${fChk(_T`rounds.${i}.ca`,roundDef.ca,_T('CA (class abilities)'))}</div>
-    ${i<e.rounds.length-1?`<div class="formgrid" style="margin-top:6px"><label>${_T`Survivors get coin ${fNum(_T`rounds.${i}.reward.coin`,(roundDef.reward||{}).coin||0,0,10)}`}</label><label>${_T`…and CF ${fNum(_T`rounds.${i}.reward.cf`,(roundDef.reward||{}).cf||0,0,10)}`}</label><label>${_T`…and arena cards ${fNum(_T`rounds.${i}.reward.cards`,(roundDef.reward||{}).cards||0,0,4)}`}</label></div>`:''}</div>`;
+    <div class="formgrid" style="margin-top:6px"><label>${_T`Name${fTxt(/* i18n:skip */`rounds.${i}.n`,roundDef.n,'maxlength="24"')}`}</label><label>${_T`Zone${fSel(/* i18n:skip */`rounds.${i}.zone`,[[1,_T('Zone 1 · whole arena 13×13')],[2,_T('Zone 2 · 9×9')],[3,_T('Zone 3 · 5×5')]],roundDef.zone)}`}</label>
+     <label>${_T`End condition${fSel(/* i18n:skip */`rounds.${i}.end`,END_CONDS,roundDef.end)}`}</label>${['npc','rot','cf','survive'].includes(roundDef.end)?`<label>N = ${fNum(/* i18n:skip */`rounds.${i}.endN`,roundDef.endN||4,1,roundDef.end==='cf'?60:30)}</label>`:''}</div>
+    <div class="chkgrid" style="margin-top:6px">${fChk(/* i18n:skip */`rounds.${i}.pve`,roundDef.pve,'PVE')}${fChk(/* i18n:skip */`rounds.${i}.pvp`,roundDef.pvp,'PVP')}${fChk(/* i18n:skip */`rounds.${i}.cf`,roundDef.cf,_T('CF (crowd favor can be spent)'))}${fChk(/* i18n:skip */`rounds.${i}.ca`,roundDef.ca,_T('CA (class abilities)'))}</div>
+    ${i<e.rounds.length-1?`<div class="formgrid" style="margin-top:6px"><label>${_T`Survivors get coin ${fNum(/* i18n:skip */`rounds.${i}.reward.coin`,(roundDef.reward||{}).coin||0,0,10)}`}</label><label>${_T`…and CF ${fNum(/* i18n:skip */`rounds.${i}.reward.cf`,(roundDef.reward||{}).cf||0,0,10)}`}</label><label>${_T`…and arena cards ${fNum(/* i18n:skip */`rounds.${i}.reward.cards`,(roundDef.reward||{}).cards||0,0,4)}`}</label></div>`:''}</div>`;
   return `<div class="formgrid"><label>${_T`Event name${fTxt('name',e.name,'maxlength="40"')}`}</label>
     <label>${_T`Mode${fSel('mode',[['ffa','Free-for-all'],['teams',_T('Teams (set in setup)')],['coop',_T('Co-op: everyone vs the beasts')]],e.mode)}`}</label>
     <label>${_T`Players, fewest ${fNum('min',e.min,1,8)}`}</label><label>${_T`Players, most ${fNum('max',e.max,1,8)}`}</label>
@@ -580,7 +580,7 @@ function edRosterHTML(){
    <div class="formgrid" style="margin-top:8px"><label>${_T`Gladiators start with${fSel('loadout',[['class',_T('Their class loadout')],['empty',_T('Nothing (fists and a loincloth)')],['draft',_T('A snake draft of market gear (replaces the class loadout)')]],e.loadout)}`}</label>${e.loadout==='draft'?`<label>${_T`Draft picks each ${fNum('draftPicks',e.draftPicks,1,8)}`}</label>`:''}</div>
    <h4>${_T`NPCs (select NPCs)`}</h4><p class="hint" style="margin-top:0">${_T`Ticking places the beast on the board at its usual spot; move it with the Beast tool. Untick to remove it.`}</p>
    <div class="chkgrid">${[...BASE_NPCS.map(b=>b.name),...SPAWN_NPCS.map(x=>x[0])].map(nm=>`<label class="chk"><input type="checkbox" data-npcsel="${nm}" ${has(nm)?'checked':''}> ${nm}</label>`).join('')}${CUSTOM.npcs.map(n=>`<label class="chk"><input type="checkbox" data-npcsel="cn:${n.id}" ${L.npcs.some(x=>x.t==='cn_'+n.id)?'checked':''}> ${esc(n.name)} ✦</label>`).join('')}</div>
-   ${e.deck?`<h4>${_T`Arena deck spawn cards`}</h4><div class="chkgrid">${Object.keys(e.deckSpawns).map(k=>fChk(_T('deckSpawns.')+k,e.deckSpawns[k],_T`${k} card stays in the deck`)).join('')}</div>`:''}`;
+   ${e.deck?`<h4>${_T`Arena deck spawn cards`}</h4><div class="chkgrid">${Object.keys(e.deckSpawns).map(k=>fChk(/* i18n:skip */'deckSpawns.'+k,e.deckSpawns[k],_T`${k} card stays in the deck`)).join('')}</div>`:''}`;
 }
 /* eventEditorHTML — the Event Designer: sub-tabs (board / rules / roster), trophy and editor, errors, save buttons. */
 function eventEditorHTML(){

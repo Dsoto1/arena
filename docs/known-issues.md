@@ -1,10 +1,12 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
 
-## 2026-12-30 · found while building C16-studio (both older than it, not changed)
-- **Class designer in other languages:** 335 sorts the cards into tabs by their English titles (`m:/…/`), so German shows two of the four tabs
-  ("Grundlagen", "Börse und Hand") and the weapons, armor and lore cards all sit on the first.
-- **Character designer at 390 px:** the preview's card of a class of your own is 44 px wider than the screen (57 px in German); printed classes fit.
+## 2026-12-30 · found while building C16-studio
+- **FIXED on wip/claude-studio-flow, still in live v1.18 and the v1.19 candidate:** (1) in every language but English six Studio designers filed
+  most cards under their first tab (335 matched English titles; German showed two of the class designer's four tabs); (2) in Spanish, Italian and
+  Portuguese the choices of a beast's face were lost (the field name `face.` had been translated); (3) an old cohorts block still showed in the
+  translated Invitationals page (64). Test tstudiolang: 8 designers, 8 languages. A face lost by (2) has to be chosen again.
+- **Open, older · character designer at 390 px:** the preview's card of a class of your own is 44 px wider than the screen (57 px in German).
 - **473-linkdraft keeps one unfinished pair:** starting another class from another character replaces a pair that still waits. The look undo of
   458 lives as long as the page, not over a reload. Two browser tabs share the one place; the last one writing wins.
 

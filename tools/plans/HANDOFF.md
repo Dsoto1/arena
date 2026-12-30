@@ -4,8 +4,8 @@
 Starts from the v1.19 candidate b75235ed. One module, `src/studio/473-linkdraft.js`, one word in 435's list of browser-only keys, part 171 of the
 translations. Characters ↔ Classes: Save & use, Cancel, Edit for all / Make a copy, Continue / Discard after a reload. No save field or
 collection changes; every existing editor, preset and list stays. Astra reviews the wording and look before it goes into a release.
-Still open from STUDIO.md: the same link for weapons, armor and tokens; a recovery offer for a character edited alone; the two findings at the
-top of docs/known-issues.md.
+Still open from STUDIO.md: the same link for weapons, armor and tokens; a recovery offer for a character edited alone; the wide class card on
+phones. Also here: three repairs for the Studio in other languages (known issues, 30 December).
 
 ## Weekly tasks, board art, faster panels (C14) · 2026-12-29 · next private beta v1.18 READY, not published
 

@@ -79,7 +79,7 @@ function rtokFaceSVG(sp,n){const F=n&&n.face;if(!F||(sp&&sp.useFace===false))ret
 
 /* ---------------- the beast designer, face first ---------------- */
 {const _ne=npcEditorHTML;npcEditorHTML=function(){const n=ST.draft;if(!n.face)n.face=faceBlank(n);if(n.rtok&&n.rtok.faceMig!==1){n.rtok.glyph=false;n.rtok.faceMig=1}const F=n.face;let h=_ne();
-  const sel=(f,opts,v)=>fSel(_T('face.')+f,opts,v);
+  const sel=(f,opts,v)=>fSel(/* i18n:skip */'face.'+f,opts,v);
   h=h.replace('<div id="rtPrev"',`<div class="bfprev" id="bfPrev" title="${_T`${esc(n.name)}’s face`}">${beastFaceSVG(F)}</div><div class="rc-sub" style="font:600 10px var(--mono);letter-spacing:.1em">${_T`THE FACE`}</div><div id="rtPrev"`);
   h=h.replace(new RegExp('<label>'+RXL('Token letter')+'[\\s\\S]*?<\\/label>(<label>'+RXL('Color')+')'),'$1');
   h=h.replace(new RegExp('<label>'+RXL('Letter color')+'[\\s\\S]*?<\\/label><\\/div>'),'</div>').replace(/<div class="chkgrid" style="margin-top:4px">\s*<label class="chk"><input type="checkbox" data-f="rtok\.glyph"[^<]*<\/label>[^<]*<\/div>/,`<div class="chkgrid" style="margin-top:4px">${fChk('rtok.useFaceOff',n.rtok&&n.rtok.useFace===false,_T('Hide the face on the token (sculpt your own instead)'))}</div>`);

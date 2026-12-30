@@ -59,7 +59,7 @@ function srCardURL(e){const s=srCardSVG(e);const k=e.id+'|'+hashStr(s);return SR
   return _ch(ref,size,extra)}}
 {const _ed=eventDef;eventDef=function(e){const d=_ed(e);if(e.srName)d.sr=e.srName;if(e.srp)d.srFace=true;return d}}
 {const _er=edRulesHTML;edRulesHTML=function(){const e=ST.draft;const p=e.srp;const has=!!p;
-  const sel=(f,opts,v)=>fSel(_T('srp.')+f,opts,v);
+  const sel=(f,opts,v)=>fSel(/* i18n:skip */'srp.'+f,opts,v);
   const box=`<div class="card2 srcard"><div class="srhd">${_T`<b>🧑‍⚖️ The Summa Rudis</b>`} <span class="rc-sub">${_T`the referee of the rounds below — give them a name and a face; they go on the event's Summa Rudis card`}</span></div>
    <div class="srgrid"><div class="srprev" id="srPrev">${has?`<img src="${srCardURL(e)}" alt="${_T`The Summa Rudis card`}">`:`<div class="srnone">${_T`No face yet`}<br><button class="btn primary" type="button" data-srx="make">${_T`🧑 Make their face`}</button></div>`}</div>
     <div><div class="formgrid"><label>${_T`Name${fTxt('srName',e.srName||'',_T('maxlength="22" placeholder="e.g. Democritus"'))}`}</label><label>${_T`Sash color`}<input type="color" data-f="srColor" value="${esc(e.srColor||'#7a1c1c')}" style="width:44px;height:30px;border:0;background:none;padding:0"></label></div>
