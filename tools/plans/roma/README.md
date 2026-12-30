@@ -1,5 +1,52 @@
 # Roma · Wounded rivals
 
+## A26-roma · Zoom, touch and cast changes · 30 December 2026
+
+Review `4f3b3babb7` on `wip/astra-roma-match` against A25 at `10ba414713`. This is a standalone viewer of recorded simulator bouts. It does not run in the game client. No beta or production changes.
+
+**Try it.** Open `?cast=4&view=ringside&finish` for Publius and Cornelia or `?cast=3&light=night&view=ringside` for Trajan and Damnatio. The match picker switches between all five recordings. Pinch toward a spectator, lift a finger, pan with the remaining finger, then release and tap a fan. **Test zoom** sweeps the fight and both stands. Its result shows redraws per second, renderer, surface pixels, 95th percentile interval and count above 50 ms. It measures calls to the board renderer, including browser scheduling between them. It cannot measure which frames a screen physically displayed. Leaving the page, changing the drawing surface or losing the graphics context cancels the test.
+
+### What changed
+
+* Pointer positions use one short-lived measurement of the canvas, refreshed when the page scrolls, the viewport moves or a gesture starts. Lifting a finger, adding a third finger, cancellation and loss of capture all re-anchor to the current camera. A pan cannot end in a spectator tap. The bout selector keeps its keyboard controls.
+* The camera skips redundant follow updates and the score changes only the text that changed. The view redraws when the clock wraps after the winner’s salute, even with a stationary camera.
+* A new bout requests its pose descriptions concurrently, then the compressed sheets concurrently. It still decodes one sheet at a time. A late failure drops the incoming pages and preserves the old match. A graphics reset interrupts the swap. The previous bout remains selected on recovery.
+* Rendering resolution, painter order, WebGL buffer strategy, Canvas fallback, artwork, injury rules, equipment and sound are unchanged. An experimental single vertex upload per frame **lost** a paired trial (19.7 to 18.2 redraws/s) and was discarded. No fans, torches or effects were removed.
+
+### Measurements
+
+[Recorded checks](zoom-checks.json) include the before / after / after / before runs and the two broader texture checks. Linux WebKit 26.5, one foreground page at a time. The main comparison used Manager recruits, 32 spectators, a 390 × 844 layout at DPR 2, and the same 760 × 524 backing surface throughout. Each sweep dispatched 120 wheel events around the fighters and both stands while the recording played. Frame intervals are pooled over two runs per version.
+
+| Measure | A25 | A26 |
+| --- | ---: | ---: |
+| Redraws per second | 20.3 | 19.7 |
+| Median interval | 46 ms | 46 ms |
+| 95th percentile interval | 88 ms | 81 ms |
+| Intervals above 50 ms | 76 / 240 | 75 / 240 |
+| Board rectangle reads including test setup | 121, 121 | 34, 37 |
+| Switch to Decimus and Tullia with 100 ms added per fetch | 1,100 and 1,010 ms | 657 and 617 ms |
+
+**Interpretation.** In this sample the slow tail shortened, average redraw rate slipped and long stalls were about as frequent. No consistent zoom speedup. The simulator’s seven-request switch averaged 1,055 to 637 ms (40% shorter) with artificial latency and three parallel pose downloads. These are local measurements with a controlled delay. Real network and device results will vary.
+
+### Checks
+
+* WebKit matched A25 exactly across 19 sampled RGBA buffers (7,566,560 pixels), including the two lighting states, near seats, wraps, impact wounds, shield break, spear and sling contact, last arm, seated survivor and final tracker.
+* WebKit and Chromium each passed all 208 events in the five recordings plus spectator taps and nine synthetic interruption sequences. Chromium also passed a multi-contact gesture through the browser touch driver. A bad second sheet rolled back cleanly and an interrupted switch survived a WebGL context loss. The automatic replay and results display passed.
+* Separate 120-event WebKit sweeps measured 20.9 redraws/s at the phone layout with the recruits and 21.2 at the desktop layout (1280 × 800, DPR 1) with Trajan and Damnatio. Those single runs exercise rotation, switching light and cycling all bouts. They do not replace the paired comparison. No textures were uploaded during zoom or playback. The peak request was 53.38 MiB, returning to 39.81 and 42.15 MiB respectively. This excludes browser storage, decoded sources, driver overhead and framebuffers.
+* During development both engines passed 128 study states, 640 motion selections and 3,987 frame references each. The earlier Aulus and Cassius injury study and WebGL recovery also passed. The final pass repeated the actual cast bouts, picture, touch, swap, zoom and memory tests with the original A25 renderer.
+* The atlas audit covered 135 sheets. All 22 Manager planner checks passed. The first build shell lacked the project dependency path. The strict build and dry regression selection passed with the workspace esbuild 0.27.7 and TypeScript 5.9.3. The deploy helper ran offline against mocks. The full game regression suite was not run.
+
+Serve the two versions at separate URLs. With Playwright, WebKit, Chromium and sharp available, run from the candidate directory. Use the A25 commands below for the full study, pose and memory checks.
+
+```sh
+node check-zoom-pair.cjs "$OLD_ROMA_URL" "$ROMA_URL"
+node check-zoom-picture.cjs "$OLD_ROMA_URL" "$ROMA_URL"
+node check-zoom-pinch.cjs both "$ROMA_URL"
+node check-zoom-swap.cjs "$ROMA_URL"
+```
+
+**Open before integration.** Run Test zoom twice on the same physical iPhone, iPad and Mac in Safari for both versions. Record renderer, surface size, redraws, p95 and slow intervals. Check repeated pinches over the front benches, rotation, memory pressure, resuming after switching apps and sustained performance after the device warms. The five bouts cover selected loadouts. The full live equipment matrix and other generated body fits remain outside this test.
+
 ## A25-cast · 30 December 2026
 
 Review only, feature `4547bb7551` and phone layout `b1b9d80760` on `wip/astra-roma-match`. Serve this directory over HTTP. The game, beta, AI, combat rules, roster, balance and save formats are unchanged. The [recordings](source/cast/engine/README.md) come from the game simulator. Injuries are deliberately carried in and the seeds are selected for visual checks. The outcomes and all subsequent hits come from the game.

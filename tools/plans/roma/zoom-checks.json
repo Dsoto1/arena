@@ -1,0 +1,742 @@
+{
+  "reference": "10ba414713",
+  "candidate": "4f3b3babb7",
+  "platform": "Linux headless, Playwright. No physical Safari.",
+  "pairedZoomAndSyntheticLatency": {
+    "engine": "webkit",
+    "version": "26.5",
+    "viewport": [
+      390,
+      844,
+      2
+    ],
+    "cast": 4,
+    "rows": [
+      {
+        "label": "before",
+        "scene": {
+          "canvas": [
+            760,
+            524
+          ],
+          "hash": "h57092228"
+        },
+        "samples": 120,
+        "redraws": 120,
+        "redrawsPerSec": 19.8,
+        "p50ms": 47,
+        "p95ms": 84,
+        "over50": 47,
+        "writesPerFrame": 13.1,
+        "drawsPerFrame": 13.1,
+        "measuredRects": 121,
+        "change": {
+          "target": 0,
+          "delay": 100,
+          "total": 7,
+          "peak": 1,
+          "ms": 1100
+        },
+        "times": [62, 48, 70, 44, 38, 64, 47, 95, 55, 49, 48, 62, 55, 64, 79, 33, 44, 59, 43, 33, 56, 129, 43, 54, 30, 56, 42, 35, 51, 33, 41, 45, 39, 42, 38, 56, 41, 49, 46, 48, 35, 56, 55, 76, 41, 54, 42, 73, 38, 32, 42, 39, 28, 38, 39, 94, 51, 47, 53, 84, 37, 53, 39, 52, 43, 42, 56, 60, 55, 52, 57, 55, 51, 55, 89, 53, 61, 48, 50, 69, 46, 32, 48, 40, 48, 46, 43, 46, 40, 44, 37, 48, 40, 43, 37, 102, 42, 48, 90, 30, 58, 40, 49, 47, 33, 51, 30, 45, 49, 42, 56, 55, 56, 46, 81, 32, 43, 42, 44, 40]
+      },
+      {
+        "label": "after",
+        "scene": {
+          "canvas": [
+            760,
+            524
+          ],
+          "hash": "h57092228"
+        },
+        "samples": 120,
+        "redraws": 120,
+        "redrawsPerSec": 20.2,
+        "p50ms": 45,
+        "p95ms": 78,
+        "over50": 30,
+        "writesPerFrame": 13.1,
+        "drawsPerFrame": 13.1,
+        "measuredRects": 34,
+        "change": {
+          "target": 0,
+          "delay": 100,
+          "total": 7,
+          "peak": 3,
+          "ms": 657
+        },
+        "times": [50, 59, 38, 47, 41, 52, 39, 45, 78, 41, 39, 35, 39, 44, 42, 47, 40, 42, 33, 53, 47, 39, 46, 56, 35, 72, 76, 36, 39, 47, 41, 57, 39, 45, 45, 31, 43, 44, 51, 43, 47, 44, 46, 39, 45, 43, 43, 38, 72, 46, 41, 46, 81, 38, 47, 38, 42, 45, 48, 74, 66, 34, 36, 88, 34, 48, 49, 53, 45, 39, 49, 46, 52, 67, 43, 59, 50, 46, 126, 51, 32, 43, 50, 36, 41, 37, 42, 38, 42, 39, 51, 35, 48, 44, 48, 30, 48, 56, 58, 54, 140, 69, 81, 184, 50, 39, 37, 52, 49, 51, 45, 44, 48, 38, 40, 45, 42, 35, 50, 43]
+      },
+      {
+        "label": "after",
+        "scene": {
+          "canvas": [
+            760,
+            524
+          ],
+          "hash": "h57092228"
+        },
+        "samples": 120,
+        "redraws": 120,
+        "redrawsPerSec": 19.2,
+        "p50ms": 47,
+        "p95ms": 82,
+        "over50": 45,
+        "writesPerFrame": 13.1,
+        "drawsPerFrame": 13.1,
+        "measuredRects": 37,
+        "change": {
+          "target": 0,
+          "delay": 100,
+          "total": 7,
+          "peak": 3,
+          "ms": 617
+        },
+        "times": [38, 50, 47, 39, 45, 52, 69, 61, 92, 44, 40, 43, 39, 38, 46, 41, 46, 59, 35, 52, 35, 39, 40, 53, 59, 210, 56, 46, 47, 67, 50, 46, 52, 38, 56, 35, 47, 49, 35, 48, 64, 66, 60, 48, 99, 61, 60, 50, 97, 73, 44, 47, 82, 86, 54, 65, 95, 46, 37, 43, 54, 60, 52, 46, 60, 46, 51, 48, 56, 50, 43, 57, 73, 45, 53, 42, 43, 35, 47, 58, 40, 40, 54, 56, 46, 30, 45, 48, 39, 39, 52, 52, 41, 75, 51, 48, 44, 72, 41, 47, 42, 44, 45, 44, 47, 41, 49, 42, 35, 42, 35, 46, 49, 34, 72, 51, 39, 42, 50, 45]
+      },
+      {
+        "label": "before",
+        "scene": {
+          "canvas": [
+            760,
+            524
+          ],
+          "hash": "h57092228"
+        },
+        "samples": 120,
+        "redraws": 120,
+        "redrawsPerSec": 20.7,
+        "p50ms": 45,
+        "p95ms": 88,
+        "over50": 29,
+        "writesPerFrame": 13.1,
+        "drawsPerFrame": 13.1,
+        "measuredRects": 121,
+        "change": {
+          "target": 0,
+          "delay": 100,
+          "total": 7,
+          "peak": 1,
+          "ms": 1010
+        },
+        "times": [48, 57, 41, 32, 34, 48, 40, 36, 42, 44, 91, 47, 52, 60, 50, 52, 41, 49, 38, 55, 39, 44, 46, 61, 34, 57, 74, 34, 49, 41, 39, 42, 35, 45, 53, 40, 41, 49, 49, 49, 47, 52, 40, 92, 43, 41, 34, 79, 55, 47, 92, 35, 44, 58, 43, 50, 49, 84, 42, 57, 59, 95, 28, 50, 39, 41, 49, 43, 46, 30, 40, 51, 41, 42, 40, 45, 53, 101, 43, 44, 37, 46, 46, 50, 39, 51, 40, 36, 46, 41, 47, 53, 45, 42, 49, 43, 39, 55, 39, 94, 36, 42, 46, 88, 48, 45, 47, 41, 41, 38, 58, 38, 38, 47, 43, 45, 44, 40, 44, 43]
+      }
+    ],
+    "before": {
+      "samples": 240,
+      "redraws": 240,
+      "redrawsPerSec": 20.3,
+      "p50ms": 46,
+      "p95ms": 88,
+      "over50": 76
+    },
+    "after": {
+      "samples": 240,
+      "redraws": 240,
+      "redrawsPerSec": 19.7,
+      "p50ms": 46,
+      "p95ms": 81,
+      "over50": 75
+    }
+  },
+  "textureSweeps": [
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        390,
+        844,
+        2
+      ],
+      "canvas": [
+        760,
+        524
+      ],
+      "day": [
+        212.1,
+        30.1
+      ],
+      "night": [
+        209.6,
+        30.6
+      ],
+      "timing": {
+        "samples": 120,
+        "redraws": 120,
+        "redrawsPerSec": 20.9,
+        "p95ms": 77,
+        "over50": 30,
+        "zoom": [
+          1,
+          3.4,
+          1
+        ]
+      },
+      "rows": [
+        {
+          "index": 4,
+          "pair": "manager",
+          "events": 73,
+          "strikes": 20,
+          "draws": 153,
+          "hash": "h57092228",
+          "liveMiB": 39.81,
+          "textures": 9
+        },
+        {
+          "index": 0,
+          "pair": "decimus-tullia",
+          "events": 28,
+          "strikes": 9,
+          "draws": 64,
+          "hash": "h3219954407",
+          "liveMiB": 38.75,
+          "textures": 9
+        },
+        {
+          "index": 1,
+          "pair": "don-varinius",
+          "events": 51,
+          "strikes": 16,
+          "draws": 115,
+          "hash": "h1762778967",
+          "liveMiB": 41.27,
+          "textures": 8
+        },
+        {
+          "index": 2,
+          "pair": "thraex-cato",
+          "events": 34,
+          "strikes": 11,
+          "draws": 78,
+          "hash": "h3657554927",
+          "liveMiB": 42.59,
+          "textures": 10
+        },
+        {
+          "index": 3,
+          "pair": "trajan-damnatio",
+          "events": 22,
+          "strikes": 9,
+          "draws": 58,
+          "hash": "h2428330066",
+          "liveMiB": 42.15,
+          "textures": 10
+        }
+      ],
+      "peakMiB": 53.38,
+      "returnMiB": 39.81,
+      "uploadsDuringBouts": 0,
+      "uploadsDuringZoom": 0,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        1280,
+        800,
+        1
+      ],
+      "canvas": [
+        1152,
+        794
+      ],
+      "day": [
+        212.1,
+        29.3
+      ],
+      "night": [
+        207.8,
+        30
+      ],
+      "timing": {
+        "samples": 120,
+        "redraws": 120,
+        "redrawsPerSec": 21.2,
+        "p95ms": 92,
+        "over50": 20,
+        "zoom": [
+          1,
+          3.4,
+          1
+        ]
+      },
+      "rows": [
+        {
+          "index": 3,
+          "pair": "trajan-damnatio",
+          "events": 22,
+          "strikes": 9,
+          "draws": 58,
+          "hash": "h2428330066",
+          "liveMiB": 42.15,
+          "textures": 10
+        },
+        {
+          "index": 4,
+          "pair": "manager",
+          "events": 73,
+          "strikes": 20,
+          "draws": 153,
+          "hash": "h57092228",
+          "liveMiB": 39.81,
+          "textures": 9
+        },
+        {
+          "index": 0,
+          "pair": "decimus-tullia",
+          "events": 28,
+          "strikes": 9,
+          "draws": 64,
+          "hash": "h3219954407",
+          "liveMiB": 38.75,
+          "textures": 9
+        },
+        {
+          "index": 1,
+          "pair": "don-varinius",
+          "events": 51,
+          "strikes": 16,
+          "draws": 115,
+          "hash": "h1762778967",
+          "liveMiB": 41.27,
+          "textures": 8
+        },
+        {
+          "index": 2,
+          "pair": "thraex-cato",
+          "events": 34,
+          "strikes": 11,
+          "draws": 78,
+          "hash": "h3657554927",
+          "liveMiB": 42.59,
+          "textures": 10
+        }
+      ],
+      "peakMiB": 53.38,
+      "returnMiB": 42.15,
+      "uploadsDuringBouts": 0,
+      "uploadsDuringZoom": 0,
+      "pass": true
+    }
+  ],
+  "frames": {
+    "engine": "webkit",
+    "version": "26.5",
+    "viewport": [
+      390,
+      844,
+      2
+    ],
+    "frames": 19,
+    "pixels": 7566560,
+    "maxDelta": 0,
+    "rows": [
+      {
+        "name": "day",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "night",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "zoom-in",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "near-stands",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "zoom-out",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "fit",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "old-band",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "fresh-leg",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "seated",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "winning-salute",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "shield-contact",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "shield-broken",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "open-sling",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "stone",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "eagle",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "spear",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "trident",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "last-arm",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      },
+      {
+        "name": "tracker",
+        "pixels": 398240,
+        "changed": 0,
+        "above2": 0,
+        "peak": 0,
+        "meanAbs": 0
+      }
+    ],
+    "pass": true
+  },
+  "touch": [
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "touchscreenSeats": [
+        0,
+        1
+      ],
+      "synthetic": [
+        {
+          "test": "pointerup",
+          "zoom": 2.4,
+          "pan": 29.81
+        },
+        {
+          "test": "pointercancel",
+          "zoom": 2.4,
+          "pan": 29.81
+        },
+        {
+          "test": "lostpointercapture",
+          "zoom": 2.4,
+          "pan": 29.81
+        },
+        {
+          "test": "third finger pointerup",
+          "zoom": 2.7,
+          "pan": 26.5
+        },
+        {
+          "test": "third finger pointercancel",
+          "zoom": 2.7,
+          "pan": 26.5
+        },
+        {
+          "test": "third finger lostpointercapture",
+          "zoom": 2.7,
+          "pan": 26.5
+        },
+        {
+          "test": "second lost before third",
+          "zoom": 2.4,
+          "pan": 29.81
+        },
+        {
+          "test": "single pointercancel"
+        },
+        {
+          "test": "single lostpointercapture"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "touchscreenSeats": [
+        0,
+        1
+      ],
+      "synthetic": [
+        {
+          "test": "pointerup",
+          "zoom": 2.4,
+          "pan": 29.81
+        },
+        {
+          "test": "pointercancel",
+          "zoom": 2.4,
+          "pan": 29.81
+        },
+        {
+          "test": "lostpointercapture",
+          "zoom": 2.4,
+          "pan": 29.81
+        },
+        {
+          "test": "third finger pointerup",
+          "zoom": 2.7,
+          "pan": 26.5
+        },
+        {
+          "test": "third finger pointercancel",
+          "zoom": 2.7,
+          "pan": 26.5
+        },
+        {
+          "test": "third finger lostpointercapture",
+          "zoom": 2.7,
+          "pan": 26.5
+        },
+        {
+          "test": "second lost before third",
+          "zoom": 2.4,
+          "pan": 29.81
+        },
+        {
+          "test": "single pointercancel"
+        },
+        {
+          "test": "single lostpointercapture"
+        }
+      ],
+      "nativePinch": {
+        "zoom": 2.8181818181818192,
+        "pan": 46.5384121798985,
+        "advanced": 433.3000000000002
+      },
+      "pass": true
+    }
+  ],
+  "swap": {
+    "engine": "webkit",
+    "version": "26.5",
+    "parallelSheets": 3,
+    "decodePeak": 1,
+    "failedDecodeRolledBack": true,
+    "contextLossAndRetry": true,
+    "automaticReplay": true,
+    "meterLayoutPassed": true
+  },
+  "timelineBothEngines": [
+    {
+      "duel": "decimus-tullia",
+      "turns": 9,
+      "events": 28,
+      "attacks": 9,
+      "specials": 0,
+      "losses": 1,
+      "blocks": 0,
+      "shots": 0,
+      "samples": 130,
+      "won": "Tullia Maxima"
+    },
+    {
+      "duel": "don-varinius",
+      "turns": 16,
+      "events": 51,
+      "attacks": 16,
+      "specials": 0,
+      "losses": 0,
+      "blocks": 0,
+      "shots": 0,
+      "samples": 234,
+      "won": "Varinius Gracchi"
+    },
+    {
+      "duel": "thraex-cato",
+      "turns": 11,
+      "events": 34,
+      "attacks": 11,
+      "specials": 0,
+      "losses": 1,
+      "blocks": 3,
+      "shots": 0,
+      "samples": 158,
+      "won": "Thraex Murmillo"
+    },
+    {
+      "duel": "trajan-damnatio",
+      "turns": 6,
+      "events": 22,
+      "attacks": 6,
+      "specials": 3,
+      "losses": 1,
+      "blocks": 0,
+      "shots": 3,
+      "samples": 118,
+      "won": "Trajan Falto"
+    },
+    {
+      "duel": "manager",
+      "turns": 26,
+      "events": 73,
+      "attacks": 20,
+      "specials": 0,
+      "losses": 1,
+      "blocks": 0,
+      "shots": 0,
+      "samples": 320,
+      "won": "Publius Durus"
+    }
+  ],
+  "developmentStudy": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "renderer": "canvas",
+      "states": 128,
+      "fallen": 32,
+      "shield": 8,
+      "motions": 640,
+      "frames": 3987,
+      "peakSteadySpriteMiB": 24.14,
+      "recovery": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "renderer": "gpu",
+      "states": 128,
+      "fallen": 32,
+      "shield": 8,
+      "motions": 640,
+      "frames": 3987,
+      "peakSteadySpriteMiB": 27.22,
+      "recovery": true,
+      "pass": true
+    }
+  ],
+  "developmentLegacy": [
+    {
+      "engine": "webkit",
+      "match": {
+        "hash": "h3342671223",
+        "events": 52,
+        "frames": 1228,
+        "draws": 190,
+        "attacks": 10,
+        "throws": 1,
+        "misses": 2,
+        "head": 2,
+        "moves": [
+          2,
+          1
+        ],
+        "falls": 8
+      }
+    },
+    {
+      "engine": "webkit",
+      "study": {
+        "cases": 32,
+        "living": 24,
+        "eliminated": 8,
+        "actions": 132,
+        "frames": 868,
+        "peakBytes": 30529612
+      },
+      "controls": true,
+      "pass": true
+    }
+  ],
+  "developmentRecovery": {
+    "label": "summary",
+    "workers": 0,
+    "bundles": 0,
+    "errors": [],
+    "failures": [],
+    "pass": true
+  }
+}

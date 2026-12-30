@@ -1,5 +1,13 @@
 # Arena handoff
 
+## A26-roma · 30 December 2026 · Input and cast loading
+
+Astra on `wip/astra-roma-match`, feature `4f3b3babb7` after A25. [Instructions and evidence](roma/README.md). Review the standalone viewer only. No game pick, beta change or deployment.
+
+- Try `?cast=4&view=ringside&finish`, pinch on a bench, lift a finger and pan. Interrupting gestures, recovering from WebGL loss and looping a match have dedicated checks. Test zoom now counts board draws and reports the backend and backing size.
+- Paired Linux WebKit zoom averaged 20.3 → 19.7 redraws/s. The 95th percentile was 88 → 81 ms, with 76 → 75 of 240 intervals over 50 ms. No consistent frame rate win. Keep A25 rendering and full artwork. Changing to Decimus and Tullia averaged 1,055 → 637 ms under an added 100 ms per request. Downloads can overlap, decoding stays serial.
+- Both engines passed the recorded fights and touch checks. Nineteen WebKit samples matched A25 exactly. Requested textures peaked at 53.38 MiB across the five bouts. Strict build, dry test selection and offline helper passed. Physical iPhone, iPad and Mac results are still required for a Safari performance decision. Next owner is the game owner for visual and device review.
+
 ## A25-cast · 30 December 2026 · Roma review
 
 Astra on `wip/astra-roma-match`, feature `4547bb7551` and phone layout `b1b9d80760` on A24. [Review paths, tests and limits](roma/README.md). Tools only. Keep this work separate from the game build pending owner review. No game, balance, saves, deployments or release assets changed.
