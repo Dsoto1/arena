@@ -43,3 +43,10 @@
  .cast #score>div{gap:0}
  .cast .history{min-height:0}
 }
+@media(max-width:588px) and (orientation:portrait){
+ .cast .painting{min-height:61px;padding:6px 12px}
+ .cast .painting h2{font-size:23px;line-height:1.08}
+ .cast .selector{margin-bottom:5px;min-height:44px}
+ .cast .history{padding:7px 10px;min-height:51px}
+ .cast .history li:first-child{font-size:15px}
+}

@@ -293,6 +293,7 @@ class CastDuel extends Bout {
   }
   labels(){
     const generated=this.pair===4;
+    view.setAttribute('aria-label',romans.join(' versus ')+'. Select a spectator on the red benches or drag to pan when zoomed.');
     if(generated)$('bouts').options[4].textContent='Recruits · '+romans.join(' & ');
     document.querySelector('.painting .eyebrow').textContent=generated?'Manager  ◆  Recruits':'Roma  ◆  Printed fighters';
     for(const [i,id] of ['aulus','cassius'].entries()){
