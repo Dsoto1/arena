@@ -47,6 +47,26 @@ Median frame / 95th-percentile frame in ms (16.7 = 60 a second):
 - The 32 fans cost the ordinary arena more than they cost Roma (11 to 18 frames a second against 18 to 24).
 - Pointing at fans: every one of 40 pointer moves found its fan in every variant; frames 25 to 35 ms.
 
+## 2b · iPad and phone size on the GitHub Mac (run 52826192334, commit 48c55e1c, ONE run a variant)
+
+The Mac's WebKit at an iPad's and a phone's page size and pixel density. It is not iOS Safari and not a touch device.
+
+| | Released | Ordinary + 32 fans | Roma day | Roma night |
+|---|---|---|---|---|
+| **iPad size 1024 x 1366 @2** · zoom, median / 95th ms | 52 / 96 | 55 / 122 | 16 / 28 | 17 / 25 |
+| pinch, median / 95th ms | 53 / 91 | 46 / 69 | 17 / 26 | 16 / 23 |
+| match playing, frames a second, zoomed / whole | 17.4 / 20.5 | 11.5 / 12.1 | 12.3 / 13.4 | 17.8 / 11.4 |
+| board canvases MiB, first turn / after play | 32 / 112 | 31 / 105 | 17 / 23 | 25 / 24 |
+| **Phone size 390 x 844 @3** · zoom, median / 95th ms | 46 / 112 | 28 / 44 | 20 / 33 | 23 / 41 |
+| pinch, median / 95th ms | 34 / 49 | 29 / 56 | 19 / 29 | 24 / 45 |
+| match playing, frames a second, zoomed / whole | 46.8 / 56.5 | 50.6 / 56.9 | 45.4 / 51.3 | 45.2 / 47.9 |
+| board canvases MiB, first turn / after play | 20 / 56 | 20 / 67 | 11 / 12 | 15 / 17 |
+
+- Same picture as at Mac size for zoom and pinch: Roma is the smooth one.
+- Board memory under Roma (with 473) is a fifth to a quarter of the ordinary arena's after play; Roma's three pictures add 26 to 28 MiB at every size (they are not scaled to the screen), so on a phone the totals are about 38 to 45 against 56 to 67.
+- **At phone size a playing match runs at 45 to 57 frames a second in every variant**: there the right-hand panels are not beside the board, which fits section 4. At iPad size they are, and the match is as slow as on the Mac (11 to 20).
+- Roma by night at phone size, whole board, has more long frames than the others (1.4 s of 8 against 0.2); one run, worth a second look on a real phone.
+
 ## 3 · Two changes, each with a switch
 
 Both remove work nobody sees. Neither changes a pixel, a rule, a text or a save.
@@ -105,7 +125,7 @@ So the next gain for Safari is in how those panels are repainted (the open E12 w
 
 - **No physical device.** Real Safari on an iPhone, iPad and Mac, real pinch and pan with fingers, low-memory behaviour after long play, and returning from the background are untested. The owner's recorder (Settings, the performance recording he sent on 29 December) on his own devices is the next real evidence.
 - **The GitHub Mac is a virtual machine.** Its frame rates in a playing match swing between runs (12 to 24 for the same variant); only differences well outside that count.
-- **iPad and phone size on the GitHub Mac:** started (sets `roma471t`, `roma471p`); figures are added below when the run ends. Here, at phone size, Roma was again the lighter and faster one (a counting result only).
+- iPad and phone size: one run a variant only (section 2b); treat small differences there as noise.
 - The full regression was not run on this branch (the lead's, at integration). Run here: `troma471`, `troma473`, `tcrowd474`, `tfitDuel`, `tpanels469`, `t12a`, `trng92`, `tv68`, `tv71`, `tv82o`, `tv95l`, `tv103a`, `tv109a`, `tonl100tt`: all pass in Chromium. Linux WebKit: not run.
 - 474 edits three lines of `07-ui.js` `render`, a shared file. Nobody else's open work touches it (checked against A30 and the integration branch on 30 December).
 
