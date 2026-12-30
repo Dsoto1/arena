@@ -54,11 +54,15 @@ function makeSurface(canvas) {
   const halo=dot.createRadialGradient(64,64,0,64,64,61);
   halo.addColorStop(0,'#fff');halo.addColorStop(1,'#fff0');
   dot.fillStyle=halo;dot.fillRect(3,3,122,122);
-  let count=0,tex=null,add=false,uploads=0,draws=0;
+  let cursor=0,count=0,tex=null,add=false,uploads=0,draws=0;
   function submit(){
     if(!count)return;
-    gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices.subarray(0,count));
-    gl.drawArrays(gl.TRIANGLES,0,count/8);
+    // Cycle through the existing buffer. Rewriting its beginning on
+    // every batch can serialize WebKit with an outstanding GPU draw.
+    if(cursor+count>vertices.length)cursor=0;
+    gl.bufferSubData(gl.ARRAY_BUFFER,cursor*4,vertices.subarray(0,count));
+    gl.drawArrays(gl.TRIANGLES,cursor/8,count/8);
+    cursor+=count;
     count=0;draws++;
   }
   function texture(src,image=src){

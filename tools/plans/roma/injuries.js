@@ -1,8 +1,8 @@
 /* Magnus Edition, pp. 13 and 21. These views read the recorded match or
  * the real game's 32 equipment fixtures. No combat decisions live here. */
 'use strict';
-async function artPage(key){
-  const res=await fetch('limbs/'+key+'.json');
+async function artPage(key,dir='limbs'){
+  const res=await fetch(dir+'/'+key+'.json');
   if(!res.ok)throw Error('Missing pose set '+key);
   const page=await res.json();
   await sprites.fixed(page.image,Object.values(page.clips).flat());
@@ -33,8 +33,14 @@ function drawPose(g,p,night,tracker,age){
     haze(g,a,b+4,18,7,foot[2]>.04?'#42222342':'#2e160fbd');
     if(name==='move'||name==='bareMove')dust(g,a,b,(age+120)%335,.42);
   }
+  if(f.wounds&&!down){
+    if(f.feet.length===0)haze(g,x,y+1,24,7,'#371808ad');
+    else for(const [dx,dy,h] of f.feet)if(h<.041)
+      haze(g,x+dx*HUMAN,y+dy*HUMAN+1,13,4,'#371808af');
+    if(p.landing>=0)dust(g,x,y,p.landing,.83);
+  }
   if(down)dust(g,x,y,age-470,.8);
-  if((name==='attack'||name==='high')&&n>=4&&n<=6){
+  if(!p.ranged&&(name==='attack'||name==='high')&&n>=4&&n<=6){
     // The shortened tracks still end the streak at the rendered blade.
     g.save();g.globalAlpha*=n===6?.35:.72;
     for(let k=n-1;k<=n;k++){
@@ -43,7 +49,7 @@ function drawPose(g,p,night,tracker,age){
     }
     g.restore();
   }
-  g.drawImage(f.sprite,x-f.ax*s,y-f.ay*s,f.w*s,f.h*s);
+  g.drawImage(f.sprite,x-f.ax*s,y-f.ay*s-(p.lift||0),f.w*s,f.h*s);
   if(down&&n===clip.length-1)markTile(g,tracker,p);
 }
 
@@ -63,6 +69,26 @@ function axeFlight(origin,release,target,u){
   return {x:cx-.68*vx,y:cy-.68*vy,angle:angle-Math.atan2(-78.6,55),scale,
     tip:[cx+.32*vx,cy+.32*vy]};
 }
+function drawBlood(g,marks,now,air){
+  for(const mark of marks){
+    const ms=now-mark.at;
+    if(ms<0||air&&(reduced||ms>525))continue;
+    // Fixed ballistic drops. Mark the actual impact tile through the
+    // finish. No random generator, texture, timer, or simulation object.
+    for(let i=0;i<10;i++){
+      const u=ms/(235+rand(i+6)*275);
+      const x=mark.x+mark.dir*(rand(i+17)*34-8)*Math.min(u,1);
+      const floor=mark.floor+rand(i+5)*9-4;
+      const r=.64+1.15*rand(i+9);
+      if(air&&u<1){
+        const y=mix(mark.y,floor,u*u)-u*(1-u)*(32+rand(i+23)*48);
+        ellipse(g,x,y,r*.74,r*1.45,i%2?'#9d1914':'#621317',mark.dir*(u-.7)*2);
+      }else if(!air&&u>=1){
+        ellipse(g,x,floor,r*1.57,r*.77,i%3?'#811c14bf':'#551512d0',rand(i)*.4);
+      }
+    }
+  }
+}
 class LastArm extends Bout {
   async load(){await super.load('last-arm.json')}
   verify(g){
@@ -73,11 +99,20 @@ class LastArm extends Bout {
   async init(note,signal,audio){
     this.note=note;this.update=signal;this.audio=audio;
     [this.aulus,this.cassius,this.defeat,this.tracker,this.axe]=await Promise.all([
-      artPage('0-1'),artPage('1-13'),artPage('0-3'),loadTracker(),artObject('axe.webp',78,148)]);
+      artPage('0-1'),artPage('1-13'),artPage('aulus-fresh2-3','cast'),loadTracker(),artObject('axe.webp',78,148)]);
     this.reset();
   }
   reset(){
+    this.marks=[];
     super.reset();this.note('Both enter wounded. Cassius has one arm and no legs.',true);
+  }
+  commit(){
+    const j=this.job;
+    if(j.applied)return;
+    super.commit();
+    if(j.type==='attack'&&!this.state.players[0].alive){
+      this.marks.push({x:j.target[0],y:j.target[1],floor:j.to[0].y+3,dir:-1,at:this.started+j.wind});
+    }
   }
   lastBlow(){
     if(!loaded)return;
@@ -151,7 +186,9 @@ class LastArm extends Bout {
   }
   draw(g,night){
     const j=this.job,t=this.elapsed;
+    drawBlood(g,this.marks,this.now,false);
     for(const i of [0,1])drawPose(g,this.figure(i),night,this.tracker,t-(j.wind??-1000));
+    drawBlood(g,this.marks,this.now,true);
     if(j.type!=='attack')return;
     if(j.throw&&t>=j.launch&&t<=j.wind){
       const a=axeFlight(j.from[0],this.aulus.clips.throw[4],j.target,(t-j.launch)/(j.wind-j.launch));

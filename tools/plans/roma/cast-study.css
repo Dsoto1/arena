@@ -1,0 +1,31 @@
+/* Keep the fighter picker on the board, including when the sidebar stacks. */
+.castStudy .pair{min-width:0;gap:6px}
+.castStudy .pair button{flex:none;justify-content:center;width:42px;padding:0}
+.castStudy .pair .castSelect{
+  width:163px;max-width:100%;min-width:0;min-height:44px;padding:0 10px;
+  font:normal 19px Marcellus,Georgia,serif;color:var(--white);
+  background-color:#102620;border:1px solid var(--line);border-radius:5px;
+}
+.castStudy .pair .castSelect:focus-visible{outline:2px solid var(--g);outline-offset:-3px}
+.castStudy #who{font-size:clamp(24px,2vw,29px)}
+.castStudy #study.eliminated #act-collapse{grid-column:1/-1}
+.castStudy #study .actions24 button:not([hidden]){min-width:0}
+.castStudy #study .manage a{font-size:16px}
+.castStudy #castMatch{background:linear-gradient(#963f2b,#722119);border-color:#c68253}
+@media(max-width:960px) and (min-width:651px){
+  .castStudy #study .options{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .castStudy #act-collapse{grid-column:auto}
+}
+@media(max-width:588px){
+  .castStudy .pair .castSelect{flex:1;min-height:38px;font-size:18px}
+  .castStudy .pair button{height:38px}
+}
+@media(max-width:400px){
+  .castStudy #study .options button{font-size:15px}
+  .castStudy #study .actions24 button{line-height:1.05}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){
+  .castStudy .pair .castSelect{width:132px;min-height:34px;font-size:16px;padding:0 4px}
+  .castStudy .pair button{width:34px}
+  .castStudy #study .manage a{font-size:14px}
+}

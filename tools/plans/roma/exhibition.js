@@ -7,7 +7,7 @@ if(!ctx){
   const next=view.cloneNode(false);view.replaceWith(next);view=next;
   ctx=view.getContext('2d',{alpha:false});
 }
-const show=isStudy?new InjuryStudy():isLast?new LastArm():isMatch?new Bout():new Exhibition();
+const show=isGallery?new CastStudy():isCast?new CastDuel():isStudy?new InjuryStudy():isLast?new LastArm():isMatch?new Bout():new Exhibition();
 const settings={night:false,paused:false,sound:false,speed:1};
 const cam={x:WIDTH/2,y:HEIGHT/2,z:1,tx:WIDTH/2,ty:HEIGHT/2,tz:1,follow:false};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,6 +55,7 @@ function logLine(message,clear=false){
 }
 function status(){
   if(isStudy)return;
+  if(isCast)return show.status();
   if(isMatch){
     const {job:j,state,record}=show;
     for(const [i,k] of ['aulus','cassius'].entries()){
@@ -108,6 +109,7 @@ function pause(on){
 }
 function cue(type,who){
   if(!loaded)return;
+  if(isGallery){show.stepActor(who?1:-1);return}
   if(isStudy){show.selectPose(who,show.mask);return}
   if(isMatch){ringside(true);return}
   pause(false);show.cue(type,who);
@@ -123,7 +125,11 @@ function focus(x,y,z,instant=false){
   if($('ringside').getAttribute('aria-pressed')!==String(cam.follow))press('ringside',cam.follow);changed=true;
 }
 function ringside(on){
-  cam.follow=on;focus(CX,on?CY-61:HEIGHT/2,on?(isStudy?4.25:isLast?3.1:2.55):1);
+  cam.follow=on;
+  if(on&&isGallery&&show.studyView){
+    const {x,y,z}=show.studyView;focus(x,y,z);
+  }else if(on&&isCast&&show.job)show.center();
+  else focus(CX,on?CY-61:HEIGHT/2,on?(isStudy?4.25:isLast?3.1:2.55):1);
   $('ringside').querySelector('span').textContent=on?'Arena':'Ringside';
   icon('ringside',on?'fit':'lens');
 }
@@ -136,6 +142,7 @@ function camera(dt){
       x=(j.to[target].x+f.x)/2;y=(j.to[target].y+f.y)/2-87;
       z=Math.min(2.25,WIDTH/(Math.abs(f.x-j.to[target].x)+315),HEIGHT/(Math.abs(f.y-j.to[target].y)+352));
     }
+    if(isCast){z=show.zoom;y+=show.offset}
     if(isLast){z=3.1;y+=10}
     focus(x,y,z);
   }
@@ -188,7 +195,8 @@ function controls(){
     $('aulus').title=$('cassius').title='Watch from ringside';
     $('new').disabled=true;
     const menu=document.querySelector('.manage');
-    if(isLast){
+    if(isCast)show.controls();
+    else if(isLast){
       for(const id of ['red','blue'])$(id).append(document.createElement('small'));
       document.querySelector('h1 span').textContent='Last arm';
       document.querySelector('.painting h2').textContent='Last arm';
@@ -197,9 +205,9 @@ function controls(){
       menu.querySelector('a').outerHTML='<a href="?limbs">Fighter study</a><a class="wide" href="?">Return to full kits</a>';
       click('new',()=>show.lastBlow());
     }else{
-      menu.insertAdjacentHTML('beforeend','<a href="?lastarm&view=ringside">Last arm duel</a><a href="?limbs">Fighter study</a>');
+      menu.insertAdjacentHTML('beforeend','<a href="?lastarm&view=ringside">Last arm duel</a><a href="?limbs">Fighter study</a><a class="wide" href="?cast=0&amp;view=ringside">Injured cast</a>');
     }
-    if(!isLast)click('new',async()=>{
+    if(!isCast&&!isLast)click('new',async()=>{
       const button=$('new'),list=[...games.keys()],id=list[(list.indexOf(show.record.seed)+1)%list.length];
       button.disabled=true;button.textContent='Preparing…';
       try{
@@ -362,6 +370,7 @@ async function boot(){
     loaded=true;if(!lost){warm();render();$('loader').hidden=true}
     if(reduced)pause(true);
     if(isStudy||query.get('view')==='ringside')ringside(true);
+    if(isCast&&query.has('finish')){show.jump();if(reduced)pause(true)}
     if(isLast&&query.has('finish')){show.lastBlow();if(reduced)pause(true)}
     requestAnimationFrame(tick);
   }catch(e){console.error(e);$('loader').innerHTML='<strong>Roma</strong><span>Unable to load the arena. Reload to try again.</span>'}

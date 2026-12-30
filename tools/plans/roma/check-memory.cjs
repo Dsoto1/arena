@@ -233,4 +233,4 @@ async function run(){
     assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
   }finally{await b.close()}
 }
-run().catch(err=>{console.error(err);process.exitCode=1});
+module.exports={observe}; if(require.main===module)run().catch(err=>{console.error(err);process.exitCode=1});
