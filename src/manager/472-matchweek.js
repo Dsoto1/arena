@@ -344,11 +344,16 @@ ${bill} .a1tier{font:400 16px/1.16 var(--display);letter-spacing:.03em;color:#f7
 ${bill} .a1nm{font:400 clamp(17px,1.28vw,23px)/1.12 var(--display);white-space:normal;color:#fff2d8;overflow-wrap:anywhere}
 ${bill} .a1chips{grid-column:2;margin:0;gap:4px}
 ${bill} .a1chips .a1c:only-child{display:none}
+/* A special event also shows its seats: type above name, as on narrow screens, or the name is squeezed to a letter a line. */
+${bill} .spc .a1tt{grid-template-columns:minmax(0,1fr)}
+${bill} .spc .a1tt .a1chips{grid-column:1}
 ${bill} .a1st{display:block;text-align:center;font-size:12px}
 ${bill} .a1st .a1seats{display:none}
-${bill} .spc .a1st .a1seats{display:flex;flex-wrap:wrap;max-width:148px}
+${bill} .spc .a1st .a1seats{display:flex;flex-wrap:wrap;max-width:168px}
+${bill} .spc .a1st{max-width:200px}
 ${bill} .a1mon{display:flex;flex-direction:row;align-items:center;gap:16px}
 ${bill} .a1mon>div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+${bill} .mw105b.spc>.a1ev .a1mon{flex-direction:column;align-items:flex-end;gap:2px}
 ${bill} .a1mon b{font-size:17px}
 ${bill} .mw105b.open:not(.done)>.a1ev{
   background:linear-gradient(96deg,#ead0a1,#fff2d1 24%,#eddbb3 75%,#fff1ca);
@@ -439,7 +444,7 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${hero} .roomttl b{font-size:24px;overflow-wrap:anywhere}
   ${bill} .mw105b>.a1ev{grid-template-columns:48px minmax(120px,1fr) auto minmax(134px,28%)}
   ${bill} .mw105b>.a1ev .a1st{display:none}
-  ${bill} .mw105b.spc>.a1ev .a1st{display:block;grid-row:2;grid-column:2/-1;text-align:left}
+  ${bill} .mw105b.spc>.a1ev .a1st{display:block;max-width:none;grid-row:2;grid-column:2/-1;text-align:left}
   ${bill} .mw105b.spc>.a1ev .a1seats{display:none}
   ${bill} .mw105b.open>.a1ev .a1sn b{color:#355220}
   ${bill} .entry472 .name472{font-size:16px}
@@ -461,6 +466,7 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${bill} .sides472 .row472.many472{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
+  ${hero} .mw105wk .mw105ba :is(.btn,.mw105sb){min-height:36px;height:36px}
   ${hero} .mw105L{margin:0;min-height:0;width:100%}
   ${hero} .mw105r1{margin-left:86px;min-height:81px;max-width:calc(100% - 86px)}
   ${hero} .mw105row .mi100tr{display:none}
@@ -473,6 +479,8 @@ ${bill} .mw105bd>.card2.bout .bouthead{margin:0}
   ${hero} .walk96{flex:auto;width:100%}
   ${hero} .walk96b{width:100%}
   ${bill} .mw105b>.a1ev{grid-template-columns:43px minmax(0,1fr) auto;gap:4px 9px;padding:8px 42px 8px 7px}
+  ${bill} .mw105b.spc>.a1ev{grid-template-columns:43px minmax(130px,1fr) minmax(0,auto)}
+  ${bill} .spc .a1mon>div{flex-wrap:wrap;justify-content:flex-end}
   ${bill} .mw105b>.a1ev .a1act{grid-column:1/-1;justify-content:center;align-items:center;flex-direction:row;flex-wrap:wrap}
   ${bill} .mw105b.done.mine:not(.open)>.a1ev{grid-template-columns:54px minmax(0,1fr)}
   ${bill} .mw105b>.a1ev .a1act:empty{display:none}

@@ -73,6 +73,35 @@ async function run(){
         return JSON.stringify([...e.querySelectorAll('.entry472')].map(x=>x.dataset.fighter472))===JSON.stringify(expected);
       });
     }),'team sides or seat order');
+    // A closed special event with the longest texts (German, road paid): the
+    // name keeps whole words and nothing slides under the entry button.
+    await p.evaluate(()=>{
+      const i=W_().night.bouts.findIndex(b=>mw105Sp(b)&&any100Team(b));
+      MW105.open=new Set([i?0:1]);MGR_REDRAW();
+    });
+    for(const width of [1440,1024,390]){
+      await p.setViewportSize({width,height:900});
+      const bad=await p.evaluate(async()=>{
+        await document.fonts.ready;await __W.frames(4);
+        const row=document.querySelector('.bill472 .mw105b.spc:not(.open)>.a1ev');
+        if(!row)return ['no closed special'];
+        const out=[],name=row.querySelector('.a1nm'),fee=[...row.querySelectorAll('.a1mon b')].pop(),label=fee?.parentElement.querySelector('span');
+        name.textContent='Naumachia';if(fee)fee.textContent='−25 ein Platz';if(label)label.textContent='Anmeldung';
+        const note=row.querySelector('.a1st .a1note')||row.querySelector('.a1st').lastElementChild;
+        if(note)note.textContent='voll · du kannst noch einen freien Lückenfüller verdrängen (25 Münzen)';
+        await __W.frames(2);
+        const lines=name.getBoundingClientRect().height/parseFloat(getComputedStyle(name).lineHeight);
+        if(lines>1.5)out.push('name broken over '+lines.toFixed(1)+' lines');
+        const box=row.getBoundingClientRect(),act=row.querySelector('.a1act').getBoundingClientRect();
+        for(const e of row.querySelectorAll('.a1nm,.a1mon b,.a1mon span')){
+          const r=e.getBoundingClientRect();
+          if(r.right>box.right+1||(r.right>act.left+1&&r.left<act.right-1&&r.bottom>act.top+1&&r.top<act.bottom-1))out.push('overlap '+e.className+' '+e.textContent);
+        }
+        return out;
+      });
+      assert.deepEqual(bad,[],width+'px closed special: '+bad.join(', '));
+    }
+    await p.setViewportSize({width:1440,height:1000});
     await p.evaluate(async()=>{
       const w=W_();
       if(window.testTeam472){
@@ -114,6 +143,7 @@ async function run(){
           const r=n.getBoundingClientRect();
           if(r.width&&(r.right>box.right+1||r.left<box.left-1))issues.push('banner overflow '+n.className);
         }
+        if(innerWidth<500)for(const n of document.querySelectorAll('.games472 .mw105ba .btn')){const h=n.getBoundingClientRect().height;if(h&&h<34)issues.push('thumb size '+n.textContent.trim()+' '+h)}
         if(!a.querySelector('.a1art [data-card]')?.getBoundingClientRect().width)issues.push('hidden rules');
         for(const n of a.querySelectorAll('.entry472,.bar472 button,.arch472,.name472,.crest472,.profile472')){
           const r=n.getBoundingClientRect();
