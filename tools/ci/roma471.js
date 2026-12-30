@@ -12,7 +12,7 @@ let RELF=process.argv[3]||'';if(!RELF&&process.env.REL!=='0'&&/rel/.test(process
 (async()=>{console.log('REPORT roma471 on '+engine+' '+W+'x'+H+'@'+D+(RELF?' · rel = main':''));const url=await serve(path.resolve(process.argv[2]||'flavius-arena.html')),rel=RELF?url.replace(/[^/]+$/,path.basename(RELF)):null;
   const b=await chromium.launch(),errs=[];
   const one=async v=>{if(/^rel/.test(v)&&!rel)return {v,error:'no released page'};const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:D,serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(v+': '+e.message));
-    let bytes=0,files=0;const arena=/^rel/.test(v)?'':/N(Off|Old)?$|night/.test(v)?'night':'day',block=/^std/.test(v),isRel=/^rel/.test(v),bare=/Bare$/.test(v);
+    let bytes=0,files=0;const arena=/^rel/.test(v)?'':/^(stdN|night)/.test(v)?'night':'day',block=/^std/.test(v),isRel=/^rel/.test(v),bare=/Bare$/.test(v);
     await p.route(/roma471-/,async r=>{if(block)return r.fulfill({status:503,body:''});const q=await r.fetch();bytes+=(await q.body()).length;files++;return r.fulfill({response:q})});
     await T.boot(p,{seed:439,ls:Object.assign({flavius_tok93auto:'0'},/Off$|Old$/.test(v)?{flavius_roma473off:'1'}:{},/Old$/.test(v)?{flavius_crowd474off:'1'}:{})});
     await p.addInitScript(()=>{const live=window.__live={cv:[],bm:[]};const ce=document.createElement;document.createElement=function(t){const e=ce.apply(this,arguments);if(String(t).toLowerCase()==='canvas')live.cv.push(new WeakRef(e));return e};
@@ -52,6 +52,9 @@ let RELF=process.argv[3]||'';if(!RELF&&process.env.REL!=='0'&&/rel/.test(process
       return {fps:+(F.length/secsRan).toFixed(1),p50:+s[Math.floor(s.length*.5)].toFixed(1),p95:+s[Math.floor(s.length*.95)].toFixed(1),max:Math.round(s[s.length-1]),over50:big.length,over50ms:Math.round(big.reduce((a,b)=>a+b,0)),draws:n,secs:+secsRan.toFixed(1),turns:(S.turnNo|0)-t1,over:!!S.over}},[z,PLAY]);
     /* …Bare, a DIAGNOSTIC and never a setting: everything but the board is made invisible (it keeps its place, so the board keeps its size) to see what the panels cost */
     if(bare)await p.addStyleTag({content:'body *{visibility:hidden!important}canvas{visibility:visible!important}'});
+    /* …NoSide / NoActs / NoTop / NoOver / NoLog: one region of the page invisible at a time (diagnostic as well): the right-hand panels, the action bar, the top bar, what floats over the board, the log */
+    {const H={NoSide:'aside.side',NoActs:'#actions,#hintDock',NoTop:'header.bar',NoOver:'.canvas-wrap>*:not(canvas)',NoLog:'section.logbar'},k=Object.keys(H).find(k=>v.endsWith(k));
+      if(k)await p.addStyleTag({content:H[k]+','+H[k].split(',').map(s=>s+' *').join(',')+'{visibility:hidden!important}'})}
     out.playZoom=await play(1.4);out.playWhole=await play(1);out.romaEnd=await p.evaluate(()=>typeof ROMA471!=='undefined'&&ROMA471.active());out.mem1=await p.evaluate(()=>__mem());
     out.leave=await leave();out.memLeft=await p.evaluate(()=>__mem());
     await c.close();return out};
