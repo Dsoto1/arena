@@ -27,7 +27,8 @@ async function run(){
         {fs:3,jw:3,lp:6,grin:true}, {fs:1,jw:2,lp:3,grin:true,ck:1},
         {fs:2,jw:3,lp:2,grin:true,ns:4}, {fs:4,jw:1,lp:4,ck:1},
         {fs:5,jw:1,lp:5,grin:true,ey:2,es:1,br:1,ck:1},
-        {fs:1,jw:2,lp:2,ey:3,br:3,ck:2,ns:2}
+        {fs:1,jw:2,lp:2,ey:3,br:3,ck:2,ns:2},
+        {fs:3,jw:3,lp:4,nk:3,es:2,ns:4,grin:true}
       ];
       for(const m of models)for(const pose of poses){
         const a=portraitGrid(m,normalize({id:m.id,...pose})),n=Math.sqrt(a.length/2);
