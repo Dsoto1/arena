@@ -4,6 +4,17 @@ The owner approved Q1–Q9 on 2026-10-21 against v1.08b. The original assessment
 
 **Current work** lives in the [Arena queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) on `origin/wip/astra-oversight`. Read the [Astra review](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/audits/astra/MASTER.md) for evidence and acceptance checks. The proposed version numbers in §3 are historical.
 
+## Required for the next release after v1.18
+
+**A30-combine · Match Week and Creator Studio** — Owner approved on 30 December 2026. Include the [reviewed Verona card](https://github.com/Dsoto1/arena/tree/8f1a11777ab63d51869a72f2b1930bb2b62f62ca/docs/audits/astra/match-candidate), the school standard and shields, and the shared likeness pool for Studio and generated recruits. A29 and A30 are bundled here. Follow the [shared queue](https://github.com/Dsoto1/arena/blob/wip/astra-oversight/docs/QUEUE.md) for the current integration owner and exact commits.
+
+### Proposed player-facing release notes
+
+- **Match Week on the web** — See who’s fighting under each school’s colours. Your banner hangs above the weekly card, and a gold arch marks your fighter. Check the odds, open the Armory or go straight to the bout.
+- **New faces in Creator Studio** — Choose from 16 new straight-on faces and four editable looks. New Manager recruits draw from the same collection. Fighters in your existing career keep their faces.
+
+The painted lineup requires the hosted game. The standalone download keeps its existing Match Week layout. Check the desktop and phone cards, custom flags, new and existing careers, and a pending verdict on the combined beta before release.
+
 ## Release history through v1.17
 
 | Original proposal | What shipped or changed |
