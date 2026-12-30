@@ -38,15 +38,19 @@ export function portraitGrid(m,d) {
   const angleWidth=.68*angle+.62*jawW,chinWidth=.74*tip+.66*chinW;
   const pain=d.aftermath===3 ? 1 : d.aftermath===2 ? .52 : 0;
   const smile=d.grin?1-pain:0;
+  // A small mouth should still span the centre of a broad lower face.
+  const lipWidth=lw*(lw<0 ? .70 : .96)+(d.lp===4&&d.jw>=2 ? .023 : 0);
+  // Add bulk lower on the neck, clear of the jaw and the cheek guards.
+  const neckWidth=thick*(thick>0 ? .54 : .8);
   const corner=curl*(d.grin ? .34 : .74)*(1-.6*pain);
   for(let j=0,k=0;j<count;j++){
     const y=j*step, dy=y-eye, below=ease((y-lip)/(chin-lip)), shoulder=bell((y-chin-64)/97);
     const widths=.88*top*bell((dy+44)/82)+.80*middle*bell((dy-23)/61);
     const lower=body.jaw*(angleWidth*bell((y-chin+50)/66)+chinWidth*bell((y-chin+9)/51));
     const nape=ease((y-body.join+21)/47)*bell((y-chin-6)/86);
-    const collar=ease((y-body.join+2)/42)*bell((y-chin-30)/88);
+    const collar=ease((y-body.join-5)/47)*bell((y-chin-30)/88);
     const stretch=tall*(.38*ease((dy+18)/115)+.62*below),lowerFade=bell((y-chin)/160);
-    const width=body.base*nape+thick*collar,cheek=bell((dy-33)/47);
+    const width=body.base*nape+neckWidth*collar,cheek=bell((dy-33)/47);
     const orbitY=bell(Math.max(0,Math.abs(dy+3)-10)/28),lidY=bell(dy/22);
     const brow=dy+(m.female?17:16),browMask=ease((-dy-5)/11);
     const ly=y-lip,zone=bell(ly/29);
@@ -105,7 +109,7 @@ export function portraitGrid(m,d) {
         // Move the corners together with the lip seam. Stacking a smirk
         // on the old grin could fold the skin just below one corner.
         const lift=ease((a-2)/39)*bell(Math.max(0,a-43)/30);
-        ax+=u*zone*(lw*.96*bell(u/67)+smile*.093*bell(Math.max(0,a-34)/35));
+        ax+=u*zone*(lipWidth*bell(u/67)+smile*.093*bell(Math.max(0,a-34)/35));
         ay+=zone*(lh*ly*bell(u/48)*1.12+
           (corner*(d.lp===6?sign:1)-7.4*smile+2.9*pain)*lift);
       }
