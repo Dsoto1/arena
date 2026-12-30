@@ -1,5 +1,11 @@
 # Arena handoff
 
+## A31-card · 30 December 2026 · Match Week event viewer
+
+Opus, apply only `git cherry-pick -x 43be50c17acb4975c2221ab9a2b38b6868202501` after A30 at `27f88723`. Keep the lead baton and handoff. The patch applied cleanly in a test index. Rebuild the minified page and include `tmatch472` in the combined checks on the actual candidate.
+
+The web schedule now offers an info button at each event name. It opens the owner's original card at full aspect, with this week's venue and the event conditions. No new assets. Chromium and Linux WebKit passed `tmatch472` and Chromium passed `tdepartments456`. [Previews, build checks and scope](../../docs/audits/astra/match-info/README.md). No physical Safari test or deployment. A32 portrait refinements are independent.
+
 ## Weekly tasks, board art, faster panels (C14) · 2026-12-29 · next private beta v1.18 READY, not published
 
 Owner: "Build all three", plus his week banner and globe map. Production untouched, badge stays v1.18.
