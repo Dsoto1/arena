@@ -123,6 +123,9 @@ async function run(){
     });
     // Generation is part of Manager even when the painted UI is disabled.
     await pg.evaluate(()=>localStorage.setItem('flavius_paint458off','1'));
+    // Rendering the roster queues sprite cuts. Reloading mid-fetch cancels
+    // the sheets, which WebKit reports as access-control page errors.
+    await pg.waitForFunction(()=>!CUT95.busy&&!CUT95.q.length,null,{timeout:120000});
     await pg.reload({timeout:180000});
     await T.ready(pg,120000);
     assert.ok(await pg.evaluate(()=>!window.PAINT458&&[true,false].every(fem=>{
