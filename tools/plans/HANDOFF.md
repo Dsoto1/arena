@@ -1,5 +1,11 @@
 # Arena handoff
 
+## A29 · Creator Studio portrait range · 30 Dec 2026 · scoped tests
+
+Branch `wip/astra-portrait-range` from C14 `b2487bc736`. Lead may pick feature **aa73c3c67701b2abec50e60a8451eeea1ed63242**. [Gallery, real Studio captures, Match Week study and checks](../../docs/audits/astra/portrait-range/README.md). Keep the same straight-on portraits everywhere. The Verona layout is a study, with no Manager controls changed.
+
+16 new likenesses in one lazy WebP. Four appearance-only shortcuts preserve the draft’s gameplay fields. Keep the sheet, three changed ES modules, Studio 458, art check and tfaceRange together. Existing printed presets, saved indices, generated pool, rules and version stay in place. With A28 retain both new tests and both sets of art checks, combine module notes and rebuild the page. Coordinate with C16 on draft work. Chromium passed including save/reopen. Linux WebKit passed the editor and catalog checks before the added save assertion. Physical Safari and combined smart run remain with the lead. No beta or release action.
+
 ## Weekly tasks, board art, faster panels (C14) · 2026-12-29 · next private beta v1.18 READY, not published
 
 Owner: "Build all three", plus his week banner and globe map. Production untouched, badge stays v1.18.
