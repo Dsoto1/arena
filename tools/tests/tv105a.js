@@ -144,7 +144,8 @@ await pg.setViewportSize({width:1440,height:1000});
 
 /* ---- pick 8: a Superbus week (your house seed #1, semifinal) + B35d there ---- */
 out.po=await ev(pg,async()=>{const w=W_();let g=0;while(wkOf(w.week)<9&&g++<12)if(!await PW())break;await PW();await PW();await SIMS();msp(me()).pts=9999;await PW();await PW();
-  await NIGHT();const c=document.querySelector('.mw105ban .mw105po');return {ph:OFF104.phase(w),chip:c?c.textContent:'',br:c?c.dataset.mw105:'',btns:document.querySelectorAll('#mgrBody [data-po104="bracket"]').length,stake:document.querySelectorAll('#mgrBody .bstake').length,arts:document.querySelectorAll('.mw105b').length,n:w.night.bouts.length,tree:!!document.querySelector('#mgrBody .v104top')}});
+  await NIGHT();const c=document.querySelector('.mw105ban .mw105po');return {title:document.querySelector('.games472 .roomttl span')?.textContent,ph:OFF104.phase(w),chip:c?c.textContent:'',br:c?c.dataset.mw105:'',btns:document.querySelectorAll('#mgrBody [data-po104="bracket"]').length,stake:document.querySelectorAll('#mgrBody .bstake').length,arts:document.querySelectorAll('.mw105b').length,n:w.night.bouts.length,tree:!!document.querySelector('#mgrBody .v104top')}});
+ok(out.po.title==null||/Superbus.*Semifinal/.test(out.po.title),'Match Week preserves playoff heading '+out.po.title);
 ok(out.po.ph==='sf'&&/seed #1/.test(out.po.chip)&&/Semifinal/.test(out.po.chip)&&out.po.br==='tree'&&out.po.btns===0,'pick 8: the Superbus spot in the banner '+JSON.stringify(out.po));
 ok(out.po.stake===0&&out.po.arts===out.po.n&&out.po.tree,'B35d playoff bouts: no stake row; cards; the bracket tree stays '+JSON.stringify(out.po));
 

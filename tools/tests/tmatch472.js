@@ -26,6 +26,19 @@ async function run(){
     const bill='.bill472 .mw105b.open',field=bill+' .field472';
     await p.waitForSelector(field);
     const state=()=>p.evaluate(()=>[me().coin, W_().night.travel, W_().night.bouts.map(b=>[b.ents,b.bets,b.done])]);
+    // Render a later season in a detached template without advancing the career.
+    assert.equal(await p.evaluate(()=>{
+      const t=document.createElement('template');
+      t.innerHTML=mgrHTML();
+      const hd=t.content.querySelector('.games472 .roomttl span');
+      if(!hd)throw Error('Missing Match Week header');
+      const w=W_(),week=w.week;
+      try{
+        w.week=13;
+        const next=document.createElement('template');next.innerHTML=mgrHTML();
+        return next.content.querySelector('.games472 .roomttl span')?.textContent.trim();
+      }finally{w.week=week}
+    }),'Week 1  ·  Match Week');
     const before=await state();
     assert(await p.locator(bill+' .bar472 [data-mg=sim][data-bt106]').count(),'road lock');
     const toggle=p.locator(bill+' .odds472');
@@ -96,6 +109,12 @@ async function run(){
         const a=document.querySelector('.bill472 .mw105b.open'),b=W_().night.bouts[+a.dataset.mw105b];
         const issues=[];
         if(document.documentElement.scrollWidth>innerWidth+1)issues.push('page overflow');
+        const box=document.querySelector('.games472').getBoundingClientRect();
+        for(const n of document.querySelectorAll('.games472 :is(.mw105wk,.mw105chip,[data-bt85])')){
+          const r=n.getBoundingClientRect();
+          if(r.width&&(r.right>box.right+1||r.left<box.left-1))issues.push('banner overflow '+n.className);
+        }
+        if(!a.querySelector('.a1art [data-card]')?.getBoundingClientRect().width)issues.push('hidden rules');
         for(const n of a.querySelectorAll('.entry472,.bar472 button,.arch472,.name472,.crest472,.profile472')){
           const r=n.getBoundingClientRect();
           if(r.width<1||r.left< -1||r.right>innerWidth+1)issues.push(n.className+' outside');

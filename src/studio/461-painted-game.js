@@ -238,7 +238,9 @@
   pArt=identify(pArt,true);
   bf100Seat=identify(bf100Seat,true);
   function dataFor(who){
-    let source=person||who;
+    // classArt passes the designed character. The Manager record wrapped
+    // around it can have an unrelated generated sex flag from gladFromCustom.
+    let source=person?.src==='custom'&&CLASSES[person.cls]?.custom?who:person||who;
     let p=portraitOf(who);
     if(seat&&!source._onlLook&&!CLASSES[source.cls]?.custom){
       if(source.mgrGid){

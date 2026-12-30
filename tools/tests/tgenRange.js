@@ -68,6 +68,15 @@ async function run(){
       newWorld({type:'pre',key:MGR_PRE[0].key});
       const w=W_(),m=me();
       // Recreate both legacy cases, including a face never seen before saving.
+      const lots=['damnatio','amazonia'].map((cls,i)=>{
+        const g=genGlad({cls:'soldier',fem:false});
+        AUCTION_WOES[3+i][1](g);
+        const {likeness,...traits}=g.look;
+        check(g.cls===cls&&same(traits,gladPortrait(g.id,cls,g.fem)),'auction retained the wrong class or foundation');
+        check(seen[i].has(likeness)&&face(g).likeness===likeness,'wrong auction face');
+        return g;
+      });
+      w.glads.push(...lots);
       const legacy=[genGlad({fem:false}),genGlad({fem:true})];
       const expectedOld=legacy.map((g,i)=>{
         const p=gladPortrait(g.id,g.cls,g.fem);
@@ -94,10 +103,22 @@ async function run(){
       MGR.world=mgrMigrate(JSON.parse(saved.world));
       const reopened=gById(g.id);
       check(raw===JSON.stringify(reopened.look)&&same(face(reopened),expected),'recast on reopen');
+      for(const lot of lots){
+        const savedLot=gById(lot.id);
+        check(same(savedLot.look,lot.look)&&face(savedLot).likeness===lot.look.likeness,'auction portrait lost on reopen');
+      }
       legacy.forEach(({id},i)=>{
         const prior=gById(id);
         check(face(prior).likeness===expectedOld[i]&&prior.look.likeness==null,'recast legacy fighter '+i);
       });
+      for(const [cls,likeness] of [['soldier','octavius'],['amazonia','mei']]){
+        const portrait={...PAINT458.recipe(cls),likeness};
+        const c={...blankChar(),id:'range'+cls,portrait};
+        CUSTOM.chars.push(c);registerCustoms();
+        const arrival=gladFromCustom(c);
+        arrival.fem=!portrait.fem; // exercise conflicting older Manager metadata
+        check(face(arrival).likeness===likeness&&arrival.fem!==portrait.fem,'Studio identity changed on arrival');
+      }
       return {men:seen[0].size,women:seen[1].size,roundTrip:expected.likeness};
     });
     // Generation is part of Manager even when the painted UI is disabled.

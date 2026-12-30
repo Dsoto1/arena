@@ -15,17 +15,30 @@
   // Save the same likeness key as Studio. The id supplies the variation
   // without spending a draw from either the league or the match.
   const pool=faces.map(group=>['original',...Object.keys(group)]);
+  function newLook(g){
+    const p=gladPortrait(g.id,g.cls,g.fem);
+    const choices=pool[+!!p.fem];
+    p.likeness=choices[(hashStr('portrait|'+g.id)>>>8)%choices.length];
+    return p;
+  }
   const generate=genGlad;
   genGlad=function(){
     const g=generate.apply(this,arguments);
-    if(g.src==='gen'&&!g.look&&BASE_CLS.includes(g.cls)){
-      const p=gladPortrait(g.id,g.cls,g.fem);
-      const choices=pool[+!!p.fem];
-      p.likeness=choices[(hashStr('portrait|'+g.id)>>>8)%choices.length];
-      g.look=p;
-    }
+    if(g.src==='gen'&&!g.look&&BASE_CLS.includes(g.cls))g.look=newLook(g);
     return g;
   };
+  // The city and both travelling markets finish creating their lots with
+  // these modifiers. A change of class here precedes the first save or draw.
+  // Later career reclassifications must never change a known face.
+  if(typeof AUCTION_WOES!=='undefined')for(const entry of AUCTION_WOES){
+    const apply=entry[1];
+    entry[1]=function(g){
+      const {cls,fem}=g;
+      const result=apply.apply(this,arguments);
+      if(g.src==='gen'&&(cls!==g.cls||fem!==g.fem))g.look=newLook(g);
+      return result;
+    };
+  }
   // File mode and the drawing switch affect presentation only. A new
   // recruit must keep this identity when the career next opens over HTTP.
   if(typeof DF99==='undefined'||DF99.off||!FACE2.on||FACE99.off||!window.customElements||!/^https?:$/.test(location.protocol))return;
