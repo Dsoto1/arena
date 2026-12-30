@@ -218,15 +218,6 @@ deploys that one = ROLLBACK (the server too, if its code differs) — but a brow
   CloudFront id into any file (docs included) — write where to find it ("the stack's UserPoolId output"); flavius.sh looks them up. release.sh's idscan fails otherwise.
 
 ## 7. Version history (newest three; all: docs/history.md)
-- **v1.16** Behind the scenes (tools/plans/v116/NOTES.md, his answers to the 2026-11-06 improvement assessment; no game behaviour change,
-  no beta; shipped 2026-11-06): CI runners pinned to ubuntu-24.04 (Playwright 1.56.1 installs no browser on ubuntu-26.04 — every run since
-  2026-10-23 lived off the actions cache); `.github/workflows/webkit.yml` runs the Safari-sensitive board tests (tools/ci/webkit.txt, 8) on
-  Linux WebKit one at a time (`PW_BROWSER=webkit`, tools/tests/_browser.js) — a WebKit-only failure is a candidate Safari bug, never a blind
-  fix (first run: docs/known-issues.md); tv116load measures time-to-menu on a 390 px Slow-4G phone profile (28 s → his 3b: Brotli + loading
-  bar first, then the build split); tools/wrapped.js + the most-wrapped table in docs/architecture.md; CLAUDE.md §4 one-module-per-feature
-  rule; stale backlog lines (animated tokens, any-event entry: both v1.0) marked BUILT. Full run 42228473552 green on the one re-run of a
-  hung shard (flaky tv104a tv100an).
-
 - **v1.16a** Quicker to open (tools/plans/v116a/NOTES.md, his 1a 2a 3a; beta first; shipped 2026-11-13): flavius.sh FSH_VER 20 uploads the
   game page Brotli-compressed itself (`put_page`: node zlib q11 → Content-Encoding br, gzip fallback; 10.6 → 2.8 MB) — CloudFront only
   auto-compresses objects under 10 MB, so the page went out uncompressed; `status` prints "page on the wire". Boot cover (01-head, direct
@@ -241,3 +232,9 @@ deploys that one = ROLLBACK (the server too, if its code differs) — but a brow
   wages were booked as "senate"); BUILD_MIN + "build: min" in bug reports; test tv117min. No inline image moved (all pixel-read). Also
   434-v117idb: the figure cache stores ArrayBuffers (Safari private windows refused Blobs; kill switch flavius_v117idboff, test tv117idb).
   Full run 48971445570: 448 pass after the one re-run of a hung shard (the red mark = report.js counting the stale attempt).
+
+- **v1.18 · Arena Reforged** (30 December 2026). The owner accepted the C14 beta. The release uses the same game,
+  with revised zoom wording in What's new. It includes safer saves, fitted fighters for all eight printed classes,
+  painted portraits, refreshed menus and match controls, Manager rooms and weekly tasks, new arena props and after-show crew.
+  Enhanced figures are available in the hosted game under Settings → Graphics → Fighter detail. The standalone Roma
+  animation study stays outside the game. See tools/plans/v118 and docs/known-issues.md for remaining Safari work.
