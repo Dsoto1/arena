@@ -1779,6 +1779,8 @@ their bullet at the END of the "Systems" list below (the release that ships them
 
 - **A29 · Studio portrait range** (458 and paint458, wip/astra-portrait-range). The first ten likeness indices stay fixed. Sixteen frontal faces share a lazy 4×4 sheet and the existing four foundations. Four optional Match Week looks set only the current male draft’s portrait. The appearance undo is local to that draft. See `tools/tests/tfaceRange.js` and `docs/audits/astra/portrait-range/`.
 
+- **A30 · Manager Match Week** (472-matchweek, 458, 268). The standard painted HTTP view decorates 360's assembled bout sheet. Only expanded upcoming bouts get a field of live portraits. House devices come from 27 and custom designs from 304. 442 keeps its navigation buttons, 397 its travel guards, 398 the results and 360 the betting table behind Odds & Wagers. `flavius_match472off=1` restores the prior layout after reload. Newly generated Manager gladiators carry one sex-compatible Studio likeness in the ordinary look record. No first-render assignment to existing records. Tests include tmatch472, tgenRange, tv105a and tludus442.
+
 ## A8 · The match and the ludus
 
 - `443-arena` applies the Roman frame to the standard interface and defers to a custom palette or high contrast. It loads before 440–442. Set `flavius_ui443off=1` in local storage before loading to disable the group.

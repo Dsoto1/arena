@@ -3,7 +3,7 @@
    morale on the row), 2 (the next bout opens itself), 3 (what changed only in the week's summary), 4 (one Watch button), 5 (rival chip), 6 (value/trap + best
    value from yourRead105), 7 (greyed buttons say why), 8 (Superbus spot in the banner), 9 (phone cards); "Your read" column; mw1 (set off = reminders window,
    Recruiting locks on the road, the End-the-week confirm names only the bouts it simulates); kill switch flavius_v105aoff=1; B45 (374-v105mwban) slim banner: height ≤55% of the old, chips centred, no overlap, phone stack, kill switch flavius_v105mwbanoff=1. */
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};const out={};
+const {chromium}=require('./_browser');(async()=>{const b=await chromium.launch();const errs=[];const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};const out={};
 const open=async(off,vw)=>{const pg=await b.newPage({viewport:vw||{width:1440,height:1000}});await pg.route(/fonts\./,r=>r.abort());pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');if(o)localStorage.setItem('flavius_v105aoff','1')},off?1:0);
   await require('./_wait').boot(pg,{menu:false,seed:+process.env.SEED||105});await pg.goto('file://'+process.argv[2],{timeout:90000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});return pg};
@@ -68,6 +68,8 @@ ok(out.r.val===1&&out.r.trap===1&&out.r.best===1&&out.r.badgeRows&&out.r.rough.l
 ok(out.r.after===0,'pick 6: every read null = no value / trap / best-value badge '+JSON.stringify(out.r));
 
 /* ---- B35d: the stake window ---- */
+const odds=pg.locator('.mw105b.open .odds472[aria-expanded="false"]').first();
+if(await odds.count())await odds.click();
 const bet=pg.locator('.mw105b.open tr.me [data-mg="bet"]').first();await bet.click();await pg.waitForTimeout(250);
 out.pop=await ev(pg,()=>{const p=document.querySelector('.mw105pop');return p?{q:[...p.querySelectorAll('[data-mw105q]')].map(x=>x.textContent),txt:p.textContent}:null});
 ok(out.pop&&out.pop.q.join(',')==='5,10,25,50'&&/pays/.test(out.pop.txt)&&/Place bet/.test(out.pop.txt),'B35d stake window '+JSON.stringify(out.pop));
