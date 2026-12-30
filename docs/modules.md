@@ -1777,6 +1777,8 @@ their bullet at the END of the "Systems" list below (the release that ships them
 - **438-wild** draws optional built-in NPC poses, using the native glide and a separate shared cache. Studio creatures keep their own art.
 - **439-duel** adds Play Now practice with a selectable fighter, CPU opponent and optional pair of bears through the existing unrecorded event flow.
 
+- **471-roma · A28 Roma Practice** (439 picker and ROMA471, wip/astra-roma-play). Optional HTTP(S) human Practice arena with stands on. A temporary crowd of 32 uses game spectator sections and hits. Live layers from 93 still own the pieces and sand effects. Standard needs no Roma assets. `flavius_roma471off=1` before reload hides the option. See `tools/tests/troma471.js` and `docs/audits/astra/roma-play/`.
+
 ## A8 · The match and the ludus
 
 - `443-arena` applies the Roman frame to the standard interface and defers to a custom palette or high contrast. It loads before 440–442. Set `flavius_ui443off=1` in local storage before loading to disable the group.

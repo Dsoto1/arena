@@ -45,7 +45,10 @@ html.fr452 #modal .lineup439 .s115-fighter b{display:flex;align-items:center;gri
 html.fr452 #modal .lineup439 .s115-fighter .d{grid-area:2/2;color:var(--fr-muted);font-size:14px;line-height:1.2}
 html.fr452 #modal .lineup439 #fighterDetail{grid-area:1/2;justify-self:end;width:55%}
 html.fr452 #modal .lineup439 .cpu439{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;gap:8px}
-html.fr452 #modal .lineup439 #duel439cpu{width:72%}
+html.fr452 #modal .lineup439 #duel439cpu,html.fr452 #modal .lineup439 #duel439arena{width:72%;min-width:0}
+html.fr452 #modal .lineup439 .roma471{grid-area:2/1}
+html.fr452 #modal .lineup439:has(.roma471) .bears439{grid-area:3/1}
+html.fr452 #modal .lineup439:has(.roma471) .d{align-self:center}
 html.fr452 #modal .lineup439 select{min-width:0;min-height:42px;padding:5px 8px;font:inherit}
 html.fr452 #modal .lineup439 .bears439{grid-area:2/1;display:flex;gap:9px;align-items:center;min-height:40px;cursor:pointer}
 html.fr452 #modal .lineup439 #duel439beasts{width:20px;height:20px;margin:0}
@@ -98,7 +101,8 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
   html.fr452 #modal .lineup439{grid-template-columns:100%;gap:4px}
   html.fr452 #modal .lineup439 .s115-fighter b,html.fr452 #modal .lineup439 #fighterDetail{grid-area:2/1}
   html.fr452 #modal .lineup439 .s115-fighter .d{grid-area:3/1}
-  html.fr452 #modal .lineup439 #duel439cpu{width:55%}
+  html.fr452 #modal .lineup439 #duel439cpu,html.fr452 #modal .lineup439 #duel439arena{width:62%}
+  html.fr452 #modal .lineup439 .roma471,html.fr452 #modal .lineup439:has(.roma471) .bears439{grid-area:auto}
   html.fr452 #modal .lineup439 .bears439{grid-area:auto}
   html.fr452 #modal .lineup439 p{margin-top:0;padding-top:9px}
 }`;
@@ -122,12 +126,13 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
   async function choose() {
     if (!available() || modalBusy()) return;
     const roster=[...kits,...printed()];
-    let beasts=false,cpu='';
+    let beasts=false,cpu='',arena='';
     const body = '<div class="lineup439">'+
       '<label class="cpu439">'+_T('CPU')+' <select id="duel439cpu"><option value="">'+_T('Auto')+'</option>'+
       roster.map(k=>'<option value="'+k.cls+'">'+esc(k.name)+'</option>').join('')+'</select></label>'+
       (set115On()?set115Fighter():'')+
       '<label class="bears439"><input type="checkbox" id="duel439beasts"> '+_T('Add two bears')+'</label>'+
+      ROMA471.picker()+
       '<p>'+_T('Pick your fighter. You move first. Practice is not saved.')+'</p></div>';
     const buttons=roster.map(k=>({label:'<span class="name439">'+esc(k.name)+'</span>',value:k.cls,
       style:'border-left:4px solid '+k.color,
@@ -143,6 +148,8 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
         cpu=e.target.value;
         for(const b of $('#mBtns').querySelectorAll('button[data-mi]'))b.disabled=buttons[b.dataset.mi].value===cpu;
       };
+      const room=$('#duel439arena');
+      if(room)room.onchange=()=>{arena=room.value};
       $('#duel439beasts').onchange=e=>{beasts=e.target.checked};
     }});
     if (!pick) return playNowMenu();
@@ -150,7 +157,7 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
     const other=cpu?roster.find(k=>k.cls===cpu):human===kits[1]?kits[0]:kits[1];
     if (!human||!other||human===other) return choose();
     const name=kits.includes(human)&&kits.includes(other)?title():_T('Duel')+' · '+human.name+' ⚔ '+other.name;
-    if (available()) mmLaunch(()=>begin([human,other],name,beasts),name);
+    if (available()) mmLaunch(()=>begin([human,other],name,beasts,arena),name);
   }
   function makeClass(k) {
     const c = charFromClass({},'soldier');
@@ -161,7 +168,7 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
     if (charCost(c)>CHAR_BUDGET) throw Error(k.name+' exceeds the Studio budget');
     return {...charClass(c),name:k.R==='axe'?_T('Axeman'):_T('Swordsman')};
   }
-  async function begin(pair,name,beasts) {
+  async function begin(pair,name,beasts,arena) {
     if (!available() || modalBusy()) return menuShow();
     const temporary=pair.filter(k=>kits.includes(k));
     const layout = classicLayout();
@@ -172,6 +179,7 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
     const design = {id:'duel439',name,min:2,max:2,loc:6,mode:'ffa',layout,
       classes:pair.map(k=>k.cls),loadout:'class',eaglePot:false,
       rounds:[{n:_T('Duel'),zone:1,pvp:1,pve:+beasts,cf:1,end:'alive1',endN:1}]};
+    if(arena)design.spect=32;
     const errors = eventErrors(design);
     if (errors.length) throw Error(errors.join(' '));
     const prev = {state:S,replay:LAST_CFG,def:E94T.def};
@@ -179,7 +187,8 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
     // protection as a challenge while setup waits for the first turn.
     const launch=MM.goAt=Date.now();
     MM.fromMenu=false;
-    E94T.snap = {practice:true,back:_T('Leave practice'),exit(){
+    E94T.snap = {practice:true,arena,back:_T('Leave practice'),exit(){
+      if(arena)ROMA471.close();
       if(MM.goAt===launch)MM.goAt=0;
       S=prev.state; LAST_CFG=prev.replay; E94T.def=prev.def;
       for (const k of temporary) delete CLASSES[k.cls];
@@ -191,7 +200,14 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
       E94T.def = {...eventDef(design),nofates:true};
       const seats = pair.map((k,i)=>({cls:k.cls,name:k.name,cpu:i===1,diff:'normal'}));
       E94T.pending = true;
-      await startEvent({ev:'__e94t',loc:6,seed:793,order:[0,1],seats,opts:{spect:0}});
+      const config={ev:'__e94t',loc:6,seed:793,order:[0,1],seats,opts:{spect:0}};
+      if(arena){
+        config.opts={spect:32,night:arena==='night'};
+        config.omen=OMENS.find(o=>o.k==='clear');
+        // Start the real turn immediately. A late plate repaints on arrival.
+        ROMA471.prepare(arena);
+      }
+      await startEvent(config);
     } catch (error) {
       await e94TestEnd();
       throw error;
