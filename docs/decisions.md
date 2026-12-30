@@ -994,3 +994,4 @@ Release-specific notes live in tools/plans/vX.YY/NOTES.md; parked ideas in tools
   2. Bodies, rubble, snakes and spikes (468, A20-props): REPLACES the A15-life spikes.
   3. The speed fix (469): same look, nothing replaced.
   Earlier the same day, on his idea: the globe beside the home city REPLACES the small map on the recruit card (v1.0, M21).
+- 2026-12-30 · The owner approved the straight-on Match Week design in Manager and the expanded face range for new generated gladiators. A30 replaces the presentation of the regular 360/374 sheet in the standard painted view. Existing results, road locks, fees, actions and wager rules still apply. New appearances use the Creator Studio assets. Existing careers retain the identity of each fighter already in the league.

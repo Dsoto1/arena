@@ -1,6 +1,33 @@
 /* A14 · Painted portraits, authoring and shared portrait choices. The existing
    character stores choices, never pixels. Keep the shared form controls. */
 (()=>{
+  /* i18n:skip-begin · portrait names */
+  const faces=[
+    {decimus:'Decimus',varinius:'Varinius',thraex:'Thraex',trajan:'Trajan',cato:'Cato',gallic:'Damnatio',
+      octavius:'Octavius',mors:'Mors',acer:'Acer',silanus:'Silanus',liang:'Liang',manu:'Manu',
+      oleg:'Oleg',amaru:'Amaru',brennus:'Brennus',arun:'Arun'},
+    {tullia:'Tullia',meroe:'Meroë',junia:'Junia',mei:'Mei',moana:'Moana',
+      mila:'Mila',killa:'Killa',livia:'Livia',asha:'Asha'}
+  ];
+  /* i18n:skip-end */
+  // Choose once, on arrival. A saved fighter may never have been drawn
+  // (look === null), so choosing on first display would recast old careers.
+  // Save the same likeness key as Studio. The id supplies the variation
+  // without spending a draw from either the league or the match.
+  const pool=faces.map(group=>['original',...Object.keys(group)]);
+  const generate=genGlad;
+  genGlad=function(){
+    const g=generate.apply(this,arguments);
+    if(g.src==='gen'&&!g.look&&BASE_CLS.includes(g.cls)){
+      const p=gladPortrait(g.id,g.cls,g.fem);
+      const choices=pool[+!!p.fem];
+      p.likeness=choices[(hashStr('portrait|'+g.id)>>>8)%choices.length];
+      g.look=p;
+    }
+    return g;
+  };
+  // File mode and the drawing switch affect presentation only. A new
+  // recruit must keep this identity when the career next opens over HTTP.
   if(typeof DF99==='undefined'||DF99.off||!FACE2.on||FACE99.off||!window.customElements||!/^https?:$/.test(location.protocol))return;
   try{if(localStorage.getItem('flavius_paint458off')==='1')return}catch{}
   /* i18n:skip-begin · these tables are translated where they are shown (_T(name)); their keys are in tools/i18n/src/part-166.json */
@@ -30,13 +57,6 @@
     helm:{crested:'Legionary crest',horned:'Horned cassis',murmillo:'Murmillo grille',iron:'Steel cap',flavian:'Sun helm',hunter:'Hunter helm',diadem:'Turquoise diadem',band:'Leather band',lion:'Lion pelt'},
     garb:{bare:'Leather harness',eagle:'Eagle harness',musculata:'Gilded cuirass',gryphon:'Gryphon guard',manica:'Saffron wrap',lorica:'Silver pauldrons',scale:'Sun scales',falcon:'Falcon harness',ash:'Ash sash & collar',fur:'Wolf mantle'}
   };
-  const faces=[
-    {decimus:'Decimus',varinius:'Varinius',thraex:'Thraex',trajan:'Trajan',cato:'Cato',gallic:'Damnatio',
-      octavius:'Octavius',mors:'Mors',acer:'Acer',silanus:'Silanus',liang:'Liang',manu:'Manu',
-      oleg:'Oleg',amaru:'Amaru',brennus:'Brennus',arun:'Arun'},
-    {tullia:'Tullia',meroe:'Meroë',junia:'Junia',mei:'Mei',moana:'Moana',
-      mila:'Mila',killa:'Killa',livia:'Livia',asha:'Asha'}
-  ];
   // The Match Week examples are appearance recipes. Unlike the printed
   // archetypes they never replace a character's name, class, gear or stats.
   const examples={
