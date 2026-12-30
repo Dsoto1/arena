@@ -1,6 +1,12 @@
 # Known issues — what is still open (his E1a, 2026-10-17)
 
 
+## 2026-12-30 · Match Week (v1.19 candidate)
+- **For Astra, small:** at 1440 px the week panel cuts two labels ("Your ta…", German "Dein An…"); phones show them whole.
+- **Older than this candidate:** a few words in a German result list stay English ("won", "condemned · clemency", "Save & quit", "wallet").
+- **A tool lesson:** the local Linux WebKit died on every build, live v1.18 included, until the lead's own old Mesa shader cache was replaced.
+  Before calling a local page death a game fault, repeat it with an empty `MESA_SHADER_CACHE_DIR` and on the live page.
+
 ## 2026-12-29 · arena life, after-show, current faces (C13)
 - **REPAIRED · aiming took the hidden base and shadow for part of the body** (bases off is the new default): the click area and the aiming outline now follow the cut figure (437, 403, 396, 423).
 - **REPAIRED · a silhouette file that never arrived froze every fighter in its resting pose.** 437 keeps retrying; after three failures or 12 s the figures move without the cut. Test tfitLost.
