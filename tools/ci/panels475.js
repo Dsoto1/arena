@@ -20,6 +20,8 @@ const VAR={
   layerAvatar:{css:'[data-p469="board"] .avatar{will-change:opacity}'},noFig:{css:hide('[data-p469="board"] .avatar')},
   /* frz…: the patch leaves one panel (or one part of the player board) as it stands, the rest is refreshed as always: what does THAT part's change cost? */
   frzBoard:{frz:'#board'},frzStatus:{frz:'#status'},frzRoster:{frz:'#roster,#rosterHd'},frzTurn:{frz:'#turnInd'},frzActs:{frz:'#actions'},frzNpc:{frz:'#npcPanel'},
+  /* only…: every panel is left standing but one (the whole refresh still runs, its script included); onlyNone = the script alone */
+  onlyNone:{frz:'!#none'},onlyBoard:{frz:'!#board'},onlyStatus:{frz:'!#status'},onlyRoster:{frz:'!#roster,#rosterHd'},onlyTurn:{frz:'!#turnInd'},onlyActs:{frz:'!#actions'},onlyNpc:{frz:'!#npcPanel'},onlyBtns:{frz:'!#btnDrawB,#ctTog,#btnTicket'},
   frzMv:{frz:'.mvtrack'},frzHint:{frz:'.hint'},frzStat:{frz:'.statrow'},frzEcon:{frz:'.econ'},frzPieces:{frz:'.pieces'},frzWarms:{frz:'.warms'},frzHead:{frz:'.pb-head'},frzAv:{frz:'.avatar'},
   /* t…: the panels stand still (as noUpd) and ONE thing a refresh does is done alone, five times a second: which of them makes the engine paint? */
   tPark:{flag:'noUpd',tick:'park'},tTwin:{flag:'noUpd',tick:'twin'},tBodyCls:{flag:'noUpd',tick:'bodyCls'},tBodyTog:{flag:'noUpd',tick:'bodyTog'},tChild:{flag:'noUpd',tick:'child'},
@@ -44,7 +46,7 @@ const VAR={
         statusTxt(){const e=el('status'),n=e&&[...e.querySelectorAll('*')].find(q=>q.firstChild&&q.firstChild.nodeType===3&&q.childNodes.length===1);if(n){k^=1;const s=n.firstChild.nodeValue;n.firstChild.nodeValue=k?s+'\u200a':s.replace(/\u200a$/,'')}},
         same(){for(const id of ['btnDrawB','ctTog','btnTicket','btnZoom','btnHintsM','hintsSeg','hintDock','btnManager','btnBets','crowdPanel','standsPane','turnPane']){const e=document.getElementById(id);if(e){e.hidden=e.hidden;e.title=e.title;e.className=e.className}}}}}
     /* frz: ids are matched by the mark 469 leaves on the live panel, parts by their class */
-    {const hit=o=>{const f=window.__frz;if(!f||!o||o.nodeType!==1)return false;for(const s of f.split(','))if(s[0]==='#'?(o.dataset&&o.dataset.p469===s.slice(1)||o.id===s.slice(1)):o.classList&&o.classList.contains(s.slice(1)))return true;return false};
+    {const hit=o=>{const f=window.__frz;if(!f||!o||o.nodeType!==1)return false;if(f[0]==='!'){const id=o.dataset&&o.dataset.p469;return !!id&&!f.slice(1).split(',').includes('#'+id)}for(const s of f.split(','))if(s[0]==='#'?(o.dataset&&o.dataset.p469===s.slice(1)||o.id===s.slice(1)):o.classList&&o.classList.contains(s.slice(1)))return true;return false};
       const k0=morph95Kids;morph95Kids=function(o,n){if(hit(o))return;return k0.apply(this,arguments)};const n0=morph95Node;morph95Node=function(o,n){if(hit(o))return;return n0.apply(this,arguments)};
       const a0=morph95Attrs;morph95Attrs=function(o,n){if(hit(o))return;return a0.apply(this,arguments)}}
 render=function(){if(window.__noUpd)return;__n.render++;return r0.apply(this,arguments)}});
