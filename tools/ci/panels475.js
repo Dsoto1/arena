@@ -30,6 +30,9 @@ const VAR={
   tPark:{flag:'noUpd',tick:'park'},tTwin:{flag:'noUpd',tick:'twin'},tBodyCls:{flag:'noUpd',tick:'bodyCls'},tBodyTog:{flag:'noUpd',tick:'bodyTog'},tChild:{flag:'noUpd',tick:'child'},
   /* the fighter board's markup written 5 times a second into a hidden node (as the refresh does with its twins): with its pictures, without them, into a loose node, and with every :has() rule taken out */
   tTwinBoard:{flag:'noUpd',tick:'twinBoard'},tTwinPlain:{flag:'noUpd',tick:'twinPlain'},tLooseBoard:{flag:'noUpd',tick:'looseBoard'},tTwinNoHas:{flag:'noUpd',tick:'twinNoHas'},noHas:{flag:'noHas'},
+  /* one small thing alone, 5 times a second: a copy of the command bar put next to it and taken out again (unseen · not laid out · at the end of the page · empty),
+     a text or an attribute changed in the shown bar */
+  tTwinIn:{flag:'noUpd',tick:'twinIn'},tTwinInNone:{flag:'noUpd',tick:'twinInNone'},tTwinInBody:{flag:'noUpd',tick:'twinInBody'},tTwinInEmpty:{flag:'noUpd',tick:'twinInEmpty'},tBarTxt:{flag:'noUpd',tick:'barTxt'},tBarAttr:{flag:'noUpd',tick:'barAttr'},
   tDraw:{flag:'noUpd',tick:'draw'},tLayout:{flag:'noUpd',tick:'layout'},tBoardTxt:{flag:'noUpd',tick:'boardTxt'},tStatusTxt:{flag:'noUpd',tick:'statusTxt'},tSame:{flag:'noUpd',tick:'same'},
   /* the refresh also draws the whole board (about 400 pictures): rNoCv = the refresh leaves the board canvas alone · wAllNoCv = no visible write and no drawing ·
      wNothing = nor any write to the hidden twins (the refresh only computes) · layerCv / layerSide3d = the canvas / the side column on a layer of its own */
@@ -86,7 +89,14 @@ const VAR={
             return new Proxy(s,{get(t,k){const v=t[k];return typeof v==='function'?function(){if((k==='setProperty'||k==='removeProperty')&&live(e)){if(on('style')){cnt('style');return ''}if(on('same')&&k==='setProperty'&&t.getPropertyValue(arguments[0])===String(arguments[1])){cnt('same');return}}return v.apply(t,arguments)}:v},
               set(t,k,v){if(live(e)){if(on('style')){cnt('style');return true}if(on('same')&&t[k]===String(v)){cnt('same');return true}}t[k]=v;return true}})},set(v){if(live(this)&&on('style')){cnt('style');return}return dd.set?dd.set.call(this,v):undefined}})}}}
     {const IDS=['status','rosterHd','roster','board','npcPanel','turnInd'],el=id=>document.querySelector('[data-p469="'+id+'"]')||document.getElementById(id);let k=0;
-      window.__T={twinBoard(){const h=__T.h||(__T.h=(()=>{const d=document.createElement('div');document.getElementById('p107hold').appendChild(d);return d})());h.innerHTML=__T.src()},twinNoHas(){__T.twinBoard()},
+      window.__T={bar(){return document.querySelector('[data-p469="actions"],#actions')},
+      twinIn(){const l=__T.bar(),c=l.cloneNode(true);c.removeAttribute('id');c.style.cssText+=';position:absolute;left:0;top:0;width:'+l.offsetWidth+'px;visibility:hidden;pointer-events:none';l.after(c);c.remove()},
+      twinInNone(){const l=__T.bar(),c=l.cloneNode(true);c.removeAttribute('id');c.style.display='none';l.after(c);c.remove()},
+      twinInBody(){const l=__T.bar(),c=l.cloneNode(true);c.removeAttribute('id');c.style.cssText+=';position:absolute;left:0;top:0;width:'+l.offsetWidth+'px;visibility:hidden;pointer-events:none';document.body.appendChild(c);c.remove()},
+      twinInEmpty(){const l=__T.bar(),c=l.cloneNode(false);c.removeAttribute('id');c.style.cssText+=';position:absolute;left:0;top:0;width:'+l.offsetWidth+'px;visibility:hidden;pointer-events:none';l.after(c);c.remove()},
+      barTxt(){const l=__T.bar(),e=l.querySelector('b,span');if(e){const s=e.textContent;e.textContent=s+'.';__T.undo=()=>{e.textContent=s}}},
+      barAttr(){const l=__T.bar(),e=l.querySelector('button,span');if(e)e.setAttribute('data-x475',(__T.k=(__T.k||0)+1))},
+      twinBoard(){const h=__T.h||(__T.h=(()=>{const d=document.createElement('div');document.getElementById('p107hold').appendChild(d);return d})());h.innerHTML=__T.src()},twinNoHas(){__T.twinBoard()},
       twinPlain(){const h=__T.h2||(__T.h2=(()=>{const d=document.createElement('div');document.getElementById('p107hold').appendChild(d);return d})());h.innerHTML=__T.src().replace(/\s(src|style|srcset|href)="[^"]*"/g,'')},
       looseBoard(){const d=__T.h3||(__T.h3=document.createElement('div'));d.innerHTML=__T.src()},
       src(){const b=document.querySelector('aside.side [data-p469="board"],aside.side #board');let s=b?b.innerHTML:'';return s.replace(/\sid="[^"]*"/g,'')+'<i>'+(__T.k=(__T.k||0)+1)+'</i>'},
