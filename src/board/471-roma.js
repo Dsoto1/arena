@@ -33,7 +33,7 @@ const ROMA471=(()=>{
       job.then(ok=>{
         if(pending!==job||CUR_MODAL?.done!==done)return;
         pending=null;
-        text.textContent=ok?'Roma · '+_T('Ready'):'⚠ Roma → '+_T('Standard'); /* i18n:skip */
+        text.textContent=ok?'Roma · '+_T('Ready to play'):'⚠ Roma → '+_T('Standard'); /* i18n:skip */
         const fighter=choice;clear();
         if(fighter&&!fighter.disabled)done(roster[fighter.dataset.mi].cls);
       });
