@@ -12,6 +12,7 @@ paint458-wardrobe.js
 paint458-compose.js
 paint458-details.js
 paint458-form.js
+paint458-pigments.js
 lang_de.js
 lang_es.js
 lang_fr.js
