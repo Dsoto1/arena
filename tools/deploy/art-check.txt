@@ -1,5 +1,10 @@
 foot437-01.json
 arena463-01.webp
+roma471-v1.json
+roma471-day.webp
+roma471-night.webp
+roma471-seats.webp
+roma471-box.webp
 crewLife_slave.webp
 crewLife_guard.webp
 crewLife_charun.webp
