@@ -523,3 +523,5 @@ Node 20+, `npm i -D playwright typescript`, `npx playwright install chromium`, P
 prompt and `git checkout claude/flavius-game-improvements-yg8qx0 && git pull --no-rebase` before anything else.)
 > Read CLAUDE.md and tools/plans/HANDOFF.md. Work on the branch claude/flavius-game-improvements-yg8qx0 (git pull --no-rebase). Take the baton. Check my checklist artifact for new notes, then ask me the open questions.
 > Don't build anything without my go.
+
+- **31 Dec, later (C17 closed here):** one probe-only commit `cefc0b28` (variants for the whole-page repaint in the owner's real-Mac Safari timeline). No game change. The work continues as **C18-safari-fps on `wip/claude-safari-fps`** (module 477-panelbox; report docs/audits/claude/safari-fps/README.md there). Nothing else is open on this branch.
