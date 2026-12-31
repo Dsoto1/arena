@@ -35,7 +35,7 @@ const VAR={
   const names=(process.env.ONLY||'base,noSide,noUpd,noBoard,noRoster,noShadow,layerSide,contain').split(',').filter(n=>VAR[n]);
   const b=await chromium.launch(),errs=[],c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:D,serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
   await T.boot(p,{seed:439,ls:{flavius_tok93auto:'0'}});await p.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(p,90000);
-  await p.evaluate(async()=>{while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}SETTINGS.briefing=SETTINGS.rulePops=false;SETTINGS.fighterDetail='enhanced';SETTINGS.quality110='high';applySettings(false);menuShow();
+  await p.evaluate(async timing=>{window.__timing=timing;while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}SETTINGS.briefing=SETTINGS.rulePops=false;SETTINGS.fighterDetail='enhanced';SETTINGS.quality110='high';applySettings(false);menuShow();
     const r0=render;window.__n={render:0};
     {const IDS=['status','rosterHd','roster','board','npcPanel','turnInd'],el=id=>document.querySelector('[data-p469="'+id+'"]')||document.getElementById(id);let k=0;
       window.__T={park(){const L=IDS.map(el).filter(Boolean);for(const e of L)e.removeAttribute('id');for(const e of L)e.id=e.dataset.p469},
@@ -49,7 +49,10 @@ const VAR={
     {const hit=o=>{const f=window.__frz;if(!f||!o||o.nodeType!==1)return false;if(f[0]==='!'){const id=o.dataset&&o.dataset.p469;return !!id&&!f.slice(1).split(',').includes('#'+id)}for(const s of f.split(','))if(s[0]==='#'?(o.dataset&&o.dataset.p469===s.slice(1)||o.id===s.slice(1)):o.classList&&o.classList.contains(s.slice(1)))return true;return false};
       const k0=morph95Kids;morph95Kids=function(o,n){if(hit(o))return;return k0.apply(this,arguments)};const n0=morph95Node;morph95Node=function(o,n){if(hit(o))return;return n0.apply(this,arguments)};
       const a0=morph95Attrs;morph95Attrs=function(o,n){if(hit(o))return;return a0.apply(this,arguments)}}
-render=function(){if(window.__noUpd)return;__n.render++;return r0.apply(this,arguments)}});
+window.__tm=[];
+    /* TIMING=1: a refresh that reached the panels is split into its script, the layout it leaves behind, and the time to the next two frames */
+    render=function(){if(window.__noUpd)return;__n.render++;if(!window.__timing)return r0.apply(this,arguments);
+      const p0=P95.n.patched,t0=performance.now();try{return r0.apply(this,arguments)}finally{const t1=performance.now();if(P95.n.patched>p0){void document.body.offsetHeight;const t2=performance.now();requestAnimationFrame(()=>{const t3=performance.now();requestAnimationFrame(()=>{__tm.push([t1-t0,t2-t1,t3-t2,performance.now()-t3])})})}}}},!!process.env.TIMING);
   const enter=async()=>{await p.click('#mainMenu [data-mm="play"]');await p.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();await p.locator('#mBtns button').filter({hasText:'Aulus'}).first().click();
     await p.waitForFunction(()=>typeof DUEL439!=='undefined'&&DUEL439.active()&&S&&S.players&&humanTurn()&&!S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase),null,{timeout:60000,polling:50});
     await p.evaluate(()=>{document.getElementById('evIntro')?.click();SPEED='normal';S.players[0].cpu=true;try{Object.defineProperty(ROT89,'k',{get:()=>3,set(){},configurable:true})}catch(e){}endTurn()});await p.waitForTimeout(1500)};
@@ -57,16 +60,20 @@ render=function(){if(window.__noUpd)return;__n.render++;return r0.apply(this,arg
   await enter();
   console.log('SIDE '+JSON.stringify(await p.evaluate(()=>{const a=document.querySelector('aside.side'),r=e=>{const q=e.getBoundingClientRect();return [Math.round(q.width),Math.round(q.height)]};
     return {cv:cv.width+'x'+cv.height,side:a?r(a):null,kids:a?[...a.children].map(e=>(e.id||e.className)+' '+r(e)+' n'+e.querySelectorAll('*').length):[],webkit:typeof P107S!=='undefined'&&P107S.webkit,p469:typeof P469!=='undefined'&&P469.on}})));
+  console.log('IDSTYLE '+JSON.stringify(await p.evaluate(()=>{const o={};for(const id of ['status','rosterHd','roster','board','npcPanel','turnInd','actions','btnDrawB','ctTog','btnTicket']){const B=document.getElementById(id);if(!B)continue;
+      const snap=()=>[B,...B.querySelectorAll('*')].slice(0,500).map(e=>{const c=getComputedStyle(e);let s='';for(let i=0;i<c.length;i++)s+=c[i]+':'+c.getPropertyValue(c[i])+';';return s});
+      const a=snap();B.removeAttribute('id');const b=snap();B.id=id;let d=0;const w={};a.forEach((s,i)=>{if(s!==b[i]){d++;const x=s.split(';'),y=b[i].split(';');for(let k=0;k<x.length;k++)if(x[k]!==y[k]){const pr=x[k].split(':')[0];w[pr]=(w[pr]||0)+1}}});o[id]=d?[d,a.length,Object.entries(w).sort((x,y)=>y[1]-x[1]).slice(0,5).map(x=>x.join('×')).join(' ')]:0}
+    o.failed=typeof P469!=='undefined'?P469.failed.slice(0,6):null;o.rules=typeof P469!=='undefined'?P469.rules:null;return o})));
   const R={};let matches=1;
   const block=async n=>{const v=VAR[n];if(await p.evaluate(()=>!S||S.over||!!CUR_MODAL)){await leave();await enter();matches++}
     const st=v.css?await p.addStyleTag({content:v.css}):null;
     const o=await p.evaluate(async([secs,flag,frz,tick])=>{window.__frz=frz||'';const tm=tick?setInterval(()=>{try{__T[tick]()}catch(e){window.__tickErr=String(e)}},200):0;if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
-      await new Promise(r=>setTimeout(r,250));const n0=__n.render,F=[];let last=performance.now();const t0=last;
+      await new Promise(r=>setTimeout(r,250));__tm.length=0;const n0=__n.render,F=[];let last=performance.now();const t0=last;
       await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
       clearInterval(tm);if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
-      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'']);
+      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {tm:__tm.slice(),fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
   for(let r=0;r<ROUNDS;r++)for(const n of r%2?names.slice().reverse():names)await block(n);
   const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor((s.length-1)/2)]:0};
-  for(const n of names){const a=R[n]||[];console.log('VAR '+n.padEnd(12)+' fps '+med(a.map(o=>o.fps)).toFixed(1).padStart(5)+'  ['+a.map(o=>o.fps.toFixed(0)).join(' ')+']  ms of a second in frames over 50 ms '+Math.round(med(a.map(o=>o.over)))+'  updates a second '+med(a.map(o=>o.upd)).toFixed(1))}
+  for(const n of names){const a=R[n]||[];if(process.env.TIMING){const M=[].concat(...a.map(o=>o.tm));console.log('TIME '+n.padEnd(12)+' refreshes '+String(M.length).padStart(3)+'  script / layout / to next frame / frame after, median ms: '+[0,1,2,3].map(k=>med(M.map(x=>x[k])).toFixed(0)).join(' / ')+'   95th: '+[0,1,2,3].map(k=>{const s=M.map(x=>x[k]).sort((x,y)=>x-y);return s.length?s[Math.floor(.95*(s.length-1))].toFixed(0):'-'}).join(' / '))}console.log('VAR '+n.padEnd(12)+' fps '+med(a.map(o=>o.fps)).toFixed(1).padStart(5)+'  ['+a.map(o=>o.fps.toFixed(0)).join(' ')+']  ms of a second in frames over 50 ms '+Math.round(med(a.map(o=>o.over)))+'  updates a second '+med(a.map(o=>o.upd)).toFixed(1))}
   console.log('TICKERR',await p.evaluate(()=>window.__tickErr||''));console.log('MATCHES',matches,'ERRS',JSON.stringify(errs));await b.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
