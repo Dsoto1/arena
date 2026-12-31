@@ -17,6 +17,8 @@ const VAR={
      window is there · cv = panels outside the window are not painted · layers = every panel on a layer of its own · boxed = every panel paints inside its own box */
   short:{css:'main.layout{max-height:calc(100vh - 60px)!important;overflow:hidden!important}'},cv:{css:'main.layout>*>*{content-visibility:auto;contain-intrinsic-size:auto 300px}'},
   layers:{css:'main.layout>*>*{will-change:transform}'},boxed:{css:'main.layout>*>*{contain:layout paint}'},
+  /* which part of the box does it: layout only · paint only · only the fighter's panels and the command bar · the two columns as two boxes */
+  boxL:{css:'main.layout>*>*{contain:layout}'},boxP:{css:'main.layout>*>*{contain:paint}'},boxSide:{css:'aside.side>*,#actions,[data-p469="actions"]{contain:layout paint}'},boxCols:{css:'main.layout>*{contain:layout paint}'},
   noAnim:{css:'aside.side *,aside.side *::before,aside.side *::after{animation:none!important;transition:none!important}'},
   noBox:{css:'aside.side *{box-shadow:none!important}'},noText:{css:'aside.side *{text-shadow:none!important}'},
   noFilter:{css:'aside.side *{filter:none!important;backdrop-filter:none!important}'},noBlend:{css:'aside.side *{mix-blend-mode:normal!important}'},
