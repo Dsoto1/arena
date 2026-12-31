@@ -7,7 +7,7 @@
    2. COMMAND BAR. While a computer player acts, the bar was thrown away and built anew at every refresh. It is patched in place now, like 230's six panels.
       Never on a person's own turn.
    Look, rules, saves: untouched. Kill switch: localStorage flavius_panels469off=1 (reload). Test tpanels469. */
-const P469={on:false,rules:0,failed:[],patched:0,whole:0,css:'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;will-change:auto'};
+const P469={on:false,rules:0,failed:[],patched:0,whole:0,face:true,stood:0,css:'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;will-change:auto'};
 (()=>{let off=false;try{off=localStorage.getItem('flavius_panels469off')==='1'}catch(e){}
   if(off||HEADLESS||typeof document==='undefined'||!document.styleSheets||!document.styleSheets[Symbol.iterator]||typeof p95Patch!=='function'||typeof P95_IDS==='undefined')return;
   P469.on=true;const seen=new WeakSet(),IDS=[...P95_IDS,'actions'],find=new RegExp('#('+IDS.join('|')+')(?![\\w-])','g');
@@ -34,6 +34,12 @@ const P469={on:false,rules:0,failed:[],patched:0,whole:0,css:'position:absolute;
     const known=live.firstElementChild&&live.firstElementChild._p95;
     try{morph95Attrs(live,twin);if(known){morph95Kids(live,twin);P469.patched++}else{p95Rec(twin);live.replaceChildren(...twin.childNodes);P469.whole++}}
     catch(e){console.error(e);live.replaceChildren(...twin.childNodes)}};
+  /* THE FACE (C17). 233 keeps ONE element per fighter for the small face on the bar and puts that same element into every bar it builds: built into the
+     twin, the face left the shown bar and was put back by the patch at every refresh (the bar laid out and painted anew, its picture decoded again).
+     While the face sits in the shown bar the twin gets a copy to compare with; the shown one stays where it is. Switch: flavius_face469off=1 */
+  try{P469.face=localStorage.getItem('flavius_face469off')!=='1'}catch(e){}
+  if(typeof bar96Face==='function'){const base=bar96Face;bar96Face=function(){const el=base.apply(this,arguments);
+    try{if(P469.face&&held&&el&&el.nodeType===1&&held.live.contains(el)){P469.stood++;return el.cloneNode(true)}}catch(e){}return el}}
   /* a deferred render (230) writes nothing, so the twin is made only when the panels are really written */
   {const base=p95Patch;p95Patch=function(ids){sweep();if(armed&&!held&&ids===P95_IDS)held=park();return base.apply(this,arguments)}}
   {const base=render;render=function(){if(armed||!want())return base.apply(this,arguments);armed=true;

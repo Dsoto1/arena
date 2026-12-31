@@ -55,6 +55,7 @@ const VAR={
   bStatic:{bar:'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;will-change:auto;z-index:auto;filter:none;box-shadow:none;height:0;overflow:hidden'},
   /* the command bar: barFrz = the whole page is refreshed but nothing is written to the bar (shown or copy) · wBarOnly = nothing is written to the page except the bar ·
      barOff = 469's bar patch off (the bar is built anew at each refresh, as before 469) */
+  faceOff:{flag:'faceOff'},
   barFrz:{skip:'bar'},wBarOnly:{frz:'!#none',skip:'child,attr,class,style,notbar'},barOff:{flag:'barOff'},
   rNoCv:{skip:'canvas'},wAllNoCv:{frz:'!#none',skip:'child,attr,class,style,canvas'},wNothing:{frz:'!#none',skip:'child,attr,class,style,canvas,twin'},
   layerCv:{css:'#cv{transform:translateZ(0)}'},layerSide3d:{css:'aside.side{transform:translateZ(0)}'},
@@ -158,10 +159,10 @@ window.__tm=[];
     const st=v.css?await p.addStyleTag({content:v.css}):null;
     const o=await p.evaluate(async([secs,flag,frz,tick,skip,bar])=>{window.__frz=frz||'';window.__skip=skip||'';window.__skipped={};window.__kinds={};const css0=P469.css;if(bar)P469.css=bar;const tm=tick?setInterval(()=>{const t0=performance.now();try{__T[tick]()}catch(e){window.__tickErr=String(e)}const t1=performance.now();
         if(window.__timing)requestAnimationFrame(()=>{const t3=performance.now(),A=__acc,c=A.cb;requestAnimationFrame(()=>{__tm.push([t1-t0,0,t3-t1,performance.now()-t3,A.cb-c,0,0,0])})})},200):0;
-      if(flag==='noHas'||tick==='twinNoHas'){const L=window.__hasCut=[];for(const s of document.styleSheets){let l=null;try{l=s.cssRules}catch(e){}if(!l)continue;for(let i=l.length-1;i>=0;i--){const r=l[i];if(r.selectorText&&r.selectorText.indexOf(':has(')>=0){L.push([s,i,r.cssText]);s.deleteRule(i)}}}window.__hasN=L.length}if(flag)window['__'+flag]=true;if(flag==='barOff')P469.barOff=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
+      if(flag==='noHas'||tick==='twinNoHas'){const L=window.__hasCut=[];for(const s of document.styleSheets){let l=null;try{l=s.cssRules}catch(e){}if(!l)continue;for(let i=l.length-1;i>=0;i--){const r=l[i];if(r.selectorText&&r.selectorText.indexOf(':has(')>=0){L.push([s,i,r.cssText]);s.deleteRule(i)}}}window.__hasN=L.length}if(flag)window['__'+flag]=true;if(flag==='barOff')P469.barOff=true;if(flag==='faceOff')P469.face=false;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
       await new Promise(r=>setTimeout(r,250));__tm.length=0;const n0=__n.render,F=[];let last=performance.now();const t0=last;
       await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
-      clearInterval(tm);window.__skip='';P469.barOff=false;P469.css=css0;if(window.__hasCut){const L=window.__hasCut;window.__hasCut=null;for(let k=L.length-1;k>=0;k--){try{L[k][0].insertRule(L[k][2],L[k][1])}catch(e){window.__tickErr='has '+e}}}if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
+      clearInterval(tm);window.__skip='';P469.barOff=false;P469.face=true;P469.css=css0;if(window.__hasCut){const L=window.__hasCut;window.__hasCut=null;for(let k=L.length-1;k>=0;k--){try{L[k][0].insertRule(L[k][2],L[k][1])}catch(e){window.__tickErr='has '+e}}}if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
       const big=F.filter(x=>x>50),s=(last-t0)/1000;return {skipped:JSON.stringify(window.__skipped)+' kinds '+JSON.stringify(window.__kinds),tm:__tm.slice(),fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'',v.skip||'',v.bar||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
   /* OPS=1: instead of measuring, count what one refresh does besides page writes (canvas sizes, scroll positions, style sheets, drawing, reads) */
@@ -222,6 +223,21 @@ window.__tm=[];
       return out});
     for(const l of o)console.log(l);await b.close();process.exit(0)}
   if(process.env.OBSLIST){for(const l of await p.evaluate(()=>__obs.attr||[]))console.log('ATTROBS '+l);await b.close();process.exit(0)}
+  /* IDLE=1: two refreshes straight after one another, with nothing able to happen between them: whatever the second one changes in the SHOWN page is waste */
+  if(process.env.IDLE){const o=await p.evaluate(async()=>{await new Promise(r=>setTimeout(r,2000));const r0=render;const out={};
+      const nm=e=>{e=e&&e.nodeType===1?e:e&&e.parentElement;return e?e.tagName+(e.id?'#'+e.id:'')+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,34):'?'};
+      const shown=n=>{const e=n.nodeType===1?n:n.parentElement;return !!(e&&e.isConnected&&!e.closest('#p107hold')&&!(e.closest('[data-p469]')&&e.closest('[data-p469]').style.visibility==='hidden'))};
+      const top=e=>{e=e.nodeType===1?e:e.parentElement;const t=e.closest('[data-p469]')||e.closest('aside.side>*')||e.closest('[id]');return t?(t.dataset.p469||t.id||t.className):'?'};
+      let N=0;for(let k=0;k<24;k++){await new Promise(r=>setTimeout(r,450));if(P95.noPatch||!S||S.over)continue;r0();
+        const mo=new MutationObserver(()=>{});mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true,attributeOldValue:true,characterDataOldValue:true});
+        const p0=P95.n.patched;r0();const recs=mo.takeRecords();mo.disconnect();if(P95.n.patched===p0)continue;N++;
+        for(const m of recs){if(!shown(m.target))continue;if(m.type==='attributes'&&m.attributeName==='id')continue;
+          const same=m.type==='attributes'&&m.oldValue===m.target.getAttribute(m.attributeName);
+          if(same)continue;const path=e=>{const o=[];e=e.nodeType===1?e:e.parentElement;for(let i=0;e&&i<4;i++,e=e.parentElement)o.push(e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):''));return o.join(' < ')};
+          const key=top(m.target)+' | '+m.type+(m.attributeName?' '+m.attributeName:'')+' | '+path(m.target);const e=out[key]||(out[key]={n:0,ex:''});e.n++;
+          if(!e.ex)e.ex=m.type==='attributes'?String(m.oldValue).slice(0,50)+' → '+String(m.target.getAttribute(m.attributeName)).slice(0,50):m.type==='characterData'?JSON.stringify(m.oldValue).slice(0,40)+' → '+JSON.stringify(m.target.nodeValue).slice(0,40):'+'+[...m.addedNodes].map(n=>nm(n)+':'+String(n.textContent).slice(0,16)).join(',').slice(0,80)+' -'+[...m.removedNodes].map(n=>nm(n)+':'+String(n.textContent).slice(0,16)).join(',').slice(0,80)}}
+      return {N,out}});
+    console.log('IDLE pairs',o.N);for(const [k,v] of Object.entries(o.out).sort((a,b)=>b[1].n-a[1].n))console.log('  '+(v.n/o.N).toFixed(1).padStart(5)+'  '+k+'   e.g. '+v.ex);await b.close();process.exit(0)}
   if(process.env.OPS){const oo=await p.evaluate(async()=>{const K={},in_=()=>window.__in>0,c=(k,x)=>{if(in_()){const key=k+(x?' '+x:'');K[key]=(K[key]||0)+1}};
   const nm=e=>{try{return e&&e.nodeType===1?(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:'')):String(e)}catch(x){return '?'}};
   const prop=(P,n,lab)=>{const d=Object.getOwnPropertyDescriptor(P,n);if(!d||!d.set)return;Object.defineProperty(P,n,{configurable:true,get:d.get,set(v){c(lab||n,nm(this)+(n==='width'||n==='height'?(' same='+(d.get.call(this)===v)+' conn='+this.isConnected):''));return d.set.call(this,v)}})};
