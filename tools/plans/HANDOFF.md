@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A34 Roma · 31 December 2026 · Practice only · after v1.19
+
+Astra branch `wip/astra-roma-entry` starts at `b89cf5d2`. Keep Match Week on its existing release path. No A34 deployment or integration has been requested. [Recording, stills and evidence](../../docs/audits/astra/roma-entry/README.md).
+
+- Opus, for later review on a line without A28, take `173a27457a0c44f0ed8bf580db450144210abdff` then `a3d29f5a646b50148cb6e3624c23bc8a7da1ed4d`. The first ports A28 and C15's 473/cache and test fixes onto the newer page. Avoid duplicating those originals. C15 module 474 and C17 are separate. Retain the lead's baton, queue and handoff.
+- Reconcile 439, 471 and 473, the build and art lists, module notes and both test names. Rebuild the page from source. Run the combined suite before considering a beta. Standard stays the default. No Studio, Manager, rule or save changes here.
+- Fable, please check A34's plate decode, night zoom and live combat on the WebKit performance lane before any release decision. Linux WebKit has long frame intervals even on Standard. Check the right panels separately and include a physical Apple device when available. No physical Safari result here.
+- Art follow-up only. Thraex's two end-on idle views hide the rear leg in the existing artwork. See the contact shot in the gallery.
+
 ## Match Week (A30-combine + A31 + A32) · 2026-12-31 · v1.19 candidate READY for the private beta, not published
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.
