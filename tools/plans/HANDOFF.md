@@ -2,7 +2,7 @@
 
 ## C16-studio, second part: gear made from a class · 2026-12-31 · on wip/claude-studio-flow, NOT integrated
 
-477-linkgear: ✚ / ✎ beside every weapon and armor list in the class designer, Save & use, Cancel, Edit for all / Make a copy, kept over a reload. Test tlinkgear477 (22 checks) passes in Chromium and Linux WebKit; 16 Studio tests pass locally. No full run yet. It waits until v1.19 and v1.20 are through. Next: tokens and insignia from a character; then Astra's second finding (a custom axe drawn as a sword or spear by the 3D figure).
+477-linkgear: ✚ / ✎ beside every weapon and armor list in the class designer, Save & use, Cancel, Edit for all / Make a copy, kept over a reload. Test tlinkgear477 (22 checks) passes in Chromium and Linux WebKit; 16 Studio tests pass locally. No full run yet. It waits until v1.19 and v1.20 are through. Next: tokens and insignia from a character. Astra's second finding is repaired too: the 3D figure holds the weapon type chosen in the designer (222), no longer a guess from name and range; figures already made with a wrong guess are made again the next time they are needed.
 
 ## Creator Studio, linked drafts (C16-studio, first part) · 2026-12-30 · on `wip/claude-studio-flow`, NOT integrated
 Starts from the v1.19 candidate b75235ed. One module, `src/studio/475-linkdraft.js`, one word in 435's list of browser-only keys, part 171 of the

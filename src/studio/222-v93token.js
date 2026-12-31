@@ -43,7 +43,11 @@ function t93Load(onStep){if(T93.api)return Promise.resolve(T93.api);if(T93.loadi
 const T93_WK={gladius:'sword',psykhe:'sword',flavgl:'flavgl',sica:'sica',falcata:'sica',pugio:'dagger',knives:'dagger',scissor:'dagger',mace:'mace',charun:'hammer',rudis:'club',flail:'flail',
   axe:'axe',labrys:'labrys',hasta:'spear',pilum:'spear',jade:'jade',trident:'trident',bow:'bow',arcu:'crossbow',sling:'sling',stones:'sling',lyre:'lyre',scutum:'scutum',thracian:'parma',achilles:'round'};
 function t93Weapon(k){if(!k)return null;if(T93_WK[k])return {t:T93_WK[k]};const w=typeof W!=='undefined'&&W[k];if(!w)return null;
-  if(w.shield)return {t:'parma'};const n=String(w.n||'').toLowerCase();
+  if(w.shield)return {t:'parma'};
+  /* the type its maker chose (Start from) comes before any guess from the name and the range: an axe called Vesper is an axe */
+  const own=w.cwId&&w.art&&{sword:'sword',dagger:'dagger',axe:'axe',spear:'spear',trident:'trident',hammer:'hammer',club:'club',flail:'flail',bow:'bow',sling:'sling',scythe:'sica'}[w.art.type];
+  if(own)return {t:own};
+  const n=String(w.n||'').toLowerCase();
   for(const [re,t] of [[/bow/,'bow'],[/trident/,'trident'],[/spear|hasta|pilum|lance/,'spear'],[/axe/,'axe'],[/mace|club|hammer/,'mace'],[/dagger|knife|pugio/,'dagger'],[/sica|falx|scythe/,'sica']])if(re.test(n))return {t};
   return {t:(w.r||1)>=3?'bow':(w.r||1)===2?'spear':'sword'}}
 /* one armor piece: printed key, or a custom design in its metal colour (+ the shape it was started from, + its extras) */

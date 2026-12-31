@@ -36,6 +36,9 @@ const is=(name,ok,info)=>{console.log((ok?'ok   ':'FAIL ')+name+(ok||info===unde
   is('Save & use puts it in the right hand',/^cw_/.test(s.cls[1])&&s.cls[0]==='Sun Guard'&&await pg.evaluate(()=>{const x=document.querySelector('#studio [data-f="R"]');return x.value===ST.draft.R}),s);
   is('offered in loadouts, not in the market',JSON.stringify(s.w)==='[["Vesper",true,false]]',s.w);
   is('an axe stays an axe',await pg.evaluate(()=>CUSTOM.weapons[0].type==='axe'&&CUSTOM.weapons[0].art.type==='axe'));
+  is('the 3D figure holds the chosen type, not a guess from name and range',await pg.evaluate(()=>{
+    const t=(type,r,name)=>{cwReg({...blankCW(),id:'probe',name,type,stats:{...blankCW().stats,r},art:{...blankCW().art,type}});const x=t93Weapon('cw_probe').t;delete W.cw_probe;return x};
+    return t93Weapon(ST.draft.R).t==='axe'&&t('axe',2,'Vesper')==='axe'&&t('dagger',3,'Old Bow')==='dagger'&&t('hammer',1,'Dusk')==='hammer'&&t('none',1,'Vesper Axe')==='axe'&&t('none',2,'Vesper')==='spear'}));
   is('the button now edits it',await pg.evaluate(()=>document.querySelector('#studio [data-lk477="open"][data-v="R"]').textContent==='✎'));
 
   /* 2 · armor starts in its place and must fit it */
