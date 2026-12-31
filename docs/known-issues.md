@@ -2,6 +2,9 @@
 
 
 ## 2026-12-30 · Match Week (v1.19 candidate)
+- **Open, rare, unexplained · WebKit closed the page once while Match Week opened** (GitHub Linux WebKit, tludus442, `31370b78`, run 52990617605;
+  passed alone right after). Not seen again: run 52995072984 (4 tests), and locally 17 fresh careers and 50 openings each on the candidate and on
+  live v1.18, no death on either. Same family as the single death on GitHub's Mac (29 December). Watch for it on a physical iPhone, iPad and Mac.
 - **For Astra, small:** at 1440 px the week panel cuts two labels ("Your ta…", German "Dein An…"); phones show them whole.
 - **Older than this candidate:** a few words in a German result list stay English ("won", "condemned · clemency", "Save & quit", "wallet").
 - **A tool lesson:** the local Linux WebKit died on every build, live v1.18 included, until the lead's own old Mesa shader cache was replaced.

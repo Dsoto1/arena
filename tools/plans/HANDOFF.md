@@ -11,7 +11,7 @@ Owner: "A30-combine is REQUIRED for the next release." Production untouched. The
 | Check | Result |
 |---|---|
 | Full regression over http, `31370b78` | run 52990614660: 479 pass, 0 fail, 3 on a second try (tv104h tv90w tv98c); server suite passed. Before A32: run 52809508311, 477 pass, 0 fail |
-| Linux WebKit, `31370b78` | run 52990617605 (tludus442 on its second try): tmatch472 tgenRange tfaceRange tdepartments456 ttasks470 tludus442 tportraits458 tpaintworld461 tprops468 tzoom447 pass |
+| Linux WebKit, `31370b78` | run 52990617605 (tludus442 on its second try: the page closed once, see known issues; clean again in run 52995072984). Before A32, run 52809512377 (tzoom447 on its second try): tmatch472 tgenRange tfaceRange tdepartments456 ttasks470 tludus442 tportraits458 tpaintworld461 tprops468 tzoom447 pass |
 | A real career, Chromium, English and German, 1440 / 1024 / 390 px | travel, card, wager, verdict, results, save and reload: same career, no missing file, no script error |
 | Packaging | pack rehearsal and both helper tests pass on `31370b78` (283,664,719 bytes, peak 242 of 360 MB), back to b2487bc7 and forward; release.sh 1.19 clean; server code unchanged |
 | Physical iPhone, iPad or Mac | NOT done |
