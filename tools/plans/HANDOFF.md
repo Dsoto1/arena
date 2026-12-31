@@ -1,5 +1,26 @@
 # Arena handoff
 
+## The Living Arena (A35: Roma in Practice) · 2026-12-31 · v1.20 candidate READY, waits for v1.19 to be finished
+
+Owner, 31 December: Roma goes into Practice right after v1.19; prepare the beta "v1.20 The Living Arena"; production only after the beta is accepted. Work branch `wip/claude-v120-roma`, straight on top of the frozen v1.19 candidate, so `bash flavius.sh beta` still publishes v1.19 until this branch moves to integration.
+
+**Page:** `c9fb902d7ceaad939867314eca0c96099234054f2fe059d5421326d586e10d6a`, built at `84ece1da3feb159797e9aaf3438d1d42660c163e`; later commits are notes only. **Rollback point:** v1.19, `31370b78`, page `576b0e6a5258308c`.
+
+**In it, in order:** Astra's 022082b9 9d64ba14 6473fdcd with -x (as c77b94a9 5351afd9 d25d931b; the rebuilt page equalled Astra's `3453ca64` byte for byte), then the lead's b8b956e5 (badge, What's new, translations, test troma120) and 84ece1da (the ready label: the shared word "Ready" means a fighting stance in Japanese and Chinese). No game rule, balance, save or picture changed by the lead. 474, C17 and the Studio are not in it.
+
+| Check | Result |
+|---|---|
+| Full regression over http | run 53030816865: 484 pass, 0 fail, 1 on a second try (tv100an); server suite passed. The smart plan chose every test, so there was no separate smart run |
+| Linux WebKit | run 53030819931: troma471 troma473 troma120 tmatch472 tportraits458 tzoom447 tludus442 tpanels469, 8 of 8, no second try |
+| Apple's engine on GitHub's virtual Mac | run 53030823122: troma471 troma473 troma120 tmatch472, 4 of 4 |
+| troma120 (new) | all ten fighters in Roma, day and night in turn, 32 of 32 fans selectable each time; no picture kept after leaving, canvases flat over ten entries; five kinds of missing or broken picture leave a playable ordinary arena; seven computer turns with the same dice, places and health with and without the painting |
+| Packaging | rehearsal passes, 286,884,978 bytes of art, peak 322 of 360 MB, back to v1.19 and forward; both helper tests and release.sh 1.20 pass; server code unchanged |
+| Pictures looked at | 1440 px day and German night, 1024 px Japanese, 390 px night |
+| Physical iPhone, iPad or Mac | NOT done |
+
+**Open:** a computer's turn with all panels still plays at about 20 to 22 frames a second on the virtual Mac (Astra's figures; C17 is on it, separate). Roma's pictures get 12 seconds to load: about 2.5 MB, so a slow phone connection can end in the ordinary arena, with a message.
+**Next:** owner accepts v1.19 → ship it → `git push origin HEAD:refs/heads/claude/flavius-game-improvements-yg8qx0` from this branch (fast-forward) → owner runs `bash flavius.sh beta`.
+
 ## Match Week (A30-combine + A31 + A32) · 2026-12-31 · v1.19 candidate READY for the private beta, not published
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.
