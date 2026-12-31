@@ -1,5 +1,16 @@
 # Arena handoff
 
+## C17 · right-hand panels in Safari's engine · 2026-12-31 · branch wip/claude-panels-safari · NOT for v1.19, nothing integrated
+
+Specialist branch from the candidate `698a244f`. Report with method, every Mac run and the options: docs/audits/claude/panels-safari/README.md.
+**Result:** one change helps Safari's engine on GitHub's virtual Mac (469's unseen bar copy no longer laid out: engine time per refresh 75 / 88 / 129 ms
+against 105 / 117 / 172, three matches); three are clean-ups with no measured gain there (the bar's face stays in place; 476 root `:has()` rules, a Chromium
+saving; 475 unchanged buttons not rewritten). About 75–130 ms per refresh remain: the price of repainting the fighter board and the bar. Options A–D in
+the report are the owner's and Astra's calls. **No physical Apple device.**
+**Switches:** `flavius_twin469off`, `flavius_face469off`, `flavius_has476off`, `flavius_quiet475off`. **Tests:** tbar469c, thas476, tquiet475 new;
+named local set of 32: 30 pass, tv92p and tv88m failed once under load and passed alone. No full regression, no Linux WebKit run.
+**To integrate (lead, when wanted):** `sh tools/ci/merge.sh wip/claude-panels-safari`; 476 may be left out (the widest change, nothing for Safari).
+
 ## Match Week (A30-combine + A31) · 2026-12-30 · v1.19 candidate READY for the private beta, not published
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.

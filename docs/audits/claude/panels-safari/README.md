@@ -16,7 +16,7 @@ integration branch untouched. Rules, balance, saves, art and the look are unchan
 ## What was found
 
 1. **The loss is the browser's own work in the frame after each refresh**, not the game's script: script 20–25 ms, then 95–175 ms of engine time, 4 to 5
-   times a second while a computer acts (runs 52900103470, 52903003830, 52904…: P6, P8). With all panels gone: 6–8 ms. With only the right column gone: 30–46 ms.
+   times a second while a computer acts (P6, P8). With all panels gone: 6–8 ms. With only the right column gone: 30–46 ms.
 2. **It is not** the board being drawn in the refresh, not observers, not `:has()` rules, not layers, not the hidden twins of the six panels (405), not
    same-value writes, not the id lending (each measured alone or removed: P4, P9, P10, P11, P14).
 3. **Any small real change inside the fighter board costs Safari's engine 55–80 ms** (one number changed by a hair, nothing else: P15, P16, P17). The same
@@ -71,5 +71,6 @@ cannot remove it; these can:
 
 ## Mac runs (workflow webkit.yml on wip/claude-shade, mac=yes; logs kept outside the repo)
 
-P1 52880309085 · P2 52883441666 · P3 52884654639 · P4 52888375509 · P5 52889416186 · P6 52890478586 · P7 52893416679 · P12 52900103470 ·
-P17 52905535902; P8–P11, P13–P16, P18–P20 ran in between on the same workflow (ids in the Actions list of 31 December, 03:40–05:50 UTC).
+P1 52880309085 · P2 52883441666 · P3 52884654639 · P4 52888375509 · P5 52889416186 · P6 52890478586 · P7 52893416679 · P8 52895314923 ·
+P9 52896378661 · P10 52897466816 · P11 52899039330 · P12 52900103470 · P13 52901745655 · P14 52902613370 · P15 52903403211 · P16 52904263191 ·
+P17 52905535902 · P18 52908470363 · P19 52909555950 · P20 52910787378
