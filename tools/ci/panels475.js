@@ -13,6 +13,10 @@ const VAR={
   noUpd:{flag:'noUpd'},                                  /* the panels stand still: what is left is their standing cost */
   noShadow:{css:'aside.side *{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}'},
   noAnim:{css:'aside.side *,aside.side *::before,aside.side *::after{animation:none!important;transition:none!important}'},
+  noBox:{css:'aside.side *{box-shadow:none!important}'},noText:{css:'aside.side *{text-shadow:none!important}'},
+  noFilter:{css:'aside.side *{filter:none!important;backdrop-filter:none!important}'},noBlend:{css:'aside.side *{mix-blend-mode:normal!important}'},
+  layerBoard:{css:'[data-p469="board"]{will-change:opacity}'},
+  layerHot:{css:'[data-p469="board"] :is(.mvtrack,.hint,.statrow,.econ,.pieces,.nums){will-change:opacity}'},
   layerSide:{css:'aside.side{will-change:opacity}'},
   layerPanels:{css:'aside.side>*{will-change:opacity}'},
   contain:{css:'aside.side>*{contain:layout paint style}'},
