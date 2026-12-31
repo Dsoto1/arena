@@ -223,6 +223,28 @@ async function exercise(browser,url,fail){
           await page.click('#actions [data-act="end"]');
           assert(await T.until(page,'Cassius plays and returns control',turn=>S.turnNo>=turn+2&&
             humanTurn()&&!S.busy&&!CUR_MODAL&&ROMA471.active(),target.turn,60000));
+          // Take over Cassius before ending Aulus's turn. The ordinary camera
+          // turns to the second seat here. Roma's painted section signs cannot.
+          await page.evaluate(()=>seatToggle(S.players[1]));
+          if(await page.evaluate(()=>S.phase==='choice'))await page.click('#actions [data-act="coin"]');
+          await page.click('#actions [data-act="end"]');
+          assert(await T.until(page,'Cassius under player control',()=>cur()===S.players[1]&&
+            humanTurn()&&!S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase),null,60000));
+          const changes=await page.evaluate(async()=>{
+            const snapshot=()=>{
+              draw();
+              const r=cv.getBoundingClientRect();
+              const hits=ROMA471.seats().filter(s=>spectAt91({clientX:r.left+s.x,clientY:r.top+s.y-TW*.225})?.id===s.id);
+              return [S.players[0].cpu,ROT89.k,ROMA471.active(),hits.length];
+            };
+            const both=snapshot();
+            await seatToggle(S.players[0]);
+            const second=snapshot();
+            await seatToggle(S.players[0]);
+            return [both,second,snapshot()];
+          });
+          assert.deepEqual(changes,[[false,3,true,32],[true,3,true,32],[false,3,true,32]],
+            'Roma and spectator targets survive player and CPU seat changes');
         }
       }
     }
