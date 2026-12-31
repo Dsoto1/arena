@@ -7,10 +7,11 @@ const ROMA471=(()=>{
   try{if(localStorage.getItem('flavius_roma471off')==='1')enabled=false}catch{}
   let session=null;
   const chosen=()=>!!(enabled&&DUEL439.active()&&E94T.snap.arena);
-  const active=()=>!!(session?.ready&&chosen()&&S&&S.e94test&&STANDS&&ar91On()&&N===13&&ROT89.k===3);
+  const inRoma=()=>session?.ready&&chosen()&&S?.e94test&&!S.sim&&!S.snap&&N===13&&ar91On();
+  const active=()=>!!(inRoma()&&ROT89.k===3);
   const picker=()=>!enabled||!AR91.on||!STANDS?'':'<label class="cpu439 roma471">'+_T('Arena')+
     ' <select id="duel439arena"><option value="">'+_T('Standard')+'</option>'+
-    '<option value="day">Roma · '+_T('Day')+' · 32</option><option value="night">Roma · '+_T('Night')+' · 32</option></select></label>'+
+    '<option value="day">Roma · '+_T('☀ Day')+' · 32</option><option value="night">Roma · '+_T('☾ Night')+' · 32</option></select></label>'+
     '<div id="arrival471" hidden role="status"><canvas hidden width="768" height="80" aria-hidden="true"></canvas><span></span></div>';
   // Never switch the sand underneath a live turn. A player can pick a fighter
   // while the sheets decode or back out, or choose a different arena.
@@ -372,6 +373,11 @@ const ROMA471=(()=>{
     drawCorpses();
   }
   if(enabled){
+    // The coordinate signs and fan sections are painted for the starting
+    // view. Keep that view even when the player takes Cassius or hands
+    // Aulus to the CPU. All other boards retain their own rotation policy.
+    const orientation=rot89Want;
+    rot89Want=function(){return inRoma()?3:orientation.apply(this,arguments)};
     // Seating can spend a regular's ticket before the editor save guard.
     // Keep the ordinary cache intact and restore by identity even on error.
     const seat=seatSpectators,offDuty=seatOffDuty;
