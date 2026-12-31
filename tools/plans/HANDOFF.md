@@ -1,22 +1,22 @@
 # Arena handoff
 
-## Match Week (A30-combine + A31) · 2026-12-30 · v1.19 candidate READY for the private beta, not published
+## Match Week (A30-combine + A31 + A32) · 2026-12-31 · v1.19 candidate READY for the private beta, not published
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.
 
-**Page to publish:** `576b0e6a5258308ca2dedb5e5e66527b49adaa966508f5f3e7e510714258c79f`, built at `b75235ede5aa04f93f956d7eabd87aa1d59020d3`; later commits are notes and test state only. **Rollback point:** `b2487bc7` (page `fbd906b78b632bfa`); live is v1.18, `2c3cc6dd`.
+**Page to publish:** `576b0e6a5258308ca2dedb5e5e66527b49adaa966508f5f3e7e510714258c79f`, built at `31370b786677f90be0eb6c90e0ef3bb70955c80e`; later commits are notes and test state only. **The page file is the same with and without A32:** A32 changes four scripts in assets/ (paint458 details, form, pigments, wardrobe), so tell the versions apart by the commit, not by the page hash. **Rollback point:** `b2487bc7` (page `fbd906b78b632bfa`); live is v1.18, `2c3cc6dd`.
 
-**In it, in order:** ffb33d84 9a78b4d8 2c3cc6dd (shipped v1.18), 32539b43 014a4f9e 71219576 599de8e4 59cbe2b7 3e5d9810 54c83670 (A30), lead repairs 2536a739, version and translations feaa516e, 43be50c1 (A31). Without the lead's commits the game files equal Astra's 54c83670 exactly. Switch: `flavius_match472off`.
+**In it, in order:** ffb33d84 9a78b4d8 2c3cc6dd (shipped v1.18), 32539b43 014a4f9e 71219576 599de8e4 59cbe2b7 3e5d9810 54c83670 (A30), lead repairs 2536a739, version and translations feaa516e, 43be50c1 (A31), 0f9e5934 4d447941 (A32, the owner's word on 31 December: "Add A32 to this beta"), 31370b78 (pigments script added to art-check.txt). Without the lead's commits the game files equal Astra's 54c83670 exactly. Switch: `flavius_match472off`.
 
 | Check | Result |
 |---|---|
-| Full regression over http, `b75235ed` | run 52809508311: 477 pass, 0 fail, 5 on a second try (tv95c tv105f tv100an tv104b tv66); server suite passed |
-| Linux WebKit, `b75235ed` | run 52809512377: tmatch472 tgenRange tfaceRange tdepartments456 ttasks470 tludus442 tportraits458 tpaintworld461 tprops468 tzoom447 pass |
+| Full regression over http, `31370b78` | run 52990614660: 479 pass, 0 fail, 3 on a second try (tv104h tv90w tv98c); server suite passed. Before A32: run 52809508311, 477 pass, 0 fail |
+| Linux WebKit, `31370b78` | run 52990617605 (tludus442 on its second try): tmatch472 tgenRange tfaceRange tdepartments456 ttasks470 tludus442 tportraits458 tpaintworld461 tprops468 tzoom447 pass |
 | A real career, Chromium, English and German, 1440 / 1024 / 390 px | travel, card, wager, verdict, results, save and reload: same career, no missing file, no script error |
-| Packaging | pack rehearsal and both helper tests pass on `b75235ed` (283,663,219 bytes, peak 315 of 360 MB), back to b2487bc7 and forward; release.sh 1.19 clean; server code unchanged |
+| Packaging | pack rehearsal and both helper tests pass on `31370b78` (283,664,719 bytes, peak 242 of 360 MB), back to b2487bc7 and forward; release.sh 1.19 clean; server code unchanged |
 | Physical iPhone, iPad or Mac | NOT done |
 
-**For Astra:** look at 2536a739 (special event name on one line, fee clear of the entry button, 36 px phone buttons) and the two cut labels in docs/known-issues.md. A32 waits for a later release. C16 stays on `wip/claude-studio-flow`.
+**For Astra:** look at 2536a739 (special event name on one line, fee clear of the entry button, 36 px phone buttons) and the two cut labels in docs/known-issues.md. A33-week waits for the owner's word. C16 stays on `wip/claude-studio-flow`.
 **On release:** CLAUDE.md §6 list and §7, docs/history.md.
 
 ## Weekly tasks, board art, faster panels (C14) · 2026-12-29 · next private beta v1.18 READY, not published
