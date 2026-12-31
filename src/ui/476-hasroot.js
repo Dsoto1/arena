@@ -38,5 +38,8 @@ const HAS476={on:false,args:[],rules:0,sheets:0,syncs:0,flips:0,
     for(const m of ['append','prepend']){const base=host[m];host[m]=function(){for(const n of arguments)fix(n);return base.apply(this,arguments)}}}
   /* the sheets that were there already (01-head's own), and any that came another way */
   const boot=()=>{HAS476.sweep();HAS476.sync();
-    new MutationObserver(()=>{HAS476.sweep();HAS476.sync()}).observe(document.documentElement,{subtree:true,childList:true,attributes:true})};
+    /* the sheets are looked through again only when a style sheet came or changed; the marks are asked again after every change (two querySelector calls) */
+    new MutationObserver(recs=>{let st=false;for(const r of recs){if(r.type!=='childList')continue;if(r.target.nodeName==='STYLE'){st=true;break}
+        for(const n of r.addedNodes)if(n.nodeName==='STYLE'||n.nodeName==='LINK'){st=true;break}if(st)break}
+      if(st)HAS476.sweep();HAS476.sync()}).observe(document.documentElement,{subtree:true,childList:true,attributes:true})};
   HAS476.sweep();if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot,{once:true})})();
