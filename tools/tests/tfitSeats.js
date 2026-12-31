@@ -4,6 +4,7 @@ const {chromium,engine}=require('./_browser');
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const root = path.resolve(__dirname,'../..'), T = require('./_wait');
 const serve = require('../perf95/serve');
+const {npcPage}=require('../fighter-packs');
 const file=path.resolve(process.argv[2]||'flavius-arena.html');
 const tiers=['standard','enhanced','ultra'];
 let mixed=false;
@@ -28,7 +29,7 @@ async function measure(browser, url, tier) {
     // Count retries and evictions as real requests. A distinct file total is
     // separate, since an HTTP cache may avoid a second transfer on a device.
     function files() {
-      const paths=requests.filter(s=>!s.includes('/wild1/'));
+      const paths=requests.filter(s=>!npcPage(s));
       const distinct=[...new Set(paths)], bytes=list=>list.reduce((n,s)=>n+fs.statSync(path.join(root,s)).size,0);
       return {requests:paths.length, distinct:distinct.length, distinctBytes:bytes(distinct), requestedBytes:bytes(paths)};
     }

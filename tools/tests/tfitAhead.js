@@ -2,13 +2,14 @@
    moment; how many frames the decode takes is printed, not judged: it depends on the machine), only seated fighters are fetched, nothing ahead is decoded, and the data saver and the kill switch stop it. */
 const {chromium}=require('./_browser'),T=require('./_wait'),serve=require('../perf95/serve');
 const assert=require('node:assert/strict'),path=require('node:path');
+const {npcPage}=require('../fighter-packs');
 const file=path.resolve(process.argv[2]||'flavius-arena.html');
 async function run(browser,url,mode){
   const page=await browser.newPage({viewport:{width:1024,height:768}}),errors=[],files=[];
   try{
     page.on('pageerror',e=>errors.push(e.message));
     await page.route(/\/fighters\//,async r=>{
-      const u=r.request().url();if(!u.includes('/wild1/'))files.push(u);
+      const u=r.request().url();if(!npcPage(u))files.push(u);
       await new Promise(k=>setTimeout(k,150));r.continue().catch(()=>{});
     });
     await T.boot(page,{seed:437});

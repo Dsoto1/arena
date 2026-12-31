@@ -2,6 +2,7 @@
    their stock board art back while the first three stay. */
 const {chromium}=require('./_browser'),T=require('./_wait'),serve=require('../perf95/serve');
 const assert=require('node:assert/strict'),path=require('node:path');
+const {npcPage}=require('../fighter-packs');
 const F=require('../../src/board/436-fighterpages'),G=require('../../src/board/460-castgear');
 const file=path.resolve(process.argv[2]||'flavius-arena.html');
 const sockets=id=>require('../../assets/fighters/'+F.cast.find(f=>f.id===id).pack+'/grips1/'+id+'-sockets.json');
@@ -19,7 +20,7 @@ async function seats(url,browser,off){
   const page=await browser.newPage({viewport:{width:1024,height:768}}),errors=[],files=[];
   try{
     page.on('pageerror',e=>errors.push(e.message));
-    page.on('request',r=>{if(r.url().includes('/fighters/')&&!r.url().includes('/wild1/'))files.push(r.url())});
+    page.on('request',r=>{if(r.url().includes('/fighters/')&&!npcPage(r.url()))files.push(r.url())});
     await T.boot(page,{seed:437});
     if(off)await page.addInitScript(()=>localStorage.setItem('flavius_castfiveoff','1'));
     await page.goto(url,{timeout:120000});await T.ready(page,90000);

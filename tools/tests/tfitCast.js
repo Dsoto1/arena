@@ -6,7 +6,8 @@ const F=require('../../src/board/436-fighterpages');
 const serve=require('../perf95/serve');
 const file=path.resolve(process.argv[2]||'flavius-arena.html');
 const data=(folder,file)=>require('../../assets/fighters/'+folder+'/'+file+'.json');
-require('../fighter-packs').check();
+const {check,npcPage}=require('../fighter-packs');
+check();
 
 function validate(){
   for(const name of Object.keys(F.limits)){
@@ -90,7 +91,7 @@ async function run(){
     await open('Don','amazonia');
     assert.deepEqual(await roles(),['don','tullia']);
     assert.deepEqual(await p.evaluate(()=>S.players.map(p=>[p.wR?.key,p.wL?.key??null])),[['trident',null],['axe',null]]);
-    const human=files.filter(f=>!f.includes('/wild1/'));
+    const human=files.filter(f=>!npcPage(f));
     // Only the two seated fighters. Of the changed hands at most the small resting set, fetched ahead and not decoded (462).
     assert(human.length&&human.every(f=>/\/(don|tullia)-/.test(f)&&(f.includes('/cast1/')||/(-enhanced|-sockets)\.json$|-idle\.webp$/.test(f))),human.join(','));
     assert(!await p.evaluate(()=>S.players.some(v=>an100SrcFor(v,tokenForP(v))?.body)),'changed hands in use at stock');
