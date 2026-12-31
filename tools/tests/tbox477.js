@@ -13,11 +13,11 @@ const {chromium}=require('./_browser');const T=require('./_wait');
     return {c,p}};
   const state=p=>p.evaluate(()=>({wk:typeof P107S!=='undefined'&&P107S.webkit&&!P107S.off,on:P477.on,style:!!document.getElementById('p477'),contain:[...document.querySelectorAll('main.layout>*>*')].map(e=>getComputedStyle(e).contain)}));
   /* 1. default in Chromium: off */
-  {const {c,p}=await open({});const s=await state(p);ok(s.wk?'Safari engine by default: on':'not Safari\'s engine, by default: no rule, no panel boxed',s.wk?s.on&&s.style&&s.contain.every(x=>/paint/.test(x)):!s.on&&!s.style&&s.contain.every(x=>x==='none'),{n:s.contain.length});await c.close()}
+  {const {c,p}=await open({});const s=await state(p);ok(s.wk?'Safari engine by default: on':'not Safari\'s engine, by default: no rule, no panel boxed',s.wk?s.on&&s.style&&s.contain.every(x=>/layout/.test(x)):!s.on&&!s.style&&s.contain.every(x=>x==='none'),{n:s.contain.length});await c.close()}
   /* 2. the kill switch wins over the force */
   {const {c,p}=await open({flavius_box477force:'1',flavius_box477off:'1'});const s=await state(p);ok('kill switch: off even when forced',!s.on&&!s.style);await c.close()}
   /* 3. forced on, wide layout */
-  {const {c,p}=await open({flavius_box477force:'1'});const s=await state(p);ok('forced on: every panel of the match is boxed',s.on&&s.contain.length>=4&&s.contain.every(x=>/layout/.test(x)&&/paint/.test(x)),s.contain);
+  {const {c,p}=await open({flavius_box477force:'1'});const s=await state(p);ok('forced on: every panel of the match is boxed',s.on&&s.contain.length>=4&&s.contain.every(x=>/layout/.test(x)),s.contain);
     /* nothing reaches out, nothing is fixed: sampled while the human may act, with the three side tabs opened, with pointers over the bar and the board, then while the computers play */
     const scan=()=>p.evaluate(()=>{const out=[];for(const P of document.querySelectorAll('main.layout>*>*')){const pr=P.getBoundingClientRect();if(!pr.width||!pr.height)continue;const name=P.id||P.className.split(' ')[0];
         /* a child already cut by a scrolling or clipping parent inside the panel cannot be cut again by the panel */

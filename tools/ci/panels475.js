@@ -65,6 +65,7 @@ const VAR={
   /* on top of 477 (diagnostic): the parts of the fighter board boxed too · the avatar frame kept as a layer of its own (painted once, then only placed) · both */
   boxIn:{css:':is(#board,[data-p469="board"])>*,:is(#board,[data-p469="board"]) .boardgrid>*{contain:layout paint}'},boxAv:{css:':is(#board,[data-p469="board"]) .avatar{will-change:transform}'},
   boxInAv:{css:':is(#board,[data-p469="board"])>*,:is(#board,[data-p469="board"]) .boardgrid>*{contain:layout paint}:is(#board,[data-p469="board"]) .avatar{will-change:transform}'},
+  plusPaint:{css:'main.layout>*>*{contain:layout paint}'},   /* 477 with paint containment added (diagnostic) */
   off477:{flag:'off477'},   /* 477's panel boxes taken away for the block (base = as built: on in Safari's engine) */
   faceOff:{flag:'faceOff'},lazyOff:{flag:'lazyOff'},
   barFrz:{skip:'bar'},wBarOnly:{frz:'!#none',skip:'child,attr,class,style,notbar'},barOff:{flag:'barOff'},
