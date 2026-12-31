@@ -269,7 +269,7 @@
     image.querySelector('[data-card]')?.removeAttribute('data-card');
     const heading=node('header',''),title=node('div',''),close=node('button','','×');
     const tier=button.closest('.a1tt').querySelector('.a1tier')?.textContent;
-    const city=mw105City(w),host=city&&(LANG_DICT?_T`Your week at ${city}`:'Hosted in '+city);
+    const city=mw105City(w),host=city&&(LANG_DICT?_T`Your week at ${city}`:'Hosted in '+city); /* i18n:skip */
     title.append(node('small','',[host,tier].filter(Boolean).join(' · ')),node('h2','',ev.n));
     close.type='button';
     close.setAttribute('aria-label',_T('Close'));

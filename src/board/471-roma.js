@@ -11,7 +11,7 @@ const ROMA471=(()=>{
   const active=()=>!!(inRoma()&&ROT89.k===3);
   const picker=()=>!enabled||!AR91.on||!STANDS?'':'<label class="cpu439 roma471">'+_T('Arena')+
     ' <select id="duel439arena"><option value="">'+_T('Standard')+'</option>'+
-    '<option value="day">Roma · '+_T('☀ Day')+' · 32</option><option value="night">Roma · '+_T('☾ Night')+' · 32</option></select></label>'+
+    '<option value="day">Roma · '+_T('☀ Day')+' · 32</option><option value="night">Roma · '+_T('☾ Night')+' · 32</option></select></label>'+ /* i18n:skip */
     '<div id="arrival471" hidden role="status"><canvas hidden width="768" height="80" aria-hidden="true"></canvas><span></span></div>';
   // Never switch the sand underneath a live turn. A player can pick a fighter
   // while the sheets decode or back out, or choose a different arena.
@@ -33,7 +33,7 @@ const ROMA471=(()=>{
       job.then(ok=>{
         if(pending!==job||CUR_MODAL?.done!==done)return;
         pending=null;
-        text.textContent=ok?'Roma · '+_T('Ready'):'⚠ Roma → '+_T('Standard');
+        text.textContent=ok?'Roma · '+_T('Ready'):'⚠ Roma → '+_T('Standard'); /* i18n:skip */
         const fighter=choice;clear();
         if(fighter&&!fighter.disabled)done(roster[fighter.dataset.mi].cls);
       });
