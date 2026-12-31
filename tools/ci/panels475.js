@@ -17,6 +17,10 @@ const VAR={
   noFilter:{css:'aside.side *{filter:none!important;backdrop-filter:none!important}'},noBlend:{css:'aside.side *{mix-blend-mode:normal!important}'},
   layerBoard:{css:'[data-p469="board"]{will-change:opacity}'},
   layerHot:{css:'[data-p469="board"] :is(.mvtrack,.hint,.statrow,.econ,.pieces,.nums){will-change:opacity}'},
+  layerAvatar:{css:'[data-p469="board"] .avatar{will-change:opacity}'},noFig:{css:hide('[data-p469="board"] .avatar')},
+  /* frz…: the patch leaves one panel (or one part of the player board) as it stands, the rest is refreshed as always: what does THAT part's change cost? */
+  frzBoard:{frz:'#board'},frzStatus:{frz:'#status'},frzRoster:{frz:'#roster,#rosterHd'},frzTurn:{frz:'#turnInd'},frzActs:{frz:'#actions'},frzNpc:{frz:'#npcPanel'},
+  frzMv:{frz:'.mvtrack'},frzHint:{frz:'.hint'},frzStat:{frz:'.statrow'},frzEcon:{frz:'.econ'},frzPieces:{frz:'.pieces'},frzWarms:{frz:'.warms'},frzHead:{frz:'.pb-head'},frzAv:{frz:'.avatar'},
   layerSide:{css:'aside.side{will-change:opacity}'},
   layerPanels:{css:'aside.side>*{will-change:opacity}'},
   contain:{css:'aside.side>*{contain:layout paint style}'},
@@ -27,7 +31,12 @@ const VAR={
   const b=await chromium.launch(),errs=[],c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:D,serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
   await T.boot(p,{seed:439,ls:{flavius_tok93auto:'0'}});await p.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(p,90000);
   await p.evaluate(async()=>{while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}SETTINGS.briefing=SETTINGS.rulePops=false;SETTINGS.fighterDetail='enhanced';SETTINGS.quality110='high';applySettings(false);menuShow();
-    const r0=render;window.__n={render:0};render=function(){if(window.__noUpd)return;__n.render++;return r0.apply(this,arguments)}});
+    const r0=render;window.__n={render:0};
+    /* frz: ids are matched by the mark 469 leaves on the live panel, parts by their class */
+    {const hit=o=>{const f=window.__frz;if(!f||!o||o.nodeType!==1)return false;for(const s of f.split(','))if(s[0]==='#'?(o.dataset&&o.dataset.p469===s.slice(1)||o.id===s.slice(1)):o.classList&&o.classList.contains(s.slice(1)))return true;return false};
+      const k0=morph95Kids;morph95Kids=function(o,n){if(hit(o))return;return k0.apply(this,arguments)};const n0=morph95Node;morph95Node=function(o,n){if(hit(o))return;return n0.apply(this,arguments)};
+      const a0=morph95Attrs;morph95Attrs=function(o,n){if(hit(o))return;return a0.apply(this,arguments)}}
+render=function(){if(window.__noUpd)return;__n.render++;return r0.apply(this,arguments)}});
   const enter=async()=>{await p.click('#mainMenu [data-mm="play"]');await p.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();await p.locator('#mBtns button').filter({hasText:'Aulus'}).first().click();
     await p.waitForFunction(()=>typeof DUEL439!=='undefined'&&DUEL439.active()&&S&&S.players&&humanTurn()&&!S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase),null,{timeout:60000,polling:50});
     await p.evaluate(()=>{document.getElementById('evIntro')?.click();SPEED='normal';S.players[0].cpu=true;try{Object.defineProperty(ROT89,'k',{get:()=>3,set(){},configurable:true})}catch(e){}endTurn()});await p.waitForTimeout(1500)};
@@ -38,11 +47,11 @@ const VAR={
   const R={};let matches=1;
   const block=async n=>{const v=VAR[n];if(await p.evaluate(()=>!S||S.over||!!CUR_MODAL)){await leave();await enter();matches++}
     const st=v.css?await p.addStyleTag({content:v.css}):null;
-    const o=await p.evaluate(async([secs,flag])=>{if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
+    const o=await p.evaluate(async([secs,flag,frz])=>{window.__frz=frz||'';if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
       await new Promise(r=>setTimeout(r,250));const n0=__n.render,F=[];let last=performance.now();const t0=last;
       await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
-      if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
-      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'']);
+      if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
+      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
   for(let r=0;r<ROUNDS;r++)for(const n of r%2?names.slice().reverse():names)await block(n);
   const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor((s.length-1)/2)]:0};
