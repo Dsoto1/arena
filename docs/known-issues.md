@@ -7,7 +7,7 @@
   Portuguese the choices of a beast's face were lost (the field name `face.` had been translated); (3) an old cohorts block still showed in the
   translated Invitationals page (64). Test tstudiolang: 8 designers, 8 languages. A face lost by (2) has to be chosen again.
 - **Open, older · character designer at 390 px:** the preview's card of a class of your own is 44 px wider than the screen (57 px in German).
-- **473-linkdraft keeps one unfinished pair:** starting another class from another character replaces a pair that still waits. The look undo of
+- **475-linkdraft keeps one unfinished pair:** starting another class from another character replaces a pair that still waits. The look undo of
   458 lives as long as the page, not over a reload. Two browser tabs share the one place; the last one writing wins.
 
 ## 2026-12-29 · arena life, after-show, current faces (C13)

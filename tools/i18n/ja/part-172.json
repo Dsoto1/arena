@@ -1,0 +1,10 @@
+{
+ "⚠ Part of this change was saved. Free some space, then save the class again.": "⚠ この変更の一部だけが保存されました。空き容量を作って、クラスをもう一度保存してください。",
+ "⚠ The unsaved draft of {0} would be lost. Press again to go on.": "⚠ {0}の未保存の下書きが失われます。続けるにはもう一度押してください。",
+ "Only {0} will use this copy": "このコピーを使うのは{0}だけです",
+ "Save {0} to keep the new class.": "新しいクラスを残すには{0}を保存してください。",
+ "Resume class": "クラスを再開",
+ "Resume character": "キャラクターを再開",
+ "Save for all": "全員分を保存",
+ "Save copy & use": "コピーを保存して使う"
+}

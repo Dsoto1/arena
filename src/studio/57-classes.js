@@ -134,11 +134,18 @@ async function classStudioClick(b,redraw){const a=b.dataset.clsa,v=b.dataset.v;
   if(a==='save'){const k=ST.draft;if(!String(k.name||'').trim())k.name=pickOne(CLS_TYPES);
     if((CUSTOM.classes||[]).some(c=>c.id!==k.id&&c.name.toLowerCase()===String(k.name).trim().toLowerCase())||BASE_CLS.some(b=>CLASSES[b].name.toLowerCase()===String(k.name).trim().toLowerCase())){mToast(_T('🎭 That class name is taken — pick another.'));return}
     if(!k.id)k.id='k'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);k.updated=new Date().toISOString().slice(0,10);if(!k.created)k.created=k.updated;k.custom=true;
-    const d=await saveClass(k);if(!d)return;const i=CUSTOM.classes.findIndex(x=>x.id===d.id);if(i>=0)CUSTOM.classes[i]=d;else CUSTOM.classes.push(d);CUSTOM.classes.sort((x,y)=>String(x.name).localeCompare(y.name));
-    const us=(CUSTOM.chars||[]).filter(x=>x.classRef==='ccl:'+d.id);
-    for(const c of us){const next=JSON.parse(JSON.stringify(c));applyClassToChar(next);
-      if(!await Store.save('customChars',c.id,next)){registerCustoms();return}
-      Object.assign(c,next)}
+    /* All or nothing: the class and everyone who fights as it. If one write fails, what was written goes back to how it was and the page keeps
+       the draft for another try (before 30 Dec 2026 a failed fighter left a changed class behind). */
+    const old=(CUSTOM.classes||[]).find(x=>x.id===k.id)||null,before=CUSTOM.classes;
+    const d=await saveClass(k);if(!d)return;
+    CUSTOM.classes=before.filter(x=>x.id!==d.id).concat(d).sort((x,y)=>String(x.name).localeCompare(y.name));
+    const us=(CUSTOM.chars||[]).filter(x=>x.classRef==='ccl:'+d.id),news=us.map(c=>applyClassToChar(JSON.parse(JSON.stringify(c))));
+    for(let n=0;n<us.length;n++)if(!await Store.save('customChars',us[n].id,news[n])){
+      CUSTOM.classes=before;let back=true;
+      for(let m=n-1;m>=0;m--)back=await Store.save('customChars',us[m].id,JSON.parse(JSON.stringify(us[m])))&&back;
+      back=!!(old?await saveClass(old):await Store.remove('customClasses',d.id))&&back;
+      registerCustoms();if(!back)mToast(_T('⚠ Part of this change was saved. Free some space, then save the class again.'));return}
+    us.forEach((c,n)=>Object.assign(c,news[n]));
     registerCustoms();
     mToast(_T`✓ Saved the class <b>${esc(d.name)}</b>${us.length?_T` — ${us.length} character${us.length===1?'':'s'} updated`:''}`);ST.draft={...JSON.parse(JSON.stringify(d)),_cls:1};redraw();return}}
 /* live card and cost while sliders move */

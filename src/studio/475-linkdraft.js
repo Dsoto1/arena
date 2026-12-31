@@ -1,17 +1,17 @@
-/* 473-linkdraft · C16-studio, first part: a character and the class being made for it stay together (docs/audits/astra/STUDIO.md).
+/* 475-linkdraft · C16-studio, first part: a character and the class being made for it stay together (docs/audits/astra/STUDIO.md).
    - Characters → "Edit this class", "Copy into a new class" or "Design a class" keeps the whole character draft (name, look, tab, scroll,
      look undo). It used to be thrown away: coming back showed a new character with a generated name.
    - The class designer then says who the class is for. "Save & use" saves the class and returns to that character wearing it; "Cancel"
      returns to the character unchanged. When other characters share the class: "Edit for all" or "Make a copy" for this one.
-   - A drafted pair is not a saved creation. It is kept in this browser (localStorage flavius_draft473) until the character is saved or the
-     draft is discarded; after a reload the Studio offers "Continue" or "Discard" and never opens it by itself.
-   - A failed save (full storage, a taken name) leaves the class designer open with everything in it.
-   The saves themselves are 57's and 15's own: no save field, collection or rule changes. Kill switch flavius_linkdraft473off=1.
-   Global LinkDraft473. Test tlinkdraft473. */
-const LinkDraft473=(()=>{
-  const KEY='flavius_draft473';
+   - A drafted pair is not a saved creation. It is kept in this browser (localStorage flavius_draft475) until the character is saved or the
+     draft is discarded; after a reload the Studio offers "Resume" or "Discard" and never opens it by itself.
+   - A failed save (full storage, a taken name) leaves the class designer open with everything in it, and nothing half saved (57).
+   The saves themselves are 57's and 15's own: no save field, collection or rule changes. Kill switch flavius_linkdraft475off=1.
+   Global LinkDraft475. Test tlinkdraft475. */
+const LinkDraft475=(()=>{
+  const KEY='flavius_draft475';
   let off=false;
-  try{off=localStorage.getItem('flavius_linkdraft473off')==='1'}catch(e){}
+  try{off=localStorage.getItem('flavius_linkdraft475off')==='1'}catch(e){}
   const api={off,get link(){return link}};
   /* link = {parent, cls, stage:'class'|'char', live, step, scroll, src, all, saved}
      parent, cls  the two drafts themselves (the look undo in 458 is keyed by the object, so they are never copied while the page lives)
@@ -31,8 +31,8 @@ const LinkDraft473=(()=>{
     clearTimeout(timer);timer=0;
     try{
       if(!link){localStorage.removeItem(KEY);return}
-      const {parent,cls,stage,step,scroll,src,all,saved,from,copyName,copyColor}=link;
-      localStorage.setItem(KEY,JSON.stringify({v:1,parent,cls,stage,step,scroll,src,all,saved,from,copyName,copyColor}));
+      const {parent,cls,stage,step,scroll,src,all,saved,made,from,copyName,copyColor}=link;
+      localStorage.setItem(KEY,JSON.stringify({v:1,parent,cls,stage,step,scroll,src,all,saved,made,from,copyName,copyColor}));
     }catch(e){
       if(!warned&&typeof mToast==='function'){warned=true;mToast(_T('⚠ This browser has no room to keep the draft. Save before you close the page.'))}
     }
@@ -52,7 +52,7 @@ const LinkDraft473=(()=>{
   /* ---------- the way there and back ---------- */
   function begin(b){
     const root=b.closest('.df99'),box=body();
-    return {parent:ST.draft,stage:'class',live:true,step:root?root.dataset.tab:'',scroll:box?box.scrollTop:0,src:null,all:true,saved:false};
+    return {parent:ST.draft,stage:'class',live:true,step:root?root.dataset.tab:'',scroll:box?box.scrollTop:0,src:null,all:true,saved:false,made:!!(link&&link.parent===ST.draft&&link.made)};
   }
   /* The character to return to. A saved one that was deleted or locked meanwhile comes back as a new character, never over it. */
   function parentNow(){
@@ -109,6 +109,12 @@ const LinkDraft473=(()=>{
     if(ST.tab==='chars'&&ST.draft&&ST.view==='edit'&&['edit','copybase','new'].includes(a)){
       /* the same button again while that class is still open: go on with it */
       if(link&&link.live&&link.stage==='class'&&link.parent===ST.draft&&link.from===a+':'+(v||'')){resume(redraw);return}
+      /* one pair waits at a time: say so before another takes its place */
+      if(link&&!(link.parent===ST.draft&&link.stage==='char')&&b.dataset.lose475!=='1'){
+        b.dataset.lose475='1';
+        mToast(_T`⚠ The unsaved draft of ${esc(nameOf(link.parent))} would be lost. Press again to go on.`);
+        return;
+      }
       const next=begin(b),draft=ST.draft;
       const r=await base.apply(this,arguments);
       if(ST.tab==='classes'&&ST.draft&&ST.draft!==draft){
@@ -128,6 +134,7 @@ const LinkDraft473=(()=>{
       if(made===before||!made||!made.id){store();redraw();return}
       const d=parentNow();
       d.classRef='ccl:'+made.id;applyClassToChar(d);
+      link.made=true;
       toParent(redraw);
       return;
     }
@@ -167,20 +174,23 @@ const LinkDraft473=(()=>{
 
   /* ---------- what the player sees ---------- */
   function btn(k,text,cls,on){
-    return `<button type="button" class="btn tksm${cls||''}" data-lk473="${k}"${on==null?'':` aria-pressed="${on}"`}>${text}</button>`;
+    return `<button type="button" class="btn tksm${cls||''}" data-lk475="${k}"${on==null?'':` aria-pressed="${on}"`}>${text}</button>`;
   }
   function head(){
     const who='<b>'+esc(nameOf(link.parent))+'</b>';
     const box=document.createElement('div');
-    box.className='lk473';box.setAttribute('role','group');
+    box.className='lk475';box.setAttribute('role','group');
     if(shown()&&link.stage==='class'){
       const n=others().length;
-      box.innerHTML=`<span>${_T`Class for ${who}`}</span>`+(n?`<span class="lk473n">${_T`Other characters using it: ${n}`}</span>`+
-        `<span class="lk473b">${btn('all',_T('Edit for all'),link.all?' on':'',link.all)}${btn('copy',_T('Make a copy'),link.all?'':' on',!link.all)}</span>`:'');
+      box.innerHTML=`<span>${_T`Class for ${who}`}</span>`+(n?`<span class="lk475n">${_T`Other characters using it: ${n}`}</span>`+
+        (link.all?'':`<span class="lk475n">${_T`Only ${who} will use this copy`}</span>`)+
+        `<span class="lk475b">${btn('all',_T('Edit for all'),link.all?' on':'',link.all)}${btn('copy',_T('Make a copy'),link.all?'':' on',!link.all)}</span>`:'');
+    }else if(shown()){
+      box.innerHTML=`<span>${_T`Save ${who} to keep the new class.`}</span>`;
     }else{
       box.classList.add('wait');
       const k=link.stage==='class'?` · <b>${esc(link.cls.name||'')}</b>`:'';
-      box.innerHTML=`<span>${_T`Unsaved draft: ${who}`}${k}</span><span class="lk473b">${btn('go',_T('Continue'),' primary')}${btn('drop',_T('Discard'))}</span>`;
+      box.innerHTML=`<span>${_T`Unsaved draft: ${who}`}${k}</span><span class="lk475b">${btn('go',link.stage==='class'?_T('Resume class'):_T('Resume character'),' primary')}${btn('drop',_T('Discard'))}</span>`;
     }
     return box;
   }
@@ -191,16 +201,16 @@ const LinkDraft473=(()=>{
     /* 15 builds the list under a form by calling this again: only the outer page gets the line. */
     if(deep||!link||typeof h!=='string'||!['chars','classes','all'].includes(ST.tab))return h;
     const here=shown();
-    if(here&&link.stage==='char')return h;
+    if(here&&link.stage==='char'&&!link.made)return h;
     return df99Xform(h,root=>{
       const rail=root.querySelector('.sttabs'),box=head();
       if(rail)rail.after(box);else root.prepend(box);
       if(!here)return;
       const save=root.querySelector('[data-clsa="save"]');
       if(!save)return;
-      save.textContent=_T('Save & use');
+      save.textContent=!others().length?_T('Save & use'):link.all?_T('Save for all'):_T('Save copy & use');
       const no=document.createElement('button');
-      no.type='button';no.className='btn';no.dataset.lk473='cancel';no.textContent=_T('Cancel');
+      no.type='button';no.className='btn';no.dataset.lk475='cancel';no.textContent=_T('Cancel');
       save.after(no);
       /* the line above already says who else uses it */
       const n=no.nextElementSibling;
@@ -208,14 +218,14 @@ const LinkDraft473=(()=>{
     });
   }}
   function click(e){
-    const b=e.target.closest&&e.target.closest('#studio [data-lk473]');
+    const b=e.target.closest&&e.target.closest('#studio [data-lk475]');
     if(!b)return;
     e.preventDefault();e.stopPropagation();
     if(!link||busy)return;
-    const a=b.dataset.lk473,redraw=()=>studioRedraw();
+    const a=b.dataset.lk475,redraw=()=>studioRedraw();
     if(a==='cancel')toParent(redraw);
     else if(a==='go')resume(redraw);
-    else if(a==='all'||a==='copy'){forAll(a==='all');store();redraw();const x=document.querySelector(`#studio [data-lk473="${a}"]`);if(x)x.focus()}
+    else if(a==='all'||a==='copy'){forAll(a==='all');store();redraw();const x=document.querySelector(`#studio [data-lk475="${a}"]`);if(x)x.focus()}
     else if(a==='drop'){
       if(!b.dataset.armed){b.dataset.armed='1';b.textContent=_T('Confirm');return}
       const gone=pending();
@@ -231,13 +241,13 @@ const LinkDraft473=(()=>{
 
   const st=document.createElement('style');
   st.textContent=`
-#studio .lk473{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line2);border-left:3px solid var(--gold,#e8c96a);border-radius:5px;font-size:15px}
-#studio .lk473>span:first-child{min-width:0;overflow-wrap:anywhere}
-#studio [data-lk473="cancel"]{text-align:center;justify-content:center;width:auto}
-#studio .lk473n{opacity:.85}
-#studio .lk473b{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-#studio .lk473 .btn[aria-pressed="true"]{outline:2px solid var(--gold,#e8c96a);outline-offset:-2px}
-@media(max-width:700px){#studio .lk473{font-size:14px}#studio .lk473b{margin-left:0;width:100%}#studio .lk473b .btn{flex:1 1 0;min-height:40px}}`;
+#studio .lk475{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line2);border-left:3px solid var(--gold,#e8c96a);border-radius:5px;font-size:15px}
+#studio .lk475>span:first-child{min-width:0;overflow-wrap:anywhere}
+#studio [data-lk475="cancel"]{text-align:center;justify-content:center;width:auto}
+#studio .lk475n{opacity:.85}
+#studio .lk475b{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+#studio .lk475 .btn[aria-pressed="true"]{outline:2px solid var(--gold,#e8c96a);outline-offset:-2px}
+@media(max-width:700px){#studio .lk475{font-size:14px}#studio .lk475b{margin-left:0;width:100%}#studio .lk475b .btn{flex:1 1 0;min-height:40px}}`;
   document.head.appendChild(st);
   return api;
 })();
