@@ -66,6 +66,10 @@ const VAR={
   boxIn:{css:':is(#board,[data-p469="board"])>*,:is(#board,[data-p469="board"]) .boardgrid>*{contain:layout paint}'},boxAv:{css:':is(#board,[data-p469="board"]) .avatar{will-change:transform}'},
   boxInAv:{css:':is(#board,[data-p469="board"])>*,:is(#board,[data-p469="board"]) .boardgrid>*{contain:layout paint}:is(#board,[data-p469="board"]) .avatar{will-change:transform}'},
   layoutOnly:{flag:'what477'},   /* 477 with the layout box alone for the block */
+  /* the panels stand still and ONE number in the fighter board changes by a hair 5 times a second: what does that cost with 477's boxes, without them,
+     with the board's parts boxed too, and with the avatar frame as a layer */
+  tTxtBoxed:{flag:'noUpd',tick:'boardTxtOnly'},tTxtUnboxed:{flag:'noUpd',tick:'boardTxtOnly',css:'main.layout>*>*{contain:none!important}'},
+  tTxtIn:{flag:'noUpd',tick:'boardTxtOnly',css:":is(#board,[data-p469=\"board\"])>*,:is(#board,[data-p469=\"board\"]) .boardgrid>*{contain:layout paint}"},tTxtInAv:{flag:'noUpd',tick:'boardTxtOnly',css:":is(#board,[data-p469=\"board\"])>*,:is(#board,[data-p469=\"board\"]) .boardgrid>*{contain:layout paint}:is(#board,[data-p469=\"board\"]) .avatar{will-change:transform}"},
   off477:{flag:'off477'},   /* 477's panel boxes taken away for the block (base = as built: on in Safari's engine) */
   faceOff:{flag:'faceOff'},lazyOff:{flag:'lazyOff'},
   barFrz:{skip:'bar'},wBarOnly:{frz:'!#none',skip:'child,attr,class,style,notbar'},barOff:{flag:'barOff'},
