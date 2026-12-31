@@ -262,6 +262,7 @@ bool draw(const Mesh& mesh,int column,int size,float ppm,float anchorY,uint8_t* 
 }
 }
 
+#ifndef ARENA_RASTER_LIBRARY
 int main(int argc,char** argv){
   try{
     if(argc!=6)throw std::runtime_error("Usage: match-raster input.bin out.webp cellSize pixelsPerMeter anchorY");
@@ -293,3 +294,4 @@ int main(int argc,char** argv){
     return 1;
   }
 }
+#endif

@@ -59,6 +59,21 @@
    ]
   ]
  },
+ "fauna-bec0920f": {
+  "sha256": "bec0920f0dc0ade14408c8dce80043a1c77ca76f35866ca65802441ba0503cb2",
+  "files": 103,
+  "bytes": 4506082,
+  "probes": [
+   [
+    "index.json",
+    "b473e9b2d6a178aec2a5bdc560bebddf46bc8b0e89827559975022108c1cd055"
+   ],
+   [
+    "moechus-walk-0.webp",
+    "442ded53a938417eb1519a939478175fe175a0c4ec509118d2425d37a791441b"
+   ]
+  ]
+ },
  "hands1": {
   "sha256": "7914194540a7104b734f4af66935c30fc838903de978016358c0ed8e07649c25",
   "files": 68,
