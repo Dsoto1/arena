@@ -69,3 +69,50 @@ Safari** once the lead has it in a beta. The longest single frames (200 to 480 m
 A refresh runs five times a second while a computer acts. Its script takes 13 to 24 ms, of which the board redraw inside the refresh is 4 to 10 ms and
 writing markup 3 to 5 ms; the engine's painting follows in the next frame. Time lost after refreshes is still 245 to 443 ms a second, against 54 to 247
 with the side column unseen.
+
+## 5. Inside the fighter board: the pips' shadows (measured, NOT changed — Astra's call)
+
+Diagnostics only (temporary styles in the probe, never a setting), virtual Mac, 477 on, Standard day. The panels stand still and one number in the
+fighter board changes five times a second; "frame" = the frame after that change.
+
+| What is switched off or changed for the block | Frame after the change, median ms | Run |
+|---|---|---|
+| nothing (as built) | 94 · 111 · 150 (three machines) | 53041043365, 53041992316, 53043033575 |
+| avatar frame unseen | 87 | 53041043365 |
+| avatar frame as a layer | 107 | 53041043365 |
+| every shadow, filter and blend in the board | 18 · 20 | 53041043365, 53041992316 |
+| all box shadows | 21 | 53041992316 |
+| text shadows / filters / blends / the panel's own shadow | 148 / 126 / 118 / 142 (no gain) | 53041992316 |
+| **the shadows of the 84 hit and armour pips** | **26 · 26** | 53041992316, 53043033575 |
+| lit pips' shadows only / empty pips' only | 39 / 81 | 53043033575 |
+| pips keep their edge lines, lose the 1–2 px blur | 79 | 53043033575 |
+| pips on a layer of their own (the six rows / the whole column) | 40 / 98 | 53043033575 |
+| each body part boxed | 110 | 53043033575 |
+
+In real play on the same machine (run 53043033575): as built 26.5 frames a second, frame after a refresh 105 ms; pips without shadows 29.1 and 52 ms;
+pips without blur 29.9 and 59 ms; pips as layers 19.7 to 22.0 (worse: more layers to put together); side column unseen 41.5 and 34 ms.
+
+Reading: each pip carries two or three small shadows, and Safari's engine draws all 84 again whenever anything in the fighter board changes. That is
+about half of what a refresh costs to paint. No way was found that keeps the exact pixels and is cheaper (layers lose more than they save).
+**Options for Astra and the owner, none built:** (a) leave as is; (b) pips keep their edge lines and lose the soft 1–2 px blur (a small visible change;
+about half the paint cost); (c) each row of pips drawn once as one small picture and reused, pixel-compared against today's (same look, more work, to
+be proven). My pick: (c) if Astra agrees that the look must not move, else (b).
+
+## 6. The board drawing itself
+
+Virtual Mac, run 53041513116, panels standing still: Roma night 44.3 frames a second, Standard night 30.9 on the same machine — the ordinary arena by
+night is slow from the board alone. Canvas font, text and picture calls take 3 to 19 ms a second there: not the cost. The board's script is 115 to 150 ms
+a second for 12 to 17 draws. In Chromium the two scenes draw alike (3.3 to 3.7 ms a draw), so this one is Safari's engine and needs Mac probes: next.
+
+## 7. Not measured yet (the brief's list)
+
+Zoom, pinch and camera with 477 on; movement and combat separately; idle; iPad and phone sizes for this branch (477 is off at 1000 px and under);
+more than two fighters; loading time and memory (477 adds no picture and no canvas); a full regression; Linux WebKit; any physical iPhone or iPad.
+
+## 8. Next, in order of value
+
+1. A physical Safari check of 477 (owner; steps in the queue row and the hand-off).
+2. The pips (section 5): Astra's choice, then build and measure.
+3. Standard night's board in Safari's engine (section 6).
+4. The refresh's own script (13 to 35 ms on the virtual Mac, a third to a half of it a board redraw inside the refresh) and how often it runs on computer turns.
+5. Zoom / pinch / camera runs with 477 on, then loading and memory.

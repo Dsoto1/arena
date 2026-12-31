@@ -528,3 +528,10 @@ Node 20+, `npm i -D playwright typescript`, `npx playwright install chromium`, P
 prompt and `git checkout claude/flavius-game-improvements-yg8qx0 && git pull --no-rebase` before anything else.)
 > Read CLAUDE.md and tools/plans/HANDOFF.md. Work on the branch claude/flavius-game-improvements-yg8qx0 (git pull --no-rebase). Take the baton. Check my checklist artifact for new notes, then ask me the open questions.
 > Don't build anything without my go.
+
+## C18-safari-fps (branch wip/claude-safari-fps) — state on 31 Dec 2026, 22:10 UTC
+- **Ready for the lead:** 477-panelbox at `bac5a55841d917c13ed63ba9ffcf41baadca6c25` (src/ui/477-panelbox.js, tools/tests/tbox477.js, build.sh after 469, runreg.sh, docs/modules.md). Safari's engine only, wide layout only; switch flavius_box477off. Mac WebKit on/off: +4 to +13 frames a second in four scenes (two runs). Not integrated, not deployed.
+- **Measured, not built:** the fighter board's 84 pips' shadows cost about half of a refresh's painting in Safari's engine; options (a)(b)(c) in docs/audits/claude/safari-fps/README.md section 5 wait for Astra and the owner.
+- **Open:** a physical Safari check of 477 by the owner; Standard night's board; refresh script; zoom/camera, loading, memory, phone and iPad sizes (report sections 6 to 8).
+- Probes: tools/ci/panels475.js + play477*.js; Mac runs are dispatched on my own ref wip/claude-mac-fable (never on wip/claude-shade, so the lead's runs are not cancelled).
+- Tests: tbox477 passes in Chromium and in Apple's WebKit on the Mac; 37 named local tests passed with 477 built in. No full regression.
