@@ -12,6 +12,10 @@ const VAR={
   noBoard:{css:hide('#board')},noRoster:{css:hide('#rosterGrp')},noNpc:{css:hide('#npcPanel,#crowdPanel')},
   noUpd:{flag:'noUpd'},                                  /* the panels stand still: what is left is their standing cost */
   noShadow:{css:'aside.side *{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}'},
+  /* the owner's Safari timeline (31 Dec, a real Mac): at a refresh the WHOLE page is painted again, the part below the window included. short = nothing below the
+     window is there · cv = panels outside the window are not painted · layers = every panel on a layer of its own · boxed = every panel paints inside its own box */
+  short:{css:'main.layout{max-height:calc(100vh - 60px)!important;overflow:hidden!important}'},cv:{css:'main.layout>*>*{content-visibility:auto;contain-intrinsic-size:auto 300px}'},
+  layers:{css:'main.layout>*>*{will-change:transform}'},boxed:{css:'main.layout>*>*{contain:layout paint}'},
   noAnim:{css:'aside.side *,aside.side *::before,aside.side *::after{animation:none!important;transition:none!important}'},
   noBox:{css:'aside.side *{box-shadow:none!important}'},noText:{css:'aside.side *{text-shadow:none!important}'},
   noFilter:{css:'aside.side *{filter:none!important;backdrop-filter:none!important}'},noBlend:{css:'aside.side *{mix-blend-mode:normal!important}'},
