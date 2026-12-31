@@ -1,0 +1,2 @@
+/* play477a.js — C18 baseline: the playing match with the whole interface, frame times and what the long frames follow (panels475 with ARENA): as built · the C17 bar copy laid out as before · every panel in its own paint box (diagnostic) · the side column unseen (diagnostic) */
+Object.assign(process.env,{TIMING:'1',ONLY:'base,lazyOff,boxed,noSide',ROUNDS:'4',...process.env});require('./panels475.js');
