@@ -28,6 +28,8 @@ const VAR={
   frzMv:{frz:'.mvtrack'},frzHint:{frz:'.hint'},frzStat:{frz:'.statrow'},frzEcon:{frz:'.econ'},frzPieces:{frz:'.pieces'},frzWarms:{frz:'.warms'},frzHead:{frz:'.pb-head'},frzAv:{frz:'.avatar'},
   /* t…: the panels stand still (as noUpd) and ONE thing a refresh does is done alone, five times a second: which of them makes the engine paint? */
   tPark:{flag:'noUpd',tick:'park'},tTwin:{flag:'noUpd',tick:'twin'},tBodyCls:{flag:'noUpd',tick:'bodyCls'},tBodyTog:{flag:'noUpd',tick:'bodyTog'},tChild:{flag:'noUpd',tick:'child'},
+  /* the fighter board's markup written 5 times a second into a hidden node (as the refresh does with its twins): with its pictures, without them, into a loose node, and with every :has() rule taken out */
+  tTwinBoard:{flag:'noUpd',tick:'twinBoard'},tTwinPlain:{flag:'noUpd',tick:'twinPlain'},tLooseBoard:{flag:'noUpd',tick:'looseBoard'},tTwinNoHas:{flag:'noUpd',tick:'twinNoHas'},noHas:{flag:'noHas'},
   tDraw:{flag:'noUpd',tick:'draw'},tLayout:{flag:'noUpd',tick:'layout'},tBoardTxt:{flag:'noUpd',tick:'boardTxt'},tStatusTxt:{flag:'noUpd',tick:'statusTxt'},tSame:{flag:'noUpd',tick:'same'},
   /* the refresh also draws the whole board (about 400 pictures): rNoCv = the refresh leaves the board canvas alone · wAllNoCv = no visible write and no drawing ·
      wNothing = nor any write to the hidden twins (the refresh only computes) · layerCv / layerSide3d = the canvas / the side column on a layer of its own */
@@ -69,7 +71,11 @@ const VAR={
             return new Proxy(s,{get(t,k){const v=t[k];return typeof v==='function'?function(){if((k==='setProperty'||k==='removeProperty')&&live(e)){if(on('style')){cnt('style');return ''}if(on('same')&&k==='setProperty'&&t.getPropertyValue(arguments[0])===String(arguments[1])){cnt('same');return}}return v.apply(t,arguments)}:v},
               set(t,k,v){if(live(e)){if(on('style')){cnt('style');return true}if(on('same')&&t[k]===String(v)){cnt('same');return true}}t[k]=v;return true}})},set(v){if(live(this)&&on('style')){cnt('style');return}return dd.set?dd.set.call(this,v):undefined}})}}}
     {const IDS=['status','rosterHd','roster','board','npcPanel','turnInd'],el=id=>document.querySelector('[data-p469="'+id+'"]')||document.getElementById(id);let k=0;
-      window.__T={park(){const L=IDS.map(el).filter(Boolean);for(const e of L)e.removeAttribute('id');for(const e of L)e.id=e.dataset.p469},
+      window.__T={twinBoard(){const h=__T.h||(__T.h=(()=>{const d=document.createElement('div');document.getElementById('p107hold').appendChild(d);return d})());h.innerHTML=__T.src()},twinNoHas(){__T.twinBoard()},
+      twinPlain(){const h=__T.h2||(__T.h2=(()=>{const d=document.createElement('div');document.getElementById('p107hold').appendChild(d);return d})());h.innerHTML=__T.src().replace(/\s(src|style|srcset|href)="[^"]*"/g,'')},
+      looseBoard(){const d=__T.h3||(__T.h3=document.createElement('div'));d.innerHTML=__T.src()},
+      src(){const b=document.querySelector('aside.side [data-p469="board"],aside.side #board');let s=b?b.innerHTML:'';return s.replace(/\sid="[^"]*"/g,'')+'<i>'+(__T.k=(__T.k||0)+1)+'</i>'},
+      park(){const L=IDS.map(el).filter(Boolean);for(const e of L)e.removeAttribute('id');for(const e of L)e.id=e.dataset.p469},
         twin(){let H=document.getElementById('p107hold');if(!H){H=document.createElement('div');H.id='p107hold';H.hidden=true;document.body.insertBefore(H,document.body.firstChild)}const L=IDS.map(el).filter(Boolean).map(e=>{const f=e.cloneNode(true);e.removeAttribute('id');H.appendChild(f);return [e,f]});for(const [e,f] of L){f.remove();e.id=e.dataset.p469}},
         bodyCls(){document.body.className=document.body.className},bodyTog(){document.body.classList.add('x475');document.body.classList.remove('x475')},
         child(){const d=document.createElement('div');d.hidden=true;document.body.appendChild(d);d.remove()},draw(){draw()},layout(){return document.body.offsetHeight},
@@ -105,13 +111,26 @@ window.__tm=[];
   const R={};let matches=1;
   const block=async n=>{const v=VAR[n];if(await p.evaluate(()=>!S||S.over||!!CUR_MODAL)){await leave();await enter();matches++}
     const st=v.css?await p.addStyleTag({content:v.css}):null;
-    const o=await p.evaluate(async([secs,flag,frz,tick,skip])=>{window.__frz=frz||'';window.__skip=skip||'';window.__skipped={};const tm=tick?setInterval(()=>{try{__T[tick]()}catch(e){window.__tickErr=String(e)}},200):0;if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
+    const o=await p.evaluate(async([secs,flag,frz,tick,skip])=>{window.__frz=frz||'';window.__skip=skip||'';window.__skipped={};const tm=tick?setInterval(()=>{const t0=performance.now();try{__T[tick]()}catch(e){window.__tickErr=String(e)}const t1=performance.now();
+        if(window.__timing)requestAnimationFrame(()=>{const t3=performance.now(),A=__acc,c=A.cb;requestAnimationFrame(()=>{__tm.push([t1-t0,0,t3-t1,performance.now()-t3,A.cb-c,0,0,0])})})},200):0;
+      if(flag==='noHas'||tick==='twinNoHas'){const L=window.__hasCut=[];for(const s of document.styleSheets){let l=null;try{l=s.cssRules}catch(e){}if(!l)continue;for(let i=l.length-1;i>=0;i--){const r=l[i];if(r.selectorText&&r.selectorText.indexOf(':has(')>=0){L.push([s,i,r.cssText]);s.deleteRule(i)}}}window.__hasN=L.length}if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
       await new Promise(r=>setTimeout(r,250));__tm.length=0;const n0=__n.render,F=[];let last=performance.now();const t0=last;
       await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
-      clearInterval(tm);window.__skip='';if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
+      clearInterval(tm);window.__skip='';if(window.__hasCut){const L=window.__hasCut;window.__hasCut=null;for(let k=L.length-1;k>=0;k--){try{L[k][0].insertRule(L[k][2],L[k][1])}catch(e){window.__tickErr='has '+e}}}if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
       const big=F.filter(x=>x>50),s=(last-t0)/1000;return {skipped:JSON.stringify(window.__skipped),tm:__tm.slice(),fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'',v.skip||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
   /* OPS=1: instead of measuring, count what one refresh does besides page writes (canvas sizes, scroll positions, style sheets, drawing, reads) */
+  /* TWINS=1: what is written into nodes that are not shown (the hidden twins, loose nodes) during a refresh: how much markup, how many pictures */
+  if(process.env.TWINS){const o=await p.evaluate(async()=>{const K={};let n=0;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+      const where=e=>!e.isConnected?'loose':e.closest('#p107hold')?'twin '+(e.closest('#p107hold>*')||e).id:(e.closest('[data-p469]')&&e.closest('[data-p469]').style.visibility==='hidden')?'twin469':'shown '+((e.closest('[id]')||{}).id||e.tagName);
+      Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get:d.get,set(v){if(window.__inR){const s=String(v),k=where(this),o=K[k]||(K[k]={writes:0,chars:0,img:0,blob:0,data:0,url:0,svg:0,canvas:0,style:0});
+          o.writes++;o.chars+=s.length;o.img+=(s.match(/<img/g)||[]).length;o.blob+=(s.match(/blob:/g)||[]).length;o.data+=(s.match(/data:image/g)||[]).length;o.url+=(s.match(/url\(/g)||[]).length;o.svg+=(s.match(/<svg/g)||[]).length;o.canvas+=(s.match(/<canvas/g)||[]).length;o.style+=(s.match(/<style/g)||[]).length}
+        return d.set.call(this,v)}});
+      const r0=render;render=function(){n++;return r0.apply(this,arguments)};await new Promise(r=>setTimeout(r,8000));
+      const imgs=[...document.querySelectorAll('aside.side img')].map(i=>(i.currentSrc||i.src).slice(0,5)+' '+i.naturalWidth+'x'+i.naturalHeight);const c={};for(const i of imgs)c[i]=(c[i]||0)+1;
+      const bg={};for(const e of document.querySelectorAll('aside.side *')){const b=getComputedStyle(e).backgroundImage;if(b&&b!=='none'){const k=(b.match(/url\("?(blob|data|http)/g)||[]).join(',')||'gradient';bg[k]=(bg[k]||0)+1}}
+      return {n,K,imgs:c,bg}});
+    console.log('refreshes',o.n);for(const [k,v] of Object.entries(o.K))console.log('PER REFRESH',k,JSON.stringify(Object.fromEntries(Object.entries(v).map(([a,b])=>[a,+(b/o.n).toFixed(1)]))));console.log('SIDE IMGS',JSON.stringify(o.imgs));console.log('SIDE BG',JSON.stringify(o.bg));await b.close();process.exit(0)}
   if(process.env.OPS){const oo=await p.evaluate(async()=>{const K={},in_=()=>window.__in>0,c=(k,x)=>{if(in_()){const key=k+(x?' '+x:'');K[key]=(K[key]||0)+1}};
   const nm=e=>{try{return e&&e.nodeType===1?(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:'')):String(e)}catch(x){return '?'}};
   const prop=(P,n,lab)=>{const d=Object.getOwnPropertyDescriptor(P,n);if(!d||!d.set)return;Object.defineProperty(P,n,{configurable:true,get:d.get,set(v){c(lab||n,nm(this)+(n==='width'||n==='height'?(' same='+(d.get.call(this)===v)+' conn='+this.isConnected):''));return d.set.call(this,v)}})};
