@@ -20,7 +20,7 @@ const P469={on:false,rules:0,failed:[],patched:0,whole:0,css:'position:absolute;
   sweep();
   let armed=false,held=null,W=0;const watched=new WeakSet();
   const ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es)if(e.target.id==='actions')W=e.target.offsetWidth}):null;
-  const want=()=>{try{if(!ro||typeof morph95Kids!=='function'||!P95.on||P95.noPatch||!S||S.over||S.phase==='setup'||S.tutorial)return false;const p=cur();return !!(p&&p.cpu)}catch(e){return false}};
+  const want=()=>{try{if(P469.barOff||!ro||typeof morph95Kids!=='function'||!P95.on||P95.noPatch||!S||S.over||S.phase==='setup'||S.tutorial)return false;const p=cur();return !!(p&&p.cpu)}catch(e){return false}};
   const park=()=>{const live=document.getElementById('actions');if(!live||!live.parentNode)return null;
     if(!watched.has(live)){watched.add(live);ro.observe(live);W=live.offsetWidth}
     const rail=live.firstElementChild;if(!W||!rail||!rail.classList.contains('rail96')||live.contains(document.activeElement))return null;
