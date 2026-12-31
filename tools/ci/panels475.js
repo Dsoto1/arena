@@ -55,7 +55,7 @@ const VAR={
   bStatic:{bar:'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;will-change:auto;z-index:auto;filter:none;box-shadow:none;height:0;overflow:hidden'},
   /* the command bar: barFrz = the whole page is refreshed but nothing is written to the bar (shown or copy) · wBarOnly = nothing is written to the page except the bar ·
      barOff = 469's bar patch off (the bar is built anew at each refresh, as before 469) */
-  faceOff:{flag:'faceOff'},
+  faceOff:{flag:'faceOff'},lazyOff:{flag:'lazyOff'},
   barFrz:{skip:'bar'},wBarOnly:{frz:'!#none',skip:'child,attr,class,style,notbar'},barOff:{flag:'barOff'},
   rNoCv:{skip:'canvas'},wAllNoCv:{frz:'!#none',skip:'child,attr,class,style,canvas'},wNothing:{frz:'!#none',skip:'child,attr,class,style,canvas,twin'},
   layerCv:{css:'#cv{transform:translateZ(0)}'},layerSide3d:{css:'aside.side{transform:translateZ(0)}'},
@@ -157,12 +157,12 @@ window.__tm=[];
   const R={};let matches=1;
   const block=async n=>{const v=VAR[n];if(await p.evaluate(()=>!S||S.over||!!CUR_MODAL)){await leave();await enter();matches++}
     const st=v.css?await p.addStyleTag({content:v.css}):null;
-    const o=await p.evaluate(async([secs,flag,frz,tick,skip,bar])=>{window.__frz=frz||'';window.__skip=skip||'';window.__skipped={};window.__kinds={};const css0=P469.css;if(bar)P469.css=bar;const tm=tick?setInterval(()=>{const t0=performance.now();try{__T[tick]()}catch(e){window.__tickErr=String(e)}const t1=performance.now();
+    const o=await p.evaluate(async([secs,flag,frz,tick,skip,bar])=>{window.__frz=frz||'';window.__skip=skip||'';window.__skipped={};window.__kinds={};const css0=P469.css;if(bar){P469.css=bar;P469.lazy=false}const tm=tick?setInterval(()=>{const t0=performance.now();try{__T[tick]()}catch(e){window.__tickErr=String(e)}const t1=performance.now();
         if(window.__timing)requestAnimationFrame(()=>{const t3=performance.now(),A=__acc,c=A.cb;requestAnimationFrame(()=>{__tm.push([t1-t0,0,t3-t1,performance.now()-t3,A.cb-c,0,0,0])})})},200):0;
-      if(flag==='noHas'||tick==='twinNoHas'){const L=window.__hasCut=[];for(const s of document.styleSheets){let l=null;try{l=s.cssRules}catch(e){}if(!l)continue;for(let i=l.length-1;i>=0;i--){const r=l[i];if(r.selectorText&&r.selectorText.indexOf(':has(')>=0){L.push([s,i,r.cssText]);s.deleteRule(i)}}}window.__hasN=L.length}if(flag)window['__'+flag]=true;if(flag==='barOff')P469.barOff=true;if(flag==='faceOff')P469.face=false;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
+      if(flag==='noHas'||tick==='twinNoHas'){const L=window.__hasCut=[];for(const s of document.styleSheets){let l=null;try{l=s.cssRules}catch(e){}if(!l)continue;for(let i=l.length-1;i>=0;i--){const r=l[i];if(r.selectorText&&r.selectorText.indexOf(':has(')>=0){L.push([s,i,r.cssText]);s.deleteRule(i)}}}window.__hasN=L.length}if(flag)window['__'+flag]=true;if(flag==='barOff')P469.barOff=true;if(flag==='faceOff')P469.face=false;if(flag==='lazyOff')P469.lazy=false;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
       await new Promise(r=>setTimeout(r,250));__tm.length=0;const n0=__n.render,F=[];let last=performance.now();const t0=last;
       await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
-      clearInterval(tm);window.__skip='';P469.barOff=false;P469.face=true;P469.css=css0;if(window.__hasCut){const L=window.__hasCut;window.__hasCut=null;for(let k=L.length-1;k>=0;k--){try{L[k][0].insertRule(L[k][2],L[k][1])}catch(e){window.__tickErr='has '+e}}}if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
+      clearInterval(tm);window.__skip='';P469.barOff=false;P469.face=true;P469.lazy=true;P469.css=css0;if(window.__hasCut){const L=window.__hasCut;window.__hasCut=null;for(let k=L.length-1;k>=0;k--){try{L[k][0].insertRule(L[k][2],L[k][1])}catch(e){window.__tickErr='has '+e}}}if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
       const big=F.filter(x=>x>50),s=(last-t0)/1000;return {skipped:JSON.stringify(window.__skipped)+' kinds '+JSON.stringify(window.__kinds),tm:__tm.slice(),fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'',v.skip||'',v.bar||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
   /* OPS=1: instead of measuring, count what one refresh does besides page writes (canvas sizes, scroll positions, style sheets, drawing, reads) */
