@@ -70,6 +70,10 @@ const VAR={
      with the board's parts boxed too, and with the avatar frame as a layer */
   tTxtBoxed:{flag:'noUpd',tick:'boardTxtOnly'},tTxtUnboxed:{flag:'noUpd',tick:'boardTxtOnly',css:'main.layout>*>*{contain:none!important}'},
   tTxtIn:{flag:'noUpd',tick:'boardTxtOnly',css:":is(#board,[data-p469=\"board\"])>*,:is(#board,[data-p469=\"board\"]) .boardgrid>*{contain:layout paint}"},tTxtInAv:{flag:'noUpd',tick:'boardTxtOnly',css:":is(#board,[data-p469=\"board\"])>*,:is(#board,[data-p469=\"board\"]) .boardgrid>*{contain:layout paint}:is(#board,[data-p469=\"board\"]) .avatar{will-change:transform}"},
+  /* one changing number, 477 on: the avatar frame unseen (the most that keeping it could give) · kept as a layer · the whole fighter board's effects off
+     (shadows, filters, blends: the most that cheaper effects could give) */
+  tTxtNoAv:{flag:'noUpd',tick:'boardTxtOnly',css:":is(#board,[data-p469=\"board\"]) .avatar{visibility:hidden!important}"},tTxtAvLayer:{flag:'noUpd',tick:'boardTxtOnly',css:":is(#board,[data-p469=\"board\"]) .avatar{will-change:transform}"},
+  tTxtPlain:{flag:'noUpd',tick:'boardTxtOnly',css:":is(#board,[data-p469=\"board\"]),:is(#board,[data-p469=\"board\"]) *,:is(#board,[data-p469=\"board\"]) *::before,:is(#board,[data-p469=\"board\"]) *::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;mix-blend-mode:normal!important}"},
   off477:{flag:'off477'},   /* 477's panel boxes taken away for the block (base = as built: on in Safari's engine) */
   faceOff:{flag:'faceOff'},lazyOff:{flag:'lazyOff'},
   barFrz:{skip:'bar'},wBarOnly:{frz:'!#none',skip:'child,attr,class,style,notbar'},barOff:{flag:'barOff'},
