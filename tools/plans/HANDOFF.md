@@ -1,5 +1,9 @@
 # Arena handoff
 
+## Roma Practice · A35 · ready for Opus after v1.19 · 31 December 2026
+
+The owner wants Roma landed soon. [Integration order, checks and Mac timing](../../docs/audits/astra/roma-landing/README.md). Use the three game picks from `wip/astra-roma-land` in order, starting from a lead without A28 or A34. First `022082b9`, then `9d64ba14`, then `6473fdcd`. They include the A34 prerequisites and keep the arena present when control changes. No need to take A34 separately. Rebuild, run the combined lead checks and confirm the integration hash in the queue. The timings probe and notes stay separate. No change to the v1.19 candidate or either site.
+
 ## Match Week (A30-combine + A31 + A32) · 2026-12-31 · v1.19 candidate READY for the private beta, not published
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.

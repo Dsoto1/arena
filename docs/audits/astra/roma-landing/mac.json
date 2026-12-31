@@ -1,0 +1,506 @@
+[
+  {
+    "v": "std",
+    "mem0": {
+      "canvases": 90,
+      "canvasMiB": 159.4,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    },
+    "open": 3063,
+    "bytes": 0,
+    "files": 0,
+    "memIn": {
+      "canvases": 192,
+      "canvasMiB": 101.5,
+      "bitmaps": 4,
+      "bitmapMiB": 2.7,
+      "heapMiB": null
+    },
+    "again": [
+      3584,
+      2123
+    ],
+    "memLeft1": {
+      "canvases": 196,
+      "canvasMiB": 118.3,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    },
+    "memIn3": {
+      "canvases": 160,
+      "canvasMiB": 121.7,
+      "bitmaps": 4,
+      "bitmapMiB": 2.7,
+      "heapMiB": null
+    },
+    "roma": false,
+    "fans": 32,
+    "night": false,
+    "tw": 65,
+    "cv": "1545x992",
+    "still": {
+      "draw50": 14,
+      "draw95": 35,
+      "frame50": 18,
+      "frame95": 48,
+      "over50": "3/60"
+    },
+    "zoomCold": {
+      "draw50": 52,
+      "draw95": 177,
+      "frame50": 58,
+      "frame95": 197,
+      "over50": "47/60"
+    },
+    "zoomWarm": {
+      "draw50": 50,
+      "draw95": 108,
+      "frame50": 55,
+      "frame95": 112,
+      "over50": "38/60"
+    },
+    "pinch": {
+      "draw50": 47,
+      "draw95": 53,
+      "frame50": 50,
+      "frame95": 61,
+      "over50": "20/40"
+    },
+    "pan": {
+      "draw50": 15,
+      "draw95": 80,
+      "frame50": 18,
+      "frame95": 83,
+      "over50": "13/72"
+    },
+    "point": {
+      "draw50": 14,
+      "draw95": 50,
+      "frame50": 28,
+      "frame95": 72,
+      "over50": "5/40",
+      "hit": 40
+    },
+    "playZoom": {
+      "fps": 16.1,
+      "p50": 49,
+      "p95": 173,
+      "max": 366,
+      "over50": 64,
+      "over50ms": 6472,
+      "draws": 222,
+      "secs": 8,
+      "turns": 3,
+      "over": false
+    },
+    "playWhole": {
+      "fps": 23.4,
+      "p50": 29,
+      "p95": 110,
+      "max": 227,
+      "over50": 60,
+      "over50ms": 5083,
+      "draws": 65,
+      "secs": 8.1,
+      "turns": 3,
+      "over": false
+    },
+    "romaEnd": false,
+    "mem1": {
+      "canvases": 414,
+      "canvasMiB": 289.9,
+      "bitmaps": 14,
+      "bitmapMiB": 18.4,
+      "heapMiB": null
+    },
+    "leave": "",
+    "memLeft": {
+      "canvases": 417,
+      "canvasMiB": 291.8,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    }
+  },
+  {
+    "v": "day",
+    "mem0": {
+      "canvases": 93,
+      "canvasMiB": 79.3,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    },
+    "open": 3489,
+    "bytes": 2520550,
+    "files": 4,
+    "memIn": {
+      "canvases": 109,
+      "canvasMiB": 41,
+      "bitmaps": 7,
+      "bitmapMiB": 27.9,
+      "heapMiB": null
+    },
+    "again": [
+      3570,
+      3285
+    ],
+    "memLeft1": {
+      "canvases": 113,
+      "canvasMiB": 161.8,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    },
+    "memIn3": {
+      "canvases": 130,
+      "canvasMiB": 114.3,
+      "bitmaps": 7,
+      "bitmapMiB": 27.9,
+      "heapMiB": null
+    },
+    "roma": true,
+    "fans": 32,
+    "night": false,
+    "tw": 64,
+    "cv": "1545x987",
+    "still": {
+      "draw50": 12,
+      "draw95": 20,
+      "frame50": 17,
+      "frame95": 24,
+      "over50": "0/60"
+    },
+    "zoomCold": {
+      "draw50": 12,
+      "draw95": 16,
+      "frame50": 16,
+      "frame95": 29,
+      "over50": "1/60"
+    },
+    "zoomWarm": {
+      "draw50": 11,
+      "draw95": 14,
+      "frame50": 16,
+      "frame95": 25,
+      "over50": "0/60"
+    },
+    "pinch": {
+      "draw50": 10,
+      "draw95": 15,
+      "frame50": 16,
+      "frame95": 20,
+      "over50": "0/40"
+    },
+    "pan": {
+      "draw50": 11,
+      "draw95": 15,
+      "frame50": 16,
+      "frame95": 23,
+      "over50": "1/72"
+    },
+    "point": {
+      "draw50": 14,
+      "draw95": 19,
+      "frame50": 32,
+      "frame95": 51,
+      "over50": "3/40",
+      "hit": 40
+    },
+    "playZoom": {
+      "fps": 22.4,
+      "p50": 31,
+      "p95": 112,
+      "max": 353,
+      "over50": 55,
+      "over50ms": 5064,
+      "draws": 275,
+      "secs": 8,
+      "turns": 3,
+      "over": false
+    },
+    "playWhole": {
+      "fps": 20.2,
+      "p50": 46,
+      "p95": 108,
+      "max": 266,
+      "over50": 67,
+      "over50ms": 5722,
+      "draws": 63,
+      "secs": 8,
+      "turns": 3,
+      "over": false
+    },
+    "romaEnd": true,
+    "mem1": {
+      "canvases": 103,
+      "canvasMiB": 41.9,
+      "bitmaps": 17,
+      "bitmapMiB": 43.4,
+      "heapMiB": null
+    },
+    "leave": "",
+    "memLeft": {
+      "canvases": 122,
+      "canvasMiB": 168.9,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    }
+  },
+  {
+    "v": "night",
+    "mem0": {
+      "canvases": 79,
+      "canvasMiB": 79.2,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    },
+    "open": 3547,
+    "bytes": 2508172,
+    "files": 4,
+    "memIn": {
+      "canvases": 110,
+      "canvasMiB": 104,
+      "bitmaps": 4,
+      "bitmapMiB": 20.5,
+      "heapMiB": null
+    },
+    "again": [
+      2663,
+      3007
+    ],
+    "memLeft1": {
+      "canvases": 111,
+      "canvasMiB": 213.5,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    },
+    "memIn3": {
+      "canvases": 118,
+      "canvasMiB": 124,
+      "bitmaps": 4,
+      "bitmapMiB": 20.5,
+      "heapMiB": null
+    },
+    "roma": true,
+    "fans": 32,
+    "night": true,
+    "tw": 64,
+    "cv": "1545x987",
+    "still": {
+      "draw50": 14,
+      "draw95": 18,
+      "frame50": 17,
+      "frame95": 31,
+      "over50": "0/60"
+    },
+    "zoomCold": {
+      "draw50": 13,
+      "draw95": 29,
+      "frame50": 17,
+      "frame95": 34,
+      "over50": "1/60"
+    },
+    "zoomWarm": {
+      "draw50": 15,
+      "draw95": 23,
+      "frame50": 18,
+      "frame95": 39,
+      "over50": "2/60"
+    },
+    "pinch": {
+      "draw50": 14,
+      "draw95": 19,
+      "frame50": 19,
+      "frame95": 28,
+      "over50": "0/40"
+    },
+    "pan": {
+      "draw50": 14,
+      "draw95": 21,
+      "frame50": 18,
+      "frame95": 31,
+      "over50": "1/72"
+    },
+    "point": {
+      "draw50": 16,
+      "draw95": 22,
+      "frame50": 33,
+      "frame95": 49,
+      "over50": "2/40",
+      "hit": 40
+    },
+    "playZoom": {
+      "fps": 21.7,
+      "p50": 30,
+      "p95": 123,
+      "max": 289,
+      "over50": 56,
+      "over50ms": 5315,
+      "draws": 271,
+      "secs": 8,
+      "turns": 3,
+      "over": false
+    },
+    "playWhole": {
+      "fps": 21.8,
+      "p50": 28,
+      "p95": 113,
+      "max": 394,
+      "over50": 68,
+      "over50ms": 5889,
+      "draws": 87,
+      "secs": 8,
+      "turns": 3,
+      "over": false
+    },
+    "romaEnd": true,
+    "mem1": {
+      "canvases": 103,
+      "canvasMiB": 50.6,
+      "bitmaps": 16,
+      "bitmapMiB": 37.4,
+      "heapMiB": null
+    },
+    "leave": "",
+    "memLeft": {
+      "canvases": 122,
+      "canvasMiB": 183.3,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    }
+  },
+  {
+    "v": "stdN",
+    "mem0": {
+      "canvases": 91,
+      "canvasMiB": 79.4,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    },
+    "open": 4423,
+    "bytes": 0,
+    "files": 0,
+    "memIn": {
+      "canvases": 207,
+      "canvasMiB": 206.8,
+      "bitmaps": 2,
+      "bitmapMiB": 1.4,
+      "heapMiB": null
+    },
+    "again": [
+      3404,
+      3543
+    ],
+    "memLeft1": {
+      "canvases": 212,
+      "canvasMiB": 208.7,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    },
+    "memIn3": {
+      "canvases": 173,
+      "canvasMiB": 212,
+      "bitmaps": 4,
+      "bitmapMiB": 2.7,
+      "heapMiB": null
+    },
+    "roma": false,
+    "fans": 32,
+    "night": true,
+    "tw": 65,
+    "cv": "1545x992",
+    "still": {
+      "draw50": 26,
+      "draw95": 50,
+      "frame50": 32,
+      "frame95": 52,
+      "over50": "6/60"
+    },
+    "zoomCold": {
+      "draw50": 98,
+      "draw95": 244,
+      "frame50": 109,
+      "frame95": 254,
+      "over50": "59/60"
+    },
+    "zoomWarm": {
+      "draw50": 94,
+      "draw95": 262,
+      "frame50": 104,
+      "frame95": 274,
+      "over50": "60/60"
+    },
+    "pinch": {
+      "draw50": 76,
+      "draw95": 202,
+      "frame50": 93,
+      "frame95": 207,
+      "over50": "40/40"
+    },
+    "pan": {
+      "draw50": 72,
+      "draw95": 185,
+      "frame50": 86,
+      "frame95": 199,
+      "over50": "72/72"
+    },
+    "point": {
+      "draw50": 24,
+      "draw95": 64,
+      "frame50": 43,
+      "frame95": 135,
+      "over50": "17/40",
+      "hit": 40
+    },
+    "playZoom": {
+      "fps": 11.9,
+      "p50": 72,
+      "p95": 229,
+      "max": 450,
+      "over50": 66,
+      "over50ms": 7132,
+      "draws": 205,
+      "secs": 8.1,
+      "turns": 3,
+      "over": false
+    },
+    "playWhole": {
+      "fps": 20.9,
+      "p50": 31,
+      "p95": 116,
+      "max": 450,
+      "over50": 62,
+      "over50ms": 5835,
+      "draws": 79,
+      "secs": 8,
+      "turns": 3,
+      "over": false
+    },
+    "romaEnd": false,
+    "mem1": {
+      "canvases": 399,
+      "canvasMiB": 304.9,
+      "bitmaps": 14,
+      "bitmapMiB": 18.4,
+      "heapMiB": null
+    },
+    "leave": "",
+    "memLeft": {
+      "canvases": 408,
+      "canvasMiB": 318.5,
+      "bitmaps": 0,
+      "bitmapMiB": 0,
+      "heapMiB": null
+    }
+  }
+]
