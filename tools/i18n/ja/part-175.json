@@ -1,0 +1,12 @@
+{
+ "Legs, upper (pair)": "脚・上部（一対）",
+ "Legs, lower (pair)": "脚・下部（一対）",
+ "⚠ This piece does not fit there: {0}": "⚠ この防具はそこには装備できません：{0}",
+ "For the class {0}": "クラス{0}用",
+ "Other classes using it: {0}": "使用中の他のクラス：{0}",
+ "Resume weapon": "武器を再開",
+ "Resume armor": "防具を再開",
+ "Edit this piece": "この装備を編集",
+ "Make a new weapon": "新しい武器を作る",
+ "Make a new piece": "新しい防具を作る"
+}

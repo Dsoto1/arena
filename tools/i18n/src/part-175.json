@@ -1,0 +1,42 @@
+[
+ {
+  "k": "Legs, upper (pair)",
+  "w": "477-linkgear.js:38"
+ },
+ {
+  "k": "Legs, lower (pair)",
+  "w": "477-linkgear.js:38"
+ },
+ {
+  "k": "⚠ This piece does not fit there: {0}",
+  "w": "477-linkgear.js:131"
+ },
+ {
+  "k": "For the class {0}",
+  "w": "477-linkgear.js:172"
+ },
+ {
+  "k": "Other classes using it: {0}",
+  "w": "477-linkgear.js:172"
+ },
+ {
+  "k": "Resume weapon",
+  "w": "477-linkgear.js:177"
+ },
+ {
+  "k": "Resume armor",
+  "w": "477-linkgear.js:177"
+ },
+ {
+  "k": "Edit this piece",
+  "w": "477-linkgear.js:187"
+ },
+ {
+  "k": "Make a new weapon",
+  "w": "477-linkgear.js:187"
+ },
+ {
+  "k": "Make a new piece",
+  "w": "477-linkgear.js:187"
+ }
+]
