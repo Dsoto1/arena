@@ -25,12 +25,30 @@ async function run(browser,url,off){
   /* a still frame: reduced motion stops the fans and the fires; hashed after the board has settled */
   const frame=()=>page.evaluate(async()=>{for(let i=0;i<6;i++){draw();await __W.frames(1)}
     const d=ctx.getImageData(0,0,cv.width,cv.height).data;let h=2166136261;for(let i=0;i<d.length;i+=4)h=Math.imul(h^(d[i]|d[i+1]<<8|d[i+2]<<16),16777619)>>>0;return h+':'+cv.width+'x'+cv.height});
+  // Warm the caches deliberately. Roma no longer opens on a Standard frame.
+  await enter('');
+  await frame();assert(await held()>0,'Standard warmed its own arena');
+  await page.evaluate(()=>menuAsk());
+  assert(await T.until(page,'leave warmup',()=>!E94T.live&&!E94T.snap&&!$('#mainMenu').hidden));
   await enter('day');
   assert(await T.until(page,'painted Roma',()=>ROMA471.active(),null,60000));
-  const out={off,roma:await frame(),held:await held(),st:await page.evaluate(()=>({...ROMA473}))};
+  // A direct opening can beat the fitted sheets and the first settled
+  // board frame. Compare the same settled scene on both fresh pages.
+  assert(await T.until(page,'painted fighters',()=>!Fitted437.stats().pending&&S.players.every(p=>Fitted437.sample(p)?.role),null,45000));
+  async function settledFrame(){
+    const first=await frame();
+    let still=first,same=0;
+    for(let i=0;i<10&&same<2;i++){
+      const next=await frame();
+      same=next===still?same+1:0;still=next;
+    }
+    assert.equal(same,2,'Roma settled before comparison');
+    return still;
+  }
+  const out={off,roma:await settledFrame(),held:await held(),st:await page.evaluate(()=>({...ROMA473}))};
   /* zoomed and idle for a while: 448's warm-up and 330's pre-bake get their chance */
   out.zoom=await page.evaluate(async()=>{CAM.z=1.8;S.zoomIn=true;for(let i=0;i<4;i++){draw();await __W.frames(1)}await new Promise(r=>setTimeout(r,3200));draw();const px=zb101Px()+Object.values(Cover448.home).reduce((n,h)=>n+h.cv.width*h.cv.height,0);CAM.z=null;S.zoomIn=false;return px});
-  out.romaAfterZoom=await frame();out.heldAfterZoom=await held();
+  out.romaAfterZoom=await settledFrame();out.heldAfterZoom=await held();
   await page.evaluate(()=>menuAsk());
   assert(await T.until(page,'return to menu',()=>!E94T.live&&!E94T.snap&&!$('#mainMenu').hidden));
   await enter('');

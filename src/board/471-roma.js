@@ -10,14 +10,57 @@ const ROMA471=(()=>{
   const active=()=>!!(session?.ready&&chosen()&&S&&S.e94test&&STANDS&&ar91On()&&N===13&&ROT89.k===3);
   const picker=()=>!enabled||!AR91.on||!STANDS?'':'<label class="cpu439 roma471">'+_T('Arena')+
     ' <select id="duel439arena"><option value="">'+_T('Standard')+'</option>'+
-    '<option value="day">Roma · '+_T('Day')+' · 32</option><option value="night">Roma · '+_T('Night')+' · 32</option></select></label>';
+    '<option value="day">Roma · '+_T('Day')+' · 32</option><option value="night">Roma · '+_T('Night')+' · 32</option></select></label>'+
+    '<div id="arrival471" hidden role="status"><canvas hidden width="768" height="80" aria-hidden="true"></canvas><span></span></div>';
+  // Never switch the sand underneath a live turn. A player can pick a fighter
+  // while the sheets decode or back out, or choose a different arena.
+  function warmPicker(room,roster,done){
+    const bar=$('#arrival471'),text=bar.querySelector('span'),preview=bar.querySelector('canvas');
+    let pending=null,choice=null;
+    const clear=()=>{
+      choice?.removeAttribute('aria-busy');
+      choice=null;
+    };
+    room.onchange=()=>{
+      const light=room.value;
+      pending=null;clear();close();
+      preview.hidden=true;bar.hidden=!light;
+      if(!light)return;
+      const loading=_T`Loading ${'Roma'}…`;
+      text.textContent=loading;
+      const job=pending=prepare(light,preview);
+      job.then(ok=>{
+        if(pending!==job||CUR_MODAL?.done!==done)return;
+        pending=null;
+        text.textContent=ok?'Roma · '+_T('Ready'):'⚠ Roma → '+_T('Standard');
+        const fighter=choice;clear();
+        if(fighter&&!fighter.disabled)done(roster[fighter.dataset.mi].cls);
+      });
+    };
+    for(const b of $('#mBtns').querySelectorAll('button[data-mi]')){
+      if(!roster[b.dataset.mi])continue;
+      b.onclick=e=>{
+        if(!pending||b.disabled)return;
+        e.stopPropagation();
+        clear();choice=b;b.setAttribute('aria-busy','true');
+        text.textContent=_T`Loading ${'Roma'}…`+' · '+roster[b.dataset.mi].name;
+      };
+    }
+    return ()=>{pending=null;clear();preview.width=preview.height=0};
+  }
+  function dispose(bitmap){
+    if(bitmap?.tagName==='CANVAS')bitmap.width=bitmap.height=0;
+    else bitmap?.close?.();
+  }
   function close(){
     const p=session;
     if(!p)return;
     session=null;p.abort.abort();clearTimeout(p.selectionTimer);
     for(const tile of p.rails)tile.bitmap.width=tile.bitmap.height=0;
-    for(const bitmap of p.art)bitmap.close?.();
+    for(const bitmap of p.art)dispose(bitmap);
+    dispose(p.glow);
     p.art.length=0;p.rails.length=0;
+    if(!p.signature)return; // abandoned picker, no match state to unwind
     FLAG101.hk=null;FLAG101.hold=null;FLAG101.des={};FLAG101.im={};HOV91.sp=null;
     CR91.seen=[];CR91.T=null;
   }
@@ -32,19 +75,24 @@ const ROMA471=(()=>{
     g.closePath();g.clip();g.drawImage(src,x,y,w,h,0,0,w,h);
     return {x,y,w,h,bitmap,between:!!between};
   }
-  async function prepare(light){
-    close();
+  function prepare(light,preview){
     const p=session={abort:new AbortController(),art:[],rails:[],order:[],ready:false,seen:[]};
+    const {signal}=p.abort;
+    // Abort resolves the picker even if a browser's image decoder hangs.
+    const stopped=new Promise(resolve=>signal.addEventListener('abort',()=>resolve(false),{once:true}));
+    const timer=setTimeout(()=>{if(session===p)close()},12000);
+    return Promise.race([decode(p,light,preview),stopped]).finally(()=>clearTimeout(timer));
+  }
+  async function decode(p,light,preview){
     const {signal}=p.abort;
     const load=async f=>{
       const res=await fetch(assetURL('roma471-'+f),{signal});
       if(!res.ok)throw Error(f);
       return f.endsWith('.json')?res.json():res.blob();
     };
-    const timer=setTimeout(()=>p.abort.abort(),30000);
     try{
       const [map,...files]=await Promise.all(['v1.json',light+'.webp','seats.webp','box.webp'].map(load));
-      clearTimeout(timer);
+      if(signal.aborted)return false;
       if(map.size!==120||map.places.length!==8||map.places.some(a=>a.length!==4)||
           map.meta.length!==32||map.meta.some(a=>a.length!==15||a.some(b=>b.length!==8))||
           map.box.count!==54||map.box.indices.length!==4||map.box.indices.some(row=>!row.length)||
@@ -63,18 +111,24 @@ const ROMA471=(()=>{
         const [width,height]=sizes[p.art.length];
         p.art.push(im);
         if(im.width!==width||im.height!==height)throw Error('plate dimensions');
+        if(p.art.length===1){
+          if(light==='night')moonlight(p);
+          // Use the chosen plate itself. No second download or full-size thumbnail.
+          const g=preview.getContext('2d');
+          if(g){g.drawImage(p.art[0],504,34,992,104,0,0,768,80);preview.hidden=false}
+        }
       }
       p.map=map;p.rails=map.rails.map(r=>rail(p.art[0],r));
-      FLAG101.hk=null;FLAG101.hold=null;FLAG101.des={};FLAG101.im={};
       p.ready=true;
-      if(active())requestAnimationFrame(()=>{if(session===p&&active())draw()});
+      return true;
     }catch(e){
       // Missing or undecodable optional artwork must never strand a turn.
       if(session===p){
         console.warn('Roma artwork unavailable',e?.message);
         close();
       }
-    }finally{clearTimeout(timer);if(signal.aborted&&session===p)close()}
+      return false;
+    }
   }
   // Section order follows rot89 for both human starts in 439. Keep real
   // spectator objects when they switch loyalties, move section or depart.
@@ -92,6 +146,7 @@ const ROMA471=(()=>{
     return [group<2?x:1511-x,602-.512*x-(row?63:35),-1];
   }
   function arrange(p){
+    if(!p.signature){FLAG101.hold=null;FLAG101.des={};FLAG101.im={}}
     const groups=Array.from({length:8},()=>[]);
     for(const sp of S.spect)if(!sp.gone)groups[sp.sec].push(sp);
     p.order.length=0;p.signature=[];
@@ -107,29 +162,101 @@ const ROMA471=(()=>{
     p.order.sort((a,b)=>a.tier-b.tier||a.y-b.y);
     FLAG101.hk=null;
   }
+  // Re-time the seated and standing poses from the existing sheet. A flinch
+  // stops at the hands coming up, before the celebratory rise. Feet stay put.
+  const gestures={
+    lean:  [3,4,4,4,3],
+    flinch:[3,4,5,5,4,4,3],
+    cheer: [3,4,5,6,7,8,9,10,11,12,13,14],
+    roar:  [3,4,5,6,7,7,8,9,10,11,10,9,10,11,11,12,13,14]
+  };
+  if(enabled){
+    // A nonzero roll may have landed entirely on the shield. Wait for
+    // the resolved hit before the crowd celebrates one fighter or the other.
+    BUS.on('hit',e=>{
+      if(!session||!active()||!e||e.sim||!night91Flick()||!cheer92OK())return;
+      const target=an100P(e.target);
+      if(!target?.alive)return; // the elimination reaction takes precedence
+      const safe=e.before&&e.after&&e.before.hp===e.after.hp&&e.before.ap===e.after.ap;
+      const kind=e.amount<=0?'miss':safe?'defend':'hit';
+      const hitter=an100P(e.by);
+      session.play={kind,at:performance.now(),r:target.r,c:target.c,
+        actor:safe?target:hitter,victim:safe?hitter:target,heavy:e.amount>=3};
+    });
+    const respond=crowdReact;
+    crowdReact=function(kind,info){
+      // Record only what the game announces, before 209/283 can redraw.
+      // Consume on the normal draw path. No extra tick, roll or spectator data.
+      if(session&&active()&&info&&night91Flick()&&cheer92OK()&&
+          (kind==='elim'||kind==='pot'||kind==='topple'||kind==='beast'||kind==='spear')){
+        const src=info.v||info.n||info.p;
+        if(src&&Number.isFinite(src.r)&&Number.isFinite(src.c)){
+          session.play={kind,at:performance.now(),r:src.r,c:src.c,
+            actor:info.killer||info.p,victim:info.v};
+        }
+      }
+      return respond.apply(this,arguments);
+    };
+  }
+  function response(f,play,origin,k){
+    const sp=f.sp,kind=play.kind;
+    const fav=sp.fav==null?null:S.players[sp.fav];
+    const backing=fav&&fav===play.actor;
+    // 16 clears a fallen favourite during the elimination itself.
+    const lost=play.victim&&(fav===play.victim||kind==='elim'&&f.lastFav===play.victim);
+    const eager=sp.temper==='hothead'||sp.temper==='bloodthirsty';
+    const close=Math.hypot(sp._x-origin.x,sp._y-origin.y)/k;
+    const delay=Math.min(230,close*.19)+(eager?0:backing||lost?28:72)+(sp.id*43)%67;
+    let action='lean';
+    if(kind==='miss')action=backing&&eager?'cheer':lost?'flinch':'lean';
+    else if(lost||kind==='spear')action='flinch';
+    else if(backing)action=kind==='elim'||play.heavy||sp.temper==='loyal'?'roar':'cheer';
+    else if(kind==='elim'||kind==='beast'||sp.temper==='bloodthirsty'||
+      kind==='hit'&&sp.taste==='aggression'||kind==='pot'&&sp.taste==='cf'||sp.mood>=40)action='cheer';
+    else if(sp.mood<0||kind==='topple')action='flinch';
+    f.action=action;f.start=play.at+delay;
+    f.step=(eager?57:69)+(sp.id*13)%19;
+  }
   function visitors(p,ox,oy,k,now,moving){
     if(!p.signature||p.signature.length!==S.spect.length||
       p.signature.some(([sp,sec,gone],i)=>sp!==S.spect[i]||sec!==sp.sec||gone!==sp.gone))arrange(p);
     CR91.T=ctx.getTransform();CR91.seen=p.seen;p.seen.length=0;
+    const animate=moving&&cheer92OK(),ambient=animate&&(Q110.off||Q110.lv?.crowd==='full');
+    const play=p.play;p.play=null;
+    const origin=play&&animate&&now-play.at<900?center(play.r,play.c):null;
     for(const f of p.order){
       const {sp,x,y,tier}=f;
       sp._x=ox+x*k;sp._y=oy+y*k;
       const o=look91(sp,tier>=0),at={x:sp._x,y:sp._y,walking:false};
       DRAWN91.set(sp,at);
-      p.seen.push({...at,id:sp.id,sec:sp.sec,human:!!sp.human,back:tier>=0,mood:o.mood,laurel:o.laurel});
-      const up=moving&&!!(o.up||o.st);
-      if(up&&!f.cheering)f.start=now;
+      const up=!!(o.up||o.st);
+      if(!animate)f.action='';
+      else if(origin)response(f,play,origin,k);
+      else if(up&&!f.cheering&&!f.action){
+        f.action=o.up===1||o.mood<2?'flinch':o.st?'roar':'cheer';
+        f.start=now+sp.id*41%137;f.step=66+sp.id*17%21;
+      }
       f.cheering=up;f.flag=-1;
+      f.lastFav=sp.fav==null?null:S.players[sp.fav];
+      const phase=(now+sp.id*719)%2600;
+      f.frame=ambient?(phase<650?1:phase>1950?2:0):0;
+      if(f.action&&now>=f.start){
+        const frame=gestures[f.action][Math.floor((now-f.start)/f.step)];
+        if(frame==null)f.action='';
+        else f.frame=frame;
+      }
+      p.seen.push({...at,id:sp.id,sec:sp.sec,human:!!sp.human,back:tier>=0,mood:o.mood,laurel:o.laurel,
+        frame:f.frame,reaction:f.frame>=3?f.action:''});
     }
     for(const h of flag101Holders()){
       const f=p.order.find(f=>f.sp===h.sp);
       if(f)f.flag=h.si;
     }
   }
-  function person(p,f,time,now){
-    const {x,y,h,flip,seed,sp}=f;
-    const phase=(time+sp.id*719)%2600;
-    const frame=f.cheering?3+Math.floor((time-f.start)%1060*12/1060):phase<650?1:phase>1950?2:0;
+  // The standard follows the atlas wrist, pitching a little behind the arm.
+  const pitch=[0,0,0,0,-.08,-.16,-.11,.08,.15,.08,-.10,-.03,.11,.07,0];
+  function person(p,f,now){
+    const {x,y,h,flip,seed,sp,frame}=f;
     const [sx,sy,w,ht,u,v,hx,hy]=p.map.meta[seed][frame],k=h/200;
     if(HOV91.sp===sp||p.selected===sp&&now<p.until){
       ctx.fillStyle='#ffd87575';ctx.beginPath();ctx.ellipse(x,y-18,h*.27,h*.38,0,0,Math.PI*2);ctx.fill();
@@ -138,11 +265,13 @@ const ROMA471=(()=>{
     ctx.drawImage(p.art[1],sx,sy,w,ht,u*k,v*k,w*h/p.map.size,ht*h/p.map.size);
     ctx.restore();
     if(f.flag>=0){
-      const fx=x+(flip?-hx:hx)*k,fy=y+hy*k;
       const banner=flag101Img(f.flag,42,56,2,now);
+      ctx.save();ctx.translate(x+(flip?-hx:hx)*k,y+hy*k);
+      if(pitch[frame])ctx.rotate((flip?-1:1)*pitch[frame]);
       ctx.strokeStyle='#603814';ctx.lineWidth=2.6;ctx.beginPath();
-      ctx.moveTo(fx,fy+5);ctx.lineTo(fx,fy-51);ctx.stroke();
-      if(banner)ctx.drawImage(banner,fx-17,fy-53,34,46);
+      ctx.moveTo(0,5);ctx.lineTo(0,-51);ctx.stroke();
+      if(banner)ctx.drawImage(banner,-17,-53,34,46);
+      ctx.restore();
     }
   }
   function balcony(p,now){
@@ -152,6 +281,57 @@ const ROMA471=(()=>{
     const action=mood==='calm'?0:mood==='cheer'||mood==='laugh'?1:mood==='pleased'||mood==='smug'?2:3;
     const row=indices[action],i=row[Math.floor((now%(action?1450:3050))*row.length/(action?1450:3050))];
     ctx.drawImage(p.art[2],i%columns*(w+2*pad)+pad,Math.floor(i/columns)*(h+2*pad)+pad,w,h,692,58.44,126,70.56);
+  }
+  // Night: paint the cool interior once at plate resolution, before the two
+  // character atlases decode. The six bowls and gate lights stay warm. No
+  // viewport-sized light layer, filter, readback or new animation loop.
+  function moonlight(p){
+    const src=p.art[0],plate=document.createElement('canvas');
+    plate.width=src.width;plate.height=src.height;
+    const g=plate.getContext('2d');
+    if(!g){plate.width=plate.height=0;return}
+    g.drawImage(src,0,0);
+    g.save();
+    g.translate(755,602);g.scale(1,.5);
+    // Feather completely inside the diamond, leaving the painted gold rim.
+    const sky=g.createRadialGradient(-42,-54,15,0,0,460);
+    sky.addColorStop(0,'rgba(76,105,175,.24)');
+    sky.addColorStop(.60,'rgba(32,56,118,.25)');
+    sky.addColorStop(.88,'rgba(33,47,105,.12)');
+    sky.addColorStop(1,'rgba(33,47,105,0)');
+    g.fillStyle=sky;g.fillRect(-460,-460,920,920);
+    g.restore();
+    p.art[0]=plate;
+    src.close?.();
+    const glow=document.createElement('canvas');
+    glow.width=glow.height=96;
+    const lamp=glow.getContext('2d');
+    if(!lamp){glow.width=glow.height=0;return}
+    const heat=lamp.createRadialGradient(48,48,0,48,48,48);
+    heat.addColorStop(0,'rgba(255,237,149,.58)');
+    heat.addColorStop(.18,'rgba(255,181,63,.38)');
+    heat.addColorStop(.5,'rgba(252,119,32,.15)');
+    heat.addColorStop(1,'rgba(239,91,20,0)');
+    lamp.fillStyle=heat;lamp.fillRect(0,0,96,96);
+    p.glow=glow;
+  }
+  // Source plate coordinates. A missing radius denotes a full-size brazier.
+  const lamps=[[60,506],[1450,506],[87,266],[1424,266],[626,972],[886,972],
+    [21,437,31],[137,374,32],[261,308,33],[387,244,33],[510,184,31],
+    [1490,437,31],[1376,374,32],[1253,311,33],[1131,244,33],[1005,186,31]];
+  function fires(p,t,visible){
+    const alpha=ctx.globalAlpha,lit=p.glow&&v108Item('torch');
+    for(let i=0;i<(lit?lamps.length:6);i++){
+      const [x,y,r]=lamps[i],a=r||66,cy=r?y:y-13;
+      if(!visible(x,cy,a,a))continue;
+      const phase=i*2.39+t*.006,breath=Math.sin(phase),gust=Math.sin(phase*1.73);
+      if(lit){
+        ctx.globalAlpha=alpha*(.65+.15*breath+.11*gust);
+        ctx.drawImage(p.glow,x-a,cy-a,2*a,2*a);
+        ctx.globalAlpha=alpha;
+      }
+      if(!r)night91Fire(x,y,31,6,1+.12*breath+.04*gust,4*gust);
+    }
   }
   function scene(){
     const p=session,k=TW/101.4,ox=OX-755*k,oy=OY+N*TH/2-602*k;
@@ -168,18 +348,14 @@ const ROMA471=(()=>{
       if(k*dpr<.5)ctx.imageSmoothingQuality='medium';
       ctx.drawImage(p.art[0],0,0);
       if(visible(755,94,64,37))balcony(p,t);
-      if(motion)for(const [x,y] of [[60,506],[1450,506],[87,266],[1424,266],[626,972],[886,972]]){
-        if(!visible(x,y,20,42))continue;
-        const f=t*.006+x;
-        night91Fire(x,y,31,6,1+.14*Math.sin(f),4*Math.sin(f*1.5));
-      }
+      if(motion)fires(p,t,visible);
       const mask=between=>{
         for(const r of p.rails)if(r.between===between&&visible(r.x,r.y,r.w,r.h))ctx.drawImage(r.bitmap,r.x,r.y);
       };
       let rear=true;
       for(const f of p.order){
         if(rear&&f.tier===1){mask(true);rear=false}
-        if(visible(f.x,f.y,70,150))person(p,f,t,time);
+        if(visible(f.x,f.y,70,150))person(p,f,time);
       }
       mask(false);
     }finally{ctx.restore()}
@@ -238,5 +414,5 @@ const ROMA471=(()=>{
       });
     }
   }
-  return {picker,prepare,active,close,seats:()=>active()?session.seen.slice():[]};
+  return {picker,warmPicker,active,close,seats:()=>active()?session.seen.slice():[]};
 })();
