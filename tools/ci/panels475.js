@@ -34,10 +34,10 @@ const VAR={
   const R={};let matches=1;
   const block=async n=>{const v=VAR[n];if(await p.evaluate(()=>!S||S.over||!!CUR_MODAL)){await leave();await enter();matches++}
     const st=v.css?await p.addStyleTag({content:v.css}):null;
-    const o=await p.evaluate(async([secs,flag])=>{if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined')P475.on=false;
+    const o=await p.evaluate(async([secs,flag])=>{if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
       await new Promise(r=>setTimeout(r,250));const n0=__n.render,F=[];let last=performance.now();const t0=last;
       await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
-      if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.on=true;render()}
+      if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
       const big=F.filter(x=>x>50),s=(last-t0)/1000;return {fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
   for(let r=0;r<ROUNDS;r++)for(const n of r%2?names.slice().reverse():names)await block(n);

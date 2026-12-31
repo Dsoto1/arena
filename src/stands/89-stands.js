@@ -23,7 +23,7 @@ function standsPaneHTML(){if(!S||!S.spect||!S.spect.length)return `<p class="hin
 function fieldHeadHTML(){const d=S&&S.deck&&EV()&&EV().deck?_T`${S.deck.length} arena card${S.deck.length===1?'':'s'} left`:'';
   return `<div class="fieldhd"><span class="rc-sub">${d}</span><button class="btn tksm" type="button" data-bestiary>${_T`📖 Bestiary`}</button></div>`}
 function sideApply(){const bar=sideTabsEnsure();if(!bar)return;const live=sideLive();bar.hidden=!live;
-  const t=live?SIDE.tab:'fighter';bar.innerHTML=live?sideTabsHTML():'';
+  const t=live?SIDE.tab:'fighter';{const h=live?sideTabsHTML():'';if(typeof P475==='undefined'||!P475.same(bar,h))bar.innerHTML=h}
   const vis=(id,on)=>{const el=document.getElementById(id);if(el)el.classList.toggle('sidehide',!on)};
   vis('board',t==='fighter');vis('rosterGrp',t==='field');vis('npcPanel',t==='field');vis('crowdPanel',false);const npc=document.getElementById('npcPanel');if(npc&&live)npc.hidden=false;
   const pane=document.getElementById('standsPane');if(pane){pane.hidden=t!=='stands';if(t==='stands'){const sc=pane.scrollTop;pane.innerHTML=standsPaneHTML();pane.scrollTop=sc}}
