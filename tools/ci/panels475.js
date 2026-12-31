@@ -29,6 +29,10 @@ const VAR={
   /* t…: the panels stand still (as noUpd) and ONE thing a refresh does is done alone, five times a second: which of them makes the engine paint? */
   tPark:{flag:'noUpd',tick:'park'},tTwin:{flag:'noUpd',tick:'twin'},tBodyCls:{flag:'noUpd',tick:'bodyCls'},tBodyTog:{flag:'noUpd',tick:'bodyTog'},tChild:{flag:'noUpd',tick:'child'},
   tDraw:{flag:'noUpd',tick:'draw'},tLayout:{flag:'noUpd',tick:'layout'},tBoardTxt:{flag:'noUpd',tick:'boardTxt'},tStatusTxt:{flag:'noUpd',tick:'statusTxt'},tSame:{flag:'noUpd',tick:'same'},
+  /* the refresh also draws the whole board (about 400 pictures): rNoCv = the refresh leaves the board canvas alone · wAllNoCv = no visible write and no drawing ·
+     wNothing = nor any write to the hidden twins (the refresh only computes) · layerCv / layerSide3d = the canvas / the side column on a layer of its own */
+  rNoCv:{skip:'canvas'},wAllNoCv:{frz:'!#none',skip:'child,attr,class,style,canvas'},wNothing:{frz:'!#none',skip:'child,attr,class,style,canvas,twin'},
+  layerCv:{css:'#cv{transform:translateZ(0)}'},layerSide3d:{css:'aside.side{transform:translateZ(0)}'},
   layerSide:{css:'aside.side{will-change:opacity}'},
   layerPanels:{css:'aside.side>*{will-change:opacity}'},
   contain:{css:'aside.side>*{contain:layout paint style}'},
@@ -43,8 +47,9 @@ const VAR={
     /* the write filter of the w… variants: active only inside a refresh, only for nodes in the visible page (never the hidden twins) */
     {window.__skip='';window.__inR=0;window.__skipped={};const twin=x=>!!(x&&x.nodeType===1&&(x.id==='p107hold'||x.dataset&&x.dataset.p469&&x.style&&x.style.visibility==='hidden'));
       /* never the patch's own plumbing: the holder of the twins and 469's twin of the command bar, nor anything inside them */
-      const live=(n,arg)=>{if(!window.__inR||!window.__skip||!n||!n.isConnected||twin(arg))return false;const e=n.nodeType===1?n:n.parentElement;if(!e||!e.closest)return true;if(e.closest('#p107hold'))return false;const r=e.closest('[data-p469]');return !(r&&twin(r))};
+      const live=(n,arg)=>{if(!window.__inR||!window.__skip||!n)return false;if(window.__skip.indexOf('twin')>=0)return true;if(!n.isConnected||twin(arg))return false;const e=n.nodeType===1?n:n.parentElement;if(!e||!e.closest)return true;if(e.closest('#p107hold'))return false;const r=e.closest('[data-p469]');return !(r&&twin(r))};
       const cnt=k=>{__skipped[k]=(__skipped[k]||0)+1},on=k=>window.__skip.indexOf(k)>=0;
+      for(const m of ['drawImage','fillRect','clearRect','strokeRect','fill','stroke','fillText','strokeText','putImageData']){const C=CanvasRenderingContext2D.prototype,b=C[m];C[m]=function(){if(window.__inR&&window.__skip&&on('canvas')&&this.canvas&&this.canvas.isConnected){cnt('canvas');return}return b.apply(this,arguments)}}
       const fn=(P,name,kind,same)=>{const b=P[name];if(typeof b!=='function')return;P[name]=function(){if(live(this,arguments[0])){if(on(kind)){cnt(kind);return name==='toggle'||name==='toggleAttribute'?false:name==='appendChild'||name==='insertBefore'||name==='replaceChild'||name==='removeChild'?arguments[0]:undefined}
           if(same&&on('same')&&same.apply(this,arguments)){cnt('same');return}}return b.apply(this,arguments)}};
       const prop=(P,name,kind,same)=>{const d=Object.getOwnPropertyDescriptor(P,name);if(!d||!d.set)return;Object.defineProperty(P,name,{configurable:true,enumerable:d.enumerable,get:d.get,set(v){if(live(this)){if(on(kind)){cnt(kind);return}if(same&&on('same')&&same.call(this,v)){cnt('same');return}}return d.set.call(this,v)}})};
@@ -106,6 +111,21 @@ window.__tm=[];
       clearInterval(tm);window.__skip='';if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
       const big=F.filter(x=>x>50),s=(last-t0)/1000;return {skipped:JSON.stringify(window.__skipped),tm:__tm.slice(),fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'',v.skip||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
+  /* OPS=1: instead of measuring, count what one refresh does besides page writes (canvas sizes, scroll positions, style sheets, drawing, reads) */
+  if(process.env.OPS){const oo=await p.evaluate(async()=>{const K={},in_=()=>window.__in>0,c=(k,x)=>{if(in_()){const key=k+(x?' '+x:'');K[key]=(K[key]||0)+1}};
+  const nm=e=>{try{return e&&e.nodeType===1?(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:'')):String(e)}catch(x){return '?'}};
+  const prop=(P,n,lab)=>{const d=Object.getOwnPropertyDescriptor(P,n);if(!d||!d.set)return;Object.defineProperty(P,n,{configurable:true,get:d.get,set(v){c(lab||n,nm(this)+(n==='width'||n==='height'?(' same='+(d.get.call(this)===v)+' conn='+this.isConnected):''));return d.set.call(this,v)}})};
+  const fn=(P,n,lab,f)=>{const b=P[n];if(!b)return;P[n]=function(){c(lab||n,f?f.apply(this,arguments):nm(this));return b.apply(this,arguments)}};
+  prop(HTMLCanvasElement.prototype,'width');prop(HTMLCanvasElement.prototype,'height');prop(Element.prototype,'scrollTop');prop(Element.prototype,'scrollLeft');prop(HTMLImageElement.prototype,'src','img.src');
+  fn(Element.prototype,'scrollIntoView');fn(Element.prototype,'scrollTo');fn(HTMLElement.prototype,'focus');fn(HTMLElement.prototype,'blur');fn(CSSStyleSheet.prototype,'insertRule','insertRule',()=>'');fn(CSSStyleSheet.prototype,'deleteRule','deleteRule',()=>'');
+  fn(HTMLCanvasElement.prototype,'getContext','getContext',function(){return nm(this)+' conn='+this.isConnected});fn(HTMLCanvasElement.prototype,'toDataURL');fn(HTMLCanvasElement.prototype,'toBlob');
+  for(const m of ['drawImage','fillRect','clearRect','putImageData','getImageData','fillText'])fn(CanvasRenderingContext2D.prototype,m,'ctx.'+m,function(){const cv=this.canvas;return nm(cv)+' conn='+cv.isConnected+' '+cv.width+'x'+cv.height});
+  fn(window,'getComputedStyle','getComputedStyle',e=>'');fn(Element.prototype,'getBoundingClientRect','getBoundingClientRect',()=>'');fn(Element.prototype,'animate');
+  const sd=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');Object.defineProperty(Node.prototype,'textContent',{configurable:true,get:sd.get,set(v){if(this.nodeType===1&&this.tagName==='STYLE')c('style.textContent',(this.id||'')+' same='+(sd.get.call(this)===v));return sd.set.call(this,v)}});
+  window.__in=0;let n=0;const r0=render;render=function(){window.__in++;n++;try{return r0.apply(this,arguments)}finally{window.__in--}};
+  await new Promise(r=>setTimeout(r,8000));return {n,K}});
+ console.log('refreshes',oo.n);for(const [k,v] of Object.entries(oo.K).sort((a,b)=>b[1]-a[1]).slice(0,60))console.log((v/oo.n).toFixed(1).padStart(7),k);
+await b.close();process.exit(0)}
   for(let r=0;r<ROUNDS;r++)for(const n of r%2?names.slice().reverse():names)await block(n);
   const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor((s.length-1)/2)]:0};
   for(const n of names){const a=R[n]||[];if(process.env.TIMING){const M=[].concat(...a.map(o=>o.tm));console.log('TIME '+n.padEnd(12)+' refreshes '+String(M.length).padStart(3)+'  script / layout / to next frame / frame after, median ms: '+[0,1,2,3].map(k=>med(M.map(x=>x[k])).toFixed(0)).join(' / ')+'   of the frame after: drawing script '+med(M.map(x=>x[4])).toFixed(0)+' (font '+med(M.map(x=>x[5])).toFixed(0)+', text '+med(M.map(x=>x[6])).toFixed(0)+', images '+med(M.map(x=>x[7])).toFixed(0)+'), engine '+med(M.map(x=>x[3]-x[4])).toFixed(0)+'   95th: '+[0,1,2,3].map(k=>{const s=M.map(x=>x[k]).sort((x,y)=>x-y);return s.length?s[Math.floor(.95*(s.length-1))].toFixed(0):'-'}).join(' / '))}if(VAR[n].skip)console.log('SKIPPED '+n+' '+(a[0]?a.map(o=>o.skipped).join(' '):''));console.log('VAR '+n.padEnd(12)+' fps '+med(a.map(o=>o.fps)).toFixed(1).padStart(5)+'  ['+a.map(o=>o.fps.toFixed(0)).join(' ')+']  ms of a second in frames over 50 ms '+Math.round(med(a.map(o=>o.over)))+'  updates a second '+med(a.map(o=>o.upd)).toFixed(1))}
