@@ -34,7 +34,7 @@ const VAR={
 (async()=>{console.log('REPORT panels475 on '+engine+' '+W+'x'+H+'@'+D+' · block '+BLOCK+' s × '+ROUNDS+' rounds');const url=await serve(path.resolve(process.argv[2]||'flavius-arena.html'));
   const names=(process.env.ONLY||'base,noSide,noUpd,noBoard,noRoster,noShadow,layerSide,contain').split(',').filter(n=>VAR[n]);
   const b=await chromium.launch(),errs=[],c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:D,serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
-  await T.boot(p,{seed:439,ls:{flavius_tok93auto:'0'}});await p.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(p,90000);
+  await T.boot(p,{seed:439,ls:Object.assign({flavius_tok93auto:'0'},Object.fromEntries((process.env.LS||'').split(',').filter(Boolean).map(x=>x.split('='))))});   /* LS=flavius_has476off=1: a switch for the whole page */await p.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(p,90000);
   await p.evaluate(async timing=>{window.__timing=timing;while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}SETTINGS.briefing=SETTINGS.rulePops=false;SETTINGS.fighterDetail='enhanced';SETTINGS.quality110='high';applySettings(false);menuShow();
     const r0=render;window.__n={render:0};
     {const IDS=['status','rosterHd','roster','board','npcPanel','turnInd'],el=id=>document.querySelector('[data-p469="'+id+'"]')||document.getElementById(id);let k=0;
