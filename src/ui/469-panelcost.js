@@ -7,7 +7,7 @@
    2. COMMAND BAR. While a computer player acts, the bar was thrown away and built anew at every refresh. It is patched in place now, like 230's six panels.
       Never on a person's own turn.
    Look, rules, saves: untouched. Kill switch: localStorage flavius_panels469off=1 (reload). Test tpanels469. */
-const P469={on:false,rules:0,failed:[],patched:0,whole:0};
+const P469={on:false,rules:0,failed:[],patched:0,whole:0,css:'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;will-change:auto'};
 (()=>{let off=false;try{off=localStorage.getItem('flavius_panels469off')==='1'}catch(e){}
   if(off||HEADLESS||typeof document==='undefined'||!document.styleSheets||!document.styleSheets[Symbol.iterator]||typeof p95Patch!=='function'||typeof P95_IDS==='undefined')return;
   P469.on=true;const seen=new WeakSet(),IDS=[...P95_IDS,'actions'],find=new RegExp('#('+IDS.join('|')+')(?![\\w-])','g');
@@ -25,7 +25,7 @@ const P469={on:false,rules:0,failed:[],patched:0,whole:0};
     if(!watched.has(live)){watched.add(live);ro.observe(live);W=live.offsetWidth}
     const rail=live.firstElementChild;if(!W||!rail||!rail.classList.contains('rail96')||live.contains(document.activeElement))return null;
     const twin=live.cloneNode(false),style=live.getAttribute('style');
-    twin.style.cssText+=`;position:absolute;left:0;top:0;width:${W}px;visibility:hidden;pointer-events:none;will-change:auto`;
+    twin.style.cssText+=';'+P469.css+`;width:${W}px`;
     live.removeAttribute('id');live.after(twin);return {live,twin,style}};
   const back=({live,twin,style})=>{twin.remove();live.id='actions';if(style==null)twin.removeAttribute('style');else twin.setAttribute('style',style);
     /* 138 marks names and button texts for the browser's translator once they are in the page: the twin gets the marks first, so like is compared with like.
