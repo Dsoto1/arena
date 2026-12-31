@@ -33,6 +33,11 @@ const VAR={
   /* one small thing alone, 5 times a second: a copy of the command bar put next to it and taken out again (unseen · not laid out · at the end of the page · empty),
      a text or an attribute changed in the shown bar */
   tTwinIn:{flag:'noUpd',tick:'twinIn'},tTwinInNone:{flag:'noUpd',tick:'twinInNone'},tTwinInBody:{flag:'noUpd',tick:'twinInBody'},tTwinInEmpty:{flag:'noUpd',tick:'twinInEmpty'},tBarTxt:{flag:'noUpd',tick:'barTxt'},tBarAttr:{flag:'noUpd',tick:'barAttr'},
+  /* an attribute nobody styles, set on one element of the fighter board (tBoardTxt: on the name; 70 ms each time on the Mac): the same with the page's observers muted,
+     on other elements, as a class, and with the panel's shadows and filters off */
+  tBoardQuiet:{flag:'noUpd',tick:'boardQuiet'},tBoardRoot:{flag:'noUpd',tick:'boardRoot'},tBoardLast:{flag:'noUpd',tick:'boardLast'},tBoardAv:{flag:'noUpd',tick:'boardAv'},tBoardCls:{flag:'noUpd',tick:'boardCls'},
+  tRosterAttr:{flag:'noUpd',tick:'rosterAttr'},tSideAttr:{flag:'noUpd',tick:'sideAttr'},tBoardHead:{flag:'noUpd',tick:'boardHead'},
+  tBoardTxtNoShadow:{flag:'noUpd',tick:'boardTxt',css:'aside.side *{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}'},
   tDraw:{flag:'noUpd',tick:'draw'},tLayout:{flag:'noUpd',tick:'layout'},tBoardTxt:{flag:'noUpd',tick:'boardTxt'},tStatusTxt:{flag:'noUpd',tick:'statusTxt'},tSame:{flag:'noUpd',tick:'same'},
   /* the refresh also draws the whole board (about 400 pictures): rNoCv = the refresh leaves the board canvas alone · wAllNoCv = no visible write and no drawing ·
      wNothing = nor any write to the hidden twins (the refresh only computes) · layerCv / layerSide3d = the canvas / the side column on a layer of its own */
@@ -56,7 +61,7 @@ const VAR={
   const b=await chromium.launch(),errs=[],c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:D,serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
   /* observer callbacks (resize, intersection, mutation) are script too, and run inside the engine's part of a frame: timed from the first line of the page */
   await p.addInitScript(()=>{const O=window.__obs={ro:0,io:0,mo:0,by:{}};for(const [name,k] of [['ResizeObserver','ro'],['IntersectionObserver','io'],['MutationObserver','mo']]){const B=window[name];if(!B)continue;
-      window[name]=class extends B{constructor(cb,...r){const tag=k+' '+String(cb).replace(/\s+/g,' ').slice(0,90);super(function(){const a=performance.now();try{return cb.apply(this,arguments)}finally{const d=performance.now()-a;O[k]+=d;const e=O.by[tag]||(O.by[tag]={ms:0,n:0});e.ms+=d;e.n++}},...r)}}}});
+      window[name]=class extends B{constructor(cb,...r){const tag=k+' '+String(cb).replace(/\s+/g,' ').slice(0,90);super(function(){if(window.__muteObs)return;const a=performance.now();try{return cb.apply(this,arguments)}finally{const d=performance.now()-a;O[k]+=d;const e=O.by[tag]||(O.by[tag]={ms:0,n:0});e.ms+=d;e.n++}},...r)}}}});
   await T.boot(p,{seed:439,ls:Object.assign({flavius_tok93auto:'0'},Object.fromEntries((process.env.LS||'').split(',').filter(Boolean).map(x=>x.split('='))))});   /* LS=flavius_has476off=1: a switch for the whole page */await p.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(p,90000);
   await p.evaluate(async timing=>{window.__timing=timing;while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}SETTINGS.briefing=SETTINGS.rulePops=false;SETTINGS.fighterDetail='enhanced';SETTINGS.quality110='high';applySettings(false);menuShow();
     const r0=render;window.__n={render:0};
@@ -89,7 +94,12 @@ const VAR={
             return new Proxy(s,{get(t,k){const v=t[k];return typeof v==='function'?function(){if((k==='setProperty'||k==='removeProperty')&&live(e)){if(on('style')){cnt('style');return ''}if(on('same')&&k==='setProperty'&&t.getPropertyValue(arguments[0])===String(arguments[1])){cnt('same');return}}return v.apply(t,arguments)}:v},
               set(t,k,v){if(live(e)){if(on('style')){cnt('style');return true}if(on('same')&&t[k]===String(v)){cnt('same');return true}}t[k]=v;return true}})},set(v){if(live(this)&&on('style')){cnt('style');return}return dd.set?dd.set.call(this,v):undefined}})}}}
     {const IDS=['status','rosterHd','roster','board','npcPanel','turnInd'],el=id=>document.querySelector('[data-p469="'+id+'"]')||document.getElementById(id);let k=0;
-      window.__T={bar(){return document.querySelector('[data-p469="actions"],#actions')},
+      window.__T={bq(sel){const e=el('board');return e&&(sel?e.querySelector(sel):e)},at(x){if(x){__T.k=(__T.k||0)^1;x.setAttribute('data-x475',__T.k)}},
+      boardQuiet(){window.__muteObs=true;__T.at(__T.bq('.pname'));Promise.resolve().then(()=>Promise.resolve()).then(()=>{window.__muteObs=false})},
+      boardRoot(){__T.at(__T.bq(''))},boardLast(){const e=__T.bq('');const L=e&&e.querySelectorAll('*');__T.at(L&&L[L.length-1])},boardAv(){__T.at(__T.bq('svg path,svg'))},
+      boardCls(){const x=__T.bq('.pname');if(x)x.classList.toggle('x475')},rosterAttr(){const e=el('roster');__T.at(e&&e.querySelector('*'))},sideAttr(){__T.at(document.querySelector('aside.side'))},
+      boardHead(){__T.at(__T.bq('.pb-head'))},
+      bar(){return document.querySelector('[data-p469="actions"],#actions')},
       twinIn(){const l=__T.bar(),c=l.cloneNode(true);c.removeAttribute('id');c.style.cssText+=';position:absolute;left:0;top:0;width:'+l.offsetWidth+'px;visibility:hidden;pointer-events:none';l.after(c);c.remove()},
       twinInNone(){const l=__T.bar(),c=l.cloneNode(true);c.removeAttribute('id');c.style.display='none';l.after(c);c.remove()},
       twinInBody(){const l=__T.bar(),c=l.cloneNode(true);c.removeAttribute('id');c.style.cssText+=';position:absolute;left:0;top:0;width:'+l.offsetWidth+'px;visibility:hidden;pointer-events:none';document.body.appendChild(c);c.remove()},
