@@ -21,6 +21,9 @@ const VAR={
   /* frz…: the patch leaves one panel (or one part of the player board) as it stands, the rest is refreshed as always: what does THAT part's change cost? */
   frzBoard:{frz:'#board'},frzStatus:{frz:'#status'},frzRoster:{frz:'#roster,#rosterHd'},frzTurn:{frz:'#turnInd'},frzActs:{frz:'#actions'},frzNpc:{frz:'#npcPanel'},
   frzMv:{frz:'.mvtrack'},frzHint:{frz:'.hint'},frzStat:{frz:'.statrow'},frzEcon:{frz:'.econ'},frzPieces:{frz:'.pieces'},frzWarms:{frz:'.warms'},frzHead:{frz:'.pb-head'},frzAv:{frz:'.avatar'},
+  /* t…: the panels stand still (as noUpd) and ONE thing a refresh does is done alone, five times a second: which of them makes the engine paint? */
+  tPark:{flag:'noUpd',tick:'park'},tTwin:{flag:'noUpd',tick:'twin'},tBodyCls:{flag:'noUpd',tick:'bodyCls'},tBodyTog:{flag:'noUpd',tick:'bodyTog'},tChild:{flag:'noUpd',tick:'child'},
+  tDraw:{flag:'noUpd',tick:'draw'},tLayout:{flag:'noUpd',tick:'layout'},tBoardTxt:{flag:'noUpd',tick:'boardTxt'},tStatusTxt:{flag:'noUpd',tick:'statusTxt'},tSame:{flag:'noUpd',tick:'same'},
   layerSide:{css:'aside.side{will-change:opacity}'},
   layerPanels:{css:'aside.side>*{will-change:opacity}'},
   contain:{css:'aside.side>*{contain:layout paint style}'},
@@ -32,6 +35,14 @@ const VAR={
   await T.boot(p,{seed:439,ls:{flavius_tok93auto:'0'}});await p.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(p,90000);
   await p.evaluate(async()=>{while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}SETTINGS.briefing=SETTINGS.rulePops=false;SETTINGS.fighterDetail='enhanced';SETTINGS.quality110='high';applySettings(false);menuShow();
     const r0=render;window.__n={render:0};
+    {const IDS=['status','rosterHd','roster','board','npcPanel','turnInd'],el=id=>document.querySelector('[data-p469="'+id+'"]')||document.getElementById(id);let k=0;
+      window.__T={park(){const L=IDS.map(el).filter(Boolean);for(const e of L)e.removeAttribute('id');for(const e of L)e.id=e.dataset.p469},
+        twin(){let H=document.getElementById('p107hold');if(!H){H=document.createElement('div');H.id='p107hold';H.hidden=true;document.body.insertBefore(H,document.body.firstChild)}const L=IDS.map(el).filter(Boolean).map(e=>{const f=e.cloneNode(true);e.removeAttribute('id');H.appendChild(f);return [e,f]});for(const [e,f] of L){f.remove();e.id=e.dataset.p469}},
+        bodyCls(){document.body.className=document.body.className},bodyTog(){document.body.classList.add('x475');document.body.classList.remove('x475')},
+        child(){const d=document.createElement('div');d.hidden=true;document.body.appendChild(d);d.remove()},draw(){draw()},layout(){return document.body.offsetHeight},
+        boardTxt(){const e=el('board'),x=e&&e.querySelector('.pname');if(x){k^=1;x.setAttribute('data-x475',k)}const n=e&&[...e.querySelectorAll('.nums,.stat b,.badge')].find(q=>q.firstChild&&q.firstChild.nodeType===3);if(n){const s=n.firstChild.nodeValue;n.firstChild.nodeValue=k?s+'\u200a':s.replace(/\u200a$/,'')}},
+        statusTxt(){const e=el('status'),n=e&&[...e.querySelectorAll('*')].find(q=>q.firstChild&&q.firstChild.nodeType===3&&q.childNodes.length===1);if(n){k^=1;const s=n.firstChild.nodeValue;n.firstChild.nodeValue=k?s+'\u200a':s.replace(/\u200a$/,'')}},
+        same(){for(const id of ['btnDrawB','ctTog','btnTicket','btnZoom','btnHintsM','hintsSeg','hintDock','btnManager','btnBets','crowdPanel','standsPane','turnPane']){const e=document.getElementById(id);if(e){e.hidden=e.hidden;e.title=e.title;e.className=e.className}}}}}
     /* frz: ids are matched by the mark 469 leaves on the live panel, parts by their class */
     {const hit=o=>{const f=window.__frz;if(!f||!o||o.nodeType!==1)return false;for(const s of f.split(','))if(s[0]==='#'?(o.dataset&&o.dataset.p469===s.slice(1)||o.id===s.slice(1)):o.classList&&o.classList.contains(s.slice(1)))return true;return false};
       const k0=morph95Kids;morph95Kids=function(o,n){if(hit(o))return;return k0.apply(this,arguments)};const n0=morph95Node;morph95Node=function(o,n){if(hit(o))return;return n0.apply(this,arguments)};
@@ -47,13 +58,13 @@ render=function(){if(window.__noUpd)return;__n.render++;return r0.apply(this,arg
   const R={};let matches=1;
   const block=async n=>{const v=VAR[n];if(await p.evaluate(()=>!S||S.over||!!CUR_MODAL)){await leave();await enter();matches++}
     const st=v.css?await p.addStyleTag({content:v.css}):null;
-    const o=await p.evaluate(async([secs,flag,frz])=>{window.__frz=frz||'';if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
+    const o=await p.evaluate(async([secs,flag,frz,tick])=>{window.__frz=frz||'';const tm=tick?setInterval(()=>{try{__T[tick]()}catch(e){window.__tickErr=String(e)}},200):0;if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
       await new Promise(r=>setTimeout(r,250));const n0=__n.render,F=[];let last=performance.now();const t0=last;
       await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
-      if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
-      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'']);
+      clearInterval(tm);if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
+      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
   for(let r=0;r<ROUNDS;r++)for(const n of r%2?names.slice().reverse():names)await block(n);
   const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor((s.length-1)/2)]:0};
   for(const n of names){const a=R[n]||[];console.log('VAR '+n.padEnd(12)+' fps '+med(a.map(o=>o.fps)).toFixed(1).padStart(5)+'  ['+a.map(o=>o.fps.toFixed(0)).join(' ')+']  ms of a second in frames over 50 ms '+Math.round(med(a.map(o=>o.over)))+'  updates a second '+med(a.map(o=>o.upd)).toFixed(1))}
-  console.log('MATCHES',matches,'ERRS',JSON.stringify(errs));await b.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
+  console.log('TICKERR',await p.evaluate(()=>window.__tickErr||''));console.log('MATCHES',matches,'ERRS',JSON.stringify(errs));await b.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
