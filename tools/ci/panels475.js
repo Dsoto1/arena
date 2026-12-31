@@ -62,6 +62,9 @@ const VAR={
   bStatic:{bar:'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;will-change:auto;z-index:auto;filter:none;box-shadow:none;height:0;overflow:hidden'},
   /* the command bar: barFrz = the whole page is refreshed but nothing is written to the bar (shown or copy) · wBarOnly = nothing is written to the page except the bar ·
      barOff = 469's bar patch off (the bar is built anew at each refresh, as before 469) */
+  /* on top of 477 (diagnostic): the parts of the fighter board boxed too · the avatar frame kept as a layer of its own (painted once, then only placed) · both */
+  boxIn:{css:':is(#board,[data-p469="board"])>*,:is(#board,[data-p469="board"]) .boardgrid>*{contain:layout paint}'},boxAv:{css:':is(#board,[data-p469="board"]) .avatar{will-change:transform}'},
+  boxInAv:{css:':is(#board,[data-p469="board"])>*,:is(#board,[data-p469="board"]) .boardgrid>*{contain:layout paint}:is(#board,[data-p469="board"]) .avatar{will-change:transform}'},
   off477:{flag:'off477'},   /* 477's panel boxes taken away for the block (base = as built: on in Safari's engine) */
   faceOff:{flag:'faceOff'},lazyOff:{flag:'lazyOff'},
   barFrz:{skip:'bar'},wBarOnly:{frz:'!#none',skip:'child,attr,class,style,notbar'},barOff:{flag:'barOff'},
