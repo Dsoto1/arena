@@ -11,9 +11,9 @@ const {chromium}=require('./_browser');const T=require('./_wait');
       startEvent({ev:'familia',loc:6,seed:437,order:[0,1,2,3],opts:{spect:0,mods:false},seats:['hero','soldier','royalty','venatore'].map((cls,i)=>({cls,cpu:i>0,team:i%2?'B':'A'}))});
       for(let i=0;i<200;i++){await new Promise(r=>setTimeout(r,60));if(CUR_MODAL)CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);else if(S.phase!=='setup'&&!cur().cpu&&i>25)break}});
     return {c,p}};
-  const state=p=>p.evaluate(()=>({on:P477.on,style:!!document.getElementById('p477'),contain:[...document.querySelectorAll('main.layout>*>*')].map(e=>getComputedStyle(e).contain)}));
+  const state=p=>p.evaluate(()=>({wk:typeof P107S!=='undefined'&&P107S.webkit&&!P107S.off,on:P477.on,style:!!document.getElementById('p477'),contain:[...document.querySelectorAll('main.layout>*>*')].map(e=>getComputedStyle(e).contain)}));
   /* 1. default in Chromium: off */
-  {const {c,p}=await open({});const s=await state(p);ok('Chromium by default: no rule, no panel boxed',!s.on&&!s.style&&s.contain.every(x=>x==='none'),{n:s.contain.length});await c.close()}
+  {const {c,p}=await open({});const s=await state(p);ok(s.wk?'Safari engine by default: on':'not Safari\'s engine, by default: no rule, no panel boxed',s.wk?s.on&&s.style&&s.contain.every(x=>/paint/.test(x)):!s.on&&!s.style&&s.contain.every(x=>x==='none'),{n:s.contain.length});await c.close()}
   /* 2. the kill switch wins over the force */
   {const {c,p}=await open({flavius_box477force:'1',flavius_box477off:'1'});const s=await state(p);ok('kill switch: off even when forced',!s.on&&!s.style);await c.close()}
   /* 3. forced on, wide layout */
