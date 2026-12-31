@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A36 · Six beasts ready for lead review · 31 December 2026
+
+Astra on `wip/astra-beasts`, based on `b89cf5d2`. [Art, match recording, operating costs and reproduction](../../docs/audits/astra/fauna/README.md). [Targeted run](https://github.com/Dsoto1/arena/actions/runs/53037190965).
+
+- **Feature only** — `git cherry-pick -x 5108795d62fccd45ade44f64cc86b464682f124f` after the lead schedules this work. No release assigned. Keep the lead's baton and notes. No merge into the Match Week freeze, change to the Roma candidate or AWS publication by Astra.
+- **Scope** — Leo, Leaena, Ursa, Brutum, Valencia and Moechus. Two runtime modules (436 and 438), six fronts, offline sculpt and pack tools, new immutable `fauna-bec0920f` folder, manifest, tests and generated page. The old `wild1` pack stays intact. No changes to saves, rules, targeting, cards or game state.
+- **Combining with Roma** — Comparing the feature with the Roma candidate at `84ece1da`, the two changed game sources are independent. Keep both test registrations in `tools/runreg.sh`. Regenerate `flavius-arena.html` from the combined source with `BUILD_REQUIRE_MIN=1 sh build.sh`. Keep all 103 new files and the corresponding pack manifest. Run `node tools/fighter-packs.js` and the combined regression on the actual integration tip. The Roma captures used a local combination only.
+- **Checks** — All 11 hosted tests passed on the first attempt. Seven local Chromium tests and the six-actor WebKit fixture passed. A regular Democritus opening on both engines made no further fauna requests through ten zoom changes. The measured page cache stayed below 14 MiB. See the audit for the earlier local file-URL restriction and the hosted test results. Physical Safari, the combined lead test and beta acceptance remain separate.
+
 ## Match Week (A30-combine + A31 + A32) · 2026-12-31 · v1.19 candidate READY for the private beta, not published
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.
