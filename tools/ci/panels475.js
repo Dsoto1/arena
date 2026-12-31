@@ -1,0 +1,46 @@
+/* panels475.js — C17: what the match panels cost a PLAYING match, variant against variant INSIDE one match (the Practice duel, both seats the computer, Normal speed,
+   whole board). A block is BLOCK seconds; the variants take turns (A B C … C B A …) for ROUNDS rounds, so a slow stretch of the match or of the machine hits them all.
+   A variant is a diagnostic style sheet and/or a switch: none of them is a setting. A report, never a pass or fail.
+   SIZE=1920x990@2  ONLY=base,noSide,…  BLOCK=3  ROUNDS=4  QUICK=1 */
+const {chromium,engine}=require('../tests/_browser'),T=require('../tests/_wait'),serve=require('../perf95/serve');const path=require('path');
+const Q=!!process.env.QUICK,[,W,H,D]=/^(\d+)x(\d+)@([\d.]+)$/.exec(process.env.SIZE||(Q?'1000x640@1':'1920x990@2')).map(Number),BLOCK=+process.env.BLOCK||(Q?1.5:3),ROUNDS=+process.env.ROUNDS||(Q?2:4);
+const hide=s=>s+','+s.split(',').map(x=>x+' *').join(',')+'{visibility:hidden!important}';
+const VAR={
+  base:{},
+  bare:{css:'body *{visibility:hidden!important}canvas{visibility:visible!important}'},
+  noSide:{css:hide('aside.side')},
+  noBoard:{css:hide('#board')},noRoster:{css:hide('#rosterGrp')},noNpc:{css:hide('#npcPanel,#crowdPanel')},
+  noUpd:{flag:'noUpd'},                                  /* the panels stand still: what is left is their standing cost */
+  noShadow:{css:'aside.side *{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}'},
+  noAnim:{css:'aside.side *,aside.side *::before,aside.side *::after{animation:none!important;transition:none!important}'},
+  layerSide:{css:'aside.side{will-change:opacity}'},
+  layerPanels:{css:'aside.side>*{will-change:opacity}'},
+  contain:{css:'aside.side>*{contain:layout paint style}'},
+  off475:{flag:'off475'}                                 /* the module of this branch switched off, where it is built */
+};
+(async()=>{console.log('REPORT panels475 on '+engine+' '+W+'x'+H+'@'+D+' · block '+BLOCK+' s × '+ROUNDS+' rounds');const url=await serve(path.resolve(process.argv[2]||'flavius-arena.html'));
+  const names=(process.env.ONLY||'base,noSide,noUpd,noBoard,noRoster,noShadow,layerSide,contain').split(',').filter(n=>VAR[n]);
+  const b=await chromium.launch(),errs=[],c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:D,serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
+  await T.boot(p,{seed:439,ls:{flavius_tok93auto:'0'}});await p.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(p,90000);
+  await p.evaluate(async()=>{while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}SETTINGS.briefing=SETTINGS.rulePops=false;SETTINGS.fighterDetail='enhanced';SETTINGS.quality110='high';applySettings(false);menuShow();
+    const r0=render;window.__n={render:0};render=function(){if(window.__noUpd)return;__n.render++;return r0.apply(this,arguments)}});
+  const enter=async()=>{await p.click('#mainMenu [data-mm="play"]');await p.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();await p.locator('#mBtns button').filter({hasText:'Aulus'}).first().click();
+    await p.waitForFunction(()=>typeof DUEL439!=='undefined'&&DUEL439.active()&&S&&S.players&&humanTurn()&&!S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase),null,{timeout:60000,polling:50});
+    await p.evaluate(()=>{document.getElementById('evIntro')?.click();SPEED='normal';S.players[0].cpu=true;try{Object.defineProperty(ROT89,'k',{get:()=>3,set(){},configurable:true})}catch(e){}endTurn()});await p.waitForTimeout(1500)};
+  const leave=()=>p.evaluate(async()=>{try{await e94TestEnd()}catch(e){}for(let i=0;i<100&&(E94T.live||E94T.snap);i++)await new Promise(r=>setTimeout(r,50));await new Promise(r=>setTimeout(r,300))});
+  await enter();
+  console.log('SIDE '+JSON.stringify(await p.evaluate(()=>{const a=document.querySelector('aside.side'),r=e=>{const q=e.getBoundingClientRect();return [Math.round(q.width),Math.round(q.height)]};
+    return {cv:cv.width+'x'+cv.height,side:a?r(a):null,kids:a?[...a.children].map(e=>(e.id||e.className)+' '+r(e)+' n'+e.querySelectorAll('*').length):[],webkit:typeof P107S!=='undefined'&&P107S.webkit,p469:typeof P469!=='undefined'&&P469.on}})));
+  const R={};let matches=1;
+  const block=async n=>{const v=VAR[n];if(await p.evaluate(()=>!S||S.over||!!CUR_MODAL)){await leave();await enter();matches++}
+    const st=v.css?await p.addStyleTag({content:v.css}):null;
+    const o=await p.evaluate(async([secs,flag])=>{if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined')P475.on=false;
+      await new Promise(r=>setTimeout(r,250));const n0=__n.render,F=[];let last=performance.now();const t0=last;
+      await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
+      if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.on=true;render()}
+      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'']);
+    if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
+  for(let r=0;r<ROUNDS;r++)for(const n of r%2?names.slice().reverse():names)await block(n);
+  const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor((s.length-1)/2)]:0};
+  for(const n of names){const a=R[n]||[];console.log('VAR '+n.padEnd(12)+' fps '+med(a.map(o=>o.fps)).toFixed(1).padStart(5)+'  ['+a.map(o=>o.fps.toFixed(0)).join(' ')+']  ms of a second in frames over 50 ms '+Math.round(med(a.map(o=>o.over)))+'  updates a second '+med(a.map(o=>o.upd)).toFixed(1))}
+  console.log('MATCHES',matches,'ERRS',JSON.stringify(errs));await b.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
