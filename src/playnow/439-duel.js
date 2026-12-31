@@ -47,6 +47,15 @@ html.fr452 #modal .lineup439 #fighterDetail{grid-area:1/2;justify-self:end;width
 html.fr452 #modal .lineup439 .cpu439{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;gap:8px}
 html.fr452 #modal .lineup439 #duel439cpu,html.fr452 #modal .lineup439 #duel439arena{width:72%;min-width:0}
 html.fr452 #modal .lineup439 .roma471{grid-area:2/1}
+#arrival471:not([hidden]){
+  grid-area:3/2;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-end;
+  min-width:0;min-height:40px;overflow:hidden;background:#101c1b;color:#ffe4a0;
+  border:1px solid #ac905b99;border-radius:4px;padding:3px 10px;font-size:14px;text-align:right
+}
+#arrival471 canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
+#arrival471:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,transparent 12%,#0a1815bf 52%,#061512f7)}
+html.fr452 #modal #mboxEl #mBtns .pick439[aria-busy]{border-color:#f3ce82;box-shadow:inset 0 0 0 2px #d8b468}
+@media(max-width:620px){#arrival471:not([hidden]){grid-area:auto;min-height:36px}}
 html.fr452 #modal .lineup439:has(.roma471) .bears439{grid-area:3/1}
 html.fr452 #modal .lineup439:has(.roma471) .d{align-self:center}
 html.fr452 #modal .lineup439 select{min-width:0;min-height:42px;padding:5px 8px;font:inherit}
@@ -126,7 +135,7 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
   async function choose() {
     if (!available() || modalBusy()) return;
     const roster=[...kits,...printed()];
-    let beasts=false,cpu='',arena='';
+    let beasts=false,cpu='',arena='',unmount;
     const body = '<div class="lineup439">'+
       '<label class="cpu439">'+_T('CPU')+' <select id="duel439cpu"><option value="">'+_T('Auto')+'</option>'+
       roster.map(k=>'<option value="'+k.cls+'">'+esc(k.name)+'</option>').join('')+'</select></label>'+
@@ -138,7 +147,7 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
       style:'border-left:4px solid '+k.color,
       sub:[CLASSES[k.cls]?.name,W[k.R]?.n,W[k.L]?.n].filter(Boolean).map(n=>esc(n)).join(' · ')}));
     buttons.push({label:_T('Back'),value:null});
-    const pick = await modal(practice(),body,buttons,{close:null,onOpen:()=>{
+    const pick = await modal(practice(),body,buttons,{close:null,onOpen:done=>{
       dressRoster(roster);
       const detail=$('#mBody [data-fighter-detail]');
       if(detail)detail.onchange=()=>{
@@ -149,15 +158,20 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
         for(const b of $('#mBtns').querySelectorAll('button[data-mi]'))b.disabled=buttons[b.dataset.mi].value===cpu;
       };
       const room=$('#duel439arena');
-      if(room)room.onchange=()=>{arena=room.value};
+      if(room){
+        const cleanup=ROMA471.warmPicker(room,roster,done);
+        unmount=()=>{arena=room.value;cleanup()};
+      }
       $('#duel439beasts').onchange=e=>{beasts=e.target.checked};
     }});
-    if (!pick) return playNowMenu();
+    unmount?.();
+    if (!pick){ROMA471.close();return playNowMenu()}
     const human=roster.find(k=>k.cls===pick);
     const other=cpu?roster.find(k=>k.cls===cpu):human===kits[1]?kits[0]:kits[1];
-    if (!human||!other||human===other) return choose();
+    if (!human||!other||human===other){ROMA471.close();return choose()}
     const name=kits.includes(human)&&kits.includes(other)?title():_T('Duel')+' · '+human.name+' ⚔ '+other.name;
     if (available()) mmLaunch(()=>begin([human,other],name,beasts,arena),name);
+    else ROMA471.close();
   }
   function makeClass(k) {
     const c = charFromClass({},'soldier');
@@ -169,7 +183,7 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
     return {...charClass(c),name:k.R==='axe'?_T('Axeman'):_T('Swordsman')};
   }
   async function begin(pair,name,beasts,arena) {
-    if (!available() || modalBusy()) return menuShow();
+    if (!available() || modalBusy()){ROMA471.close();return menuShow()}
     const temporary=pair.filter(k=>kits.includes(k));
     const layout = classicLayout();
     layout.starts = [[7,pair[0].R==='axe'?2:3],[6,7]];
@@ -204,8 +218,6 @@ html.fr452 #modal #mboxEl #mBtns:has(.figure439)>.btn:last-child{grid-column:1/-
       if(arena){
         config.opts={spect:32,night:arena==='night'};
         config.omen=OMENS.find(o=>o.k==='clear');
-        // Start the real turn immediately. A late plate repaints on arrival.
-        ROMA471.prepare(arena);
       }
       await startEvent(config);
     } catch (error) {

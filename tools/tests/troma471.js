@@ -10,11 +10,13 @@ async function exercise(browser,url,fail){
   const requests=[],errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(60000);
-  await page.route('**/*',r=>{
+  let hold=null;
+  await page.route('**/*',async r=>{
     const u=new URL(r.request().url());
     if(u.origin!==new URL(url).origin||r.request().method()!=='GET')return r.abort();
     if(/roma471/i.test(u.pathname)){
       requests.push(u.pathname);
+      if(hold&&u.pathname.endsWith('roma471-day.webp'))await hold;
       if(fail)return r.fulfill({status:503,body:''});
     }
     return r.continue();
@@ -34,6 +36,12 @@ async function exercise(browser,url,fail){
     window.before471=()=>[localStorage.getItem(MSAVE_KEY('auto')),localStorage.getItem(MSAVE_KEY('table')),
       localStorage.getItem(R102.KEY),sessionStorage.getItem(R102.TAB),localStorage.getItem('flavius_seedOpen'),
       JSON.stringify(CROWD_CACHE),JSON.stringify(calNow()),JSON.stringify(CUSTOM.chars)];
+    const layers=drawLayers93;
+    window.boards471=[];
+    drawLayers93=function(){
+      if(DUEL439.active()&&e94Testing()&&S?.e94test)boards471.push(ROMA471.active());
+      return layers.apply(this,arguments);
+    };
     menuShow();
     return before471();
   });
@@ -43,9 +51,31 @@ async function exercise(browser,url,fail){
     await page.click('#mainMenu [data-mm="play"]');
     await page.locator('#mBtns button').filter({hasText:'Aulus vs Cassius'}).click();
     assert.equal(await page.inputValue('#duel439arena'),'','ordinary practice is the default on every entry');
-    if(mode)await page.selectOption('#duel439arena',mode);
+    const cold=!fail&&scenario==='day';
+    if(scenario==='night'){
+      // Changing the light cancels a pending pick. No stale auto-launch.
+      await page.selectOption('#duel439arena','day');
+      await page.selectOption('#duel439arena','');
+      assert(await page.locator('#arrival471').isHidden());
+    }
+    const prev=requests.length;
+    await page.evaluate(()=>boards471.length=0);
+    let release;
+    if(cold)hold=new Promise(resolve=>release=resolve);
+    if(mode){
+      const image=page.waitForRequest(r=>r.url().includes('roma471-'+mode+'.webp'));
+      await page.selectOption('#duel439arena',mode);
+      await image;
+    }
     if(bears)await page.check('#duel439beasts');
     await page.locator('#mBtns button').filter({hasText:'Aulus'}).click();
+    if(cold){
+      assert(await page.evaluate(()=>!DUEL439.active()&&!ROMA471.active()&&
+        !!document.querySelector('#mBtns .pick439[aria-busy]')),'early pick waits in the picker');
+      assert.equal(requests.slice(prev).filter(x=>x.endsWith('day.webp')).length,1);
+      assert(!requests.slice(prev).some(x=>x.endsWith('night.webp')));
+      release();hold=null;
+    }
     assert(await T.until(page,'human practice turn',()=>DUEL439.active()&&e94Testing()&&humanTurn()&&
       !S.busy&&!CUR_MODAL&&['choice','action'].includes(S.phase),null,60000));
     await page.evaluate(()=>document.getElementById('evIntro')?.click());
@@ -64,6 +94,12 @@ async function exercise(browser,url,fail){
         sections:S.spect.map(sp=>[sp.id,sp.sec]).sort((a,b)=>a[0]-b[0]),
         regular:S.spect.some(sp=>sp.rid==='ticket471'),saving:!!(matchSaveOK()||r102Elig()||rp100RecOK())};
     });
+    const paints=await page.evaluate(()=>[boards471.length,boards471.every(Boolean),boards471.some(Boolean)]);
+    assert(paints[0]>0,'at least one actual match frame');
+    if(mode&&!fail)assert(paints[1],'Roma from the first paint');
+    else assert(!paints[2],'Standard from the first paint');
+    if(mode==='night')assert(await page.evaluate(()=>!NIGHT91.cache?.gc?.width&&!NIGHT91.cache?.sc?.width&&
+      !AMPH111.gc?.c?.width&&!V108.ng?.c?.width),'no old night-light sheets behind Roma');
     assert.deepEqual(state.kits,[['Aulus',false],['Cassius',true]]);
     assert.equal(state.seed,793);
     assert.equal(state.active,!!mode&&!fail);
@@ -131,21 +167,63 @@ async function exercise(browser,url,fail){
       }
       if(await page.evaluate(()=>S.phase==='choice'))await page.click('#actions [data-act="coin"]');
       assert(await T.until(page,'walk',()=>S.phase==='action'&&humanTurn()&&!S.busy&&!CAM.raf&&HL.size));
-      const target=await page.evaluate(()=>{
-        const rect=cv.getBoundingClientRect();
-        for(const [k,h] of HL){
-          if(h.t!=='move'||h.cost!==1)continue;
-          const c=center(Math.floor(k/N),k%N),x=rect.left+c.x,y=rect.top+c.y;
-          if(document.elementFromPoint(x,y)===cv)return {x,y,k,mv:cur().mv,turn:S.turnNo};
+      if(mode==='night'){
+        // Spend four legal steps to strike the adjacent CPU. Seed 793 opens
+        // with a full shield block. Read the same poses that the atlas draws.
+        assert(await page.evaluate(()=>{
+          const step=HL.get(7*N+6);
+          if(step?.t!=='move'||step.cost>cur().mv)return false;
+          SETTINGS.quality110='high';q110Refresh();
+          onTile(7,6);return true;
+        }));
+        assert(await T.until(page,'in melee',()=>!S.busy&&cur().r===7&&cur().c===6));
+        await page.click('#actions [data-act="m-atkR"]');
+        assert(await T.until(page,'axe target',()=>HL.get(6*N+7)?.t==='atk'));
+        await page.evaluate(()=>{
+          window.reply471=null;
+          BUS.on('hit',e=>{
+            if(reply471||e.sim||e.target?.id!==S.players[1].id)return;
+            const seen=ROMA471.seats();
+            // Inspect the draw at impact and again after the stagger. Only
+            // the sampling clock changes, synchronously, for these draws.
+            const clock=performance.now.bind(performance),start=clock();
+            try{
+              const sample=ms=>{performance.now=()=>start+ms;draw();return ROMA471.seats()};
+              const first=sample(0),later=sample(420);
+              const reactions=new Set(later.map(s=>s.reaction));
+              reply471={count:later.length,block:e.amount>0&&e.before.hp===e.after.hp&&e.before.ap===e.after.ap,
+                varied:reactions.has('flinch')&&(reactions.has('cheer')||reactions.has('roar')),
+                changed:later.some((s,i)=>s.frame!==first[i].frame),
+                fixed:later.every((s,i)=>s.id===seen[i]?.id&&s.x===seen[i].x&&s.y===seen[i].y&&s.frame>=0&&s.frame<15)};
+            }finally{delete performance.now}
+          });
+          onTile(6,7);
+        });
+        assert(await T.until(page,'the crowd saw the shield block',()=>!!reply471&&!S.busy));
+        assert.deepEqual(await page.evaluate(()=>reply471),{count:32,block:true,varied:true,changed:true,fixed:true});
+        const still=await page.evaluate(()=>{
+          const was=SETTINGS.anim88;
+          try{SETTINGS.anim88='off';draw();return ROMA471.seats().every(s=>!s.reaction&&s.frame===0)}
+          finally{SETTINGS.anim88=was}
+        });
+        assert(still,'motion off immediately settles every spectator');
+      }else{
+        const target=await page.evaluate(()=>{
+          const rect=cv.getBoundingClientRect();
+          for(const [k,h] of HL){
+            if(h.t!=='move'||h.cost!==1)continue;
+            const c=center(Math.floor(k/N),k%N),x=rect.left+c.x,y=rect.top+c.y;
+            if(document.elementFromPoint(x,y)===cv)return {x,y,k,mv:cur().mv,turn:S.turnNo};
+          }
+        });
+        assert(target,'a visible one-step destination');
+        await page.mouse.click(target.x,target.y);
+        assert(await T.until(page,'step on the sand',t=>!S.busy&&cur().r*N+cur().c===t.k&&cur().mv===t.mv-1,target));
+        if(mode==='day'&&!fail&&!bears){
+          await page.click('#actions [data-act="end"]');
+          assert(await T.until(page,'Cassius plays and returns control',turn=>S.turnNo>=turn+2&&
+            humanTurn()&&!S.busy&&!CUR_MODAL&&ROMA471.active(),target.turn,60000));
         }
-      });
-      assert(target,'a visible one-step destination');
-      await page.mouse.click(target.x,target.y);
-      assert(await T.until(page,'step on the sand',t=>!S.busy&&cur().r*N+cur().c===t.k&&cur().mv===t.mv-1,target));
-      if(mode==='day'&&!fail&&!bears){
-        await page.click('#actions [data-act="end"]');
-        assert(await T.until(page,'Cassius plays and returns control',turn=>S.turnNo>=turn+2&&
-          humanTurn()&&!S.busy&&!CUR_MODAL&&ROMA471.active(),target.turn,60000));
       }
     }
     await page.evaluate(()=>menuAsk());
