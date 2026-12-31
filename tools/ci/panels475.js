@@ -33,6 +33,7 @@ const VAR={
   tDraw:{flag:'noUpd',tick:'draw'},tLayout:{flag:'noUpd',tick:'layout'},tBoardTxt:{flag:'noUpd',tick:'boardTxt'},tStatusTxt:{flag:'noUpd',tick:'statusTxt'},tSame:{flag:'noUpd',tick:'same'},
   /* the refresh also draws the whole board (about 400 pictures): rNoCv = the refresh leaves the board canvas alone · wAllNoCv = no visible write and no drawing ·
      wNothing = nor any write to the hidden twins (the refresh only computes) · layerCv / layerSide3d = the canvas / the side column on a layer of its own */
+  wTarg:{frz:'!#none',skip:'child,attr,class,style,targ'},wLoose:{frz:'!#none',skip:'child,attr,class,style,loose'},wHold:{frz:'!#none',skip:'child,attr,class,style,hold'},w469:{frz:'!#none',skip:'child,attr,class,style,t469'},
   rNoCv:{skip:'canvas'},wAllNoCv:{frz:'!#none',skip:'child,attr,class,style,canvas'},wNothing:{frz:'!#none',skip:'child,attr,class,style,canvas,twin'},
   layerCv:{css:'#cv{transform:translateZ(0)}'},layerSide3d:{css:'aside.side{transform:translateZ(0)}'},
   layerSide:{css:'aside.side{will-change:opacity}'},
@@ -49,7 +50,10 @@ const VAR={
     /* the write filter of the w… variants: active only inside a refresh, only for nodes in the visible page (never the hidden twins) */
     {window.__skip='';window.__inR=0;window.__skipped={};const twin=x=>!!(x&&x.nodeType===1&&(x.id==='p107hold'||x.dataset&&x.dataset.p469&&x.style&&x.style.visibility==='hidden'));
       /* never the patch's own plumbing: the holder of the twins and 469's twin of the command bar, nor anything inside them */
-      const live=(n,arg)=>{if(!window.__inR||!window.__skip||!n)return false;if(window.__skip.indexOf('twin')>=0)return true;if(!n.isConnected||twin(arg))return false;const e=n.nodeType===1?n:n.parentElement;if(!e||!e.closest)return true;if(e.closest('#p107hold'))return false;const r=e.closest('[data-p469]');return !(r&&twin(r))};
+      /* writes that are NOT to the shown page fall into four kinds, each of which a variant can drop too: targ = the node moved is a twin or the holder itself ·
+         loose = the target is not in the page · hold = inside the hidden holder · t469 = inside 469's unseen copy of the command bar */
+      window.__kinds={};const kind=(n,arg)=>{if(twin(arg))return 'targ';if(!n.isConnected)return 'loose';const e=n.nodeType===1?n:n.parentElement;if(!e||!e.closest)return '';if(e.closest('#p107hold'))return 'hold';const r=e.closest('[data-p469]');return r&&twin(r)?'t469':''};
+      const live=(n,arg)=>{if(!window.__inR||!n)return false;const k=kind(n,arg);if(k)__kinds[k]=(__kinds[k]||0)+1;if(!window.__skip)return false;if(window.__skip.indexOf('twin')>=0)return true;return k?window.__skip.indexOf(k)>=0:true};
       const cnt=k=>{__skipped[k]=(__skipped[k]||0)+1},on=k=>window.__skip.indexOf(k)>=0;
       for(const m of ['drawImage','fillRect','clearRect','strokeRect','fill','stroke','fillText','strokeText','putImageData']){const C=CanvasRenderingContext2D.prototype,b=C[m];C[m]=function(){if(window.__inR&&window.__skip&&on('canvas')&&this.canvas&&this.canvas.isConnected){cnt('canvas');return}return b.apply(this,arguments)}}
       const fn=(P,name,kind,same)=>{const b=P[name];if(typeof b!=='function')return;P[name]=function(){if(live(this,arguments[0])){if(on(kind)){cnt(kind);return name==='toggle'||name==='toggleAttribute'?false:name==='appendChild'||name==='insertBefore'||name==='replaceChild'||name==='removeChild'?arguments[0]:undefined}
@@ -111,13 +115,13 @@ window.__tm=[];
   const R={};let matches=1;
   const block=async n=>{const v=VAR[n];if(await p.evaluate(()=>!S||S.over||!!CUR_MODAL)){await leave();await enter();matches++}
     const st=v.css?await p.addStyleTag({content:v.css}):null;
-    const o=await p.evaluate(async([secs,flag,frz,tick,skip])=>{window.__frz=frz||'';window.__skip=skip||'';window.__skipped={};const tm=tick?setInterval(()=>{const t0=performance.now();try{__T[tick]()}catch(e){window.__tickErr=String(e)}const t1=performance.now();
+    const o=await p.evaluate(async([secs,flag,frz,tick,skip])=>{window.__frz=frz||'';window.__skip=skip||'';window.__skipped={};window.__kinds={};const tm=tick?setInterval(()=>{const t0=performance.now();try{__T[tick]()}catch(e){window.__tickErr=String(e)}const t1=performance.now();
         if(window.__timing)requestAnimationFrame(()=>{const t3=performance.now(),A=__acc,c=A.cb;requestAnimationFrame(()=>{__tm.push([t1-t0,0,t3-t1,performance.now()-t3,A.cb-c,0,0,0])})})},200):0;
       if(flag==='noHas'||tick==='twinNoHas'){const L=window.__hasCut=[];for(const s of document.styleSheets){let l=null;try{l=s.cssRules}catch(e){}if(!l)continue;for(let i=l.length-1;i>=0;i--){const r=l[i];if(r.selectorText&&r.selectorText.indexOf(':has(')>=0){L.push([s,i,r.cssText]);s.deleteRule(i)}}}window.__hasN=L.length}if(flag)window['__'+flag]=true;if(flag==='off475'&&typeof P475!=='undefined'){P475.set(false);render()}
       await new Promise(r=>setTimeout(r,250));__tm.length=0;const n0=__n.render,F=[];let last=performance.now();const t0=last;
       await new Promise(done=>{const f=()=>{const x=performance.now();F.push(x-last);last=x;x-t0<secs*1000&&S&&!S.over?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
       clearInterval(tm);window.__skip='';if(window.__hasCut){const L=window.__hasCut;window.__hasCut=null;for(let k=L.length-1;k>=0;k--){try{L[k][0].insertRule(L[k][2],L[k][1])}catch(e){window.__tickErr='has '+e}}}if(frz){window.__frz='';render()}if(flag){window['__'+flag]=false;if(flag==='off475'&&typeof P475!=='undefined')P475.set(true);render()}
-      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {skipped:JSON.stringify(window.__skipped),tm:__tm.slice(),fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'',v.skip||'']);
+      const big=F.filter(x=>x>50),s=(last-t0)/1000;return {skipped:JSON.stringify(window.__skipped)+' kinds '+JSON.stringify(window.__kinds),tm:__tm.slice(),fps:F.length/s,over:big.reduce((a,b)=>a+b,0)/s,upd:(__n.render-n0)/s,secs:s}},[BLOCK,v.flag||'',v.frz||'',v.tick||'',v.skip||'']);
     if(st)await st.evaluate(e=>e.remove());if(o.secs>BLOCK*.6)(R[n]=R[n]||[]).push(o)};
   /* OPS=1: instead of measuring, count what one refresh does besides page writes (canvas sizes, scroll positions, style sheets, drawing, reads) */
   /* TWINS=1: what is written into nodes that are not shown (the hidden twins, loose nodes) during a refresh: how much markup, how many pictures */
