@@ -63,6 +63,8 @@ const PAGE=function(o){
   if(document.readyState!=='loading')install();else document.addEventListener('DOMContentLoaded',install)};
 
 const boot=async(pg,o={})=>{const seed=o.seed===undefined?1:o.seed;
+  if(process.env.LS477)o={...o,ls:{...(o.ls||{}),...JSON.parse(process.env.LS477)}};   /* probe only: a switch for every page of the test */
+  if(!pg.__crashLog){pg.__crashLog=true;pg.on('crash',()=>console.log('PAGECRASH '+new Date().toISOString()))}
   if(!pg.__wLog){pg.__wLog=true;pg.on('console',m=>{const t=m.text();if(t.startsWith('WAIT '))console.log(t)})}
   await pg.addInitScript(PAGE,{seed,ls:o.ls||{},menu:o.menu});return pg};
 const ready=(pg,ms=60000)=>pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:ms});
