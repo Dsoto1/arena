@@ -1,7 +1,7 @@
 // A36 · Painted beasts in a disposable live match. No saved turns or external requests.
 const {chromium,engine}=require('./_browser'),T=require('./_wait'),serve=require('../perf95/serve');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {fauna:{pack,keys},wildLimit}=require('../../src/board/436-fighterpages');
+const {fauna:{pack,keys},champions,wildLimit}=require('../../src/board/436-fighterpages');
 const roster=[['lion','Leo'],['lion','Leaena'],['bear','Ursa'],['bear','Brutum'],['wolf','Valencia'],['wolf','Moechus']];
 const names=roster.map(([,name])=>name.toLowerCase());
 const root=path.resolve(__dirname,'../../assets/fighters');
@@ -136,8 +136,8 @@ async function match(pg,url){
   assert.deepEqual(result.idle,[...names,'tholo'].map(k=>k+'-rest'));
   assert.deepEqual(result.off,[6,0]);assert.deepEqual(result.on,[6,6]);
   assert.deepEqual(result.picked,names);
-  assert.deepEqual(requests.filter(s=>/^(wild1|fauna-[^/]+)\/index\.json$/.test(s)),[pack+'/index.json']);
-  assert(requests.includes('wild1/tholo-rest.webp'));
+  assert.deepEqual(requests.filter(s=>/^(wild1|(?:fauna|champions)-[^/]+)\/index\.json$/.test(s)),[champions.pack+'/index.json']);
+  assert(requests.includes(champions.pack+'/tholo-rest.webp'));
   const expected=new Set();
   for(const [i,s] of result.poses.entries()){
     const k=names[Math.floor(i/3)];

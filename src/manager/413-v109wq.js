@@ -146,9 +146,9 @@ const wqSky=k=>{const h=wqH('sky'+k);const flakes=Array.from({length:26},(_,i)=>
     <path d="M640 120V66h40v-8h300v8h40v54Z" fill="#2a2430" opacity=".9"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${700+i*38}" y="70" width="14" height="50" fill="#3c3442"/><rect x="${697+i*38}" y="66" width="20" height="5" fill="#d8dce8" opacity=".8"/>`).join('')}
     <path d="M0 108Q300 92 600 104T1200 100V120H0Z" fill="#dfe6f2" opacity=".85"/>${flakes}</svg>`};
 function wqBan(i,sub,chips,extra){const L=WQ_R();const R=typeof i==='string'?L.find(r=>r.k===i)||L[0]:L[i];const A=wqAdv(R.adv);const face=A?`<span class="rm100rd rm100adv" title="${esc(A.a.name+' · '+A.a.role)}">${A.f}</span>`:`<span class="rm100rd rm100adv cp105md" aria-hidden="true">${R.i}</span>`;
-  return `<div class="roomhd wq109ban rm100ban v101ban w104ban cp105ban cp105one">${wqSky(R.k)}${face}<div class="roomttl"><b>${R.i} ${esc(R.n)}</b><span>${sub}</span>${extra||''}</div>${chips||''}</div>`}
+  return `<div class="roomhd wq109ban rm100ban v101ban w104ban cp105ban cp105one">${wqSky(R.k)}${face}<div class="roomttl"><b><i class="wqicon" aria-hidden="true">${R.i}</i> ${esc(R.n)}</b><span>${sub}</span>${extra||''}</div>${chips||''}</div>`}
 function wqSay(k,txt){const A=wqAdv(k);if(!A)return '';return `<div class="rm100clerk wqsay"><span class="rm100rd">${A.f}</span><span class="rm100one"><b>${esc(A.a.name)}</b>, ${esc(A.a.role)}: “${txt}”</span></div>`}
-function wqStepper(w,cur){const R=WQ_R();return `<nav class="wq109st" aria-label="${esc(_T('Winter Quarters rooms'))}">${R.map((r,i)=>{if(!i)return `<button type="button" class="wqs ov${cur===0?' cur':''}" data-wq109="go|over" title="${esc(r.s)}" aria-label="${esc(r.s)}">❄</button>`;
+function wqStepper(w,cur){const R=WQ_R();return `<nav class="wq109st" aria-label="${esc(_T('Winter Quarters rooms'))}">${R.map((r,i)=>{if(!i)return `<button type="button" class="wqs ov${cur===0?' cur':''}" ${cur===0?'aria-current="step"':''} data-wq109="go|over" title="${esc(r.s)}" aria-label="${esc(r.s)}">❄</button>`;
   const dn=wqDone(w,r.k);const st=(i===cur?' cur':'')+(dn?' done':'');return `<button type="button" class="wqs${st}" data-wq109="go|${r.k}" ${i===cur?'aria-current="step"':''}><span class="n">${dn&&i!==cur?'✓':i}</span><span class="t">${esc(r.s)}</span></button>`}).join('<i class="wqsl"></i>')}</nav>`}
 function wqReady(){try{return weekReady()}catch(e){return {ok:true}}}
 function wqBeginBtn(w,big){const r=wqReady();return `<button type="button" class="btn primary sd100 sd100p sd100m wq109go" data-wq109="begin" ${r.ok?'':`disabled title="${esc(r.why||'')}"`}>${_T`▶ Begin season ${w.season+1}`}${big&&!r.ok?`<small>${esc(r.why||'')}</small>`:''}</button>`}
@@ -158,7 +158,9 @@ function wqNav(w,cur){const R=WQ_R();const nx=R[cur+1];const pv=cur>0?R[cur-1]:n
 /* ---------------- 0 · overview ---------------- */
 function wqOver(w){const pm=me();const T=wqTable(w);const pos=T.indexOf(pm)+1;const ren=wqOpen(w);const S=wqState(w);
   let qt=0;try{const Q=wqQ(w,pm);qt=Q?wqQLines(Q).total:0}catch(e){}
-  const sum={awards:_T`You finished #${pos} of ${T.length}`,books:S.sealed?_T`Ledger sealed · ${wqCoin('+'+S.sealed.t)}`:_T`The Ledger to seal · about ${wqCoin('+'+qt)}`,
+  // All tile summaries are escaped text. wqCoin returns HTML for the ledger itself.
+  const amount='+'+(S.sealed?S.sealed.t:qt)+' '+_T('coin');
+  const sum={awards:_T`You finished #${pos} of ${T.length}`,books:S.sealed?_T`Ledger sealed · ${amount}`:_T`The Ledger to seal · about ${amount}`,
     staff:ren?_T`${ren} contract ask${ren===1?'':'s'} waiting`:_T('No contract asks waiting'),next:_T`Season ${w.season+1}: the schedule`};
   for(const k in WQ_X.sum){try{sum[k]=WQ_X.sum[k](w)}catch(e){console.error(e)}}
   const tiles=WQ_R().slice(1).map((R,j)=>{const i=j+1;const dn=wqDone(w,R.k);return `<button type="button" class="wqt${dn?' done':''}" data-wq109="go|${R.k}"><span class="n">${dn?'✓':i}</span><span class="ic">${R.i}</span><b>${esc(R.n)}</b><small>${esc(sum[R.k]||'')}</small></button>`}).join('');

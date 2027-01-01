@@ -82,7 +82,7 @@ const sizes=p=>p.evaluate(async([z,nb,force])=>{const W8=ms=>new Promise(r=>setT
   try{draw()}finally{Pages468.cell=pc;BS101.nat=bn;CanvasRenderingContext2D.prototype.drawImage=real;drawNPC=dn;drawCorpseFig=dc}
   const T=ctx.getTransform(),tw=TW*Math.hypot(T.a,T.b);
   /* the fitted beasts (438) have their own pages: a cell's rect[7] = its sheet px per world unit, the same for every pose when drawn at one scale */
-  const FIT=Fitted437.detail()==='classic'?null:await (await fetch(Fitted437.asset(FighterPages.fauna.pack,'index.json'))).json();
+  const FIT=Fitted437.detail()==='classic'?null:await (await fetch(Fitted437.asset(FighterPages.champions.pack,'index.json'))).json();
   const body=(ops,n)=>{ops=(ops||[]).filter(q=>q.ga>0.5&&!q.shadow);if(!ops.length)return null;let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;
     for(const q of ops)for(const [x,y] of [[q.dx,q.dy],[q.dx+q.dw,q.dy],[q.dx,q.dy+q.dh],[q.dx+q.dw,q.dy+q.dh]]){const X=q.m[0]*x+q.m[2]*y+q.m[4],Y=q.m[1]*x+q.m[3]*y+q.m[5];X0=Math.min(X0,X);X1=Math.max(X1,X);Y0=Math.min(Y0,Y);Y1=Math.max(Y1,Y)}
     X0=Math.floor(X0)-1;Y0=Math.floor(Y0)-1;const w=Math.ceil(X1)+1-X0,h=Math.ceil(Y1)+1-Y0;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});

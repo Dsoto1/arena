@@ -213,8 +213,8 @@ const Fitted437=(()=>{
   const identities=new WeakMap();
   const kit=(right,left)=>profiles.find(f=>right===f.weapon&&left===f.shield);
   const stock=(p,f)=>p.wR?.key===f.weapon&&(p.wL?.key??null)===f.shield;
-  function profileFor(p){
-    if(!p?.alive||p.exited||p._onlTok||p._onlSc||p._onlLook||an100Lost(p).length)return null;
+  function profileFor(p,fallen=false){
+    if(!p||(!p.alive&&!fallen)||p.exited||p._onlTok||p._onlSc||p._onlLook)return null;
     const C=CLASSES[p.cls];
     if(!C||C.sculpt||C.tok||C.look?.sculpt||C.custom&&t93ForCls(p.cls))return null;
     // A recruit keeps their own portrait. The miniature uses the class
@@ -222,6 +222,10 @@ const Fitted437=(()=>{
     // Resolve once per seat, independently of trades and borrowed weapons.
     const printed=cast.find(f=>f.cls===p.cls);
     if(printed&&!C.custom){
+      // A studio preview or an opponent snapshot may be a detached copy.
+      // Only a real seat can own a live condition page.
+      if(Wounds480.mask(p)&&!S?.players?.includes(p))return null;
+      Wounds480.observe(p);
       if(!p.mgrGid&&!p.saved&&!p.fem)return printed;
       if(identities.has(p))return identities.get(p);
       const record=p.mgrGid?mgrWorldAny()?.glads?.find(g=>g.id===p.mgrGid):
@@ -231,6 +235,7 @@ const Fitted437=(()=>{
       identities.set(p,f);
       return f;
     }
+    if(Wounds480.mask(p))return null;
     if(identities.has(p))return identities.get(p);
     let f=profiles.find(a=>p.cls==='cc_'+a.id+'Study');
     const initial=AN100.gear?.get(p)?.sig;
@@ -433,6 +438,7 @@ const Fitted437=(()=>{
     }
     attempted.clear();
     game=current;requested=name;loading=false;
+    Wounds480.reset(game);
     if(!game)return;
     const roster=supported.filter(f=>S.players.some(p=>profileFor(p)===f));
     if(!roster.length)return;
@@ -494,7 +500,7 @@ const Fitted437=(()=>{
     };
     const hands=p=>{
       const f=p&&profileFor(p),actor=f&&actors[f.id];
-      if(!actor||!f.cls||actor.body)return;
+      if(!actor||!f.cls||actor.body||Wounds480.mask(p))return;
       const dir=f.pack+'/grips1';
       list.push(asset(dir,f.id+'-enhanced.json').href,asset(dir,f.id+'-sockets.json').href,
         asset(dir,'enhanced-'+f.id+'-idle.webp').href);
@@ -547,6 +553,7 @@ const Fitted437=(()=>{
     const actor=profile&&actors[profile.id];
     // A missing auxiliary file must never show an item that has been lost.
     if(!actor)return null;
+    if(profile.cls&&Wounds480.mask(p))return actor;
     if(actor.body||stock(p,profile)){
       // A previously inactive variant may have yielded its slot. Never
       // paint a closed bitmap or the wrong kit while that page reloads.
@@ -579,6 +586,12 @@ const Fitted437=(()=>{
   const source = an100SrcFor;
   an100SrcFor = function(p) {
     if(!HEADLESS&&S&&S!==game&&available&&!S.sim&&eventLive())sync();
+    // Supply 311/321's existing fall clock with a condition-specific source.
+    // The engine decides life and elimination, even with just one arm left.
+    if(p&&!p.alive&&game&&game===S&&an100On()&&Wounds480.mask(p)){
+      const ghost=fallenSource(p);
+      if(ghost)return ghost;
+    }
     const actor=actorFor(p);
     // A kit can arrive after setup, for example via loot. Retry once
     // for each newly eligible profile, never on every failed frame.
@@ -621,7 +634,7 @@ const Fitted437=(()=>{
     const p=AN100.cur,f=available&&an100On()&&profileFor(p);
     if(!f)return still.apply(this,arguments);
     if(AN100.m){x=AN100.m.x;y=AN100.m.y}
-    const im=stock(p,f)&&front(f.cls?st107Mini(f.cls):'menu452_duel.webp');
+    const im=!Wounds480.mask(p)&&stock(p,f)&&front(f.cls?st107Mini(f.cls):'menu452_duel.webp');
     ctx.save();
     try{
       if(opt?.dim)ctx.globalAlpha*=opt.dim;
@@ -940,14 +953,16 @@ const Fitted437=(()=>{
     const a=center(h.from.r,h.from.c),b=center(h.to.r,h.to.c);
     const key=frame?.key??slingKeys[i],art=frame?.art??Sling.pose(slingGrip(key),face,key);
     const x=frame?.x??a.x,y=frame?.y??a.y;
-    const project=pt=>[x+TW*pt.x,y+TW*pt.y];
+    const look=Wounds480.build(h.p,h.attacker),sx0=look?.width||1,sy0=look?.height||1;
+    const project=pt=>[x+TW*pt.x*sx0,a.y+(y-a.y+TW*pt.y)*sy0];
     const pouch=project(art.pouch),grip=project(art.grip);
     // Reproject the exact release mount on every draw. Camera zoom and
     // rotation never leave the stone in stale screen coordinates.
     const launch=Sling.pose(slingGrip(52),face,52);
     if(now<=h.release)h.cold=!!frame&&+key===0&&i>=5;
     const release=h.cold?Sling.pose(slingGrip(0),face,0):launch;
-    const origin=[a.x+TW*release.pouch.x,a.y+TW*release.pouch.y];
+    if(frame&&now<=h.release)h.launchOffset=(frame.y-a.y)/TW;
+    const origin=[a.x+TW*release.pouch.x*sx0,a.y+TW*(release.pouch.y+(h.launchOffset||0))*sy0];
     const target=[b.x,b.y-TW*h.height];
     const t=Math.max(0,Math.min(1,(now-h.release)/h.flight));
     const arc=Math.min(.44,.12+cheb(h.from,h.to)*.065);
@@ -1003,7 +1018,7 @@ const Fitted437=(()=>{
     const q = target?.ref;
     if(armSling(p,src,target,actor,row))return;
     if (!actor || !q || !an100Motion() || an100Still(p) ||
-        src?.thr || !src?.w || src.arm==='L' ||
+        src?.thr || !src?.w || (src.arm==='L'&&!(actor.profile.cls&&(Wounds480.mask(p)&2))) ||
         !/^(slash|sweep|thrust|attack)$/.test(row))
       return slash.apply(this, arguments);
 
@@ -1015,7 +1030,7 @@ const Fitted437=(()=>{
     // Both pieces meet on the same contact beat.
     const impact = start + (duration-hold)/2;
     const shot = {p,q,attacker:actor.profile,defender:actorFor(q)?.profile,start,impact,hold,end:start+duration,outcome:'pending'};
-    const track=bladeTracks[actor.role];
+    const track=src.arm==='L'?null:bladeTracks[actor.role];
     if(track && track.weapon===src.w.key && track.weapon===p.wR?.key && row!=='attack'){
       // A recognized attack owns this effect, including when FX are off.
       // Never queue an independent tile arc over a fallback or the trail.
@@ -1116,7 +1131,7 @@ const Fitted437=(()=>{
       // Only while its page decodes, never longer than the cap, and never
       // in an Online match, whose clocks run elsewhere.
       const key=pageFor(p,'walk',facing(p,first)),state=S,args=arguments;
-      const result=pages.get(key,false)||S.onl||ONL.live ? move.apply(this,args) :
+      const result=Wounds480.mask(p)||pages.get(key,false)||S.onl||ONL.live ? move.apply(this,args) :
         Promise.race([pages.request(key,true).catch(()=>{}),new Promise(r=>setTimeout(r,SPEED==='fast'?60:150))])
           .then(()=>S===state&&p.alive ? move.apply(this,args) : undefined);
       Promise.resolve(result).then(finish,finish);
@@ -1192,7 +1207,7 @@ const Fitted437=(()=>{
     // action clock. The shield only rises after real absorption.
     const now = paintTime ?? an100Now(),shot=playing(p);
     if(!shot){
-      const st=an100St(p),name=st.act==='block'?'block':st.act==='hit'?'hit':null;
+      const st=an100St(p),name=st.act==='block'?'block':st.act==='hit'||st.act==='sever'?'hit':null;
       const elapsed=now-st.t0;
       if(name&&elapsed>=0&&elapsed<420){
         const row=src.frames[name],i=Math.min(row.length-1,Math.floor(elapsed*row.length/420));
@@ -1224,23 +1239,103 @@ const Fitted437=(()=>{
 
   // Trajan's own spear and Damnatio's own sling are drawn by 460, in their
   // starting kit and with changed hands. Never add 446's generic one.
-  const liveGear=(src,p)=>src.role==='trajan'&&p.wR.key==='hasta'||src.role==='damnatio'&&p.wR.key==='sling';
-  function gear(src,p,socket,face,x,y,opt,front){
+  const liveGear=(src,p)=>src.role==='trajan'&&p.wR?.key==='hasta'||src.role==='damnatio'&&p.wR?.key==='sling';
+  function gear(src,p,socket,face,x,y,opt,front,mask=0){
     ctx.save();
     try{
       if(opt?.dim)ctx.globalAlpha=opt.dim;
       if(opt?.filter)ctx.filter=opt.filter;
-      if(p.wR&&!liveGear(src,p))Hand446.paint(ctx,socket,face,p.wR.key,'R',src.role,x,y,TW,front);
-      if(p.wL)Hand446.paint(ctx,socket,face,p.wL.key,'L',src.role,x,y,TW,front);
+      if(!(mask&2)&&p.wR&&!liveGear(src,p))Hand446.paint(ctx,socket,face,p.wR.key,'R',src.role,x,y,TW,front);
+      if(!(mask&1)&&p.wL)Hand446.paint(ctx,socket,face,p.wL.key,'L',src.role,x,y,TW,front);
     }finally{ctx.restore()}
   }
+  const fallen=new WeakMap();
+  function fallenSource(p){
+    const profile=profileFor(p,true),mask=Wounds480.mask(p);
+    if(!profile?.cls||!mask||!game||game!==S)return null;
+    const old=fallen.get(p);
+    if(old&&old.mask===mask)return old;
+    const src={victim:p,mask,profile,role:profile.id,cls:profile.cls,limb:'condition',
+      key:'fall:'+profile.id+':'+mask,move:{meta:{rows:{idle:[0]}},bm:{idle:true}},
+      act:{meta:{rows:{fall:[0,1,2,3]}},bm:{fall:true}}};
+    fallen.set(p,src);
+    return src;
+  }
+  // A resumed match or a reduced-motion fall has no retained 311 ghost.
+  // Reuse the real pile, facing, cleanup and removal logic in 404.
+  const pile=cv107Glad;
+  cv107Glad=function(pl,m,sp){
+    if(game&&game===S&&CV107.contour&&pl.sev&&an100On()){
+      const p=S.players.find(v=>v.id===pl.owner);
+      if(p&&!p.alive&&Wounds480.mask(p)){
+        const src=fallenSource(p);
+        if(src){
+          const gf=CV107.gface.get(pl.owner),face=gf?.S===S?gf.face:0;
+          an100Cell(src,{name:'fall',i:3},face,m.x,m.y,null);
+          return true;
+        }
+      }
+    }
+    return pile.apply(this,arguments);
+  };
+  function injured(p,src,P,face,x,y,opt,mask){
+    const dead=!!src.victim;
+    if(!dead)Foot437.ground(x,y-TW*16/187.96,TW*MINI_BASE,!opt?.filter&&p.color);
+    const frame=Wounds480.frame(p,src.profile,mask,P,hastaCell(p,src,P),face);
+    if(!frame){
+      // No stale, fully equipped stand-in during a download.
+      if(dead){cv107Disc(x,y,TW*.32,TW*.12);return y}
+      ctx.save();try{return marker(x,y,p)}finally{ctx.restore()}
+    }
+    const {image,key,unit,ax,ay,hop,socket,dy,blood}=frame;
+    const scale=TW/unit,base=y-TW*(.08739+hop);
+    const dx=x-ax*scale,top=base-ay*scale,w=image.width,h=image.height;
+    const hands=y-TW*(hop+dy*.8*32.5/(1.85*25.4)*Math.sqrt(.75));
+    const armed=!dead&&socket&&!(mask&2);
+    const spear=armed&&src.role==='trajan'&&p.wR?.key==='hasta'&&readyHasta(p,socket,face,key,P.name);
+    const sling=armed&&src.role==='damnatio'&&p.wR?.key==='sling'&&slingCell(p,socket,key,face,x,hands,true);
+    if(spear)drawHasta(spear,x,hands,opt,false);
+    if(sling)slingPaint(sling,x,hands,opt,false);
+    if(socket&&!dead)gear(src,p,socket,face,x,hands,opt,false,mask);
+    ctx.save();
+    try{
+      if(opt?.dim)ctx.globalAlpha=opt.dim;
+      if(opt?.filter)ctx.filter=opt.filter;
+      ctx.drawImage(image,0,0,w,h,dx,top,w*scale,h*scale);
+      const flash=P.flash??opt?.flash;
+      if(flash){ctx.globalAlpha=flash;ctx.globalCompositeOperation='lighter';ctx.drawImage(image,0,0,w,h,dx,top,w*scale,h*scale)}
+    }finally{ctx.restore();Foot437.aim.cut=null}
+    if(spear){
+      drawHasta(spear,x,hands,opt,true);
+      if(P.name==='attack')hastaLight(p,src,P,true,face,x,hands,spear);
+    }
+    if(sling)slingPaint(sling,x,hands,opt,true);
+    if(socket&&!dead)gear(src,p,socket,face,x,hands,opt,true,mask);
+    if(armed&&P.name==='attack')bladeTrail(p,{...src,sockets:frame.sockets},P,true,face,x,hands);
+    AN100.stats.cells++;draws++;
+    drawn.set(p,{role:src.role,changed:true,name:P.name,i:P.i,key,face,mask,blood,contact:src.contact,
+      outcome:P.outcome,t:paintTime??an100Now()});
+    return top+h*scale*.05;
+  }
+
   const cell = an100Cell;
-  an100Cell = function(src, P, face, x, y, opt) {
-    if (!src.frames) return cell.apply(this, arguments);
-    const p = AN100.cur;
+  an100Cell = function(src,P,face,x,y,opt) {
+    if(!src.frames&&!src.victim)return cell.apply(this,arguments);
+    const p=src.victim||AN100.cur,look=p&&Wounds480.build(p,src.profile);
+    if(!look)return paintFigure(p,src,P,face,x,y,opt);
+    ctx.save();
+    try{
+      Wounds480.scale(look,x,y);
+      const top=paintFigure(p,src,P,face,x,y,opt);
+      return top==null?top:y+(top-y)*look.height;
+    }finally{ctx.restore()}
+  };
+  function paintFigure(p,src,P,face,x,y,opt){
     // Walk along the native path. On planting the feet, turn toward the
     // opponent in board space. face82 writes only to this temporary point.
-    if (P.name !== 'walk' && !P.moving) face = P.face ?? opponentFace(p) ?? face;
+    if (!src.victim&&P.name !== 'walk' && !P.moving) face = P.face ?? opponentFace(p) ?? face;
+    const lost=src.mask||Wounds480.mask(p);
+    if(lost&&src.profile.cls)return injured(p,src,P,face||0,x,y,opt,lost);
     const changed=p&&src.body&&!stock(p,src.profile);
     const at=hastaCell(p,src,P);
     const key=src.profile.clips[P.name]?.[at]??0;
@@ -1294,7 +1389,7 @@ const Fitted437=(()=>{
     drawn.set(p,{role:src.role,changed:!!changed,name:image?P.name:'idle',i:image?P.i:0,face,contact:src.contact,
       outcome:P.outcome,t:paintTime ?? an100Now()});
     return top;
-  };
+  }
 
   // The moving contours come with the player's first tap in the menu. By the
   // time a match opens they are there, and no first step slides in the idle

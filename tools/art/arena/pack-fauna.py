@@ -29,20 +29,20 @@ def write(path, data):
     tmp.replace(path)
 
 
-def prepare(source):
-    if sorted(p.stem for p in source.glob("*.json")) != sorted(ANIMALS):
-        raise ValueError("Expected just the six animal strips")
-    original = json.loads((PACKS / "wild1/index.json").read_text())
+def prepare(source, actors=ANIMALS, name='fauna', previous='wild1'):
+    if sorted(p.stem for p in source.glob("*.json")) != sorted(actors):
+        raise ValueError(f"Expected strips for {actors}")
+    original = json.loads((PACKS / previous / "index.json").read_text())
     renderer = ROOT / "src/board/438-wild.js"
     js = renderer.read_text()
-    dest = PACKS / "fauna-staged"
+    dest = PACKS / f"{name}-staged"
     if dest.exists():
-        raise ValueError("Seal or move fauna-staged first")
+        raise ValueError(f"Seal or move {dest} first")
     with TemporaryDirectory(dir=PACKS) as folder:
         stage = Path(folder)
         atlas["pack"](source, stage)
         new = json.loads((stage / "index.json").read_text())
-        # One index fetch. The five other actors retain their pinned URLs.
+        # One index fetch. Keep every earlier page URL for unchanged actors.
         for field in ("cells", "pages"):
             assert new[field].keys() <= original[field].keys()
             original[field].update(new[field])
@@ -53,14 +53,14 @@ def prepare(source):
         if rests + 2 * largest > 14 * 1024**2:
             raise ValueError("Wild438 budget exceeded")
         (stage / "index.json").write_text(json.dumps(original, separators=(",", ":")))
-        for key in ANIMALS:
+        for key in actors:
             front = new["cells"][key]["idle0"][7]
             numbers = ",".join(f"{x:g}" for x in front[5:])
             js, count = re.subn(r"\b" + key + r":\[[\d.,]+\]", f"{key}:[{numbers}]", js)
             if count != 1:
                 raise ValueError(f"Unknown front anchor for {key}")
         stage.rename(dest)
-    for key in ANIMALS:
+    for key in actors:
         image, pose, direction, *_ = atlas["strips"](source, key)[key + "-rest"][7]
         assert (pose, direction) == ("idle0", 7)
         path = ASSETS / f"figure437_{key}.webp"

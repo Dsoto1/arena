@@ -2,7 +2,7 @@
    troma120 (Roma itself). Practice never spawns beasts on its own: the line-up in Roma is staged here, its moves and wounds are the game's own. */
 const assert=require('node:assert/strict');
 const {chromium,engine}=require('./_browser'),T=require('./_wait'),serve=require('../perf95/serve');
-const {fauna:{pack,keys}}=require('../../src/board/436-fighterpages');
+const {fauna:{pack,keys},champions}=require('../../src/board/436-fighterpages');
 const part=process.env.FAUNA120||'';   /* roma | cards | fail: one part alone */
 const roster=[['bear','Ursa',6,2],['bear','Brutum',6,10],['lion','Leo',4,4],['lion','Leaena',8,8],['wolf','Valencia',2,6],['wolf','Moechus',10,6]];
 
@@ -12,7 +12,7 @@ async function open(browser,url,broken){
   await page.route('**/*',r=>{
     const u=new URL(r.request().url());
     if(u.origin!==new URL(url).origin||r.request().method()!=='GET')return r.abort();
-    if(u.pathname.includes('/'+pack+'/')){const f=u.pathname.split('/').at(-1);asked.push(f);if(broken&&broken.test(f))return r.fulfill({status:404,body:''})}
+    if([pack,champions.pack].some(p=>u.pathname.includes('/'+p+'/'))){const f=u.pathname.split('/').at(-1);asked.push(f);if(broken&&broken.test(f))return r.fulfill({status:404,body:''})}
     return r.continue();
   });
   await T.boot(page,{seed:439});await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(page,90000);

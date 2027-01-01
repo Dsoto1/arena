@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Fighter packs (A12, 28 Dec 2026). Every fighter's art is one folder with its own version, never part of the shared assets/ upload:
      assets/fighters/<fighter>-<first 8 of its fingerprint>/{cast1,grips1}/…    a changed file gives the folder a new name
-     assets/fighters/fauna-<first 8 of its fingerprint>/                        NPC index and replacement pages only
+     assets/fighters/<fauna|champions>-<first 8 of its fingerprint>/                        NPC index and replacement pages only
      assets/fighters/{v1,hands1,wild1}/…                                       the first three bundles, frozen under their old names (PINNED)
    A published folder never changes, so browsers may keep it for a year, a deploy sends only folders that are not there yet, and the older
    page of a rollback still finds its own art. tools/deploy/fighter-packs.json is the list flavius.sh reads. docs/backend.md "Fighter packs".
@@ -43,22 +43,23 @@ function scan() {
   return packs;
 }
 const total = packs => Object.values(packs).reduce((n, p) => n + p.bytes, 0);
-// Human-only download tests exclude just the two NPC folders in this build.
+// Human-only download tests exclude the NPC folders.
 function npcPage(url) {
-  return url.includes('/wild1/') || url.includes('/' + require(SOURCE).fauna.pack + '/');
+  const { fauna, champions } = require(SOURCE);
+  return ['wild1', fauna.pack, champions.pack].some(dir => url.includes('/' + dir + '/'));
 }
 // 438 reads a single replacement index. Keep every original page ID, and
-// require exact wild1 metadata for every page still served from that pack.
-function checkFauna({ pack, keys }) {
+// require exact predecessor metadata for every unmodified page.
+function checkNPC({ pack, keys }, previous) {
   const index = dir => JSON.parse(fs.readFileSync(path.join(DIR, dir, 'index.json'), 'utf8'));
-  const old = index('wild1'), current = index(pack), files = ['index.json'];
+  const old = index(previous), current = index(pack), files = ['index.json'];
   for (const field of ['cells', 'pages'])
     assert.deepEqual(Object.keys(current[field]).sort(), Object.keys(old[field]).sort(), 'Incomplete NPC ' + field);
   for (const k of Object.keys(old.cells)) {
-    if (!keys.includes(k)) assert.deepEqual(current.cells[k], old.cells[k], 'Changed wild1 cells for ' + k);
+    if (!keys.includes(k)) assert.deepEqual(current.cells[k], old.cells[k], 'Changed ' + previous + ' cells for ' + k);
   }
   for (const [id, page] of Object.entries(old.pages)) {
-    if (!keys.includes(id.split('-')[0])) assert.deepEqual(current.pages[id], page, 'Changed wild1 page ' + id);
+    if (!keys.includes(id.split('-')[0])) assert.deepEqual(current.pages[id], page, 'Changed ' + previous + ' page ' + id);
     else {
       assert.equal(current.pages[id].file, page.file, 'Unexpected NPC file for ' + id);
       files.push(page.file);
@@ -70,10 +71,11 @@ function check() {
   const packs = scan(), list = JSON.parse(fs.readFileSync(LIST, 'utf8'));
   if (JSON.stringify(list) !== JSON.stringify(packs)) throw Error('tools/deploy/fighter-packs.json does not match assets/fighters. Run --seal.');
   if (total(packs) > TOTAL_MAX) throw Error('Fighter packs hold ' + total(packs) + ' bytes, more than ' + TOTAL_MAX);
-  const { cast, fauna } = require(SOURCE);
-  const used = [...cast, fauna].map(f => f.pack), own = Object.keys(packs).filter(n => !Object.hasOwn(PINNED, n));
+  const { cast, fauna, champions, wounds } = require(SOURCE);
+  const used = [...cast, fauna, champions, wounds].map(f => f.pack), own = Object.keys(packs).filter(n => !Object.hasOwn(PINNED, n));
   if (JSON.stringify([...used].sort()) !== JSON.stringify(own)) throw Error('436 names ' + used + ' and assets/fighters holds ' + own);
-  checkFauna(fauna);
+  checkNPC(fauna, 'wild1');
+  checkNPC(champions, fauna.pack);
   return packs;
 }
 function seal(id) {

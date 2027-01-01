@@ -116,6 +116,10 @@ struct Sculpt {
   }
 };
 
+}
+
+#ifndef ARENA_SCULPT_LIBRARY
+namespace {
 struct Animal : Sculpt {
   bool bear,wolf,mane;
   // Sole centres on the sand, with the lifted feet excluded.
@@ -431,3 +435,4 @@ int main(int argc,char** argv)try{
   }
   return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<std::endl;return 1;}
+#endif

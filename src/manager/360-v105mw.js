@@ -213,7 +213,7 @@ function mw105SumHTML(w){const m=me();const S=w.mw105s&&w.mw105s.wk===w.week?w.m
 function mw105Redraw(){if(typeof MGR_REDRAW==='function')MGR_REDRAW()}
 function mw105Toggle(i){if(MW105.open.has(i))MW105.open.delete(i);else MW105.open.add(i);mw105Redraw()}
 async function mw105SetOffAsk(w,btn){const city=mw105City(w);const L=mw105Leave(w);
-  const v=await ask76(_T`🛣 Set off for ${esc(city)}?`,`${_T`Once the house sets off for <b>${esc(city)}</b>, the Training Yard, the Infirmary and Recruiting are shut until the week ends.`}${L.length?`${_T(' Still undone:')}<ul class="leave76">${L.map(x=>`<li>${x}</li>`).join('')}</ul><span class="rc-sub">${_T('Anything you already booked still runs.')}</span>`:''}`,_T('🛣 Set off'),_T('Stay and finish'));
+  const v=await ask76(_T`🛣 Set off for ${esc(city)}?`,`${_T`Once the house sets off for <b>${esc(city)}</b>, the Training Yard, the Infirmary and Recruiting are shut until the week ends.`}${L.length?`${_T(' Still undone:')}<ul class="leave76">${L.map(x=>`<li>${x}</li>`).join('')}</ul><span class="rc-sub">${_T('Anything you already booked still runs.')}</span>`:''}`,_T('🛣 Set off'),_T('Stay and finish'),{road466:'departure',action:btn?.dataset?.mg});
   return v}
 function mw105Go(w){const t=w.night.travel;if(t&&t.paid&&t.cost>0&&!t.gone){t.gone=true;try{tnews(_T`🛣 ${esc(me().ludus)} sets off for ${esc(mw105City(w))}.`)}catch(e){}try{saveWorld()}catch(e){}}}
 function mw105Reclick(btn,sel){const nb=btn&&btn.isConnected?btn:document.querySelector(sel);if(!nb)return;MW105.pass=1;try{nb.click()}finally{MW105.pass=0}}
