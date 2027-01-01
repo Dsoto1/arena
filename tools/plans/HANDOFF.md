@@ -1,5 +1,15 @@
 # Arena handoff
 
+## A38 · The Living Arena · 1 January 2027 · combined private beta candidate
+
+Owner requested the complete A37 art with Roma and the beasts for v1.20. [Evidence, screenshots, returning career test and CloudShell command](../../docs/audits/astra/v120-beta/README.md). Code is on `wip/astra-v120-beta`, directly descended from Opus’s `91c8acf3`. The previous notes below document the earlier two-part candidate.
+
+- Use **c6aa6beb622032da26357eb93376784f5efdcf1f**. 499507e8 picks 13b78799 with -x, including A16–A19. 921f3363 adds localized release text and 135 deployment probes. c6aa6beb fixes cached v1.19 image dimensions and extends tcast37. Retains the lead’s tv111s fix. No need to pick the art a second time.
+- SHA-256 `15cfcbd2b28d9046f74af509df2ab4ac4227f97553076464142c0b068f8bd45c`. All 495 tests passed, five on retry. Server and deploy rehearsals passed. Linux WebKit 13/13 and virtual Mac WebKit 11/11 passed first time. Local v1.19 → v1.20 Manager career and warm cache tests passed on Chromium and WebKit. Physical Apple devices remain open.
+- **Awaiting authenticated beta upload at handoff.** Last read-back showed beta v1.19, page 576b0e6a5258308c, live v1.18. Owner has the exact command. Verify the published page and assets before marking Beta on the shared queue. No production change authorized here. Do not use a bare beta from the v1.19 lead branch. For eventual lead integration take this candidate in place of the earlier Roma-only or Roma/beasts tips and preserve release history.
+- Standard remains the default. Roma is in Practice. The game’s encounter rules determine when beasts appear. Creator Studio receives the overview art only. Separate Studio work, 474, C17 and C18 remain out.
+
+
 ## The Living Arena (A35 Roma in Practice + A36 six beasts) · 2027-01-01 · v1.20 candidate READY for the private beta, not published; waits for v1.19 to go live
 
 Owner: Roma goes into Practice right after v1.19 (31 December); all six enhanced beasts join it (1 January). Production only after the beta is accepted. Work branch `wip/claude-v120-roma`; integration, `main` and `release/v1.19` stay on v1.19 (`1b012a81`) and were not touched.
