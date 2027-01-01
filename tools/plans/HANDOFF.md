@@ -1,10 +1,10 @@
 # Arena handoff
 
-## v1.20 The Living Arena · 2027-01-01 · on the integration branch, FROZEN for the private beta, not published yet
+## v1.20 The Living Arena · 2027-01-01 · IN PRIVATE BETA (published by the owner, served page confirmed by Astra), integration FROZEN on it; public game v1.19
 
 Owner, 1 January: "Use Astra's v1.20". Integration moved forward to Astra's combined candidate without a rebuild: game `c6aa6beb622032da26357eb93376784f5efdcf1f`, page `15cfcbd2b28d9046f74af509df2ab4ac4227f97553076464142c0b068f8bd45c`, later commits are notes only. Evidence: docs/audits/astra/v120-beta/README.md. The lead read the code against 91c8acf3: no rule, dice, balance or save change, no hand-drawn equipment file touched.
-Owner's step: `bash flavius.sh update`, then `bash flavius.sh beta c6aa6beb622032da26357eb93376784f5efdcf1f`. Public game: v1.19 (`release/v1.19`), the owner's `bash flavius.sh release`. Never make release/v1.20 before the owner accepts this beta.
-**Not in it: 477-panelbox (Safari panel speed).** On hold: 7 of 23 tries on GitHub's Linux WebKit lose the page with it, 1 of 19 without; none on Apple's engine. Figures at the top of HANDOFF on wip/claude-v120-roma; that branch is closed, its candidate 4342d74c is not to be published.
+Never make release/v1.20 before the owner accepts this beta. Beta fault seen by Astra, to repair before release: at 390 px in Roma Night at 2.25x the turn badge's Action label runs out of `#turnInd` and the badge covers the other fighter.
+**Not in it: 477-panelbox (Safari panel speed), CLEARED, waits for the owner's word on the next beta.** The lead's first comparison (7 of 23 tries dead with it, 1 of 19 without, separate machines) was chance or machine. The specialist's alternates the switch inside each job: 348 tries by the TALLY lines of runs 53192008252 53192048642 53192089890 53197617224 53197655173 53197693611, dead: off 20 of 87, on 13 of 88, layout alone 12 of 87, paint alone 17 of 86. (The 81 tries in the C18 row are only the RESULT lines the log shows.) So Linux WebKit loses this page in about one try in five whatever the switch says; Apple's engine on the virtual Mac never did. Closed branch wip/claude-v120-roma holds the module's integration (4342d74c), not to be published as it is.
 **Open:** no physical Apple device; the lead's Studio branch (wip/claude-studio-flow) waits for the next release.
 
 ## A38 · The Living Arena · 1 January 2027 · combined private beta candidate
