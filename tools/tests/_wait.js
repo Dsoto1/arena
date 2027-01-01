@@ -22,7 +22,7 @@
 const PAGE=function(o){
   if(window.__W)return; /* boot() twice on one page: the first one stands */
   if(o.menu!==false)try{Object.defineProperty(navigator,'webdriver',{get:()=>false})}catch(e){}
-  try{if(o.menu!==false)localStorage.setItem('flavius_firstrun','shown');for(const k in (o.ls||{}))localStorage.setItem(k,o.ls[k])}catch(e){}
+  try{if(o.menu!==false)localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_box477off','1');for(const k in (o.ls||{}))localStorage.setItem(k,o.ls[k])}catch(e){}
   const W={log:[],k:0,ev:0,seeded:o.seed!==false&&o.seed!=null};window.__W=W;
   const mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const base=W.seeded?(o.seed>>>0)||1:0;
