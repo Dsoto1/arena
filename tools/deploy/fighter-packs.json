@@ -14,6 +14,21 @@
    ]
   ]
  },
+ "champions-92b21dc1": {
+  "sha256": "92b21dc162eda217e5ff0473edeef220097760eacc8813f09e497d736f355eb8",
+  "files": 52,
+  "bytes": 2683090,
+  "probes": [
+   [
+    "index.json",
+    "d2ceabed3ddcb1f4c279515b2d63c7f885c0a2c44bef6ec45480a3a16713519e"
+   ],
+   [
+    "zora-walk-0.webp",
+    "0fc4343a1daf97842389414b761b734d6aace5622fccea9389984de4cdaf0383"
+   ]
+  ]
+ },
  "damnatio-0fd26ac3": {
   "sha256": "0fd26ac3c1dda2f581dcc6e78c9d8b5efe4fefece009aae8c6c22bf266680c72",
   "files": 137,
@@ -176,6 +191,21 @@
    [
     "moechus-walk-0.webp",
     "d0c8dec87ab968124fb58ad60a8b963b7547a797a20678f0082ec030416b92c9"
+   ]
+  ]
+ },
+ "wounds-1f0b7404": {
+  "sha256": "1f0b74042a0b1595634854c6aecc9ba11aed6edebc0a0cdcec726bbaa49cb481",
+  "files": 240,
+  "bytes": 27432995,
+  "probes": [
+   [
+    "thraex-3.json",
+    "b08e309944e6a3c45378b8803852b9aca9ad2fc8acb8853c49e0c115493bc0a4"
+   ],
+   [
+    "damnatio-15.webp",
+    "76bd6e38854e467b37f89930872c6d9e039949186ba5c76669d6f68f6cac99c3"
    ]
   ]
  }

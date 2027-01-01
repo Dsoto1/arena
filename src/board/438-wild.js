@@ -1,9 +1,11 @@
 // Optional models for built-in NPCs. Keep the engine's target, depth,
 // combat, net, death and lighting passes. Studio creatures stay native.
 const Wild438=(()=>{
-  const {pack,keys:animals}=FighterPages.fauna, fauna=new Set(animals);
+  const {fauna,champions}=FighterPages;
+  const actors=new Map();
+  for(const {pack,keys} of [fauna,champions])for(const k of keys)actors.set(k,pack);
   const sizes={idle:1,walk:6,attack:5,hit:3,die:5};
-  const keys=new Set([...fauna,'glykon','arenosus','tholo','commodus','zora']);
+  const keys=new Set([...actors.keys(),'glykon','arenosus']);
   let game,pages,controller,failed=false,draws=0,cold=0;
   const missing=new Set(),pending=new Set(),steps=new WeakMap(),last=new WeakMap();
 
@@ -40,16 +42,16 @@ const Wild438=(()=>{
   async function load(signal){
     Foot437.start();
     try{
-      const r=await fetch(Fitted437.asset(pack,'index.json'),{signal});
+      const r=await fetch(Fitted437.asset(champions.pack,'index.json'),{signal});
       if(!r.ok)throw Error('Missing beast index');
       const tier=await r.json();
       if(signal.aborted)return;
       check(tier);
-      // check() binds each file to its actor. Both packs share one budget,
+      // check() binds each file to its actor. All packs share one budget,
       // one request queue and the same cancellation on a detail change.
       pages=FighterPages.cache('wild',tier,(info,signal)=>{
         const k=info.file.slice(0,info.file.indexOf('-'));
-        return Fitted437.decode(fauna.has(k)?pack:'wild1',info,signal);
+        return Fitted437.decode(actors.get(k)||'wild1',info,signal);
       });
       for(const n of S.npcs||[]){
         const k=bst100Key(n);
@@ -213,7 +215,7 @@ const Wild438=(()=>{
   // Anchors and pixels per mm from the same idle0[7] cells as
   // figure437_*.webp. This also covers the menu before an event exists.
   const fronts={
-    arenosus:[66,59,5],commodus:[83,191,5],glykon:[66,72,5],tholo:[87,186,5],zora:[66,131,5],
+    arenosus:[66,59,5],commodus:[100,178,5],glykon:[66,72,5],tholo:[102,168,5],zora:[80,95,5],
     leo:[82,110,2.45],leaena:[77,110,2.45],ursa:[70,102,2.45],
     brutum:[70,102,2.45],valencia:[66,89,5],moechus:[66,89,5]
   };
@@ -242,7 +244,7 @@ const Wild438=(()=>{
       const top=y-ay*scale;
       Foot437.ground(x,y-2.94*unit*scale,Math.min(TW*MINI_FIT,M.base[0]*unit*scale));
       let cut;
-      if(!fauna.has(k)){
+      if(!actors.has(k)){
         const outline=Foot437.outline(k,'idle0',7);
         cut=Foot437.cell(im,outline,0,0,im.naturalWidth,im.naturalHeight,ax,ay,1);
         if(!cut)Foot437.clip(outline,x,y,scale);
@@ -265,9 +267,9 @@ const Wild438=(()=>{
     const rows=pages.tier.cells[k];
     let rect=rows[P.name]?.[dir];
     const dying=P.name.startsWith('die');
-    // The new pages have clean alpha down to the paws. The wild1 masks
+    // The new pages have clean alpha down to the feet. The wild1 masks
     // would clip those feet and make animations wait for unrelated paths.
-    const baseless=fauna.has(k),shape=baseless?null:Foot437.outline(k,P.name,dir);
+    const baseless=actors.has(k),shape=baseless?null:Foot437.outline(k,P.name,dir);
     if(!rect||(!baseless&&!shape)||missing.has(rect[0])){
       if(dying)return null;
       rect=rows.idle0[dir];
@@ -306,6 +308,13 @@ const Wild438=(()=>{
     if(baseless&&P.name.startsWith('attack'))
       top=Math.max(top,rows.attack0[dir][6],rows.attack1[dir][6],rows.attack2[dir][6],
         rows.attack3[dir][6],rows.attack4[dir][6]);
+    // Zora folds to perch, then climbs toward the top of the frame.
+    // Reserve one height for a whole wingbeat, just as for the dive.
+    if(actors.get(k)===champions.pack&&P.name.startsWith('walk'))
+      top=Math.max(top,rows.walk0[dir][6],rows.walk1[dir][6],rows.walk2[dir][6],
+        rows.walk3[dir][6],rows.walk4[dir][6],rows.walk5[dir][6]);
+    if(actors.get(k)===champions.pack&&P.name.startsWith('hit'))
+      top=Math.max(top,rows.hit0[dir][6],rows.hit1[dir][6],rows.hit2[dir][6]);
     return y-top*scale;
   };
   function record(k,P,dir,page){

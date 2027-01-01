@@ -1,0 +1,18 @@
+{
+ "Short by {0}": "Dir fehlen {0}",
+ "Treasury {0} → {1}": "Schatzkammer {0} → {1}",
+ "If <b>{0}</b> is left off the card, you owe {1}.": "Steht <b>{0}</b> nicht auf der Kampfkarte, schuldest du {1}.",
+ "Trip paid by the games": "Die Spiele zahlen die Reise",
+ "Trip paid by {0}": "{0} zahlt die Reise",
+ "Fare paid · {0}": "Reise bezahlt · {0}",
+ "Arrived": "Am Ziel",
+ "Ready to depart": "Reisebereit",
+ "Departure": "Aufbruch",
+ "From {0}": "Von {0}",
+ "Set off to simulate bouts or end the week.": "Brich auf, um Kämpfe zu simulieren oder die Woche zu beenden.",
+ "Pay {0} and set off": "{0} zahlen und aufbrechen",
+ "If the fighter is left off the card, you owe {0}.": "Steht der Kämpfer nicht auf der Kampfkarte, schuldest du {0}.",
+ "+1 fame · +6 fatigue for each uninjured fighter · 25% chance one is cut": "+1 Ruhm · +6 Erschöpfung je unverletztem Kämpfer · 25% Risiko, dass einer eine Schnittwunde erleidet",
+ "No effect": "Keine Wirkung",
+ "Esc or tapping outside selects “{0}”.": "Drücke Esc oder tippe außerhalb, um „{0}“ zu wählen."
+}

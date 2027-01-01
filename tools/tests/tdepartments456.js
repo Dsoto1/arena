@@ -33,7 +33,7 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
         const pseudo=intro||key==='ludus'?null:key==='night'?'::before':'::after';
         const css=getComputedStyle(layer,pseudo),root=document.getElementById('mgrBody');
         const picture=async style=>{
-          const src=style.backgroundImage.match(/url\("([^"]*ludus456_[^"]+)"\)/)?.[1];
+          const src=style.backgroundImage.match(/url\("([^"]*(?:ludus456|vista478|travel466)_[^"]+)"\)/)?.[1];
           if(!src)return {missing:key};
           const img=new Image();img.src=src;await img.decode();
           return {src:src.split('/').pop(),w:img.naturalWidth};
@@ -42,13 +42,14 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
         const field=key==='night'&&root.querySelector('.bill472 .mw105b.open .field472');
         const backdrop=field&&await picture(getComputedStyle(field));
         const title=el.querySelector('.roomttl b,.roomttl h2');
-        return {...await picture(css),backdrop,h:el.offsetHeight,over:root.scrollWidth-root.clientWidth,
+        return {...await picture(css),backdrop,night:field&&night91Bout(W_(),W_().night.bouts[+field.closest("article").dataset.mw105b]),
+          host:key==="night"&&mw105City(W_()).toLowerCase().split(" ")[0],road:!el.classList.contains("ticket478")&&el.dataset.road466,h:el.offsetHeight,over:root.scrollWidth-root.clientWidth,
           clipped:title&&title.scrollWidth>title.clientWidth+2,hit:pseudo&&css.pointerEvents};
       },key);
       const label=JSON.stringify(state);
       if(key==='night'){
-        assert.equal(state.src,art+'promote.webp',label);
-        assert.equal(state.backdrop?.src,art+'night.webp',label);
+        assert.equal(state.src,state.road?'travel466_'+state.road+'.webp':'vista478_'+state.host+'.webp',label);
+        assert.equal(state.backdrop?.src,state.night?art+'night.webp':'vista478_daylight.webp',label);
         assert(state.backdrop.w>=1000,label);
       }else assert.equal(state.src,art+key+'.webp',label);
       assert(state.w>=1000&&state.over<=2,label);
@@ -83,6 +84,13 @@ const art='ludus456_',rooms=['ludus','roster','armory','recruit','infirm','pract
         await p.waitForFunction(k=>MGR.tab===k,key,{timeout:engine==='webkit'?90000:30000});
         assert(await drawn('#mgrBody .railmain .roomhd'));
         await check(key);
+        // The undercard now has its own daylight painting. Open the actual
+        // torchlit bout as well, so both backgrounds must be served.
+        if(key==='night'&&width===1440){
+          await p.evaluate(()=>{MW105.open=new Set([1]);MGR_REDRAW()});
+          await p.waitForSelector('.mw105b.open .field472.night472');
+          await check(key);
+        }
         if(key==='ludus'){
           const desk=await p.evaluate(async()=>{
             const pics=[...document.querySelectorAll('.lu100tiles img.sc100')];

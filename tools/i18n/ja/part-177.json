@@ -1,0 +1,18 @@
+{
+ "Short by {0}": "{0}不足",
+ "Treasury {0} → {1}": "金庫 {0} → {1}",
+ "If <b>{0}</b> is left off the card, you owe {1}.": "<b>{0}</b>が対戦表に載っていなければ、{1}を支払う。",
+ "Trip paid by the games": "旅費は大会が負担",
+ "Trip paid by {0}": "旅費は{0}が負担",
+ "Fare paid · {0}": "旅費支払い済み · {0}",
+ "Arrived": "到着",
+ "Ready to depart": "出発準備完了",
+ "Departure": "出発",
+ "From {0}": "{0}発",
+ "Set off to simulate bouts or end the week.": "試合をシミュレートしたり週を終えたりするには、まず出発しよう。",
+ "Pay {0} and set off": "{0}を払って出発",
+ "If the fighter is left off the card, you owe {0}.": "闘士が対戦表に載っていなければ、{0}を支払う。",
+ "+1 fame · +6 fatigue for each uninjured fighter · 25% chance one is cut": "名声+1 · 無傷の闘士全員に疲労+6 · 25%の確率で1人が切り傷を負う",
+ "No effect": "効果なし",
+ "Esc or tapping outside selects “{0}”.": "Escキーを押すか枠外をタップすると「{0}」を選択。"
+}

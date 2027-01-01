@@ -162,9 +162,13 @@ function wd100NewsView(){const w=W_(),pm=me();const G=wd100Glads();const wk=wd10
   /* this week's world events as Empire notices */
   try{const evs=[...worldEvents(wd100Key(w))].sort((a,b)=>b.sev-a.sev);const ev2=evs.filter((e,i)=>evs.findIndex(x=>x.n===e.n&&x.city===e.city)===i).slice(0,3);
     for(const e of ev2){const att=Math.round(e.att*100);items.push({t:'e',h:e.n,sb:`${e.city}${e.war?' · '+e.war.rome+' vs '+e.war.foe:''}`,em:e.t,wk,s2:1,isNew:e.age===0,city:e.city,fx:`<span class="${att<0?'loss':'gain'}">${_T('crowd')} ${att>0?'+':''}${att}%</span>`})}}catch(e){}
+  // Older weekly notices store only the original translated headline.
+  // Recognise that exact title in the active language, leave other news alone.
+  const prints=Object.entries(WORLD_TYPES).flatMap(([key,t])=>t.ev.map(([title])=>[title,key]));
+  for(const o of items)if(o.t==='e'&&o.text&&!o.em)o.em=prints.find(([title])=>o.text.includes(title))?.[1];
   const F=WD100.nf;const flt=items.filter(o=>F==='all'||(F==='h'&&o.t==='h')||(F==='r'&&o.t==='r')||(F==='a'&&o.t==='a')||(F==='e'&&o.t==='e'));const show=WD100.nmore?flt:flt.slice(0,12);
   const TT={h:_T('Ours'),r:_T('Rival'),a:_T('Arena'),e:_T('Empire')};
-  const tile=o=>{const em=o.g?`<span class="em">${gArt(o.g,'xs')}</span>`:o.m?`<span class="em par">${parma100(o.m,44)}</span>`:o.t==='h'?`<span class="em par">${parma100(pm,44)}</span>`:`<span class="em sym">${WD100I[o.em]||(o.t==='e'?WD100I.politics:WD100I.news)}</span>`;
+  const tile=o=>{const em=o.g?`<span class="em">${gArt(o.g,'xs')}</span>`:o.m?`<span class="em par">${parma100(o.m,44)}</span>`:o.t==='h'?`<span class="em par">${parma100(pm,44)}</span>`:`<span class="em sym" data-dispatch478="${o.t==='e'&&o.em?esc(o.em):''}">${WD100I[o.em]||(o.t==='e'?WD100I.politics:WD100I.news)}</span>`;
     const where=o.city||(o.wk?_T`wk ${o.wk}`:'');
     return `<div class="wd100pn${o.isNew?' new':''}${o.bad?' bad':''}" data-wd100t="${o.t}">${em}<b>${esc(o.h)}</b><span class="sb">${esc(o.sb||'')}</span><div class="ft"><span class="wd100tag t${o.t}">${TT[o.t]}</span><span class="wh">${esc(where)}</span>${o.fx||''}</div></div>`};
   const nNew=items.filter(o=>o.isNew).length;
@@ -239,7 +243,7 @@ function wd100CityCard(li){const w=W_(),pm=me();const L=LOCATIONS[li];if(!L)retu
   const news=imp.list.filter(e=>e.li===li)[0]||imp.list[0];
   const [x,y]=MAP_PX(L.x,L.y);const px=x/MAPW*100,py=y/MAPH*100;
   const pos=px>55?`right:calc(${(100-px).toFixed(2)}% + 22px)`:`left:calc(${px.toFixed(2)}% + 22px)`;
-  return `<div class="wd100cc" style="${pos};top:clamp(8px,calc(${py.toFixed(2)}% - 70px),calc(100% - 330px))" role="dialog" aria-label="${esc(L.n)}">
+  return `<div class="wd100cc" data-city478="${Number(li)}" style="${pos};top:clamp(8px,calc(${py.toFixed(2)}% - 70px),calc(100% - 330px))" role="dialog" aria-label="${esc(L.n)}">
     <div class="hd"><b>${esc(L.n)}</b><small>${host?_T('host this week'):L.n===pm.city?_T('your home'):_T('arena · city')}</small><button type="button" class="x" data-wd100c="" aria-label="${_T('Close')}">✕</button></div>
     <div class="ar"><span class="sw" style="background-image:url('${wd100Asset('stone_wall.webp')}');filter:${esc(mat.f||'none')}"></span><div>
       <div class="kv"><span>${_T('Stone')}</span><span>${esc(String(mat.n||'—').replace(/ \d+$/,''))}</span></div>
@@ -277,7 +281,7 @@ function wd100ImpView(){const w=W_(),pm=me();const key=wd100Key(w);const wk=wd10
     return `<button type="button" class="wd100pin${isH?' host':''}${L.n===pm.city?' mine':''}${imp.closed?' closed':''}${WD100.city===i?' on':''}" style="left:${(x/MAPW*100).toFixed(2)}%;top:${(y/MAPH*100).toFixed(2)}%" data-wd100c="${i}" aria-label="${esc(L.n)}">${glow}<span class="dot">${b[0]?`<span class="badg">${b[0]}</span>`:''}${b[1]?`<span class="badg b2">${b[1]}</span>`:''}</span><span class="nm" style="${WD100_NMO[L.n]?'transform:'+WD100_NMO[L.n]:''}">${esc(L.n)}</span></button>`}).join('');
   const SEV=s=>`<span class="sev">${[1,2,3].map(k=>`<i class="${k<=s?'on':''}"></i>`).join('')}</span>`;
   const list=[...evs].sort((a,b)=>(b.sev*10+Math.abs(b.att)*100)-(a.sev*10+Math.abs(a.att)*100)).filter((e,i,a)=>a.findIndex(x=>x.n===e.n&&x.city===e.city)===i).slice(0,10)
-    .map(e=>{const att=Math.round(e.att*100);return `<div class="wd100wev" title="${esc(`${e.n} — ${e.city} · ${_T('severity')} ${e.sev} · ${_T('crowd')} ${att>0?'+':''}${att}% · ${_T('mood')} ${e.mood>=0?'+':''}${e.mood}`)}" style="--c:${esc(e.c)}" data-wd100c="${e.li}" role="button" tabindex="0"><span class="em">${WD100I[e.t]||WD100I.politics}</span><b>${esc(e.n)}</b><span class="sb">${esc(e.city)}${e.war?_T` · ${esc(e.war.rome)} vs ${esc(e.war.foe)}`:''}</span><div class="ft">${SEV(e.sev)}<span>${esc(e.tag||'')}</span><span class="${att<0?'neg':'pos'}">${_T('crowd')} ${att>0?'+':''}${att}%</span></div></div>`}).join('');
+    .map(e=>{const att=Math.round(e.att*100);return `<div class="wd100wev" title="${esc(`${e.n} — ${e.city} · ${_T('severity')} ${e.sev} · ${_T('crowd')} ${att>0?'+':''}${att}% · ${_T('mood')} ${e.mood>=0?'+':''}${e.mood}`)}" style="--c:${esc(e.c)}" data-wd100c="${e.li}" role="button" tabindex="0"><span class="em" data-dispatch478="${esc(e.t)}">${WD100I[e.t]||WD100I.politics}</span><b>${esc(e.n)}</b><span class="sb">${esc(e.city)}${e.war?_T` · ${esc(e.war.rome)} vs ${esc(e.war.foe)}`:''}</span><div class="ft">${SEV(e.sev)}<span>${esc(e.tag||'')}</span><span class="${att<0?'neg':'pos'}">${_T('crowd')} ${att>0?'+':''}${att}%</span></div></div>`}).join('');
   const city=WD100.city!=null&&LOCATIONS[WD100.city]?wd100CityCard(WD100.city):'';
   return `<div class="wd100imp"><div class="wd100mapcol">${plq100(_T`The Empire · week ${ROMAN[wk]||wk}`,host?`${_T('host')}: ${esc(host.n)} · ${esc((EVENTS[w.night.ev]||{}).n||'')}`:'')}
       <div class="wd100map"><div class="mp" style="background-image:url('${wd100Asset('map.jpg')}')"></div>${wd100LayerSVG(key,wd100Focus())}<div class="lay2">${pins}${city}</div>

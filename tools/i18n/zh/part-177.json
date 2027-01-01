@@ -1,0 +1,18 @@
+{
+ "Short by {0}": "还差{0}",
+ "Treasury {0} → {1}": "金库 {0} → {1}",
+ "If <b>{0}</b> is left off the card, you owe {1}.": "若<b>{0}</b>不在对阵表上，你须支付{1}。",
+ "Trip paid by the games": "旅费由大会承担",
+ "Trip paid by {0}": "旅费由{0}承担",
+ "Fare paid · {0}": "旅费已付 · {0}",
+ "Arrived": "已抵达",
+ "Ready to depart": "准备就绪",
+ "Departure": "启程",
+ "From {0}": "从{0}出发",
+ "Set off to simulate bouts or end the week.": "出发后才能模拟比赛或结束本周。",
+ "Pay {0} and set off": "支付{0}并出发",
+ "If the fighter is left off the card, you owe {0}.": "若该斗士不在对阵表上，你须支付{0}。",
+ "+1 fame · +6 fatigue for each uninjured fighter · 25% chance one is cut": "名望+1 · 每名未受伤的斗士疲劳+6 · 25%几率有一人被划伤",
+ "No effect": "无效果",
+ "Esc or tapping outside selects “{0}”.": "按Esc或轻触窗口外即选择“{0}”。"
+}

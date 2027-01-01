@@ -41,10 +41,12 @@ const FighterPages=(()=>{
     {id:'trajan',pack:'trajan-20c0ff5e',cls:'venatore',weapon:'hasta',rig:'cassius'},
     {id:'damnatio',pack:'damnatio-0fd26ac3',cls:'damnatio',weapon:'sling',rig:'cassius'}
   ].map(f=>({...FIGHTERS.find(r=>r.id===f.rig),shield:null,...f}));
-  // One NPC index, with only the new, already baseless pages in this pack.
-  // The remaining pages still come from the immutable wild1 bundle.
+  // Each art pass owns only its own pages. The newest index carries
+  // forward every unchanged entry for a single fetch on a cold board.
   const fauna={id:'fauna',pack:'fauna-bec0920f',
     keys:['leo','leaena','ursa','brutum','valencia','moechus']};
+  const champions={id:'champions',pack:'champions-92b21dc1',keys:['tholo','commodus','zora']};
+  const wounds={id:'wounds',pack:'wounds-1f0b7404'};
   const limits={standard:10,enhanced:20,ultra:36};
   // Separate from the selectable human quality tiers.
   const wildLimit=14*1024*1024;
@@ -248,6 +250,6 @@ const FighterPages=(()=>{
       evictions,errors,requests});
     return {get,request,dispose,stats,tier,signal:controller.signal};
   }
-  return {validate,withHands,withCast,cast,fauna,limits,wildLimit,cache,pageName,profiles:FIGHTERS};
+  return {validate,withHands,withCast,cast,fauna,champions,wounds,limits,wildLimit,cache,pageName,profiles:FIGHTERS};
 })();
 if(typeof module!=='undefined'&&module.exports && typeof window==='undefined')module.exports=FighterPages;

@@ -135,6 +135,7 @@
     const title=hd.querySelector('.roomttl');
     if(!title)return;
     hd.classList.add('games472');
+    hd.dataset.city478=w.night.loc;
     const mark=arms(me(),null,true);
     mark.title=me().ludus;
     hd.prepend(mark);
@@ -182,7 +183,7 @@
     const profiles=new Map(Array.from(body.querySelectorAll('[data-room442="roster"]'),el=>[el.dataset.who442,el]));
     const gear=[...body.querySelectorAll('[data-room442="armory"]')];
     const stage=node('div','field472');
-    if(art.querySelector('.a1chips .nt91'))stage.classList.add('night472');
+    if(night91Bout(w,b))stage.classList.add('night472');
     // Keep actual booking order and show the two sides of a team event.
     const sides=mw105Sp(b)&&any100Team(b);
     const ids=sides?['A','B'].map(side=>b.ents.filter(id=>(any100SideOf(b,id)==='B'?'B':'A')===side)):[b.ents];
@@ -339,7 +340,7 @@
   const art=key=>'url("'+assetURL('ludus456_'+key+'.webp')+'")';
   const hero='html.fr452 #mgrBody .roomhd.b73-night.mw105ban.games472',bill='html.fr452 #mgrBody #mgrPane .bill472';
   css.textContent=`
-/* A compact city panorama. Only Match Week requests these two paintings. */
+/* A compact city panorama. The host, daylight and torchlit backgrounds are selected separately. */
 ${hero}{
   isolation:isolate;position:relative;overflow:hidden;border:1px solid #b9955b;
   border-radius:6px;background:#10231f;padding:4px 9px 4px 128px;gap:12px
@@ -347,7 +348,7 @@ ${hero}{
 ${hero}::before{
   content:"";position:absolute;inset:0;width:auto;height:auto;opacity:1;z-index:-1;
   background:linear-gradient(90deg,#100e0a45,#061b18f5 11%,#0a201ded 26%,#05161366 42%,#07171417 61%,#05171588),
-    ${art('promote')} center 49%/cover no-repeat;
+    var(--city478,${art('promote')}) center 49%/cover no-repeat;
   mask-image:none;-webkit-mask-image:none
 }
 ${hero}::after,${hero}>svg{display:none}
@@ -483,7 +484,7 @@ ${bill} .cast472{display:block;min-width:0;padding:0;margin:0 -13px 9px;backgrou
 ${bill} .field472{
   display:flex;align-items:center;justify-content:center;gap:10px;
   padding:15px clamp(15px,3%,50px) 10px;
-  background:linear-gradient(0deg,#111c19 2%,#140e09ba 26%,#0d141359 71%,#180e0a70),${art('night')} center 50%/cover no-repeat
+  background:linear-gradient(0deg,#111c19 2%,#140e09ba 26%,#0d141359 71%,#180e0a70),var(--day478,${art('night')}) center 50%/cover no-repeat
 }
 ${bill} .field472.night472{
   background:linear-gradient(0deg,#121c1a 2%,#181415a6 29%,#38254812 61%,#111f39b0),

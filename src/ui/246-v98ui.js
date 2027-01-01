@@ -238,7 +238,7 @@ function tac98Glance(){
 const TAC98_POPIC={telemachus:'🛡',restless:'😠',endgame:'⚔',boar:'🐗',aggro:'🦁',zone:'⭕',firstTurn:'⏳',mandata:'📜',thumb:'👍'};
 function tac98Tut(){const img=f=>typeof assetURL==='function'?assetURL(f):'assets/'+f;
   const done=k=>typeof lessonDone==='function'&&lessonDone(k);
-  const card=(k,art,title,desc,n,chips)=>{const d=done(k);return `<div class="ls98"><div class="art" style="background-image:url('${art}')"></div><div class="tx">
+  const card=(k,art,title,desc,n,chips)=>{const d=done(k);return `<div class="ls98" data-lesson478="${k}"><div class="art" style="background-image:url('${art}')"></div><div class="tx">
     <span class="badge${d?' ok98':''}">${d?_T('✓ Done'):_T('Not taken yet')}</span><h3>${title}</h3><p>${desc}</p>
     <div class="prog98"><i style="width:${d?100:0}%"></i></div><small class="sm98">${d?_T`${n} / ${n} steps`:_T`${n} steps`}</small>
     <div class="st98">${chips.map(c=>`<span class="${d?'ok':''}">${c}</span>`).join('')}</div>
