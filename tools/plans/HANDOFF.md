@@ -1,27 +1,26 @@
 # Arena handoff
 
-## The Living Arena (A35: Roma in Practice) · 2026-12-31 · v1.20 candidate READY, waits for v1.19 to be finished
+## The Living Arena (A35 Roma in Practice + A36 six beasts) · 2027-01-01 · v1.20 candidate READY for the private beta, not published; waits for v1.19 to go live
 
-Owner, 31 December: Roma goes into Practice right after v1.19; prepare the beta "v1.20 The Living Arena"; production only after the beta is accepted. Work branch `wip/claude-v120-roma`, straight on top of the frozen v1.19 candidate, so `bash flavius.sh beta` still publishes v1.19 until this branch moves to integration.
+Owner: Roma goes into Practice right after v1.19 (31 December); all six enhanced beasts join it (1 January). Production only after the beta is accepted. Work branch `wip/claude-v120-roma`; integration, `main` and `release/v1.19` stay on v1.19 (`1b012a81`) and were not touched.
 
-**Page:** `c9fb902d7ceaad939867314eca0c96099234054f2fe059d5421326d586e10d6a`, built at `84ece1da3feb159797e9aaf3438d1d42660c163e`; later commits are notes only. **Rollback point:** v1.19, `31370b78`, page `576b0e6a5258308c`.
+**Page:** `1fafa7e1db7bd385b2d4eed6aa6fc131236b29183871e8193257e20eb4f70f28`, built at `23761985f6756fea99c86c1e119c0e0093f0a536`; later commits are notes only. **Rollback point:** v1.19, `1b012a81`, page `576b0e6a5258308c`.
 
-**In it, in order:** Astra's 022082b9 9d64ba14 6473fdcd with -x (as c77b94a9 5351afd9 d25d931b; the rebuilt page equalled Astra's `3453ca64` byte for byte), then the lead's b8b956e5 (badge, What's new, translations, test troma120) and 84ece1da (the ready label: the shared word "Ready" means a fighting stance in Japanese and Chinese). No game rule, balance, save or picture changed by the lead. 474, C17 and the Studio are not in it.
+**In it, in order, on top of v1.19:** Roma, Astra's 022082b9 9d64ba14 6473fdcd with -x (c77b94a9 5351afd9 d25d931b); the lead's b8b956e5 and 84ece1da (badge, What's new, translations, troma120, the ready label's own words); the v1.19 release notes; the beasts, Astra's 5108795d with -x (3dd41e51; only the test list conflicted, both sides kept); the lead's 23761985 (What's new line in 8 languages, test tfauna120). No game rule, balance, save or server change. 474, C17, C18 (477-panelbox) and the Studio are NOT in it.
 
 | Check | Result |
 |---|---|
-| Full regression over http | run 53030816865: 484 pass, 0 fail, 1 on a second try (tv100an); server suite passed. The smart plan chose every test, so there was no separate smart run |
-| Linux WebKit | run 53030819931: troma471 troma473 troma120 tmatch472 tportraits458 tzoom447 tludus442 tpanels469, 8 of 8, no second try |
-| Apple's engine on GitHub's virtual Mac | run 53030823122: troma471 troma473 troma120 tmatch472, 4 of 4 |
-| troma120 (new) | all ten fighters in Roma, day and night in turn, 32 of 32 fans selectable each time; no picture kept after leaving, canvases flat over ten entries; five kinds of missing or broken picture leave a playable ordinary arena; seven computer turns with the same dice, places and health with and without the painting |
-| Packaging | rehearsal passes, 286,884,978 bytes of art, peak 322 of 360 MB, back to v1.19 and forward; both helper tests and release.sh 1.20 pass; server code unchanged |
-| Pictures looked at | 1440 px day and German night, 1024 px Japanese, 390 px night |
+| Full regression over http | run 53068049185: of 487, 481 pass, 5 on a second try (tv95c tv100an tv100x tv107g tonl100t), 1 fail: tv111s. That failure is the test's, not the game's: two ordinary draws of one moment differ in about 30 px by the acting fighter's feet, on v1.19 as often (25 of 160 moments) as here (22 of 160). Test repaired after the run (137 moments clean here), NOT run again on GitHub; the page is unchanged. tv107g's first try was a page that never finished loading. Server suite passed |
+| Linux WebKit | run 53068051885: tfauna120 tfauna438 troma471 troma473 troma120 tmatch472 tportraits458 tzoom447 tpanels469 pass first time; tv107g (fallen beasts, ten heavy pages in a row) fails, the page is closed by the engine. v1.19 fails it the same way (run 53070748790); it passes on Apple's engine and in the lead's local WebKit, both versions |
+| Apple's engine on GitHub's virtual Mac | run 53068055409: tfauna120 tfauna438 troma471 troma473 troma120 tmatch472, 6 of 6; run 53070751333: tv107g passes |
+| tfauna120 (new) | in Roma by day and by night: all six drawn, aimed at, bases on and off, 32 of 32 fans selectable before and after the fight, no picture asked for by zooming, the game's own walks and strikes, six bodies left on the sand, 13.2 of 14 MiB picture memory; Democritus opens with its bears and wolves, lions only with their cards and each once; with one beast's pictures or the whole pack missing they still fight |
+| Packaging | rehearsal passes: 12 fighter packs, 291,397,264 bytes of art, peak 249 of 360 MB, back to v1.19 and forward without sending a pack; helper tests and release.sh 1.20 pass |
+| Pictures looked at | the six in Roma at 1x and 2.25x, day and night; Democritus at 1440 and 390 px; What's new |
 | Physical iPhone, iPad or Mac | NOT done |
 
-**Open:** a computer's turn with all panels still plays at about 20 to 22 frames a second on the virtual Mac (Astra's figures; C17 is on it, separate). Roma's pictures get 12 seconds to load: about 2.5 MB, so a slow phone connection can end in the ordinary arena, with a message.
-**Next:** owner accepts v1.19 → ship it → `git push origin HEAD:refs/heads/claude/flavius-game-improvements-yg8qx0` from this branch (fast-forward) → owner runs `bash flavius.sh beta`.
+**Open:** Practice itself never spawns beasts: in Roma they can only be seen staged by a test; players meet them in the regular events, on the ordinary sand. A computer's turn with all panels plays at about 20 to 30 frames a second on the virtual Mac; the specialist's 477-panelbox (C18) is measured and ready, and waits for the owner's word. Roma's pictures get 12 seconds to load, so a slow phone connection can end in the ordinary arena, with a message.
+**Next:** owner publishes v1.19 → `git push origin HEAD:refs/heads/claude/flavius-game-improvements-yg8qx0` from this branch (fast-forward) → owner runs `bash flavius.sh beta`.
 
-## Match Week (A30-combine + A31 + A32) · 2026-12-31 · v1.19 candidate READY for the private beta, not published
 ## Match Week (A30-combine + A31 + A32) · v1.19 ACCEPTED by the owner on 31 December 2026 · on release/v1.19 and main, the owner publishes it
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.

@@ -23,13 +23,14 @@ const START=async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const close=
   startEvent({ev:'democritus',loc:6,seed:4242,seats:['soldier','hero','royalty','venatore'].map(c=>({cls:c,cpu:true})),opts:{spect:'auto'}});SPEED='normal';
   for(let i=0;i<400;i++){await W8(100);close();if(S&&S.phase!=='setup'&&i>6&&S.turnNo>=2)break}
   window.__iv=setInterval(close,300);return {turn:S.turnNo,spect:(S.spect||[]).length}};
-/* the same moment, old way vs cached, composed in one task with the clock frozen */
+/* the same moment, old way vs cached, composed in one task with the clock frozen. The old way is drawn twice: a small live effect (about 30 px by the
+   acting fighter's feet) differs between any two draws, old or cached, so those pixels are left out, and they must stay few */
 const SHOT=async([split,rebuild])=>{const T0=performance.now;let tt=T0.call(performance);performance.now=()=>tt;const M=S1_111.M,u0=M.until;M.until=split?V111.frame+1e6:0;S1_111.D.until=0;
-  const grab=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d',{willReadFrequently:true}).drawImage(cv,0,0);return c};let a,b,f0,f1;
-  try{V111.live=false;draw();a=grab();V111.live=true;draw();f0=V111.st.flush.read|0;if(rebuild)TILES96.key=null;draw();f1=V111.st.flush.read|0;b=grab()}finally{M.until=u0;performance.now=T0;V111.live=true}
-  const A=a.getContext('2d').getImageData(0,0,a.width,a.height).data,B=b.getContext('2d').getImageData(0,0,b.width,b.height).data;let sum=0,mx=0;
-  for(let i=0;i<A.length;i+=4){const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]),Math.abs(A[i+3]-B[i+3]));sum+=d;if(d>mx)mx=d}
-  return {split,rebuild,mean:+(sum/(A.length/4)).toFixed(4),max:mx,flushed:f1-f0,mode:S1_111.mode}};
+  const grab=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d',{willReadFrequently:true}).drawImage(cv,0,0);return c};let a,a2,b,f0,f1;
+  try{V111.live=false;draw();a=grab();draw();a2=grab();V111.live=true;draw();f0=V111.st.flush.read|0;if(rebuild)TILES96.key=null;draw();f1=V111.st.flush.read|0;b=grab()}finally{M.until=u0;performance.now=T0;V111.live=true}
+  const A=a.getContext('2d').getImageData(0,0,a.width,a.height).data,B=b.getContext('2d').getImageData(0,0,b.width,b.height).data,C=a2.getContext('2d').getImageData(0,0,a2.width,a2.height).data;let sum=0,mx=0,live=0;
+  for(let i=0;i<A.length;i+=4){const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]),Math.abs(A[i+3]-B[i+3]));if(Math.max(Math.abs(A[i]-C[i]),Math.abs(A[i+1]-C[i+1]),Math.abs(A[i+2]-C[i+2]))>2){live++;continue}sum+=d;if(d>mx)mx=d}
+  return {split,rebuild,mean:+(sum/(A.length/4)).toFixed(4),max:mx,live,flushed:f1-f0,mode:S1_111.mode}};
 try{
   {const {c,pg}=await open({flavius_v107safariforce:'1'},2);const st=await pg.evaluate(START);ok(st.turn>=2,'match started '+JSON.stringify(st));
     await pg.waitForTimeout(3000);
@@ -53,7 +54,7 @@ try{
     ok(r.onBoard===0&&r.yieldFn==='function','no getImageData on the board in steady play; device bakes wait via an111Yield '+JSON.stringify({onBoard:r.onBoard,y:r.yieldFn}));
     /* ---- 3 ---- */
     for(const arg of [[false,false],[true,false],[false,true]]){await pg.waitForTimeout(700);const s=await pg.evaluate(SHOT,arg);
-      ok(s.max<=8&&s.mean<0.2&&(!arg[1]||s.flushed>0),'same pixels old ↔ cached '+JSON.stringify(s))}
+      ok(s.max<=8&&s.mean<0.2&&s.live<1500&&(!arg[1]||s.flushed>0),'same pixels old ↔ cached '+JSON.stringify(s))}
     /* ---- 4 ---- */
     const dl=pg.waitForEvent('download',{timeout:20000});await pg.evaluate(()=>{SETTINGS.fps100=true;applySettings();REC107.secs=2;rec107Start()});
     const d=await dl;const f=path.join(os.tmpdir(),'tv111s-'+process.pid+'.json');await d.saveAs(f);const j=JSON.parse(fs.readFileSync(f,'utf8'));fs.unlinkSync(f);
