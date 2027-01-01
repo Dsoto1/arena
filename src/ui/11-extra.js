@@ -17,7 +17,13 @@
 const ASSET='assets/';
 /* v0.34 SHARE BUILD: a downloaded single-file copy carries every image embedded in
    window.ASSET_DATA, so it runs from any desk with no assets folder beside it. */
-const assetURL=f=>(typeof window!=='undefined'&&window.ASSET_DATA&&window.ASSET_DATA[f])||ASSET+f;
+// The v1.19 sheets can still be fresh in the browser after a CDN purge.
+// Version the three sheet families (including the new Zora) and nine NPC fronts.
+// Local files and embedded images keep their names.
+const changedArt120=typeof location!=='undefined'&&/^https?:$/.test(location.protocol)
+  ? /^(?:(?:mm100|city107|crowd100)_\w+|figure437_(?:brutum|commodus|leaena|leo|moechus|tholo|ursa|valencia|zora))\.webp$/
+  : null;
+const assetURL=f=>(typeof window!=='undefined'&&window.ASSET_DATA&&window.ASSET_DATA[f])||ASSET+f+(changedArt120?.test(f)?'?v=120':'');
 /* SHEETS — the printed-art sprite sheets in assets/, by card kind letter: file, grid (cols × rows) and aspect ratio of one cell (wide = landscape cards). */
 const SHEETS={
   c:{f:'arena.jpg',cols:10,rows:9,ar:'240/352'},

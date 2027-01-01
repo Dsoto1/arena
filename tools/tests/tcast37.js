@@ -16,6 +16,22 @@ const serve=require('../perf95/serve');
     await T.boot(p,{seed:1,ls:{flavius_tok93auto:'0'}});
     await p.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(p,120000);
     await p.waitForFunction(()=>MM100S.on&&!MM105.wait,null,{timeout:60000});
+    // The old sheets have different cell boundaries. A returning browser must
+    // get a fresh URL even when it does not check the server again.
+    const files=fs.readdirSync(path.join(path.dirname(page),'assets')).filter(f=>f.endsWith('.webp'));
+    const changed=await p.evaluate(list=>list.filter(f=>assetURL(f)!=='assets/'+f),files);
+    const expected=files.filter(f=>/^(mm100|city107|crowd100)_/.test(f));
+    for(const key of ['brutum','commodus','leaena','leo','moechus','tholo','ursa','valencia','zora'])
+      expected.push('figure437_'+key+'.webp');
+    assert.equal(expected.length,54); // 53 replacements and the new mm100_zora.webp
+    assert.deepEqual(changed.sort(),expected.sort());
+    assert.equal(await p.evaluate(()=>{
+      const original=window.ASSET_DATA;
+      try{
+        window.ASSET_DATA={'mm100_g_soldier.webp':'data:image/webp;base64,ABCD'};
+        return assetURL('mm100_g_soldier.webp');
+      }finally{window.ASSET_DATA=original}
+    }),'data:image/webp;base64,ABCD');
     const menu=await p.evaluate(async()=>{
       const check=(v,label)=>{if(!v)throw Error(label)};
       if(MM.raf){cancelAnimationFrame(MM.raf);MM.raf=0}
