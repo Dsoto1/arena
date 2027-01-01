@@ -5,7 +5,7 @@ Team since 2026-12-24 (his brief, docs/decisions.md): ONE Claude lead session = 
 (rendering, performance, Enhanced fighters) on its own `wip/` branch, reporting through the queue; Astra = art, modeling, animation, UX and independent review.
 
 A single-file HTML/JS/Canvas adaptation of **Virgilante's board game "Flavius Rule"** (gladiators in a 13×13 isometric
-arena, Roman-themed). Current version: **v1.17** (v1.17 shipped 2026-12-12). Owner: Virgilante. Repo dsoto1/arena.
+arena, Roman-themed). Current version: **v1.19** (v1.19 accepted 2026-12-31). Owner: Virgilante. Repo dsoto1/arena.
 
 Modes: **Play Now** (single events, festival, missio, tournament, daily/weekly challenges), **Manager mode** (run a ludus through
 12-week seasons), **Creator Studio** (designers), **Hot seat**, **Online** (AWS server in server/), lessons, Annals/Hall, Imperium.
@@ -198,7 +198,7 @@ One global script; files are concatenated in order. Later modules patch earlier 
 release branches stand in for tags) plus `main` moved to it. `flavius.sh release` deploys the NEWEST `release/v*`; `bash flavius.sh release 1.01`
 deploys that one = ROLLBACK (the server too, if its code differs) — but a browser that ran the newer page REFUSES TO SAVE on the older one
 (109-v761), so the way back for a page problem is the FALL-BACK BUILD: the older game under a higher number (his 1a 2026-12-24; prepared on
-`wip/claude-fallback`, its tools/fallback/README.md; docs/backend.md "Rollback"). Existing: release/v1.0, release/v1.01, release/v1.02, release/v1.03, release/v1.04, release/v1.05, release/v1.06, release/v1.07, release/v1.08, release/v1.08a, release/v1.08b, release/v1.08c, release/v1.09, release/v1.09a, release/v1.09b, release/v1.09c, release/v1.10, release/v1.10a, release/v1.11, release/v1.11a, release/v1.11b, release/v1.11c, release/v1.11d, release/v1.12, release/v1.13, release/v1.14, release/v1.14a, release/v1.14b, release/v1.15, release/v1.15a, release/v1.15b, release/v1.15c, release/v1.16, release/v1.16a, release/v1.17.
+`wip/claude-fallback`, its tools/fallback/README.md; docs/backend.md "Rollback"). Existing: release/v1.0, release/v1.01, release/v1.02, release/v1.03, release/v1.04, release/v1.05, release/v1.06, release/v1.07, release/v1.08, release/v1.08a, release/v1.08b, release/v1.08c, release/v1.09, release/v1.09a, release/v1.09b, release/v1.09c, release/v1.10, release/v1.10a, release/v1.11, release/v1.11a, release/v1.11b, release/v1.11c, release/v1.11d, release/v1.12, release/v1.13, release/v1.14, release/v1.14a, release/v1.14b, release/v1.15, release/v1.15a, release/v1.15b, release/v1.15c, release/v1.16, release/v1.16a, release/v1.17, release/v1.17a, release/v1.18, release/v1.19.
 
 1. Build the release on the work branch: version badge in `src/core/01-head.html` (`arena · vX.YY` = `GAME_VER`), a `MILESTONES` entry at the
    top of `src/meta/34-notes.js` (short), `SAVE_MIGRATIONS` if world data changed shape, translations (`sh tools/i18n/prep.sh` → one Sonnet agent
@@ -218,14 +218,6 @@ deploys that one = ROLLBACK (the server too, if its code differs) — but a brow
   CloudFront id into any file (docs included) — write where to find it ("the stack's UserPoolId output"); flavius.sh looks them up. release.sh's idscan fails otherwise.
 
 ## 7. Version history (newest three; all: docs/history.md)
-- **v1.16a** Quicker to open (tools/plans/v116a/NOTES.md, his 1a 2a 3a; beta first; shipped 2026-11-13): flavius.sh FSH_VER 20 uploads the
-  game page Brotli-compressed itself (`put_page`: node zlib q11 → Content-Encoding br, gzip fallback; 10.6 → 2.8 MB) — CloudFront only
-  auto-compresses objects under 10 MB, so the page went out uncompressed; `status` prints "page on the wire". Boot cover (01-head, direct
-  edit): stays until the menu is up, "Opening the arena…" in the saved language, hides 1.5 s after a script error, 90 s last resort
-  (REPLACES the 12 s auto-hide); kill switch flavius_v116abootoff; test tv116b. 396: on Safari / iPad the first touch tap struck instead
-  of selecting (WebKit's click after a touch says pointerType 'mouse') → the pointerdown before the click decides; found by webkit.yml
-  (probe tools/ci/wkprobe.js). Full run 43426908172 green first time.
-
 - **v1.17** Lighter still (tools/plans/v117/NOTES.md, his pick B; shipped 2026-12-12): the built page is minified PER MODULE
   (tools/minbuild.js, esbuild pinned, whitespace only; §2) — 10.63 → 8.84 MB raw, ≈2.3 MB Brotli; raw stay 29 modules with functions
   declared in a block and the 10 whose TEXT 413's money ledger matches by stack line (`TEXT_LISTS`; the tv109w blocker: on one-line modules
@@ -238,3 +230,9 @@ deploys that one = ROLLBACK (the server too, if its code differs) — but a brow
   painted portraits, refreshed menus and match controls, Manager rooms and weekly tasks, new arena props and after-show crew.
   Enhanced figures are available in the hosted game under Settings → Graphics → Fighter detail. The standalone Roma
   animation study stays outside the game. See tools/plans/v118 and docs/known-issues.md for remaining Safari work.
+
+- **v1.19 · Match Week** (accepted by the owner 31 December 2026 after the private beta; code `31370b78`, page `576b0e6a5258308c`).
+  Match Week redesigned (472): who fights, under each school's colours and insignia, your banner above the card, the original print and round
+  descriptions behind "i" (Astra's A30, A31); sixteen more editable faces and four ready-made looks, used by new Manager recruits, existing fighters
+  keep theirs; calmer necks, jaws and mouths in the portraits (A32, scripts in assets/ only). No rule, balance or save change.
+  Full run 52990614660: 479 pass, 0 fail. Linux WebKit 10 of 10. Open: one unexplained WebKit page death (docs/known-issues.md).

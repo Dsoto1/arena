@@ -22,6 +22,7 @@ Owner, 31 December: Roma goes into Practice right after v1.19; prepare the beta 
 **Next:** owner accepts v1.19 → ship it → `git push origin HEAD:refs/heads/claude/flavius-game-improvements-yg8qx0` from this branch (fast-forward) → owner runs `bash flavius.sh beta`.
 
 ## Match Week (A30-combine + A31 + A32) · 2026-12-31 · v1.19 candidate READY for the private beta, not published
+## Match Week (A30-combine + A31 + A32) · v1.19 ACCEPTED by the owner on 31 December 2026 · on release/v1.19 and main, the owner publishes it
 
 Owner: "A30-combine is REQUIRED for the next release." Production untouched. The number v1.19 and the name "Match Week" are proposals.
 
