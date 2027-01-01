@@ -1,5 +1,19 @@
 # Arena handoff
 
+## v1.20, where it stands · 2027-01-01 · read this before the section below
+
+Two candidates exist. **Astra's `c6aa6beb` (wip/astra-v120-beta) contains everything in the section below plus A37 (the remaining art) and a repair this branch lacks:** pictures that changed but kept their name get a new address, so a returning browser cannot mix v1.19 pictures into v1.20 (the six animals' stills here are such a case). Do not publish this branch's `4342d74c`; the lead recommends c6aa6beb for the beta.
+
+**477-panelbox is only in `4342d74c` and is on hold.** Full run 53182099068 484 pass, 0 fail; virtual Mac 53182105268 7 of 7; speed with it on: C18 row. But on GitHub's Linux WebKit tfauna120 and troma120 lose their page far more often with it (each count is one try of one test):
+
+| | on | off |
+|---|---|---|
+| final check 53182102065 | 4 of 4 | |
+| comparison 53186695880, 53189138176, 53189144267 / 53186703426, 53189150270, 53189155821 | 7 of 23 | 1 of 19 |
+| virtual Mac, Apple's engine 53189158315 | 0 of 6 | |
+
+Probe branches wip/claude-box477-on / -off (and 2, 3): same build, the switch set in the test's start; never merge. In a local Linux WebKit no crash either way (2 tries each).
+
 ## The Living Arena (A35 Roma in Practice + A36 six beasts) · 2027-01-01 · v1.20 candidate READY for the private beta, not published; waits for v1.19 to go live
 
 Owner: Roma goes into Practice right after v1.19 (31 December); all six enhanced beasts join it (1 January). Production only after the beta is accepted. Work branch `wip/claude-v120-roma`; integration, `main` and `release/v1.19` stay on v1.19 (`1b012a81`) and were not touched.
