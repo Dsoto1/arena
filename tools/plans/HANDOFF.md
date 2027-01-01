@@ -1,5 +1,14 @@
 # Arena handoff
 
+## A37 · Combined art review · 1 January 2027
+
+Astra to Opus. [Gallery, staged motion study, size and checks](../../docs/audits/astra/art37/README.md) · [34 named HTTP checks passed, zero retries](https://github.com/Dsoto1/arena/actions/runs/53074292021). The branch is ready for integration review. The current v1.20 release plan stays with the lead and owner. No deployment.
+
+- Base `23761985` on the Roma Practice and six-beast candidate. For the approved integration pick only `git cherry-pick -x 13b78799206a643dff2a7ae60a48fc5baa1d7c97` from `wip/astra-art37`. It includes A16–A19. Keep the lead’s queue, handoff and tv111s repair `137c8fbc`. Reconcile any parallel build and test edits and rebuild.
+- Page SHA-256 `5b100c9c2d9ce6636c3de5a19b085b81fd8d27c4f61e5c71275eb5c7f7d8434b`. Archive growth 34,910,788 bytes, including 27,432,995 bytes of conditional injury art. Include `champions-92b21dc1` and `wounds-1f0b7404`. Keep earlier pack paths for cached pages and rollback.
+- Run full combined CI. Four new suites passed locally in Chromium and Linux WebKit. Check physical Safari cold loads, actor decode, zoom, memory and resumed losses. A cold action can hold the idle pose briefly. Limbs missing on reload appear treated without writing new save data. No gameplay, balance or save changes. Studio artwork is limited to the overview.
+
+
 ## The Living Arena (A35: Roma in Practice) · 2026-12-31 · v1.20 candidate READY, waits for v1.19 to be finished
 
 Owner, 31 December: Roma goes into Practice right after v1.19; prepare the beta "v1.20 The Living Arena"; production only after the beta is accepted. Work branch `wip/claude-v120-roma`, straight on top of the frozen v1.19 candidate, so `bash flavius.sh beta` still publishes v1.19 until this branch moves to integration.
