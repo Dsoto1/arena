@@ -472,3 +472,9 @@ One entry per release, oldest first. The newest three are also in CLAUDE.md §7.
   painted portraits, refreshed menus and match controls, Manager rooms and weekly tasks, new arena props and after-show crew.
   Enhanced figures are available in the hosted game under Settings → Graphics → Fighter detail. The standalone Roma
   animation study stays outside the game. See tools/plans/v118 and docs/known-issues.md for remaining Safari work.
+
+- **v1.19 · Match Week** (accepted by the owner 31 December 2026 after the private beta; code `31370b78`, page `576b0e6a5258308c`).
+  Match Week redesigned (472): who fights, under each school's colours and insignia, your banner above the card, the original print and round
+  descriptions behind "i" (Astra's A30, A31); sixteen more editable faces and four ready-made looks, used by new Manager recruits, existing fighters
+  keep theirs; calmer necks, jaws and mouths in the portraits (A32, scripts in assets/ only). No rule, balance or save change.
+  Full run 52990614660: 479 pass, 0 fail. Linux WebKit 10 of 10. Open: one unexplained WebKit page death (docs/known-issues.md).
