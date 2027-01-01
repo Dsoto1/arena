@@ -1,5 +1,12 @@
 # Arena handoff
 
+## v1.20 The Living Arena · 2027-01-01 · on the integration branch, FROZEN for the private beta, not published yet
+
+Owner, 1 January: "Use Astra's v1.20". Integration moved forward to Astra's combined candidate without a rebuild: game `c6aa6beb622032da26357eb93376784f5efdcf1f`, page `15cfcbd2b28d9046f74af509df2ab4ac4227f97553076464142c0b068f8bd45c`, later commits are notes only. Evidence: docs/audits/astra/v120-beta/README.md. The lead read the code against 91c8acf3: no rule, dice, balance or save change, no hand-drawn equipment file touched.
+Owner's step: `bash flavius.sh update`, then `bash flavius.sh beta c6aa6beb622032da26357eb93376784f5efdcf1f`. Public game: v1.19 (`release/v1.19`), the owner's `bash flavius.sh release`. Never make release/v1.20 before the owner accepts this beta.
+**Not in it: 477-panelbox (Safari panel speed).** On hold: 7 of 23 tries on GitHub's Linux WebKit lose the page with it, 1 of 19 without; none on Apple's engine. Figures at the top of HANDOFF on wip/claude-v120-roma; that branch is closed, its candidate 4342d74c is not to be published.
+**Open:** no physical Apple device; the lead's Studio branch (wip/claude-studio-flow) waits for the next release.
+
 ## A38 · The Living Arena · 1 January 2027 · combined private beta candidate
 
 Owner requested the complete A37 art with Roma and the beasts for v1.20. [Evidence, screenshots, returning career test and CloudShell command](../../docs/audits/astra/v120-beta/README.md). Code is on `wip/astra-v120-beta`, directly descended from Opus’s `91c8acf3`. The previous notes below document the earlier two-part candidate.

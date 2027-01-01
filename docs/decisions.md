@@ -1002,3 +1002,4 @@ Release-specific notes live in tools/plans/vX.YY/NOTES.md; parked ideas in tools
 - 2026-12-31 · **Owner: "Accept v1.19".** The Match Week beta goes live as it was tested (`31370b78`, page `576b0e6a5258308c`).
 - 2027-01-01 · **Owner: all six enhanced beasts (A36) join Roma in v1.20 The Living Arena.** They replace the six animals' figures of v1.18 (wild1) wherever Fighter detail is not Classic; Classic keeps its own.
 - 2027-01-01 · **Owner approves the latest Astra art alongside Roma and the beasts for the v1.20 private beta.** Adds A37, including A16–A19, to the A35/A36 candidate. Practice remains the scope for Roma. The owner requested beta only. Public release awaits separate acceptance.
+- 2027-01-01 · **Owner: "Use Astra's v1.20".** The v1.20 beta is c6aa6beb: Roma in Practice, the six beasts and A37's art. The same day's "Add Safari speed fix" (477-panelbox) is ON HOLD, not in v1.20, until its page deaths on Linux WebKit are understood.
