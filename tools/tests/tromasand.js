@@ -79,7 +79,10 @@ async function run(browser,url){
   for(broken of [true,false]){
     const reloaded=await page.evaluate(async()=>{
       menuShow();
-      if(ROMA471.active()||!await matchLoad('1'))throw Error('load');
+      if(ROMA471.active())throw Error('stale scene');
+      const loading=matchLoad('1');
+      if(!S.busy||matchSaveOK())throw Error('unfinished restore was eligible for autosave');
+      if(!await loading||S.busy)throw Error('load');
       return readSand();
     });
     assert.equal(reloaded.active,!broken);
@@ -87,6 +90,27 @@ async function run(browser,url){
     assert.equal(reloaded.seed,opening.seed);
     if(!broken)assert.equal(reloaded.hits,96);
   }
+  const before=files.length;
+  await page.evaluate(async()=>{
+    const saved=matchSlotGet('1');
+    // Replay and online call matchLoad without awaiting it.
+    for(const slot of ['rp100','onl']){
+      matchSlotPut(slot,saved);
+      const restore=matchLoad(slot);
+      matchSlotDel(slot);
+      SPEED='pause';
+      document.getElementById('log').textContent=slot;
+      if(!await restore||S.busy||ROMA471.active()||SPEED!=='pause'||
+          document.getElementById('log').textContent!==slot)throw Error('asynchronous '+slot+' restore');
+    }
+  });
+  assert.equal(files.length,before,'replay and online restores must be synchronous');
+  await page.evaluate(async()=>{
+    const restoring=matchLoad('1');
+    menuShow();
+    if(await restoring||S.busy||!S.over||ROMA471.active()||document.getElementById('mainMenu').hidden)
+      throw Error('abandoned restore reopened the board');
+  });
   assert.deepEqual(errors,[]);
   console.log('PASS',engine,'local Roma, all rotations, 96 fans, zones, zoom, restore and unavailable art\nERRS []');
 }

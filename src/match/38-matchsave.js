@@ -67,9 +67,21 @@ async function matchLoad(slot){const snap=matchSlotGet(slot);if(!snap||snap.game
   fresh.over=false;fresh.busy=false;fresh.shelved=false;fresh.startedAt=Date.now();fresh._autoRot=fresh.rotation;
   S=fresh;RNG=mulberry32(0);RNG.s=snap.rng>>>0;uid=snap.uid||uid;
   if(!HEADLESS&&typeof ROMA471!=='undefined'){
-    // Online snapshots install their seat immediately after this call.
-    const loading=ROMA471.enter({onl:slot==='onl'});
-    if(loading){await loading;if(S!==fresh||fresh.over)return false}
+    // Replay and online callers set their own speed, log and seat immediately
+    // after matchLoad returns. Preserve their synchronous restore contract.
+    if(slot==='onl'||slot==='rp100')ROMA471.leave();
+    else{
+      const loading=ROMA471.enter();
+      if(loading){
+        // Block input and autosaves until the restored log and speed are ready.
+        fresh.busy=true;
+        try{
+          if(!await loading)fresh.over=true;
+          if(S!==fresh||fresh.over)return false;
+        }finally{fresh.busy=false}
+        fresh.startedAt=Date.now();
+      }
+    }
   }
   if(typeof AUD!=='undefined'){AUD.manual=null;AUD.paused=false}
   SPEED=snap.speed&&snap.speed!=='pause'?snap.speed:'slow';document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('on',x.dataset.speed===SPEED));

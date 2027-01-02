@@ -23,10 +23,15 @@ const ROMA471=(()=>{
     if(!ar91On()||N!==13||cfg?.onl||S.onl||cfg?.tutorial||S.tutorial||S.tutShow||
         (S.mgrCtx&&MGR.world?.tutorial)||S.ed94||S.e94test||S.evKey==='__e94t'||
         EV()?.custom||isChariot()||isNaum()||ar91Lud()||cfg?.pen76||S.road)return;
-    return prepare(night91On()?'night':'day',null,S);
+    // A failed asset still opens the match. An explicit return to the menu
+    // must cancel the launch instead of starting a hidden turn underneath it.
+    const opening=prepare(night91On()?'night':'day',null,S),pending=session;
+    return opening.then(()=>!pending.abandoned);
   }
   function leave(){
-    if(session?.owner)close();
+    if(!session?.owner)return;
+    session.abandoned=true;
+    close();
   }
   const picker=()=>!enabled||!AR91.on||!STANDS?'':'<label class="cpu439 roma471">'+_T('Arena')+
     ' <select id="duel439arena"><option value="">'+_T('Standard')+'</option>'+
