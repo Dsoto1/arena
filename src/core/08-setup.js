@@ -361,7 +361,7 @@ document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{SPEED=b.data
    they launched you into a live event, in which case the arena has you. */
 const MM={raf:0,t0:0,fromMenu:false,launchedAt:0};
 /* menuShow — shows the main menu and replays its group-photo show from the start. */
-function menuShow(){const m=$('#mainMenu');if(!m)return;m.hidden=false;MM.fromMenu=false;try{lessonsMenuVis()}catch(e){}
+function menuShow(){if(typeof ROMA471!=='undefined')ROMA471.leave();const m=$('#mainMenu');if(!m)return;m.hidden=false;MM.fromMenu=false;try{lessonsMenuVis()}catch(e){}
   MM.t0=performance.now();MM.spl=0;MM.plan=mmPlan();if(MM.raf){cancelAnimationFrame(MM.raf);MM.raf=0}MM.raf=requestAnimationFrame(mmLoop); // v0.35: the photo plays ONCE per visit, then holds still
   try{if(typeof audTick==='function')audTick()}catch(e){} // Roma's theme plays at the door (Settings → Audio → Music between events)
 }

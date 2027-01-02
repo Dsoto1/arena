@@ -1,14 +1,33 @@
-/* 471 • The Living Arena, opt-in local Practice only. A26 supplies the
+/* 471 • The Living Arena, local sand matches, Manager and Practice. A26 supplies the
    architecture, seats and box. Everything on the sand is the live board.
    No simulator, parallel event stream, persistent setting or new draw loop.
-   localStorage flavius_roma471off=1 before load removes the option. */
+   localStorage flavius_roma471off=1 before load restores the original arena. */
 const ROMA471=(()=>{
-  let enabled=!HEADLESS && typeof location!=='undefined' && /^https?:$/.test(location.protocol);
+  // The single-file download already contains the same plate and atlas data.
+  // A loose game file without embedded art cannot fetch the local sheets.
+  let enabled=!HEADLESS && typeof location!=='undefined' &&
+    (/^https?:$/.test(location.protocol)||!!window.ASSET_DATA?.['roma471-v1.json']);
   try{if(localStorage.getItem('flavius_roma471off')==='1')enabled=false}catch{}
   let session=null;
   const chosen=()=>!!(enabled&&DUEL439.active()&&E94T.snap.arena);
-  const inRoma=()=>session?.ready&&chosen()&&S?.e94test&&!S.sim&&!S.snap&&N===13&&ar91On();
-  const active=()=>!!(inRoma()&&ROT89.k===3);
+  const practice=()=>session?.ready&&!session.owner&&chosen()&&S?.e94test;
+  const active=()=>!!(session?.ready&&S&&!S.sim&&!S.snap&&N===13&&ar91On()&&
+    (session.owner===S?!S.onl:practice()&&ROT89.k===3));
+
+  // A real match already has its city, time, seating and point of view.
+  // Only prepare the backdrop. Practice owns a separate, disposable roster.
+  function enter(cfg){
+    if(!enabled||!S||S.sim||S.snap||cfg?.sim)return;
+    if(chosen()&&cfg?.ev==='__e94t')return;
+    close();
+    if(!ar91On()||N!==13||cfg?.onl||S.onl||cfg?.tutorial||S.tutorial||S.tutShow||
+        (S.mgrCtx&&MGR.world?.tutorial)||S.ed94||S.e94test||S.evKey==='__e94t'||
+        EV()?.custom||isChariot()||isNaum()||ar91Lud()||cfg?.pen76||S.road)return;
+    return prepare(night91On()?'night':'day',null,S);
+  }
+  function leave(){
+    if(session?.owner)close();
+  }
   const picker=()=>!enabled||!AR91.on||!STANDS?'':'<label class="cpu439 roma471">'+_T('Arena')+
     ' <select id="duel439arena"><option value="">'+_T('Standard')+'</option>'+
     '<option value="day">Roma · '+_T('☀ Day')+' · 32</option><option value="night">Roma · '+_T('☾ Night')+' · 32</option></select></label>'+ /* i18n:skip */
@@ -59,7 +78,7 @@ const ROMA471=(()=>{
     session=null;p.abort.abort();clearTimeout(p.selectionTimer);
     for(const tile of p.rails)tile.bitmap.width=tile.bitmap.height=0;
     for(const bitmap of p.art)dispose(bitmap);
-    dispose(p.glow);
+    dispose(p.glow);dispose(p.plaques);
     p.art.length=0;p.rails.length=0;
     if(!p.signature)return; // abandoned picker, no match state to unwind
     FLAG101.hk=null;FLAG101.hold=null;FLAG101.des={};FLAG101.im={};HOV91.sp=null;
@@ -76,10 +95,11 @@ const ROMA471=(()=>{
     g.closePath();g.clip();g.drawImage(src,x,y,w,h,0,0,w,h);
     return {x,y,w,h,bitmap,between:!!between};
   }
-  function prepare(light,preview){
-    const p=session={abort:new AbortController(),art:[],rails:[],order:[],ready:false,seen:[]};
+  function prepare(light,preview,owner=null){
+    close();
+    const p=session={owner,abort:new AbortController(),art:[],rails:[],order:[],ready:false,seen:[]};
     const {signal}=p.abort;
-    // Abort resolves the picker even if a browser's image decoder hangs.
+    // A failed request falls back immediately. Abort even a stalled decoder.
     const stopped=new Promise(resolve=>signal.addEventListener('abort',()=>resolve(false),{once:true}));
     const timer=setTimeout(()=>{if(session===p)close()},12000);
     return Promise.race([decode(p,light,preview),stopped]).finally(()=>clearTimeout(timer));
@@ -115,7 +135,7 @@ const ROMA471=(()=>{
         if(p.art.length===1){
           if(light==='night')moonlight(p);
           // Use the chosen plate itself. No second download or full-size thumbnail.
-          const g=preview.getContext('2d');
+          const g=preview?.getContext('2d');
           if(g){g.drawImage(p.art[0],504,34,992,104,0,0,768,80);preview.hidden=false}
         }
       }
@@ -131,7 +151,7 @@ const ROMA471=(()=>{
       return false;
     }
   }
-  // Section order follows rot89 for both human starts in 439. Keep real
+  // Section order follows the board rotation in every camera view. Keep real
   // spectator objects when they switch loyalties, move section or depart.
   function place(group,j,n,map){
     if(n<=4)return map.places[group][[[1],[0,3],[0,1,3],[0,1,2,3]][n-1][j]];
@@ -150,14 +170,17 @@ const ROMA471=(()=>{
     if(!p.signature){FLAG101.hold=null;FLAG101.des={};FLAG101.im={}}
     const groups=Array.from({length:8},()=>[]);
     for(const sp of S.spect)if(!sp.gone)groups[sp.sec].push(sp);
-    p.order.length=0;p.signature=[];
+    p.order.length=0;p.signature=[];p.rotation=ROT89.k;
     for(const sp of S.spect)p.signature.push([sp,sp.sec,sp.gone]);
     for(let s=0;s<8;s++){
+      // The painted seats are indexed in the original Practice view (k=3).
+      // Turn their positions with the live board, never the section identities.
+      const group=(s+2*ROT89.k+2)%8;
       const list=groups[s],n=list.length;
       for(let j=0;j<n;j++){
-        const sp=list[j],[x,y,tier=-1]=place(s,j,n,p.map);
+        const sp=list[j],[x,y,tier=-1]=place(group,j,n,p.map);
         const h=(98+(sp.id*7)%6)*Math.max(.72,Math.min(1,1-(n-8)*.031));
-        p.order.push({x,y,tier,h,sp,seed:4*s+j%4,flip:s>=2&&s<6,cheering:false});
+        p.order.push({x,y,tier,h,sp,seed:4*group+j%4,flip:group>=2&&group<6,cheering:false});
       }
     }
     p.order.sort((a,b)=>a.tier-b.tier||a.y-b.y);
@@ -219,7 +242,7 @@ const ROMA471=(()=>{
     f.step=(eager?57:69)+(sp.id*13)%19;
   }
   function visitors(p,ox,oy,k,now,moving){
-    if(!p.signature||p.signature.length!==S.spect.length||
+    if(p.rotation!==ROT89.k||!p.signature||p.signature.length!==S.spect.length||
       p.signature.some(([sp,sec,gone],i)=>sp!==S.spect[i]||sec!==sp.sec||gone!==sp.gone))arrange(p);
     CR91.T=ctx.getTransform();CR91.seen=p.seen;p.seen.length=0;
     const animate=moving&&cheer92OK(),ambient=animate&&(Q110.off||Q110.lv?.crowd==='full');
@@ -334,6 +357,42 @@ const ROMA471=(()=>{
       if(!r)night91Fire(x,y,31,6,1+.12*breath+.04*gust,4*gust);
     }
   }
+  // The painting is already correct at k=3. For other views reuse its gold
+  // glyphs in two thin strips. The central wreath is the · on both axes.
+  function plaques(p){
+    const k=ROT89.k;
+    if(k===3)return;
+    const dx=50.1, slope=25.3/dx, w=652, h=32;
+    if(p.plaqueTurn!==k){
+      const strip=p.plaques||(p.plaques=document.createElement('canvas'));
+      strip.width=w;strip.height=h*2;
+      const g=strip.getContext('2d');
+      if(!g)return;
+      for(const side of [-1,1]){
+        // Undo rot89 on each far edge, as ar91Labels does via center().
+        const row=(side<0)!==!!(k&1), from=row?1:-1;
+        for(let i=0;i<N;i++){
+          if(i===6)continue;
+          const [r,c]=side<0?rot89(i,0,-k):rot89(0,i,-k);
+          const j=row?r:12-c;
+          const sx=755.5+from*(36.5+dx*j),sy=261+25.3*j;
+          g.save();
+          g.translate(w/2+side*(i-6)*dx,side<0?h/2:h*1.5);
+          g.beginPath();g.rect(-13,-12,26,24);g.clip();
+          g.transform(1,-from*slope,0,1,0,0);
+          g.drawImage(p.art[0],sx-14,sy-20,28,40,-14,-20,28,40);
+          g.restore();
+        }
+      }
+      p.plaqueTurn=k;
+    }
+    for(const side of [-1,1]){
+      ctx.save();
+      ctx.transform(1,side*slope,0,1,755.5+side*(36.5+6*dx),261+6*25.3);
+      ctx.drawImage(p.plaques,0,side<0?0:h,w,h,-w/2,-h/2,w,h);
+      ctx.restore();
+    }
+  }
   function scene(){
     const p=session,k=TW/101.4,ox=OX-755*k,oy=OY+N*TH/2-602*k;
     const dpr=window.devicePixelRatio||1,w=cv.width/dpr,h=cv.height/dpr;
@@ -348,6 +407,7 @@ const ROMA471=(()=>{
       // third of its native size. Filter the fine edges of the marble.
       if(k*dpr<.5)ctx.imageSmoothingQuality='medium';
       ctx.drawImage(p.art[0],0,0);
+      plaques(p);
       if(visible(755,94,64,37))balcony(p,t);
       if(motion)fires(p,t,visible);
       const mask=between=>{
@@ -360,8 +420,7 @@ const ROMA471=(()=>{
       }
       mask(false);
     }finally{ctx.restore()}
-    // The plate replaces 07-ui's ordinary tile fill. Retain the gameplay
-    // warning around each living untamed bear in optional beast practice.
+    // Keep the ordinary event's beast warnings and shrinking safe zone.
     for(const n of S.npcs){
       if(!n.zone||!n.alive||n.tamedBy!=null)continue;
       const [r0,r1,c0,c1]=n.zone;
@@ -370,6 +429,18 @@ const ROMA471=(()=>{
         tilePath(r,c);ctx.fill();
       }
     }
+    if(!S.zoneFull&&RD().zone>1){
+      // Two concentric diamonds, one fill (no seams between dark tiles).
+      const [lo,hi]=ZONES[RD().zone];
+      ctx.beginPath();
+      for(const [a,b] of [[0,N],[lo,hi+1]]){
+        const top=isoFix(a,a);
+        ctx.moveTo(top.x,top.y);
+        for(const pt of [isoFix(a,b),isoFix(b,b),isoFix(b,a)])ctx.lineTo(pt.x,pt.y);
+        ctx.closePath();
+      }
+      ctx.fillStyle=TB.outZone;ctx.fill('evenodd');
+    }
     drawCorpses();
   }
   if(enabled){
@@ -377,7 +448,7 @@ const ROMA471=(()=>{
     // view. Keep that view even when the player takes Cassius or hands
     // Aulus to the CPU. All other boards retain their own rotation policy.
     const orientation=rot89Want;
-    rot89Want=function(){return inRoma()?3:orientation.apply(this,arguments)};
+    rot89Want=function(){return practice()?3:orientation.apply(this,arguments)};
     // Seating can spend a regular's ticket before the editor save guard.
     // Keep the ordinary cache intact and restore by identity even on error.
     const seat=seatSpectators,offDuty=seatOffDuty;
@@ -420,5 +491,5 @@ const ROMA471=(()=>{
       });
     }
   }
-  return {picker,warmPicker,active,close,seats:()=>active()?session.seen.slice():[]};
+  return {enter,leave,picker,warmPicker,active,close,seats:()=>active()?session.seen.slice():[]};
 })();

@@ -66,6 +66,11 @@ async function matchLoad(slot){const snap=matchSlotGet(slot);if(!snap||snap.game
   for(const p of fresh.players){const c=p._cf!=null?p._cf:(p.cf||0);delete p.cf;p._cf=c;cfTrack(p)}
   fresh.over=false;fresh.busy=false;fresh.shelved=false;fresh.startedAt=Date.now();fresh._autoRot=fresh.rotation;
   S=fresh;RNG=mulberry32(0);RNG.s=snap.rng>>>0;uid=snap.uid||uid;
+  if(!HEADLESS&&typeof ROMA471!=='undefined'){
+    // Online snapshots install their seat immediately after this call.
+    const loading=ROMA471.enter({onl:slot==='onl'});
+    if(loading){await loading;if(S!==fresh||fresh.over)return false}
+  }
   if(typeof AUD!=='undefined'){AUD.manual=null;AUD.paused=false}
   SPEED=snap.speed&&snap.speed!=='pause'?snap.speed:'slow';document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('on',x.dataset.speed===SPEED));
   $('#log').innerHTML=snap.log||'';
