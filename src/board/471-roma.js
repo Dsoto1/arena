@@ -112,7 +112,11 @@ const ROMA471=(()=>{
   async function decode(p,light,preview){
     const {signal}=p.abort;
     const load=async f=>{
-      const res=await fetch(assetURL('roma471-'+f),{signal});
+      const url=assetURL('roma471-'+f);
+      // mkshare embeds these images. Decode them directly instead of copying
+      // several megabytes per opening through fetch and temporary blobs.
+      if(url.startsWith('data:image/'))return url;
+      const res=await fetch(url,{signal});
       if(!res.ok)throw Error(f);
       return f.endsWith('.json')?res.json():res.blob();
     };
@@ -128,7 +132,9 @@ const ROMA471=(()=>{
       for(const f of files){
         if(signal.aborted)return;
         let im;
-        if(typeof createImageBitmap==='function')im=await createImageBitmap(f);
+        if(typeof f==='string'){
+          im=new Image();im.src=f;await im.decode();
+        }else if(typeof createImageBitmap==='function')im=await createImageBitmap(f);
         else{
           im=new Image();const url=URL.createObjectURL(f);
           try{im.src=url;await im.decode()}finally{URL.revokeObjectURL(url)}

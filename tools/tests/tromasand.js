@@ -15,7 +15,7 @@ async function run(browser,url){
     }
     return r.continue();
   });
-  await T.boot(page,{seed:439});
+  await T.boot(page,{seed:439,ls:{flavius_speed111:'fast'}});
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(page,90000);
   await page.evaluate(async()=>{
     while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}
@@ -42,6 +42,7 @@ async function run(browser,url){
     if(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?.value??null);return false}
     return __W.isTurnReady(true);
   },null,90000));
+  assert.equal(await page.evaluate(()=>SPEED),'fast','keep the selected pace through arena loading');
   const opening=await page.evaluate(()=>readSand());
   console.log(engine,'first turn',opening.active,opening.ev,opening.turn,opening.hits,opening.seats.length);
   assert(opening.active);assert.equal(opening.host,6);assert.equal(opening.ids.length,96);
