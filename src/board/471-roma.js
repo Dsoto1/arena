@@ -1,13 +1,18 @@
 /* 471 • The Living Arena, local sand matches, Manager and Practice. A26 supplies the
    architecture, seats and box. Everything on the sand is the live board.
    No simulator, parallel event stream, persistent setting or new draw loop.
-   localStorage flavius_roma471off=1 before load restores the original arena. */
+   localStorage flavius_roma471off=1 before load restores the original arena;
+   flavius_roma471copyoff=1 paints the plate anew for every frame. */
 const ROMA471=(()=>{
   // The single-file download already contains the same plate and atlas data.
   // A loose game file without embedded art cannot fetch the local sheets.
   let enabled=!HEADLESS && typeof location!=='undefined' &&
     (/^https?:$/.test(location.protocol)||!!window.ASSET_DATA?.['roma471-v1.json']);
-  try{if(localStorage.getItem('flavius_roma471off')==='1')enabled=false}catch{}
+  let still=true;
+  try{
+    if(localStorage.getItem('flavius_roma471off')==='1')enabled=false;
+    if(localStorage.getItem('flavius_roma471copyoff')==='1')still=false;
+  }catch{}
   let session=null;
   const chosen=()=>!!(enabled&&DUEL439.active()&&E94T.snap.arena);
   // Quality Low is the player's own choice of the light board (417 replaced the
@@ -105,7 +110,7 @@ const ROMA471=(()=>{
     session=null;p.abort.abort();clearTimeout(p.selectionTimer);
     for(const tile of p.rails)tile.bitmap.width=tile.bitmap.height=0;
     for(const bitmap of p.art)dispose(bitmap);
-    dispose(p.glow);dispose(p.plaques);
+    dispose(p.glow);dispose(p.plaques);dispose(p.copy);
     p.art.length=0;p.rails.length=0;
     if(!p.signature)return; // abandoned picker, no match state to unwind
     FLAG101.hk=null;FLAG101.hold=null;FLAG101.des={};FLAG101.im={};HOV91.sp=null;
@@ -407,7 +412,7 @@ const ROMA471=(()=>{
   // glyphs in two thin strips. The central wreath is the · on both axes.
   // The far rails are cut from the same painting and carry its letters, so the
   // eleven plaques between the corners are laid again on top of them (inner).
-  function plaques(p,inner){
+  function plaques(p,inner,to=ctx){
     const k=ROT89.k;
     if(k===3)return;
     const dx=50.1, slope=25.3/dx, w=652, h=32;
@@ -435,28 +440,50 @@ const ROMA471=(()=>{
       p.plaqueTurn=k;
     }
     for(const side of [-1,1]){
-      ctx.save();
-      ctx.transform(1,side*slope,0,1,755.5+side*(36.5+6*dx),261+6*25.3);
+      to.save();
+      to.transform(1,side*slope,0,1,755.5+side*(36.5+6*dx),261+6*25.3);
       const cut=inner?50:0;
-      ctx.drawImage(p.plaques,cut,side<0?0:h,w-2*cut,h,cut-w/2,-h/2,w-2*cut,h);
-      ctx.restore();
+      to.drawImage(p.plaques,cut,side<0?0:h,w-2*cut,h,cut-w/2,-h/2,w-2*cut,h);
+      to.restore();
     }
+  }
+  // The painting and its signs stand still while the camera rests. From the
+  // second such frame on, copy them at canvas size. Reading the whole plate
+  // again for every frame costs Safari the same however small the canvas is,
+  // so a slow phone gained nothing from lower Quality steps.
+  function ground(p,ox,oy,k,w,h,fine){
+    const paint=g=>{
+      g.fillStyle='#120f0d';g.fillRect(0,0,w,h);
+      g.save();g.translate(ox,oy);g.scale(k,k);
+      if(fine)g.imageSmoothingQuality='medium';
+      g.drawImage(p.art[0],0,0);plaques(p,false,g);g.restore();
+    };
+    const board=ctx.canvas,m=ctx.getTransform();
+    const key=[board.width,board.height,m.a,m.b,m.c,m.d,m.e,m.f,ox,oy,k,ROT89.k].join();
+    if(!still||p.view!==key){p.view=key;paint(ctx);return}
+    if(p.copied!==key){
+      const c=p.copy||(p.copy=document.createElement('canvas'));
+      c.width=board.width;c.height=board.height;
+      const g=c.getContext('2d');
+      if(!g){paint(ctx);return}
+      g.setTransform(m);paint(g);p.copied=key;
+    }
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(p.copy,0,0);ctx.restore();
   }
   function scene(){
     const p=session,k=TW/101.4,ox=OX-755*k,oy=OY+N*TH/2-602*k;
     const dpr=window.devicePixelRatio||1,w=cv.width/dpr,h=cv.height/dpr;
     const time=performance.now(),motion=night91Flick(),t=motion?time:0;
     visitors(p,ox,oy,k,time,motion);
+    // On a small 1× screen the fitted painting can be less than a
+    // third of its native size. Filter the fine edges of the marble.
+    const fine=k*dpr<.5;
+    ground(p,ox,oy,k,w,h,fine);
     ctx.save();
     try{
-      ctx.fillStyle='#120f0d';ctx.fillRect(0,0,w,h);
       ctx.translate(ox,oy);ctx.scale(k,k);
       const visible=(x,y,a,b)=>ox+(x+a)*k>=0&&oy+(y+b)*k>=0&&ox+(x-a)*k<=w&&oy+(y-b)*k<=h;
-      // On a small 1× screen the fitted painting can be less than a
-      // third of its native size. Filter the fine edges of the marble.
-      if(k*dpr<.5)ctx.imageSmoothingQuality='medium';
-      ctx.drawImage(p.art[0],0,0);
-      plaques(p);
+      if(fine)ctx.imageSmoothingQuality='medium';
       if(visible(755,94,64,37))balcony(p,t);
       if(motion)fires(p,t,visible);
       const mask=between=>{
