@@ -12,7 +12,9 @@ const {chromium}=require('./_browser'),T=require('./_wait');const {pathToFileURL
       for(let i=0;i<3;i++){render();await __W.frames(4)}});return {c,p}};
   const look=p=>p.evaluate(()=>{const o=[];for(const id of [...P95_IDS,'actions']){const root=document.getElementById(id);if(!root)continue;let i=0;for(const e of [root,...root.querySelectorAll('*')]){
     for(const ps of ['','::before','::after']){const c=getComputedStyle(e,ps||undefined);if(ps&&c.content==='none')continue;let t='';for(const k of c)if(!k.startsWith('--'))t+=k+':'+c.getPropertyValue(k).replace(/blob:[^")]+/g,'blob')+';';o.push([id+' '+i+' '+e.tagName+'.'+(e.getAttribute('class')||'')+ps,t])}i++}}return o});
-  for(const [w,h] of [[1440,900],[390,844]]){const A=await open(true,w,h),B=await open(false,w,h);const a=await look(A.p),z=await look(B.p);let n=0,first='';
+  /* card pictures are drawn in the background: compare the two pages once neither changes any more */
+  const settled=async p=>{let a=await look(p);for(let i=0;i<25;i++){await p.evaluate(async()=>{render();await __W.frames(6)});const z=await look(p);if(JSON.stringify(a)===JSON.stringify(z))break;a=z}return a};
+  for(const [w,h] of [[1440,900],[390,844]]){const A=await open(true,w,h),B=await open(false,w,h);const a=await settled(A.p),z=await settled(B.p);let n=0,first='';
     for(let i=0;i<Math.max(a.length,z.length);i++)if(!a[i]||!z[i]||a[i][0]!==z[i][0]||a[i][1]!==z[i][1]){n++;if(!first)first=(a[i]||z[i])[0]+(a[i]&&z[i]?' '+a[i][1].split(';').filter((x,k)=>x!==z[i][1].split(';')[k]).slice(0,3).join('|'):' only in one')}
     ok(w+' · every computed style is the same',n===0&&a.length>150,{elements:a.length,differ:n,first});
     if(w===1440){ok('the kill switch leaves the sheets alone',await A.p.evaluate(()=>!P469.on&&P469.rules===0&&!document.querySelector('[data-p469]')));

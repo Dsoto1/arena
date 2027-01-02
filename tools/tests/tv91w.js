@@ -66,9 +66,9 @@ const Wk=await pg.evaluate(async()=>{__park();const p=S.players[1];const path=[[
   __park();draw();return {lum0,lum1,cnt,wear:WEAR91.stats.wear,scuff:w.scuff[8*N+8]-sc0,scuffs:WEAR91.stats.scuffs||0}});
 out.walk=Wk;ok(Wk.cnt>=6,'3 steps counted on the path '+Wk.cnt);ok(Wk.lum1<Wk.lum0-2,`3 the walked tile is darker (${Wk.lum0.toFixed(1)} → ${Wk.lum1.toFixed(1)})`);ok(Wk.scuff>=1&&Wk.scuffs>=1,'3 a scuff where the attack happened');
 /* ======== 4. Light board skips the trickles and the wear; the rubble stays ======== */
-const Lt=await pg.evaluate(async()=>{const v0=SETTINGS.lite84;SETTINGS.lite84='on';
+const Lt=await pg.evaluate(async()=>{const v0=SETTINGS.lite84,q0=SETTINGS.quality110;SETTINGS.quality110='low';Q110.refresh(); /* the player's setting: the flag alone is also set by Auto */
   /* from Roma the Standard board takes over a frame or two later: wait for it, then the same checks */
-  for(let i=0;i<20&&(draw(),!WEAR91.stats.lite);i++)await new Promise(r=>setTimeout(r,50));const s={...WEAR91.stats};SETTINGS.lite84=v0;draw();return {lite:s.lite,trickles:s.trickles||0,wear:s.wear||0,scuffs:s.scuffs||0,stumps:s.stumps||0,chips:s.chips||0}});
+  for(let i=0;i<20&&(draw(),!WEAR91.stats.lite);i++)await new Promise(r=>setTimeout(r,50));const s={...WEAR91.stats};SETTINGS.quality110=q0;Q110.refresh();SETTINGS.lite84=v0;draw();return {lite:s.lite,trickles:s.trickles||0,wear:s.wear||0,scuffs:s.scuffs||0,stumps:s.stumps||0,chips:s.chips||0}});
 out.lite=Lt;ok(Lt.lite&&!Lt.trickles&&!Lt.wear&&!Lt.scuffs,'4 Light board: no trickles, no wear');ok(Lt.stumps===1&&Lt.chips>0,'4 Light board keeps the rubble');
 /* ======== 5. turned board: every quarter draws; the stump follows the turned tile ======== */
 const Rt=await pg.evaluate(()=>{const want=rot89Want;const res=[];const g=cv.getContext('2d');

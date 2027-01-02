@@ -54,9 +54,16 @@ async function run(browser,url){
   const turns=await page.evaluate(async()=>{
     if(!matchSlotPut('1',matchSnapshot('Arena check')))throw Error('Slot');
     const list=[],first=S.players[0],start=first.start;
-    const lite=SETTINGS.lite84;SETTINGS.lite84='on';
-    if(ROMA471.active())throw Error('Light board setting ignored');
-    SETTINGS.lite84=lite;
+    const quality=SETTINGS.quality110,rung=Q110.rung,height=cv.style.height;
+    SETTINGS.quality110='low';Q110.refresh();
+    if(!lite84On()||ROMA471.active())throw Error('Quality Low ignored');
+    SETTINGS.quality110='auto';
+    // Auto may lighten the drawing on a slow phone, but never changes the arena in a match.
+    for(const step of [3,2,0]){
+      Q110.rung=step;Q110.refresh();
+      if(lite84On()!==(step===3)||!readSand().active||cv.style.height!==height)throw Error('Auto step '+step+' changed the arena');
+    }
+    SETTINGS.quality110=quality;Q110.rung=rung;Q110.refresh();
     const bounds=cv.getBoundingClientRect();
     for(const seat of ROMA471.seats()){
       if(!seat.back)continue;
@@ -151,15 +158,24 @@ async function run(browser,url){
     if(await restoring||S.busy||!S.over||ROMA471.active()||document.getElementById('mainMenu').hidden)
       throw Error('abandoned restore reopened the board');
   });
-  // A slow connection: the sand says the arena is opening, and the line goes.
+  // A slow connection: the game's cover stays down and says why. The plain board is never seen first.
   slow=2500;
-  await page.evaluate(()=>{menuShow();menuHide();window.slowLoad=matchLoad('1')});
-  await page.waitForSelector('#romaWait471',{timeout:2400});
-  assert.equal(await page.textContent('#romaWait471'),'Opening the arena…');
-  assert(await page.evaluate(()=>{const a=document.getElementById('romaWait471').getBoundingClientRect(),b=cv.getBoundingClientRect();
-    return a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom}),'the line stays on the sand');
+  await page.evaluate(()=>{
+    menuShow();menuHide();transitUncover();
+    window.bare=0;window.slowLoad=matchLoad('1');
+    const look=()=>{
+      const on=!!document.querySelector('.transit.on');
+      if(!ROMA471.active()&&!on)bare++;
+      if(!ROMA471.active()||on)requestAnimationFrame(look);else window.lifted=true;
+    };
+    look();
+  });
+  await page.waitForFunction(()=>document.querySelector('.transit.on .tlbl')?.textContent==='Opening the arena…',null,{timeout:2000});
+  // Other screens ask for the cover to lift while the arena is still on its way.
+  assert(await page.evaluate(()=>{transitUncover();return !ROMA471.active()&&!!document.querySelector('.transit.on')}),'the cover waits for the arena');
   assert(await page.evaluate(()=>slowLoad));
-  assert(await page.evaluate(()=>ROMA471.active()&&!document.getElementById('romaWait471')));
+  await page.waitForFunction(()=>window.lifted,null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>bare),0,'the plain board showed before the arena');
   slow=0;
   assert.deepEqual(errors,[]);
   console.log('PASS',engine,'local Roma, all rotations, 96 fans, zones, zoom, restore and unavailable art\nERRS []');

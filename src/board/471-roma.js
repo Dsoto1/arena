@@ -10,9 +10,13 @@ const ROMA471=(()=>{
   try{if(localStorage.getItem('flavius_roma471off')==='1')enabled=false}catch{}
   let session=null;
   const chosen=()=>!!(enabled&&DUEL439.active()&&E94T.snap.arena);
+  // Quality Low is the player's own choice of the light board (417 replaced the
+  // old switch). Auto also sets that flag when a phone is slow: it may lower
+  // sharpness, shadows and crowd motion, but never change the arena in a match.
+  const plain=()=>typeof Q110!=='undefined'&&!Q110.off?q110Mode()==='low':SETTINGS.lite84==='on';
   const practice=()=>session?.ready&&!session.owner&&chosen()&&S?.e94test;
   const active=()=>!!(session?.ready&&S&&!S.sim&&!S.snap&&N===13&&ar91On()&&
-    (session.owner===S?!S.onl&&SETTINGS.lite84!=='on':practice()&&ROT89.k===3));
+    (session.owner===S?!S.onl&&!plain():practice()&&ROT89.k===3));
 
   // A real match already has its city, time, seating and point of view.
   // Only prepare the backdrop. Practice owns a separate, disposable roster.
@@ -20,7 +24,7 @@ const ROMA471=(()=>{
     if(!enabled||!S||S.sim||S.snap||cfg?.sim)return;
     if(chosen()&&cfg?.ev==='__e94t')return;
     close();
-    if(!ar91On()||SETTINGS.lite84==='on'||N!==13||cfg?.onl||S.onl||cfg?.tutorial||S.tutorial||S.tutShow||
+    if(!ar91On()||plain()||N!==13||cfg?.onl||S.onl||cfg?.tutorial||S.tutorial||S.tutShow||
         (S.mgrCtx&&MGR.world?.tutorial)||S.ed94||S.e94test||S.evKey==='__e94t'||
         EV()?.custom||isChariot()||isNaum()||ar91Lud()||cfg?.pen76||S.road)return;
     // A failed asset still opens the match. An explicit return to the menu
@@ -28,19 +32,23 @@ const ROMA471=(()=>{
     const opening=prepare(night91On()?'night':'day',null,S),pending=session,done=waiting();
     return opening.then(()=>!pending.abandoned).finally(done);
   }
-  // A slow connection can hold the opening for some seconds. Say so over the
-  // sand, after a moment, so a quick load never flashes a label.
+  // The game's own cover between screens stays down until the arena stands, so
+  // the plain board and its bare fighters never show first. On a slow line it
+  // also says what the player is waiting for.
+  let cover=null;
   function waiting(){
-    let el=null;
-    const timer=setTimeout(()=>{
-      el=document.createElement('div');el.id='romaWait471';el.setAttribute('role','status');
-      el.style.cssText='position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;'+
-        'padding:10px 20px;border:1px solid var(--gold);border-radius:10px;background:rgba(16,24,22,.9);color:#f4e6c0;'+
-        'font-weight:600;font-size:16px;white-space:nowrap';
-      el.textContent=_T('Opening the arena…');
-      cv.parentElement.append(el);
-    },350);
-    return ()=>{clearTimeout(timer);el?.remove()};
+    const mine=cover={},el=transitEl();
+    if(!el.classList.contains('on'))transitCover();
+    // No label: a bare cover. Give it the usual token, bar and line to read.
+    if(!el.querySelector('.tlbl').textContent)transitRun(()=>{},_T('Opening the arena…'));
+    return ()=>{
+      if(cover!==mine)return;
+      cover=null;setTimeout(transitUncover,90); // after the first paint of the match
+    };
+  }
+  if(enabled){
+    const lift=transitUncover;
+    transitUncover=function(){if(!cover)return lift.apply(this,arguments)};
   }
   function leave(){
     if(!session?.owner)return;
