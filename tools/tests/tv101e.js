@@ -72,7 +72,7 @@ ok(await pg.evaluate(()=>![...document.querySelectorAll('#log li')].some(li=>li.
 await pg.close();
 
 /* ---- the 3D crowd, flags, corpses, severed limb, bubbles, Minerva, zoom — one live match ---- */
-pg=await open(1440,900,{flavius_fittedoff:'1'}); // G8/G9 inspect 311 sever and corpse sources.
+pg=await open(1440,900,{flavius_fittedoff:'1',flavius_roma471off:'1'}); // G4 and G14 inspect Standard crowd facings and flags. G8 and G9 inspect 311 sources.
 ok(await event(pg,{}),'live match reached our Action');
 await pg.waitForTimeout(2500);
 /* G4 */
