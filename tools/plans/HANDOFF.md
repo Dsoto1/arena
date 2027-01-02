@@ -1,5 +1,45 @@
 # Arena handoff
 
+## v1.20 The Living Arena · 2 January 2027 · FINAL CANDIDATE, ready for the owner's private beta, not published; public game v1.19
+
+**Commit** `70a9918dd87a71610d2b782f5f2fac9c331652ac` · **page** `f98f0752655840a4b92804277b64d98617cb2e64af4b13837530804eb521d7b2` · later commits are notes and test state only.
+**Owner, CloudShell:** `bash flavius.sh update && bash flavius.sh beta 70a9918dd87a71610d2b782f5f2fac9c331652ac`. The command itself compares the served page and version.json with this commit and checks the pictures.
+**Back to the beta of 1 January:** `bash flavius.sh beta c6aa6beb622032da26357eb93376784f5efdcf1f`.
+**Owner's order of 2 January:** feature freeze; no production, no push to `main`, no `release/v1.20` before the owner has played and accepted this beta. Then `release/v1.20` = this tested commit plus notes (CLAUDE.md section 6).
+
+**In it:** the beta of 1 January (`c6aa6beb`: Roma in Practice, six beasts, the A37 art) · Astra's A39 in order with -x (b2414e37 e3129aec fbc55ff5 c1c6e7d3 cba2e1a2 3bfb09cd, notes bb0d77df e443be8b; the build gave Astra's page `47d3b89af825e0b4` byte for byte) · the lead's 6d36a1cd, 3d110498, 4d940eeb and 70a9918d (a test only).
+**Not in it:** 477-panelbox (reviewed on its own: cleared of the lost pages, 348 tries; on the virtual Mac about half as fast again in matches, Roma by day 22 to 34 frames a second; in a scratch build on this commit it goes in without a conflict and its test tbox477 passes in Chromium; waits for the owner's word for a later release), 474, C17, the Creator Studio branch. No change to rules, balance, dice, save format, server or the hand-drawn equipment since v1.19.
+
+**The lead's repairs in A39 (471-roma), for Astra to look at:**
+1. The letters on the far walls were wrong in three of the four views, the usual starting one included: the far rails laid the plate's own letters over the turned plaques. The plaques between the corners are now laid again on top. Your gallery picture chromium-sand.jpg shows the old fault and needs a new capture.
+2. The ordinary arena, with fighters not yet dressed, showed for 0.3 to 1 second before Roma at every match start, load and Manager bout, longer on a slow line. Now the game's own cover between screens stays down ("Opening the arena…") until the arena stands. Nothing new on the screen: it is the same cover as between menus.
+3. On a slow phone the lowest step of automatic Quality swapped Roma for the ordinary arena in the middle of a match, with another board height. Automatic Quality now only lowers sharpness, shadows and crowd motion; the player's own Quality Low still means the ordinary arena.
+
+| Check, all on this page (the complete run on `70a9918d`; Safari and packaging on `4d940eeb`, which differs from it only in the test tv84) | Result |
+|---|---|
+| Full regression over http | [run 53325841729](https://github.com/Dsoto1/arena/actions/runs/53325841729) on `70a9918d`: 495 pass first time, 3 on a second try (tv100f, tv84p, tonl80r), 0 fail = all 498; server tests pass |
+| Linux WebKit, 14 tests | [run 53322667948](https://github.com/Dsoto1/arena/actions/runs/53322667948): 13 pass, 1 on a second try (tfauna120: the engine lost the page on the first, the known Linux-only fault), 0 fail |
+| Apple's engine on GitHub's virtual Mac, 12 tests | [run 53322672350](https://github.com/Dsoto1/arena/actions/runs/53322672350): 12 of the 12 tests written for Safari pass first time, the six beasts included. A 13th, tv91w, was added to the list by the lead's mistake: it starts Chromium itself, which that machine does not have, so it never opened the game (the SUMMARY line says "pass 12 · fail 1"); it passes in the full run |
+| Deployment rehearsal | [run 53322676467](https://github.com/Dsoto1/arena/actions/runs/53322676467): passes. 14 fighter packs, 2,874 files, 326,311,241 bytes of art; beta peak 238 of 360 MB; release peak 428 of 450 MB; pinned update, downgrade guard, rollback and recovery pass |
+| release.sh 1.20 in a scratch copy | page byte for byte the same; translations within the limits (60 of 18,583 texts missing in each language, all older messages of the Online server; every v1.20 text is there); no cheat word, no identifier; server code unchanged (v1.18) |
+| Single-file download | 85.4 MB, plays a Roma match offline without an error; it keeps the older figures (browser limit, as in v1.19) |
+| Career and saved match from the live v1.19 page | both open in this page: same houses, fighters, card, dice; a week played, saved and reopened |
+| Match Week by its buttons | Fight, Watch (a seat in the stands, to the bout's own end), Simulate (no arena, no picture loaded), results back on the card, career reopened |
+| Opening on a slow line, from the main menu | only the cover until Roma (pictures after 9.5 s) or the ordinary arena (after 12 s) |
+| Earlier full runs on the way here | 53310951655 on Astra's page: 491 pass, 3 fail (tests that acted before the match had begun, repaired), 4 on a second try · 53315133858 on 6d36a1cd: 494 pass, 0 fail, 4 on a second try · 53322665170 on 4d940eeb: 495 pass, 1 fail (tv84 switched the Light board on by its bare flag, which since 3d110498 keeps Roma; it now uses the player's Quality Low, same assertion, 70a9918d), 2 on a second try |
+| Physical iPhone, iPad or Mac | NOT done |
+
+**Still open:** [known issues](../../docs/known-issues.md), first section. At release: CLAUDE.md sections 6 and 7, docs/history.md; the release command will also send the server part again (the Ranked check replays matches with the released build), the beta command does not touch the server. The website's picture already shows Roma (tools/siteshot.js now opens the page over http).
+**Next:** the owner publishes and plays the beta → the lead compares the served page with this commit → on acceptance the release.
+
+**Text for docs/history.md and CLAUDE.md section 7, to add on acceptance (fill in the date):**
+
+> - **v1.20 · The Living Arena** (accepted by the owner … after the private beta; code `70a9918d`, page `f98f0752655840a4`).
+>   The Roman arena opens by itself in ordinary local matches and in Manager's Fight and Watch, by day or by night (471, 473; A35, A39), under the
+>   game's own cover; the ordinary arena stays for Online, replays, lessons, special boards and the player's own Quality Low. Six redrawn beasts (A36);
+>   wounds and bandages, twelve city paintings, new figures for Tholo, Commodus and Zora, painted results and winter scenes (A37); the phone's turn badge
+>   moved into the toolbar. No rule, balance, dice or save change. Open: no physical Apple device; 477-panelbox waits.
+
 ## A39 · Automatic Roma and the phone turn indicator · 2 January 2027
 
 The owner wants Roma in the full game, with the existing menus. [See the phone comparison, Fight, Watch and local match](../../docs/audits/astra/roma39/README.md). This branch builds on lead `5abe8e11`. The frozen integration, beta and production have not changed.
