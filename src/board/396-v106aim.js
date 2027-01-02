@@ -191,7 +191,10 @@ function aim106SetHov(a){const was=AIM106.hov;if(aim106Same(was,a)||(!was&&!a))r
 /* mouse / pen hover, one test per animation frame; redraw only when the hovered target changed */
 if(typeof cv!=='undefined'&&cv&&!AIM106.off){
   cv.addEventListener('pointerdown',e=>{AIM106.lastPT=e.pointerType||''},true);
-  cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;AIM106.mx=e.clientX;AIM106.my=e.clientY;if(AIM106.raf)return;
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;
+    // A mouse click uses integer CSS pixels. Sample the same pixel for hover
+    // so a fractional pointer at the overlap of two figures cannot switch targets.
+    AIM106.mx=Math.floor(e.clientX);AIM106.my=Math.floor(e.clientY);if(AIM106.raf)return;
     AIM106.raf=requestAnimationFrame(()=>{AIM106.raf=0;try{const a=aim106At({clientX:AIM106.mx,clientY:AIM106.my},(()=>{try{const b=cv.getBoundingClientRect();return aim106Tile(AIM106.mx-b.left,AIM106.my-b.top)}catch(err){return null}})());
       if(aim106SetHov(a))draw()}catch(err){console.error(err)}})});
   cv.addEventListener('pointerleave',()=>{if(aim106SetHov(null))draw()});

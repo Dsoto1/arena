@@ -79,6 +79,8 @@ const N=await pA.evaluate(async()=>{startEvent({ev:'democritus',loc:1,seats:[{cl
   for(let i=0;i<60&&!(S.players.every(p=>p.wR||p.wL));i++)await new Promise(r=>setTimeout(r,100));
   return {d:S.daily100,coin:S.players[0].coin,ap:Object.values(S.players[0].ap).reduce((a,v)=>a+v,0),agg:S.npcs.some(n=>n.aggro===0),has:dc100Has('nomarket')}});
 ok(N.d==null&&!N.has&&N.coin>0&&N.ap>0,'a normal event has no challenge, no twist '+JSON.stringify(N));
+// Do not let a delayed opening or turn dialog replace the calendar below.
+await pA.evaluate(()=>{S.over=true;menuShow()});
 await closeAll(pA);
 
 /* ---- 4 · weekly 3 attempts, best counts; medals; streak ---- */

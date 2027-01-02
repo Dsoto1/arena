@@ -12,7 +12,7 @@ const ROMA471=(()=>{
   const chosen=()=>!!(enabled&&DUEL439.active()&&E94T.snap.arena);
   const practice=()=>session?.ready&&!session.owner&&chosen()&&S?.e94test;
   const active=()=>!!(session?.ready&&S&&!S.sim&&!S.snap&&N===13&&ar91On()&&
-    (session.owner===S?!S.onl:practice()&&ROT89.k===3));
+    (session.owner===S?!S.onl&&SETTINGS.lite84!=='on':practice()&&ROT89.k===3));
 
   // A real match already has its city, time, seating and point of view.
   // Only prepare the backdrop. Practice owns a separate, disposable roster.
@@ -20,7 +20,7 @@ const ROMA471=(()=>{
     if(!enabled||!S||S.sim||S.snap||cfg?.sim)return;
     if(chosen()&&cfg?.ev==='__e94t')return;
     close();
-    if(!ar91On()||N!==13||cfg?.onl||S.onl||cfg?.tutorial||S.tutorial||S.tutShow||
+    if(!ar91On()||SETTINGS.lite84==='on'||N!==13||cfg?.onl||S.onl||cfg?.tutorial||S.tutorial||S.tutShow||
         (S.mgrCtx&&MGR.world?.tutorial)||S.ed94||S.e94test||S.evKey==='__e94t'||
         EV()?.custom||isChariot()||isNaum()||ar91Lud()||cfg?.pen76||S.road)return;
     // A failed asset still opens the match. An explicit return to the menu
@@ -280,6 +280,12 @@ const ROMA471=(()=>{
         if(frame==null)f.action='';
         else f.frame=frame;
       }
+      // On the near tiers a full rise can hide the centre of a playable
+      // edge tile. Keep the same reaction timing with a seated gesture there.
+      if(tier>=0&&f.frame>=5){
+        const edge=602+13*101.4/4-Math.abs(x-755)/2;
+        if(y+p.map.meta[f.seed][f.frame][5]*f.h/200<edge-24)f.frame=4;
+      }
       p.seen.push({...at,id:sp.id,sec:sp.sec,human:!!sp.human,back:tier>=0,mood:o.mood,laurel:o.laurel,
         frame:f.frame,reaction:f.frame>=3?f.action:''});
     }
@@ -313,6 +319,13 @@ const ROMA471=(()=>{
     if(SETTINGS.flavius===false)return;
     const {w,h,pad,columns,indices}=p.map.box;
     const mood=now&&FLAV.until>now?FLAV.mood:'calm';
+    // Preserve the editor seated by the player, including custom sponsors.
+    const sponsor=curSponsor();
+    if(!flavIsFlavius(sponsor)){
+      flavFace(ctx,755,93.72,126,70.56,mood,true,sponsor);
+      drawCurtain(ctx,755,93.72,126,70.56);
+      return;
+    }
     const action=mood==='calm'?0:mood==='cheer'||mood==='laugh'?1:mood==='pleased'||mood==='smug'?2:3;
     const row=indices[action],i=row[Math.floor((now%(action?1450:3050))*row.length/(action?1450:3050))];
     ctx.drawImage(p.art[2],i%columns*(w+2*pad)+pad,Math.floor(i/columns)*(h+2*pad)+pad,w,h,692,58.44,126,70.56);
@@ -483,8 +496,8 @@ const ROMA471=(()=>{
       if(!active()||!Array.isArray(layers))return base.apply(this,arguments);
       // Keep the native front-to-back stack, including 445/447's zoom paths,
       // the live event, damage, highlights, cursor, props and fighter renderer.
-      return base.call(this,layers.filter(([n])=>!['rim','stands','tiles','flavius'].includes(n))
-        .map(l=>l[0]==='walls'?['walls',scene]:l));
+      return base.call(this,layers.filter(([n])=>!['rim','stands','tiles'].includes(n))
+        .map(l=>l[0]==='walls'?['walls',scene]:l[0]==='flavius'?['flavius',bbFlavSync]:l));
     };
     if(typeof cv!=='undefined'&&cv){
       cv.addEventListener('click',e=>{

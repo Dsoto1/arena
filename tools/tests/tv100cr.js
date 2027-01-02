@@ -10,6 +10,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/'+page;const b=await chromium.launch();
 const errs=[],miss=[],out={};const ok=(c,n)=>{if(!c)miss.push(n);else console.log('ok',n.slice(0,180))};const SHOT=process.env.SHOT||'';
 const open=async(ls)=>{const cx=await b.newContext({viewport:{width:1440,height:900}});await cx.route(/fonts\./,r=>r.abort());
+  // Exercise the Standard arena layers measured here. Roma has its own board tests.
+  await cx.addInitScript(()=>localStorage.setItem('flavius_roma471off','1'));
   await cx.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');for(const k in ls)localStorage.setItem(k,ls[k])},ls||{});
   const pg=await cx.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));await pg.goto(URL0,{timeout:120000});await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:120000});return {pg,cx}};
 const start=(pg,o)=>pg.evaluate(async(o)=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));while(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?CUR_MODAL.closeB.value:null);await W8(100)}try{menuHide()}catch(e){}

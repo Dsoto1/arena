@@ -6,12 +6,14 @@
    (4) beta 4, LIVE: at Normal speed, Animations On, bases on AND off (321 draws a base-less cell lower than the call 396 recorded), every
    frame of still / glide / hit-block-attack + flash / push stretches: the ring's bbox lies 0 … band + 2 device px outside the body as
    REALLY drawn that frame (native drawImage, tapped outside every wrapper). */
+const wait=require('./_wait');
 const http=require('http'),fs=require('fs'),path=require('path');
 const {chromium}=require('playwright');(async()=>{const root=path.dirname(path.resolve(process.argv[2])),page=path.basename(process.argv[2]);
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}const ext=path.extname(f);r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'}[ext]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/'+page;
 const b=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars']});const errs=[],miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};
 const open=async(dpr,ls)=>{const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:dpr});await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+  await wait.boot(pg,{menu:false,seed:false});
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_first100off','1');for(const k in o)localStorage.setItem(k,o[k])},ls||{});
   await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:90000});
   await pg.evaluate(async()=>{for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await new Promise(r=>setTimeout(r,250))}menuHide()});return pg};
@@ -23,11 +25,20 @@ const aim=(pg,z,o)=>pg.evaluate(async([z,o])=>{const W8=ms=>new Promise(r=>setTi
   XRAY='off';const pl=[[6,4],[6,5],[11,12],[12,11]];S.players.forEach((p,i)=>{p.r=pl[i][0];p.c=pl[i][1]});
   const away=[[0,0],[12,12],[0,1],[1,0],[12,0],[0,2],[2,0]];S.npcs.forEach((n,i)=>{const a=away[i%away.length];n.r=a[0];n.c=a[1]});try{RD().pvp=true}catch(e){}
   const p=cur();p.attacks=0;p.hitTargets=new Set();p.armUses={R:0,L:0};const src=attackSources(p)[0];S.mode='atk'+src.arm+(src.thr?'T':'');
-  if(z>=1.9){CAM.z=z;S.zoomIn=true}render();for(let i=0;i<30;i++){draw();await W8(40)}
-  const T=S.players[1];const f=AIM106.figs.find(f=>f.u===T);if(!f)return {err:'no fig',figs:AIM106.figs.length};const R=cv.getBoundingClientRect(),k=cv.width/R.width;
+  document.getElementById('evIntro')?.click();
+  if(z>=1.9){CAM.z=z;S.zoomIn=true}render();
+  const T=window.__hero107=S.players[1];
+  if(!await __W.until(()=>{draw();const st=Fitted437.stats();return !st.loading&&!st.pending&&!AIM106.raf&&
+    AIM106.figs.some(f=>f.u===T&&f.bb)&&AIM106.tmap.get(T.r*N+T.c)?.target.ref===T},'settled hero target',20000))
+    return {err:'no fig',figs:AIM106.figs.length};
+  const f=AIM106.figs.find(f=>f.u===T),R=cv.getBoundingClientRect(),kx=cv.width/R.width,ky=cv.height/R.height;
+  // Use actual integer CSS pointer coordinates, including canvas rounding at high DPR.
   const mx=(f.bb.x0+f.bb.x1)/2,my=f.bb.y0*0.4+f.bb.y1*0.6;let at=null,best=1e18;
-  for(let Y=f.bb.y0+1;Y<f.bb.y1;Y+=2)for(let X=f.bb.x0+1;X<f.bb.x1;X+=2){const d=(X-mx)**2+(Y-my)**2;if(d<best&&aim106Body(f,X,Y)){best=d;at=[X,Y]}}
-  if(!at)return {err:'no body point'};return {x:R.left+at[0]/k,y:R.top+at[1]/k,name:T.name}},[z,o||null]);
+  for(let y=Math.ceil(R.top+f.bb.y0/ky);y<R.top+f.bb.y1/ky;y++)for(let x=Math.ceil(R.left+f.bb.x0/kx);x<R.left+f.bb.x1/kx;x++){
+    const d=((x-R.left)*kx-mx)**2+((y-R.top)*ky-my)**2;
+    if(d<best&&aim106At({clientX:x,clientY:y},null)?.ref===T){best=d;at={x,y,name:T.name}}
+  }
+  return at||{err:'no body point'}},[z,o||null]);
 /* the outline sprite vs the body: red pixels off the body, how far they reach (device px), how many sit on the solid body */
 const measure=pg=>pg.evaluate(()=>{const s=aim106Shown();const f=s&&AIM106.figs.find(f=>f.u===s.ref);if(!f)return {err:'not shown'};
   const sp=[...AIM106.oc.values()].pop();const w=sp.cv.width,h=sp.cv.height;const o0=f.ops[0].m;const ox=Math.round(o0[4]+sp.ox),oy=Math.round(o0[5]+sp.oy);
@@ -41,9 +52,14 @@ const measure=pg=>pg.evaluate(()=>{const s=aim106Shown();const f=s&&AIM106.figs.
     let d=99;for(let r=0;r<=8&&d===99;r++)for(let dy=-r;dy<=r&&d===99;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(isB(x+dx,y+dy)){d=Math.hypot(dx,dy);break}}
     if(d>maxD)maxD=d;if(d===99)far++}
   return {red,onSolid,far,maxD:+maxD.toFixed(2),body:body.length,dpr:devicePixelRatio,built:F107.st.built,top:f.top!=null&&f.top>=f.bb.y0&&f.top<f.bb.y1,tag:AIM106.tag||''}});
-const W=ms=>new Promise(r=>setTimeout(r,ms));
+const hover=async(pg,P)=>{
+  ok(await wait.aimReady(pg,['__hero107'],[P],10000),'hero ready under pointer');
+  await pg.mouse.move(P.x,P.y,{steps:3});
+  ok(await wait.until(pg,'hero hover',()=>!AIM106.raf&&aim106Shown()?.ref===window.__hero107,null,8000),'hero shown after hover');
+  return measure(pg);
+};
 for(const [dpr,z] of [[1,1],[2,1],[1,2],[2,2]]){const pg=await open(dpr);const P=await aim(pg,z);ok(!P.err,'0 aim set up '+JSON.stringify(P));if(P.err){await pg.context().close();continue}
-  await pg.mouse.move(P.x,P.y,{steps:3});await W(400);const m=await measure(pg);
+  const m=await hover(pg,P);
   const lim=1.5*dpr+1.6;  /* band 1.5 CSS px + anti-aliasing */
   ok(!m.err&&m.red>20&&m.built>=1,`1a dpr ${dpr} zoom ${z}: the 403 outline is drawn `+JSON.stringify(m));
   ok(m.maxD<=lim&&m.far===0,`1b dpr ${dpr} zoom ${z}: every red pixel within ${lim.toFixed(1)} device px of the visible body `+JSON.stringify(m));
@@ -51,7 +67,7 @@ for(const [dpr,z] of [[1,1],[2,1],[1,2],[2,2]]){const pg=await open(dpr);const P
   ok(m.top&&m.tag.startsWith(P.name+' · '),`1d dpr ${dpr} zoom ${z}: the tag sits over the body's top `+JSON.stringify({top:m.top,tag:m.tag}));
   await pg.context().close()}
 /* the old ring (kill switch) reaches further: the test above would catch a halo */
-{const pg=await open(2,{flavius_v107fixoff:'1'});const P=await aim(pg,2);if(!P.err){await pg.mouse.move(P.x,P.y,{steps:3});await W(400);const m=await measure(pg);
+{const pg=await open(2,{flavius_v107fixoff:'1'});const P=await aim(pg,2);if(!P.err){const m=await hover(pg,P);
   ok(m.built===0&&m.maxD>1.5*2+1.6,'3a kill switch: 396\'s own ring (wider) '+JSON.stringify(m))}else ok(false,'3a set up '+JSON.stringify(P));await pg.context().close()}
 /* 4 · LIVE (beta 4: the ring floated above the figure, a bit too big — with bases off 321 draws a base-less cell lower than 396 recorded):
    a match at Normal speed, Animations On; every frame of a still stretch, glides (4 steps), hit / block / attack poses (+ the hit flash) and

@@ -16,6 +16,8 @@ const b=await chromium.launch();const errs=[],miss=[];const ok=(c,n)=>{if(!c)mis
 const TALL={viewport:{width:1440,height:1200}},SHORT={viewport:{width:1440,height:900}},PHONE={viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true};
 const open=async(ls,view)=>{const c=await b.newContext(view);await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();
   pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));pg.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|Failed to load resource/.test(m.text()))errs.push('console: '+m.text().slice(0,200))});
+  // Exercise the Standard arena layers measured here. Roma has its own board tests.
+  await pg.addInitScript(()=>localStorage.setItem('flavius_roma471off','1'));
   await pg.addInitScript(o=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_first100off','1');for(const k in o)localStorage.setItem(k,o[k])},ls);
   await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:90000});
   await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<6&&CUR_MODAL;i++){CUR_MODAL.done(null);await W8(250)}try{menuHide()}catch(e){}

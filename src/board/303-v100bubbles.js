@@ -188,7 +188,7 @@ if(BB100.on){
   {const base=draw;draw=function(){const r=base.apply(this,arguments);if(BB100.on&&BB100.items.size&&!HEADLESS){try{bbPlace()}catch(e){}}return r}}
   /* Flavius's line: off the canvas, onto the layer (B6a) */
   {const base=drawFlavius;drawFlavius=function(){if(!BB100.on||HEADLESS||!S)return base.apply(this,arguments);const ln=FLAV.line,lu=FLAV.lineUntil;
-    if(ln&&performance.now()<lu&&!(typeof SETTINGS!=='undefined'&&SETTINGS.flavius===false)&&!bbFast()){const it=BB100.items.get('flav');if(!it||it.text!==ln||it.out)bbFlavAdd(ln)}
+    bbFlavSync();
     FLAV.line='';try{return base.apply(this,arguments)}finally{FLAV.line=ln;FLAV.lineUntil=lu}}}
   /* wagers */
   if(typeof wagerBubble==='function'){const base=wagerBubble;wagerBubble=function(x,y,amt,unit,who){if(!BB100.on||HEADLESS)return base.apply(this,arguments);if(bbFast()||!S)return;
@@ -218,6 +218,12 @@ function bbSync(){const B=BB100;if(!S){bbClear();return}if(S!==B.S){bbClear();B.
     const v=b.mood==='think'?'th':'sp';const probe={v,text:b.text};if(now-b.at>bbLife(probe)){B.done.add(b.id);continue}
     bbAdd({key:k,bid:b.id,v,mood:b.mood,text:b.text,name:p.name,pc:p.color,pid:b.pid,anchor:()=>bbHeadAnchor(S.players[b.pid])||{far:true}});add=true}
   if(add)bbPlace()}
+// Roma paints the balcony from its own atlas. Both views use the same speech layer.
+function bbFlavSync(){
+  if(!BB100.on||HEADLESS||!S)return;
+  const ln=FLAV.line,lu=FLAV.lineUntil;
+  if(ln&&performance.now()<lu&&!(typeof SETTINGS!=='undefined'&&SETTINGS.flavius===false)&&!bbFast()){const it=BB100.items.get('flav');if(!it||it.text!==ln||it.out)bbFlavAdd(ln)}
+}
 function bbFlavAdd(ln){const sp=typeof curSponsor==='function'?(()=>{try{return curSponsor()}catch(e){return null}})():null;
   bbAdd({key:'flav',v:'sh',text:ln,name:sp&&(sp.short||sp.name)||'Flavius',pc:'#d6ab4c',anchor:z=>{if(z)return {far:true};const f=flavXY89();return {x:f.cx+f.w/2+2,y:f.cy-f.h*0.15,box:f.w+4}}})}
 
