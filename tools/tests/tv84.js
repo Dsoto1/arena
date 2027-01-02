@@ -82,7 +82,11 @@ out.b=await A.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));i
   r.oldRub=rubbleSettle84({r:1,c:1,dr:0,dc:1},0,0)===0;
   /* the light board */
   SETTINGS.lite84='on';r.liteOn=lite84On();SETTINGS.lite84='off';r.liteOff=!lite84On();SETTINGS.lite84='auto';r.liteAuto=lite84On()===((window.devicePixelRatio||1)>2&&TW*N*(window.devicePixelRatio||1)>1600);
-  const g0=SAND83.grain;SETTINGS.lite84='on';let seen=-1;const base=drawShipTile;drawShipTile=function(){seen=SAND83.grain;return base.apply(this,arguments)};draw();drawShipTile=base;SETTINGS.lite84='auto';r.liteDraw=seen===0&&SAND83.grain===g0;
+  const g0=SAND83.grain,q0=SETTINGS.quality110;SETTINGS.quality110='low';Q110.refresh(); /* the player's setting: the flag alone is also set by Auto, which keeps the Roma arena */
+  let seen=-1;const base=drawShipTile;drawShipTile=function(){seen=SAND83.grain;return base.apply(this,arguments)};
+  /* from Roma the Standard board takes over a frame or two later: wait for its first tile, then the same check */
+  for(let i=0;i<20&&(draw(),seen<0);i++)await W8(50);
+  drawShipTile=base;SETTINGS.quality110=q0;Q110.refresh();SETTINGS.lite84='auto';r.liteDraw=seen===0&&SAND83.grain===g0;
   /* blood at 4 ages, side by side, for the eye */
   S.pillars=[];S.npcs=[];for(const q of S.players)q.r=12;const cap=document.getElementById('caption');if(cap)cap.style.visibility='hidden';S.blood=[];S.rotation=8;for(const [c,age] of [[3,0],[5,1],[7,2],[9,3]]){bloodAt(6,c,'elim');S.blood[S.blood.length-1].rot84=8-age}
   for(const pl of S.piles||[])pl.gone=true;LIFE84.dust.length=0;draw();const m=center(6,6);const cv0=document.getElementById('cv').getBoundingClientRect();r.clip={x:Math.max(0,cv0.left+m.x-TW*4),y:Math.max(0,cv0.top+m.y-TW*1.4),width:TW*8,height:TW*3.4};
