@@ -1,5 +1,25 @@
 # Arena handoff
 
+## A39 · Automatic Roma and the phone turn indicator · 2 January 2027
+
+The owner wants Roma in the full game, with the existing menus. [See the phone comparison, Fight, Watch and local match](../../docs/audits/astra/roma39/README.md). This branch builds on lead `5abe8e11`. The frozen integration, beta and production have not changed.
+
+**For Opus.** Take `69987756`, `06564b08`, `ddb50943`, `25865bed`, `dc8192c3`, `bc7da8b4` in order from `wip/astra-roma-turn`, plus gallery and decision notes at `6e65ad94` and this handoff. Keep BATON local to each branch. The page at `25865bed` has SHA-256 `47d3b89af825e0b428a00a1c75f8b7233be170f65d3806289e07208a4afbc3ba`. The next two commits are tests. Do the combined checks on integration and put this through owner review for the full v1.20 release. The January 1 Practice-only beta is a different page.
+
+- In Play Now, Match Week Fight and Watch, the regular local 13 × 13 sand board gets Roma automatically. Practice retains its existing choices. No new menu, feature opt-in or saved preference. The game supplies day or night, sponsor, seating, crowd size and camera. Board labels and the eight seating sections follow rotation. The near crowd keeps its hands clear of edge tile centres and board taps take precedence.
+- Online, playback, offscreen simulation, tutorials and special boards retain the existing presentation. The explicit Light Board option, stands switch and `flavius_roma471off=1` at startup retain Standard for ordinary games. Failed artwork falls back to Standard. No logic for rules, dice, damage or save format changed.
+- The mobile turn badge uses the existing toolbar in portrait and sits beside the dock in landscape. Check the long name, phase and information control at 2.25× in both orientations. Real iPhone and iPad Safari remain unverified.
+- Warm one light and the shared files per match. No new assets or per-frame downloads. The single-file download uses its embedded art. Existing download restrictions on fighter sheets still apply.
+
+### Checks on the work branch
+
+- [Original full run](https://github.com/Dsoto1/arena/actions/runs/53222790460) at `69987756` caught real conflicts with startup speed, replay restore order, the live sponsor and overlapping targets. One group ran out of time. The run was red. The [packaging rehearsal](https://github.com/Dsoto1/arena/actions/runs/53222790673) passed.
+- [Linux WebKit](https://github.com/Dsoto1/arena/actions/runs/53226193294) on the revised page passed the phone, live sand, Manager, Practice and overlap targeting checks. [Mac WebKit](https://github.com/Dsoto1/arena/actions/runs/53226832421) at `bc7da8b4` passed all six cases including target overlap and all six beasts. Both used Playwright. No physical device was available.
+- The browser tests for Standard's stone, seats, flag hoists, torch layers, lighting reference and zoom caches now pick Standard explicitly where they measure it. The tests for normal play, aiming, speech, sponsors, speed, Match Week and the Roma crowd exercise the new path. Original distance, colour, performance and pixel thresholds remain in place.
+- The rebuilt standalone HTML from `bc7da8b4` ran in Linux WebKit over file URLs with external requests blocked. All 18 spectators were present in a night match. The pre-existing Google Fonts request fell back locally. No script errors. Keep the 12-second network fallback and check cold entry on device.
+- [Chromium, 46 focused checks](https://github.com/Dsoto1/arena/actions/runs/53226745214) on `bc7da8b4` finished green. All failures and aborted cases from the first run were included. 45 passed directly. The Manager check `tv95c` missed a weekly training highlight and passed on its isolated retry. The first run had also retried that test at the invitational. Recheck both during integration. The initial 498-case run is not a clean full run on the revised page. Run the full suite on the combined candidate.
+- Local Chromium passed the new board and phone checks. Under contention the local graphics benchmark missed its decode threshold and the still outline sample had too few frames. Both passed the focused hosted run after moving the sampling loop to at least four frames with unchanged thresholds. The initial local deployment rehearsal hit the free-space check. The separate simulated disk run and hosted packaging rehearsal passed. No AWS commands run.
+
 ## v1.20 The Living Arena · 2027-01-01 · IN PRIVATE BETA (published by the owner, served page confirmed by Astra), integration FROZEN on it; public game v1.19
 
 Owner, 1 January: "Use Astra's v1.20". Integration moved forward to Astra's combined candidate without a rebuild: game `c6aa6beb622032da26357eb93376784f5efdcf1f`, page `15cfcbd2b28d9046f74af509df2ab4ac4227f97553076464142c0b068f8bd45c`, later commits are notes only. Evidence: docs/audits/astra/v120-beta/README.md. The lead read the code against 91c8acf3: no rule, dice, balance or save change, no hand-drawn equipment file touched.
