@@ -92,6 +92,8 @@ const W=await pA.evaluate(()=>{localStorage.removeItem('flavius_daily100');const
 ok(W.r.join()==='true,true,true,false'&&W.n===3&&W.left===0,'weekly: 3 attempts, a 4th is refused '+JSON.stringify(W));
 ok(W.best===180,'weekly: the best of the 3 counts (a stray 4th never) '+W.best);
 ok(W.med.join()===',bronze,bronze,silver,silver,gold','medal tiers bronze 100 · silver 250 · gold 400 '+W.med.join());
+// Three matches were started above only to count attempts: end them, or a late dialog covers the window below.
+await pA.evaluate(()=>{S.over=true;menuShow()});
 await closeAll(pA);
 const ST=await pA.evaluate(t=>{const D=86400000;const o={v:1,d:{},w:{}};const put=(i,s)=>{o.d[dc100Day(t-i*D)]={n:1,a:{1:{s,m:dc100Medal(s)}}}};
   for(let i=1;i<=7;i++)put(i,120);put(9,260);localStorage.setItem('flavius_daily100',JSON.stringify(o));DC100.t=t;const s1=dc100Streak();
@@ -108,7 +110,8 @@ if(SHOT)await pA.screenshot({path:SHOT+'/window_1440.png'});
 /* Enter the arena from the window starts the challenge (today's counted already → practice) */
 await pA.evaluate(()=>{localStorage.removeItem('flavius_daily100')});await closeAll(pA);await pA.evaluate(()=>{dc100Open()});await until(pA,()=>document.querySelector('#mBody [data-dc100go="d"]'));
 await pA.click('#mBody [data-dc100go="d"]');ok(await until(pA,()=>S&&S.daily100&&S.daily100.att===1&&S.daily100.kind==='d',20000),'⚔ Enter the arena starts today\'s challenge');
-await closeAll(pA);
+// As in parts 1 to 3: let the match begin, so its own dialogs are closed here and not opened over the next window.
+await until(pA,()=>S.phase!=='setup',20000);await pA.waitForTimeout(400);await closeAll(pA);
 /* the Play Now submenu + the Play Now page strip */
 await pA.evaluate(()=>{playNowMenu()});ok(await until(pA,()=>[...document.querySelectorAll('#mBtns button')].some(x=>/Challenges/.test(x.textContent))),'📅 Challenges in the Play Now submenu');
 if(SHOT)await pA.screenshot({path:SHOT+'/submenu_1440.png'});

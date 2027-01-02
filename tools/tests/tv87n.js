@@ -6,7 +6,9 @@ await pg.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=
 await pg.goto('file://'+process.argv[2]);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:15000});
 const miss=[];const ok=(c,n)=>{if(!c)miss.push(n)};const shots=process.env.SHOTS||'';
 const o=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if(CUR_MODAL)CUR_MODAL.done(null);try{menuHide()}catch(e){}
-  startEvent({ev:'democritus',loc:6,seats:[{cls:'hero',cpu:true},{cls:'soldier',cpu:true},{cls:'slave',cpu:true},{cls:'royalty',cpu:true}],opts:{spect:0}});await W8(500);SPEED='pause';
+  startEvent({ev:'democritus',loc:6,seats:[{cls:'hero',cpu:true},{cls:'soldier',cpu:true},{cls:'slave',cpu:true},{cls:'royalty',cpu:true}],opts:{spect:0}});
+  /* the opening waits for the arena's pictures: act once the match has begun, not after a fixed time */
+  for(let i=0;i<300&&S.phase==='setup';i++)await W8(100);await W8(500);SPEED='pause';
   const r={};const alive=()=>S.npcs.filter(n=>n.alive);r.n0=alive().length;
   /* slay the first beast: it moves to the Slain list at the bottom */
   const first=S.npcs.find(n=>n.alive);first.alive=false;first.hp=0;

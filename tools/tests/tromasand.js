@@ -4,13 +4,14 @@ const {chromium,engine}=require('./_browser'),T=require('./_wait'),serve=require
 async function run(browser,url){
   const page=await browser.newPage({viewport:{width:1344,height:920},serviceWorkers:'block'});
   const files=[],errors=[];
-  let broken=false;
+  let broken=false,slow=0;
   page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/*',r=>{
+  await page.route('**/*',async r=>{
     const u=new URL(r.request().url());
     if(u.origin!==new URL(url).origin||r.request().method()!=='GET')return r.abort();
     if(u.pathname.includes('roma471-')){
       files.push(u.pathname.split('/').pop());
+      if(slow)await new Promise(done=>setTimeout(done,slow));
       if(broken&&u.pathname.endsWith('day.webp'))return r.fulfill({status:503,body:''});
     }
     return r.continue();
@@ -88,6 +89,33 @@ async function run(browser,url){
   });
   assert.deepEqual(turns,[0,1,2,3].map(k=>[k,96,true,opening.seed]));
   assert.equal(files.length,count,'no requests during zoom or rotation');
+  // The letters and numbers on the far walls belong to the tiles in front of them in every view.
+  // Opposite views read the same wall backwards, and no view may keep another view's letters.
+  const plates=await page.evaluate(()=>{
+    const first=S.players[0],keep=first.start,pieces=S.npcs,at=S.players.map(p=>p.alive),shots=[];
+    for(const p of S.players){p.cpu=p!==first;p.alive=false}
+    S.npcs=[];const pillars=S.pillars;S.pillars=[];
+    try{
+      for(const corner of [[12,12],[0,12],[0,0],[12,0]]){
+        first.start=corner;draw();draw();
+        const k=TW/101.4,ox=OX-755*k,oy=OY+N*TH/2-602*k,walls=[];
+        for(const side of [-1,1])for(const i of [1,2,3,4,5,7,8,9,10,11]){
+          const pt=CR91.T.transformPoint(new DOMPoint(ox+(755.5+side*(36.5+50.1*i))*k,oy+(261+25.3*i)*k));
+          const d=ctx.getImageData(Math.round(pt.x)-7,Math.round(pt.y)-7,15,15).data;
+          walls.push(Array.from({length:225},(_,j)=>d[4*j]+d[4*j+1]+d[4*j+2]));
+        }
+        shots[ROT89.k]=walls;
+      }
+    }finally{S.npcs=pieces;S.pillars=pillars;S.players.forEach((p,i)=>{p.cpu=false;p.alive=at[i]});first.start=keep}
+    const gap=(a,b)=>a.reduce((n,v,i)=>n+Math.abs(v-b[i]),0)/a.length;
+    const wall=(a,b,w,turn)=>[0,1,2,3,4,5,6,7,8,9].reduce((n,i)=>n+gap(a[w*10+i],b[w*10+(turn?9-i:i)]),0)/10;
+    return {
+      reversed:[[0,2],[1,3]].flatMap(([a,b])=>[0,1].map(w=>[wall(shots[a],shots[b],w,true),wall(shots[a],shots[b],w,false)].map(Math.round))),
+      kept:[0,1,2].flatMap(k=>[0,1].map(w=>Math.round(wall(shots[k],shots[3],w,false))))};
+  });
+  console.log(engine,'plaques',JSON.stringify(plates));
+  for(const [turned,same] of plates.reversed)assert(turned<same*.9,'opposite views read the wall backwards '+JSON.stringify(plates));
+  for(const d of plates.kept)assert(d>25,'a turned view keeps the painted letters '+JSON.stringify(plates));
   for(broken of [true,false]){
     const reloaded=await page.evaluate(async()=>{
       menuShow();
@@ -123,6 +151,16 @@ async function run(browser,url){
     if(await restoring||S.busy||!S.over||ROMA471.active()||document.getElementById('mainMenu').hidden)
       throw Error('abandoned restore reopened the board');
   });
+  // A slow connection: the sand says the arena is opening, and the line goes.
+  slow=2500;
+  await page.evaluate(()=>{menuShow();menuHide();window.slowLoad=matchLoad('1')});
+  await page.waitForSelector('#romaWait471',{timeout:2400});
+  assert.equal(await page.textContent('#romaWait471'),'Opening the arena…');
+  assert(await page.evaluate(()=>{const a=document.getElementById('romaWait471').getBoundingClientRect(),b=cv.getBoundingClientRect();
+    return a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom}),'the line stays on the sand');
+  assert(await page.evaluate(()=>slowLoad));
+  assert(await page.evaluate(()=>ROMA471.active()&&!document.getElementById('romaWait471')));
+  slow=0;
   assert.deepEqual(errors,[]);
   console.log('PASS',engine,'local Roma, all rotations, 96 fans, zones, zoom, restore and unavailable art\nERRS []');
 }

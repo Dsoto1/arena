@@ -25,8 +25,22 @@ const ROMA471=(()=>{
         EV()?.custom||isChariot()||isNaum()||ar91Lud()||cfg?.pen76||S.road)return;
     // A failed asset still opens the match. An explicit return to the menu
     // must cancel the launch instead of starting a hidden turn underneath it.
-    const opening=prepare(night91On()?'night':'day',null,S),pending=session;
-    return opening.then(()=>!pending.abandoned);
+    const opening=prepare(night91On()?'night':'day',null,S),pending=session,done=waiting();
+    return opening.then(()=>!pending.abandoned).finally(done);
+  }
+  // A slow connection can hold the opening for some seconds. Say so over the
+  // sand, after a moment, so a quick load never flashes a label.
+  function waiting(){
+    let el=null;
+    const timer=setTimeout(()=>{
+      el=document.createElement('div');el.id='romaWait471';el.setAttribute('role','status');
+      el.style.cssText='position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;'+
+        'padding:10px 20px;border:1px solid var(--gold);border-radius:10px;background:rgba(16,24,22,.9);color:#f4e6c0;'+
+        'font-weight:600;font-size:16px;white-space:nowrap';
+      el.textContent=_T('Opening the arena…');
+      cv.parentElement.append(el);
+    },350);
+    return ()=>{clearTimeout(timer);el?.remove()};
   }
   function leave(){
     if(!session?.owner)return;
@@ -383,7 +397,9 @@ const ROMA471=(()=>{
   }
   // The painting is already correct at k=3. For other views reuse its gold
   // glyphs in two thin strips. The central wreath is the · on both axes.
-  function plaques(p){
+  // The far rails are cut from the same painting and carry its letters, so the
+  // eleven plaques between the corners are laid again on top of them (inner).
+  function plaques(p,inner){
     const k=ROT89.k;
     if(k===3)return;
     const dx=50.1, slope=25.3/dx, w=652, h=32;
@@ -413,7 +429,8 @@ const ROMA471=(()=>{
     for(const side of [-1,1]){
       ctx.save();
       ctx.transform(1,side*slope,0,1,755.5+side*(36.5+6*dx),261+6*25.3);
-      ctx.drawImage(p.plaques,0,side<0?0:h,w,h,-w/2,-h/2,w,h);
+      const cut=inner?50:0;
+      ctx.drawImage(p.plaques,cut,side<0?0:h,w-2*cut,h,cut-w/2,-h/2,w-2*cut,h);
       ctx.restore();
     }
   }
@@ -442,7 +459,7 @@ const ROMA471=(()=>{
         if(rear&&f.tier===1){mask(true);rear=false}
         if(visible(f.x,f.y,70,150))person(p,f,time);
       }
-      mask(false);
+      mask(false);plaques(p,true);
     }finally{ctx.restore()}
     // Keep the ordinary event's beast warnings and shrinking safe zone.
     for(const n of S.npcs){

@@ -78,7 +78,8 @@ ok(r1.live&&r1.shownGone,'1 an offer whose fighter is gone is withdrawn when sho
 await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));newWorld({type:'pre',key:MGR_PRE[0].key});MGR.view=null;me().coin=3000;MGR_REDRAW();await W8(300)});
 const r2=await pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));const w=W_(),m=me();const o={};const ros=rosterOf(m).sort((a,b)=>effOvr(b)-effOvr(a));
   for(let i=0;i<w.night.bouts.length;i++)await runBoutSim(i);w.invites=[{id:'ivT',sid:'colossus',n:'The Colossus Invitational',wk:w.week+1,status:'accepted',ents:ros.slice(0,2).map(g=>g.id),sent:w.week}];
-  w.pend=[];o.ok=await endWeek();o.sp=!!W_().special;MGR.tab='night';MGR_REDRAW();await W8(300);
+  /* a fighter hurt in this week's bouts cannot be sent (the game forfeits): send fit ones */for(const g of ros.slice(0,2))delete g.inj;
+  w.pend=[];o.ok=await endWeek();o.sp=!!W_().special;o.inv=[(W_().invites.find(x=>x.id==='ivT')||{}).status,ros.slice(0,2).map(g=>!g.alive?'dead':g.inj?'hurt':'fit').join()];MGR.tab='night';MGR_REDRAW();await W8(300);
   while(W_().special&&!W_().special.champ)await specRunNext();MGR_REDRAW();await W8(400);const cl=document.querySelector('[data-mg="sp_close"]');o.btn=!!cl;
   for(let i=0;i<W_().night.bouts.length;i++)if(!W_().night.bouts[i].done)await runBoutSim(i);W_().pend=[];const wk0=W_().week;MGR_REDRAW();await W8(300);
   const cl2=document.querySelector('[data-mg="sp_close"]');if(cl2)cl2.click();for(let i=0;i<80&&W_().week===wk0;i++)await W8(250);await W8(300);o.wk=[wk0,W_().week];o.tab=MGR.tab;o.closed=!W_().special;return o});
