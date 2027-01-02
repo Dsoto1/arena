@@ -84,11 +84,12 @@ const live=pg=>pg.evaluate(async scn=>{const out={};const T=S.players[1];const r
     const d=g.getImageData(0,0,w,h).data;let a=1e9,b=1e9,e=-1,f=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>=cut){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
     return e<0?null:{x0:X0+a,y0:Y0+b,x1:X0+e+1,y1:Y0+f+1}};
   const sel=()=>{AIM106.sel={k:T.r*N+T.c,r:T.r,c:T.c,ref:T,body:true};AIM106.t0=performance.now()-5000};
-  const go=async ms=>{const t=performance.now();while(performance.now()-t<ms){sel();draw();await new Promise(r=>requestAnimationFrame(r))}};
+  // Keep the full interval and collect enough actual frames on a slow renderer.
+  const go=async(ms,min=0)=>{const t=performance.now();let samples=0;while(performance.now()-t<ms||samples<min){samples++;sel();draw();await new Promise(r=>requestAnimationFrame(r))}};
   const R=Math.max(1.25,F107.w*devicePixelRatio),lim=R+2;
   for(const sc of scn){frames.length=0;BS101.nat=tap;CanvasRenderingContext2D.prototype.drawImage=tap;
     window.drawPlayer=function(p){if(p!==T)return keep.apply(this,arguments);const was=cur;cur={ops:[],out:[]};on++;try{return keep.apply(this,arguments)}finally{on--;frames.push(cur);cur=was}};
-    try{if(sc==='still')await go(300);
+    try{if(sc==='still')await go(300,4);
       else if(sc==='glide'){for(const [dr,dc] of [[-1,0],[1,0],[-1,0],[1,0]]){T.r+=dr;T.c+=dc;render();await go(220)}}
       else if(sc==='hit'){for(const a of ['hit','block','attack']){an100Act(T,a);if(a==='hit')an100St(T).flash=performance.now();await go(600)}}
       else if(sc==='push'){for(let i=0;i<3;i++){an100St(T).push={k:0.5,t:performance.now()};await go(120)}}}
