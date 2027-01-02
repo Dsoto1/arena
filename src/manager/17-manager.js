@@ -1086,6 +1086,7 @@ async function openManager(tab){
   if(liveEventRunning()){const ow=typeof arenaOwner==='function'?arenaOwner():null;
     const ok=await modal(_T('Leave the arena?'),`<p>${_T`The sand is not empty: <b>${esc(EV().n||_T('an event'))}</b>${ow?` (${ow.i} ${esc(ow.n)})`:''} is still running on the board — there is only one arena, and Manager mode needs it.`}</p><p>${S.mgrCtx?_T('This bout will be abandoned; you can simulate it from Match Week instead.'):_T('The event in progress will be cleanly abandoned — no Fates, nothing recorded.')}</p>`,[{label:_T('Abandon the event'),value:1,primary:1},{label:_T('Stay in the arena'),value:0}]);if(!ok)return}
   if(S&&!S.over){S.over=true;for(let i=0;i<40&&S.busy;i++)await new Promise(r=>setTimeout(r,80))}
+  if(typeof ROMA471!=='undefined')ROMA471.leave();
   await loadCustoms().catch(()=>{});await loadLudus().catch(()=>{});
   MGR.careers=(await Store.list('mgrCareers')).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
   if(MGR.world&&!MGR.world.tutorial&&!MGR.careers.some(c=>c.id===MGR.world.id))MGR.world=null; /* the lesson's sandbox is never in the saved list */

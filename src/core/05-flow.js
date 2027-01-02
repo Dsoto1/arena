@@ -373,6 +373,15 @@ async function startEvent(config) {
   newState(config);
   const ev = EV();
   const G = S;
+  // Settle the optional arena before opening the curtain. No late art swap
+  // under a player's tap, and no wait for sims, online play or special boards.
+  if (!HEADLESS && typeof ROMA471 !== 'undefined') {
+    const loading = ROMA471.enter(config);
+    if (loading) {
+      await loading;
+      if (S !== G || G.over) return;
+    }
+  }
   if (!HEADLESS) $('#log').innerHTML = '';
   if (S.fest) log(_T`${festName(S.fest.kind)} festival · event ${S.fest.stage} of 3.`, 'hd');
   if (S.missio) log(_T`Missio of ${S.missio.name} · step ${S.missio.step + 1} of 5: ${MISSIOS[S.missio.cls].path[S.missio.step].t}`, 'hd');

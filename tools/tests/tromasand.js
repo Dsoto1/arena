@@ -1,0 +1,96 @@
+/* Regular local events use their actual rules, seats and camera, with or without artwork. */
+const assert=require('node:assert/strict'),path=require('node:path');
+const {chromium,engine}=require('./_browser'),T=require('./_wait'),serve=require('../perf95/serve');
+async function run(browser,url){
+  const page=await browser.newPage({viewport:{width:1344,height:920},serviceWorkers:'block'});
+  const files=[],errors=[];
+  let broken=false;
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>{
+    const u=new URL(r.request().url());
+    if(u.origin!==new URL(url).origin||r.request().method()!=='GET')return r.abort();
+    if(u.pathname.includes('roma471-')){
+      files.push(u.pathname.split('/').pop());
+      if(broken&&u.pathname.endsWith('day.webp'))return r.fulfill({status:503,body:''});
+    }
+    return r.continue();
+  });
+  await T.boot(page,{seed:439});
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await T.ready(page,90000);
+  await page.evaluate(async()=>{
+    while(CUR_MODAL){CUR_MODAL.done(null);await __W.frames(2)}
+    SETTINGS.briefing=SETTINGS.rulePops=false;menuHide();await seedEmpireCrowd();
+    window.readSand=()=>{
+      draw();
+      const seats=ROMA471.seats(),rect=cv.getBoundingClientRect();
+      const hit=seats.filter(s=>{
+        const pt=CR91.T.transformPoint(new DOMPoint(s.x,s.y-TW*SIZE91*.45));
+        return spectAt91({clientX:rect.left+pt.x*rect.width/cv.width,clientY:rect.top+pt.y*rect.height/cv.height})?.id===s.id;
+      });
+      const ids=S.spect.filter(s=>!s.gone).map(s=>[s.id,s.sec]);
+      return {active:ROMA471.active(),hits:hit.length,ids,seats:seats.map(s=>[s.id,s.sec]).sort((a,b)=>a[0]-b[0]),
+        turn:ROT89.k,seed:RNG.s,ev:S.evKey,host:S.locIdx};
+    };
+  });
+  assert.deepEqual(files,[],'no upfront downloads');
+  await page.evaluate(()=>{
+    startEvent({ev:'democritus',loc:6,seed:438,order:[0,1,2,3],opts:{spect:96,mods:false},
+      omen:OMENS.find(o=>o.k==='clear'),seats:['soldier','venatore','royalty','amazonia'].map(cls=>({cls,cpu:false}))});
+  });
+  assert(await T.until(page,'first local turn',()=>{
+    document.getElementById('evIntro')?.click();
+    if(CUR_MODAL){CUR_MODAL.done(CUR_MODAL.closeB?.value??null);return false}
+    return __W.isTurnReady(true);
+  },null,90000));
+  const opening=await page.evaluate(()=>readSand());
+  console.log(engine,'first turn',opening.active,opening.ev,opening.turn,opening.hits,opening.seats.length);
+  assert(opening.active);assert.equal(opening.host,6);assert.equal(opening.ids.length,96);
+  assert.deepEqual(opening.seats,opening.ids);assert.equal(opening.hits,96);
+  assert(files.includes('roma471-day.webp')&&!files.includes('roma471-night.webp'));
+  if(process.env.ROMA_SHOTS)await page.screenshot({path:path.join(process.env.ROMA_SHOTS,engine+'-sand.jpg'),quality:90});
+  const count=files.length;
+  const turns=await page.evaluate(async()=>{
+    if(!matchSlotPut('1',matchSnapshot('Arena check')))throw Error('Slot');
+    const list=[],first=S.players[0],start=first.start;
+    for(const p of S.players)p.cpu=p!==first;
+    for(const corner of [[12,12],[0,12],[0,0],[12,0]]){
+      first.start=corner;
+      const read=readSand();
+      list.push([read.turn,read.hits,read.active,read.seed]);
+    }
+    first.start=start;
+    for(const p of S.players)p.cpu=false;
+    const ri=S.ri;S.ri=1;
+    let shaded=0;
+    const fill=ctx.fill;
+    try{
+      ctx.fill=function(mode){if(mode==='evenodd')shaded++;return fill.apply(this,arguments)};
+      draw();
+    }finally{ctx.fill=fill;S.ri=ri}
+    if(!shaded)throw Error('missing shrinking-zone shade');
+    const attended=S.spect[0];attended.gone=true;
+    if(readSand().seats.length!==95)throw Error('departed regular still seated');
+    attended.gone=false;
+    for(const z of [1.25,2.25,1]){Zoom444.manual(z,true);await __W.frames(2)}
+    return list;
+  });
+  assert.deepEqual(turns,[0,1,2,3].map(k=>[k,96,true,opening.seed]));
+  assert.equal(files.length,count,'no requests during zoom or rotation');
+  for(broken of [true,false]){
+    const reloaded=await page.evaluate(async()=>{
+      menuShow();
+      if(ROMA471.active()||!await matchLoad('1'))throw Error('load');
+      return readSand();
+    });
+    assert.equal(reloaded.active,!broken);
+    assert.deepEqual(reloaded.ids,opening.ids);
+    assert.equal(reloaded.seed,opening.seed);
+    if(!broken)assert.equal(reloaded.hits,96);
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS',engine,'local Roma, all rotations, 96 fans, zones, zoom, restore and unavailable art\nERRS []');
+}
+(async()=>{
+  const url=await serve(path.resolve(process.argv[2]||'flavius-arena.html')),browser=await chromium.launch();
+  try{await run(browser,url)}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -232,7 +232,40 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 .hspill88.cpu{opacity:.8;font-size:14px}
 body.phoneL .hspill88,body.phoneP .hspill88{font-size:14px;padding:3px 10px;top:6px;left:6px;max-width:38%}
 body.phoneP .hspill88{top:auto;bottom:8px;left:50%;transform:translateX(-50%);max-width:70%}
-body.phoneL #turnInd .tiname,body.phoneP2 #turnInd .tiname,body.phoneP #turnInd .tiname{flex-shrink:0;overflow:visible;max-width:none}
+/* The phone toolbar already reserves a row below the sand. Give the
+   indicator the space left by the handle and any spectator ticket.
+   Desktop's inline cap against Flavius's box doesn't apply here. */
+body:is(.phoneP,.phoneP2,.phoneL) #turnInd{
+  transform:none;max-width:100%!important;min-width:0;
+  box-sizing:border-box;padding:3px 6px 3px 9px
+}
+body:is(.phoneP,.phoneP2,.phoneL) #turnInd .tprow{min-width:0;gap:6px}
+body:is(.phoneP,.phoneP2,.phoneL) #turnInd .tiname{
+  min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+body:is(.phoneP,.phoneP2,.phoneL) #turnInd .phtag{flex:none;white-space:nowrap}
+body:is(.phoneP,.phoneP2,.phoneL) #turnInd .qi{
+  display:grid;place-items:center;min-width:24px;min-height:26px;flex:none;pointer-events:auto
+}
+body.phoneP2 .canvas-wrap{
+  display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto
+}
+body.phoneP2 #cv{grid-area:1/1/2/-1;min-width:0}
+body.phoneP2 #cTools{grid-area:2/1;max-width:48vw}
+body.phoneP2 #turnInd{
+  position:static;grid-area:2/2;justify-self:end;align-self:center;
+  margin-right:6px;max-width:calc(100% - 6px)!important
+}
+body.phoneP2 #cTools.open{grid-column:1/-1;max-width:none}
+body.phoneP2 #turnInd:has(~ #cTools.open){visibility:hidden}
+/* Landscape uses the full canvas. Keep the badge beside the dock and
+   let taps through to the board, except on the existing info control. */
+body.phoneL .canvas-wrap #cTools{position:absolute!important;bottom:8px;right:8px}
+body.phoneL #turnInd{
+  top:auto;right:auto;bottom:8px;left:60px;
+  max-width:calc(52% - 74px)!important;pointer-events:none
+}
 body.phoneL #actions [data-act="end"],body.phoneP2 #actions [data-act="end"],body.phoneP #actions [data-act="end"]{position:sticky;bottom:0;z-index:3;box-shadow:0 -6px 14px rgba(0,0,0,.55)}
 .mfpeek88{margin-left:auto;padding:2px 8px;border-radius:6px;border:1px solid var(--line2,#5a4630);background:var(--ink,#1a120c);color:var(--bone,#efe3cc);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;font-size:16px}
 .mfpeek88:active{background:var(--gold,#d6ab4c);color:#000}
