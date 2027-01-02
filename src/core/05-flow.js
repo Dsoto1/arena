@@ -378,8 +378,9 @@ async function startEvent(config) {
   if (!HEADLESS && typeof ROMA471 !== 'undefined') {
     const loading = ROMA471.enter(config);
     if (loading) {
-      await loading;
+      if (!await loading) G.over = true;
       if (S !== G || G.over) return;
+      G.startedAt = Date.now(); // optional downloads do not consume timed play
     }
   }
   if (!HEADLESS) $('#log').innerHTML = '';
