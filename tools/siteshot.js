@@ -5,7 +5,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 const pg=await b.newPage({viewport:{width:1600,height:917}});await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
 await pg.addInitScript(()=>{localStorage.setItem('flavius_firstrun','shown')});
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));
-await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(2000);
+await pg.goto(await require('./perf95/serve')(require('path').resolve(process.argv[2])));await pg.waitForTimeout(2000); /* v1.20: over http, as players get it (a loose file keeps the ordinary arena) */
 await pg.evaluate(()=>{menuHide();if(CUR_MODAL)CUR_MODAL.done(null);SETTINGS.briefing=false;POPPED.add('firstTurn');SPEED='fast';
   const seats=['royalty','soldier','amazonia','hero'].map((cls,i)=>({cls,cpu:true,diff:'normal'}));seats.forEach(s=>s.pers=finalPers(s));
   startEvent({ev:'democritus',loc:6,seats,opts:{...CFG.opts,spect:'auto'}})});
@@ -17,5 +17,6 @@ while(Date.now()-t0<60000){const st=await pg.evaluate(()=>({t:S.turnNo|0,ph:S.ph
 await pg.evaluate(()=>{SPEED='pause';for(const id of ['cardShow','bubbles','wbubs'])document.getElementById(id)&&(document.getElementById(id).innerHTML='')});
 for(let i=0;i<30;i++){if(await pg.evaluate(()=>!FX.length&&!FXL.length&&!CUR_MODAL))break;await pg.waitForTimeout(200)}
 await pg.evaluate(()=>{FX.length=0;FXL.length=0;draw()});await pg.waitForTimeout(300);
+const roma=await pg.evaluate(()=>ROMA471.active());
 await pg.screenshot({path:process.argv[3]||'arena_shot.png'});
-console.log('SHOT',process.argv[3],'ERRS',errs.slice(0,3));await b.close()})();
+console.log('SHOT',process.argv[3],roma?'':'WITHOUT THE ROMA ARENA','ERRS',errs.slice(0,3));await b.close()})();
