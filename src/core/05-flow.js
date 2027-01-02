@@ -373,6 +373,15 @@ async function startEvent(config) {
   newState(config);
   const ev = EV();
   const G = S;
+  if (!HEADLESS) $('#log').innerHTML = '';
+  if (S.fest) log(_T`${festName(S.fest.kind)} festival · event ${S.fest.stage} of 3.`, 'hd');
+  if (S.missio) log(_T`Missio of ${S.missio.name} · step ${S.missio.step + 1} of 5: ${MISSIOS[S.missio.cls].path[S.missio.step].t}`, 'hd');
+  // ---- the pompa: every event opens with formality, as the Romans insisted ----
+  if (!HEADLESS && !S.sim) {
+    SPEED = 'slow';
+    document.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x.dataset.speed === 'slow'));
+  } // CPU pace always begins on Slow
+  // 424 restores the saved CPU speed synchronously after the reset above.
   // Settle the optional arena before opening the curtain. No late art swap
   // under a player's tap, and no wait for sims, online play or special boards.
   if (!HEADLESS && typeof ROMA471 !== 'undefined') {
@@ -383,14 +392,6 @@ async function startEvent(config) {
       G.startedAt = Date.now(); // optional downloads do not consume timed play
     }
   }
-  if (!HEADLESS) $('#log').innerHTML = '';
-  if (S.fest) log(_T`${festName(S.fest.kind)} festival · event ${S.fest.stage} of 3.`, 'hd');
-  if (S.missio) log(_T`Missio of ${S.missio.name} · step ${S.missio.step + 1} of 5: ${MISSIOS[S.missio.cls].path[S.missio.step].t}`, 'hd');
-  // ---- the pompa: every event opens with formality, as the Romans insisted ----
-  if (!HEADLESS && !S.sim) {
-    SPEED = 'slow';
-    document.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x.dataset.speed === 'slow'));
-  } // CPU pace always begins on Slow
   const locN = LOCATIONS[config.loc] ? LOCATIONS[config.loc].n : _T('Roma');
   log(_T`${ev.n} at ${locN}. The horns sound.`, 'hd');
   if (!S.sim) {
