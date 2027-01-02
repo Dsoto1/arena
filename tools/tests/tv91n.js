@@ -18,6 +18,8 @@ const settle=pg=>pg.evaluate(async()=>{const W8=ms=>new Promise(r=>setTimeout(r,
   let last=-1,n=0;try{SETTINGS.calm=true;for(let t0=Date.now();Date.now()-t0<40000;){await W8(250);if(CUR_MODAL){n=0;continue}const h=sig();if(h===last){if(++n>=3)return true}else{n=0;last=h}}return {m:!!CUR_MODAL,b:!!S.busy,n,ph:S.phase,sp:SPEED,last}}finally{SETTINGS.calm=calm0}});
 /* ======== 1. Play Now: the Night option, the look, the lights, the flicker ======== */
 {const ctx=await b.newContext({viewport:{width:1440,height:900}});await ctx.route(/fonts\./,r=>r.abort());
+  // Exercise the Standard arena layers measured here. Roma has its own board tests.
+  await ctx.addInitScript(()=>localStorage.setItem('flavius_roma471off','1'));
   await ctx.addInitScript(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown')});
   const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));await require('./_wait').boot(pg,{menu:false,seed:1});await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:60000});
   /* the option in the setup, then Begin Event */

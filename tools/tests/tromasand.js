@@ -53,6 +53,17 @@ async function run(browser,url){
   const turns=await page.evaluate(async()=>{
     if(!matchSlotPut('1',matchSnapshot('Arena check')))throw Error('Slot');
     const list=[],first=S.players[0],start=first.start;
+    const lite=SETTINGS.lite84;SETTINGS.lite84='on';
+    if(ROMA471.active())throw Error('Light board setting ignored');
+    SETTINGS.lite84=lite;
+    const bounds=cv.getBoundingClientRect();
+    for(const seat of ROMA471.seats()){
+      if(!seat.back)continue;
+      const edgeY=OY+N*TH-Math.abs(seat.x-OX)*TH/TW;
+      const pt=CR91.T.transformPoint(new DOMPoint(seat.x,edgeY-1));
+      if(spectAt91({clientX:bounds.left+pt.x*bounds.width/cv.width,clientY:bounds.top+pt.y*bounds.height/cv.height}))
+        throw Error('spectator took an edge tile');
+    }
     for(const p of S.players)p.cpu=p!==first;
     for(const corner of [[12,12],[0,12],[0,0],[12,0]]){
       first.start=corner;

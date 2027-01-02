@@ -67,7 +67,8 @@ ok(o.ed.conv==='{"tholo":true,"s":["spawnLeo","","spawnCommodus",""]}'&&o.ed.aga
 await pg.waitForTimeout(200);await shot('beast_designer_slots.png','#studio #edPane');
 /* 7. decks: the rulebook untouched; a roster set's slot puts the custom beast in a Classic */
 const deckOf=async(roster,ev)=>pg.evaluate(async([roster,ev])=>{const W8=ms=>new Promise(r=>setTimeout(r,ms));if(CUR_MODAL)CUR_MODAL.done(null);for(let i=0;i<5&&CUR_MODAL;i++){CUR_MODAL.done(null);await W8(80)}
-  CFG.roster=roster;S_SEED_TMP=12345;startEvent({ev,loc:6,seats:[{cls:'hero',cpu:true},{cls:'soldier',cpu:true},{cls:'slave',cpu:true},{cls:'royalty',cpu:true}],opts:{spect:1,mandata:true}});await W8(400);SPEED='pause';
+  // Sample after setup but before the first CPU turn, even on a cold arena.
+  CFG.roster=roster;S_SEED_TMP=12345;await startEvent({ev,loc:6,seats:[{cls:'hero',cpu:true},{cls:'soldier',cpu:true},{cls:'slave',cpu:true},{cls:'royalty',cpu:true}],opts:{spect:1,mandata:true}});SPEED='pause';
   const all=[...S.deck,...(S.round2||[])];return {beasts:deckBeasts82(all).sort(),len:all.length}},[roster,ev]);
 o.d0=await deckOf('classic','democritus');o.d1=await deckOf('rs82t','democritus');o.dJ=await deckOf('rs82t','juggernaut');
 ok(o.d0.beasts.join(',')==='spawnCommodus,spawnLeaena,spawnLeo,spawnTholo','rulebook deck '+JSON.stringify(o.d0));

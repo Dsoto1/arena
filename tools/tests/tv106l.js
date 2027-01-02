@@ -124,7 +124,9 @@ ok(n8.off.n>=8&&n8.full.mean>=n8.off.mean-0.01&&n8.full.min>=n8.off.min-0.01,'8 
 await pg.context().close();
 
 /* the native squares (463 off: the offline page and missing art): the same contrast with and without the shadows */
-pg=await open({flavius_arena463off:'1'});await start(pg);
+// The legacy orange comparison below was calibrated on Standard sand.
+// The normal Roma movement highlight is checked above with the actual artwork.
+pg=await open({flavius_arena463off:'1',flavius_roma471off:'1'});await start(pg);
 await pg.evaluate(()=>{const pl=S.pillars.find(x=>x&&!x.f76&&!x.w76);S.pillars=S.pillars.filter(x=>x!==pl);(S.rubble||(S.rubble=[])).push({r:pl.r,c:pl.c,dr:0,dc:1});draw()});/* the board as (5) leaves it: one pillar down */
 /* with the light orange the equality was written for (463's umber #472a19 loses about a tenth on shadowed sand in these fallback squares: 2.20 lit → 1.99) */
 await pg.evaluate(()=>{TB.hlMove='#e8862e'});

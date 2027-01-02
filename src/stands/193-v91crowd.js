@@ -236,6 +236,8 @@ function draw91(){const list=assignSeats91();const T=ctx.getTransform();CR91.T=T
 const HOV91={sp:null};
 function spectAt91(e){if(!S||!S.spect||!CR91.T||!STANDS)return null;const R=cv.getBoundingClientRect();if(!R.width)return null;
   const px=(e.clientX-R.left)*cv.width/R.width,py=(e.clientY-R.top)*cv.height/R.height;let p;try{p=CR91.T.inverse().transformPoint(new DOMPoint(px,py))}catch(er){return null}
+  // A spectator's hit box must never take a tap meant for a Roma edge tile.
+  if(typeof ROMA471!=='undefined'&&ROMA471.active()&&Math.abs(p.x-OX)/TW+Math.abs(p.y-OY-N*TH/2)/TH<=N/2)return null;
   let best=null,bd=1e9;for(const sp of S.spect){if(sp.gone||sp._x==null)continue;const D=DRAWN91.get(sp);const x=D&&Number.isFinite(D.x)?D.x:sp._x,y=D&&Number.isFinite(D.y)?D.y:sp._y;
     const dx=Math.abs(p.x-x),dy=p.y-(y-TW*SIZE91*0.45);if(dx>TW*0.17||Math.abs(dy)>TW*SIZE91*0.55)continue;const d=dx*dx+dy*dy;if(d<bd){bd=d;best=sp}}return best}
 function spectLine91(sp){const reg=reg91(sp);const sec=SECTIONS[sp.sec];const fav=sp.fav!=null&&S.players[sp.fav]?S.players[sp.fav]:null;

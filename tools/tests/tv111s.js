@@ -15,6 +15,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL0='http://127.0.0.1:'+srv.address().port+'/'+page;
 const b=await chromium.launch();const errs=[],miss=[];const ok=(c,n)=>{if(!c)miss.push(n);console.log((c?'ok   ':'FAIL ')+n.slice(0,500))};
 const open=async(ls,dpr)=>{const c=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:dpr||1,acceptDownloads:true});await c.route(/fonts\./,r=>r.abort());const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+  // Exercise the Standard arena layers measured here. Roma has its own board tests.
+  await c.addInitScript(()=>localStorage.setItem('flavius_roma471off','1'));
   await c.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');localStorage.setItem('flavius_first100off','1');localStorage.setItem('flavius_light106auto','0');for(const k in ls)localStorage.setItem(k,ls[k])},ls||{});
   await pg.goto(URL0);await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:120000});return {c,pg}};
 /* an all-CPU Democritus with spectators at Normal speed, played past its first turns */

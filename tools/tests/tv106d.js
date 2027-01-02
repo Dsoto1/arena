@@ -39,7 +39,12 @@ const rearm=pg=>pg.evaluate(async()=>{const A=window.__A,B=window.__B;for(const 
 const pts=pg=>pg.evaluate(()=>{const R=cv.getBoundingClientRect(),k=cv.width/R.width;const toP=(X,Y)=>({x:R.left+X/k,y:R.top+Y/k});
   const A=window.__A,B=window.__B;const fa=AIM106.figs.find(f=>f.u===A),fb=AIM106.figs.find(f=>f.u===B);if(!fa||!fb)return {err:'no figs '+AIM106.figs.length};
   const body=(f,X,Y)=>aim106Body(f,X,Y);let both=null,onlyB=null,headA=null;
-  for(let Y=fb.bb.y0;Y<fb.bb.y1&&!(both&&onlyB);Y+=2)for(let X=fb.bb.x0;X<fb.bb.x1;X+=2){const ia=body(fa,X,Y),ib=body(fb,X,Y);if(ia&&ib&&!both)both=[X,Y];if(ib&&!ia&&!onlyB&&Y<fa.bb.y0)onlyB=[X,Y]}
+  // Choose overlap and B-only samples on the same integer grid as click events.
+  for(let y=Math.ceil(R.top+fb.bb.y0*R.height/cv.height);y<R.top+fb.bb.y1*R.height/cv.height&&!(both&&onlyB);y++)
+    for(let x=Math.ceil(R.left+fb.bb.x0/k);x<R.left+fb.bb.x1/k;x++){
+      const X=(x-R.left)*k,Y=(y-R.top)*cv.height/R.height,ia=body(fa,X,Y),ib=body(fb,X,Y);
+      if(ia&&ib&&!both)both={x,y};if(ib&&!ia&&!onlyB&&Y<fa.bb.y0)onlyB={x,y};
+    }
   /* The first opaque pixel can be fractional. WebKit delivered (446,346) for (446.83,346.93), outside
      both bears. Sample integer client coordinates on A alone, with one pixel of clearance, over a third tile.
      Use the canvas dimensions directly so a bad aim106Dev conversion still fails the real pointer test. */
@@ -53,7 +58,7 @@ const pts=pg=>pg.evaluate(()=>{const R=cv.getBoundingClientRect(),k=cv.width/R.w
       if(insideA(x,y)&&insideA(x-1,y)&&insideA(x+1,y)&&insideA(x,y-1)&&insideA(x,y+1)){headA={x,y};break}
     }
   const far=center(1,11);
-  return {A:toP((fa.bb.x0+fa.bb.x1)/2,(fa.bb.y0*0.4+fa.bb.y1*0.6)),both:both&&toP(...both),onlyB:onlyB&&toP(...onlyB),headA,far:{x:R.left+far.x,y:R.top+far.y},
+  return {A:toP((fa.bb.x0+fa.bb.x1)/2,(fa.bb.y0*0.4+fa.bb.y1*0.6)),both,onlyB,headA,far:{x:R.left+far.x,y:R.top+far.y},
     names:[A.name,B.name],taint:AIM106.stats.taint}});
 const state=pg=>pg.evaluate(()=>{const s=aim106Shown();return {shown:s?s.ref.name:null,sel:AIM106.sel?AIM106.sel.ref.name:null,cursor:cv.style.cursor,tag:AIM106.tag||'',
   hits:[...cur().hitTargets],aKey:'n'+window.__A.id}});
@@ -85,7 +90,9 @@ await ready(pg,[P.both]);await pg.mouse.move(P.both.x,P.both.y);await shownIs(pg
 await ready(pg,[P.onlyB]);await pg.mouse.move(P.onlyB.x,P.onlyB.y);await shownIs(pg,P.names[1],'3b B shown on B only');const s3b=await state(pg);ok(s3b.shown===P.names[1],'3b on B only → B '+JSON.stringify(s3b));
 /* 4 · click strikes what is shown (the overlap point → A) */
 const logs=await pg.evaluate(()=>{window.__l106=[];BUS.on('log',d=>window.__l106.push(String(d.html)));return 1});
-await ready(pg,[P.both]);await pg.mouse.move(P.both.x,P.both.y);await shownIs(pg,P.names[0],'4 A shown before the click');await pg.mouse.click(P.both.x,P.both.y);
+await ready(pg,[P.both]);await pg.mouse.move(P.both.x+.75,P.both.y+.75);
+ok(await shownIs(pg,P.names[0],'4 A shown before the click'),'fractional hover shows A');
+await pg.mouse.click(P.both.x+.75,P.both.y+.75);
 await pg.waitForFunction(()=>cur().hitTargets.size>0,null,{timeout:8000}).catch(()=>{});await T.until(pg,'4 the strike is logged',n=>(window.__l106||[]).join(' ').includes(n),P.names[0],4000);
 const s4=await pg.evaluate(()=>({hits:[...cur().hitTargets],A:'n'+window.__A.id,log:(window.__l106||[]).join(' | ').replace(/<[^>]+>/g,'').slice(0,300)}));
 ok(s4.hits.length===1&&s4.hits[0]===s4.A&&s4.log.includes(P.names[0]),'4 the click struck A (the shown body) '+JSON.stringify(s4));

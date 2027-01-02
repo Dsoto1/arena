@@ -7,6 +7,8 @@ const {chromium}=require('playwright');const path=require('path');const page=pat
 (async()=>{const b=await chromium.launch();const errs=[],miss=[];const ok=(c,m)=>{if(!c)miss.push(m)};
 const open=async(ls)=>{const cx=await b.newContext({viewport:{width:1440,height:900}});const pg=await cx.newPage();pg.on('pageerror',e=>errs.push(e.message));
   await pg.route(/fonts\.(googleapis|gstatic)/,r=>r.abort());
+  // Exercise the Standard arena layers measured here. Roma has its own board tests.
+  await pg.addInitScript(()=>localStorage.setItem('flavius_roma471off','1'));
   await pg.addInitScript(ls=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});localStorage.setItem('flavius_firstrun','shown');for(const k in ls)localStorage.setItem(k,ls[k])},ls||{});
   await pg.goto(await require(path.join(__dirname,'..','perf95','serve.js'))(page)); /* http: a file:// canvas cannot be read back */
   await pg.waitForFunction(()=>window.FLAVIUS_READY,null,{timeout:90000});return pg};
